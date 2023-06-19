@@ -62,139 +62,61 @@ static void MX_TIM2_Init(void);
 #define IDLE   0
 #define DONE   1
 #define NONE   2
-#define F_CLK  168000000UL
-#define MIN_TICKS_COUNT (F_CLK / 10)
-#define MAX_COUNT 24
 
-volatile uint8_t gu8_State = IDLE;
-volatile uint8_t gu8_MSG[100] = {'\0'};
-volatile uint32_t gu32_T1 = 0;
-volatile uint32_t gu32_T2 = 0;
-volatile uint32_t gu32_Ticks = 0;
-volatile uint32_t gu32_Was_Ovc = 0;
-volatile uint32_t gu16_TIM2_OVC = 0;
-volatile uint32_t gu32_Freq = 0;
+const uint32_t F_CLK            = 168000000UL;
+const uint32_t MIN_DT           = F_CLK / 10;
+const uint32_t MAX_TICKS_COUNT  = 20;
+
+volatile uint8_t cur_state = IDLE;
+volatile uint8_t buf[100] = {'\0'};
+volatile uint32_t t1 = 0;
+volatile uint32_t dt = 0;
+volatile uint32_t was_dt = 0;
+volatile uint32_t ticks_count = 1;
+volatile uint32_t was_ticks_count = 1;
+volatile uint32_t was_t_addon = 0;
+volatile uint32_t t_addon = 0;
+volatile uint32_t freq = 0;
 
 void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef* htim)
 {
-  switch ( gu8_State )
+  switch ( cur_state )
   {
   case IDLE:
-    gu32_T1 = TIM2->CCR1;
-    gu16_TIM2_OVC = 0;
-    gu8_State = DONE;
+    t1 = TIM2->CCR1;
+    t_addon = 0;
+    ticks_count = 1;
+    cur_state = DONE;
     break;
 
   case DONE:
-    gu8_State = NONE;
-    gu32_T2 = TIM2->CCR1;
-    gu32_Ticks = (gu32_T2 + gu16_TIM2_OVC) - gu32_T1;
-    gu32_Was_Ovc = gu16_TIM2_OVC;
-    gu32_Freq = (uint32_t)(F_CLK/gu32_Ticks);
-    gu8_State = IDLE;
+    {
+      cur_state = NONE;
+      uint32_t t2 = TIM2->CCR1;
+      dt = (t2 + t_addon) - t1;
+
+      if ( dt < MIN_DT && ticks_count < MAX_TICKS_COUNT )
+      {
+        ticks_count++;
+        cur_state = DONE;
+        return;
+      }
+
+      was_t_addon = t_addon;
+      was_dt = dt;
+      was_ticks_count = ticks_count;
+
+      freq = (F_CLK * ticks_count) / dt;
+      cur_state = IDLE;
+    }
     break;
   }
 }
 
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim)
 {
-  gu16_TIM2_OVC += 65536;
+  t_addon += 65536;
 }
-
-/*
-volatile uint8_t gu8_State = IDLE;
-volatile uint8_t gu8_MSG[100] = {'\0'};
-volatile uint32_t gu32_T1 = 0;
-volatile uint32_t gu32_T2 = 0;
-volatile uint32_t gu32_Ticks = 0;
-volatile uint16_t gu32_Ticks_addon = 0;
-volatile uint32_t gu32_Freq = 0;
-
-void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef* htim)
-{
-  uint32_t k;
-
-  switch ( gu8_State )
-  {
-  case IDLE:
-    gu32_T1 = TIM2->CCR1;
-    gu32_Ticks_addon = 0;
-    gu8_State = DONE;
-    break;
-
-  case DONE:
-    gu32_T2 = TIM2->CCR1;
-    gu32_Ticks = (gu32_T2 + (gu32_Ticks_addon * 65536)) - gu32_T1;
-
-    gu32_Freq = (uint32_t)(F_CLK/gu32_Ticks);
-    if(gu32_Freq != 0)
-    {
-      sprintf(gu8_MSG, "Frequency = %lu Hz\n\r", gu32_Freq);
-      HAL_UART_Transmit(&huart2, gu8_MSG, sizeof(gu8_MSG), 100);
-    }
-    gu8_State = IDLE;
-    break;
-  }
-}
-*/
-
-/*
-volatile uint8_t gu8_State = IDLE;
-volatile uint8_t gu8_MSG[100] = {'\0'};
-volatile uint32_t gu32_T1 = 0;
-volatile uint32_t gu32_T2 = 0;
-volatile uint32_t gu32_count = 1;
-volatile uint32_t gu32_Ticks = 0;
-volatile uint32_t gu32_Ticks_addon = 0;
-volatile uint32_t gu16_TIM2_OVC = 0;
-volatile uint32_t gu32_Freq = 0;
-
-
-void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef* htim)
-{
-  if(gu8_State == IDLE)
-  {
-  //switch ( gu8_State )
-  //{
-  //case IDLE:
-    gu32_T1 = TIM2->CCR1;
-    gu16_TIM2_OVC = 0;
-    //!!gu32_Ticks_addon = 0;
-    //!!gu32_count = 1;
-    gu8_State = DONE;
-    //break;
-
-  }
-  else if(gu8_State == DONE)
-  {
-//  case DONE:
-    gu32_T2 = TIM2->CCR1;
-    //HAL_TIM_IC_Stop_IT( &htim2, TIM_CHANNEL_1 );
-    //gu32_Ticks = gu32_T2 + gu32_Ticks_addon - gu32_T1;
-    gu32_Ticks = (gu32_T2 + (gu16_TIM2_OVC * 65536)) - gu32_T1;
-
-    //if ( gu32_Ticks < MIN_TICKS_COUNT && gu32_count < MAX_COUNT )
-    //{
-    //  gu32_count++;
-    //  return;
-    //}
-
-    //gu32_Freq = (uint32_t)(F_CLK * gu32_count / gu32_Ticks);
-    gu32_Freq = (uint32_t)(F_CLK / gu32_Ticks);
-
-    if ( gu32_Freq != 0 )
-    {
-      //sprintf( gu8_MSG, "Frequency %lu Hz   gu32_Ticks %lu   gu32_Ticks_addon %lu   gu32_count %lu\r\n", gu32_Freq, gu32_Ticks, gu32_Ticks_addon, gu32_count );
-      sprintf( gu8_MSG, "Frequency %lu Hz\r\n", gu32_Freq );
-      HAL_UART_Transmit( &huart2, gu8_MSG, sizeof(gu8_MSG), 100 );
-    }
-
-    gu8_State = IDLE;
-    //break;
-  }
-}
-*/
-
 
 /* USER CODE END 0 */
 
@@ -230,9 +152,6 @@ int main(void)
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
 
-  //uint8_t MSG[35] = {'\0'};
-  //uint16_t X = 0;
-
   HAL_TIM_Base_Start_IT( &htim2 );
   HAL_TIM_IC_Start_IT( &htim2, TIM_CHANNEL_1 );
   /* USER CODE END 2 */
@@ -241,15 +160,12 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-    //sprintf( MSG, "Hello! X %d   elapsed_count %d\r\n", X, elapsed_count );
-    //HAL_UART_Transmit(&huart2, MSG, sizeof(MSG), 100);
     HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5);
     HAL_Delay(500);
 
-    sprintf(gu8_MSG, "Frequency %lu Hz   gu32_Ticks %lu   gu32_Was_Ovc %lu\n\r", gu32_Freq, gu32_Ticks, gu32_Was_Ovc);
-    HAL_UART_Transmit(&huart2, gu8_MSG, sizeof(gu8_MSG), 100);
+    sprintf(buf, "Frequency %lu Hz   dt %lu   t_addon %lu   ticks_count %lu\n\r", freq, was_dt, was_t_addon, was_ticks_count);
+    HAL_UART_Transmit(&huart2, buf, sizeof(buf), 100);
 
-    //X++;
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
