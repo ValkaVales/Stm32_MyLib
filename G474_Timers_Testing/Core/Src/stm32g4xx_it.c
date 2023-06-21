@@ -204,9 +204,22 @@ void SysTick_Handler(void)
 void TIM2_IRQHandler(void)
 {
   /* USER CODE BEGIN TIM2_IRQn 0 */
+  if (TIM2->SR & TIM_SR_UIF) // Update interrupt Flag
+  {
+    TIM2->SR &= ~TIM_SR_UIF;
+
+    HAL_TIM_PeriodElapsedCallback( &htim2 );
+  }
+
+  if (TIM2->SR & TIM_SR_CC1IF) // Capture/Compare 1 interrupt Flag
+  {
+    TIM2->SR &= ~TIM_SR_CC1IF;
+
+    HAL_TIM_IC_CaptureCallback( &htim2 );
+  }
 
   /* USER CODE END TIM2_IRQn 0 */
-  HAL_TIM_IRQHandler(&htim2);
+  //HAL_TIM_IRQHandler(&htim2);
   /* USER CODE BEGIN TIM2_IRQn 1 */
 
   /* USER CODE END TIM2_IRQn 1 */

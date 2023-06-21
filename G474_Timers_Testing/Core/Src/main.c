@@ -68,21 +68,22 @@ const uint32_t MIN_DT           = F_CLK / 10;
 const uint32_t MAX_TICKS_COUNT  = 20;
 
 volatile uint8_t cur_state = IDLE;
-volatile uint8_t buf[100] = {'\0'};
-volatile uint32_t t1 = 0;
-volatile uint32_t dt = 0;
-volatile uint32_t was_dt = 0;
-volatile uint32_t ticks_count = 1;
-volatile uint32_t was_ticks_count = 1;
-volatile uint32_t was_t_addon = 0;
-volatile uint32_t t_addon = 0;
+uint32_t t1 = 0;
+uint32_t ticks_count = 1;
+uint32_t t_addon = 0;
+
+uint32_t was_dt = 0;
+uint32_t was_ticks_count = 1;
+uint32_t was_t_addon = 0;
 volatile uint32_t freq = 0;
+
 
 void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef* htim)
 {
   switch ( cur_state )
   {
   case IDLE:
+    cur_state = NONE;
     t1 = TIM2->CCR1;
     t_addon = 0;
     ticks_count = 1;
@@ -93,7 +94,7 @@ void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef* htim)
     {
       cur_state = NONE;
       uint32_t t2 = TIM2->CCR1;
-      dt = (t2 + t_addon) - t1;
+      uint32_t dt = (t2 + t_addon) - t1;
 
       if ( dt < MIN_DT && ticks_count < MAX_TICKS_COUNT )
       {
@@ -151,6 +152,7 @@ int main(void)
   MX_USART2_UART_Init();
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
+  uint8_t buf[100] = { '\0' };
 
   HAL_TIM_Base_Start_IT( &htim2 );
   HAL_TIM_IC_Start_IT( &htim2, TIM_CHANNEL_1 );
@@ -161,10 +163,14 @@ int main(void)
   while (1)
   {
     HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5);
-    HAL_Delay(500);
+    HAL_Delay(1000);
+    //TIM2_IRQHandler
 
-    sprintf(buf, "Frequency %lu Hz   dt %lu   t_addon %lu   ticks_count %lu\n\r", freq, was_dt, was_t_addon, was_ticks_count);
-    HAL_UART_Transmit(&huart2, buf, sizeof(buf), 100);
+    uint32_t f = freq;
+    //sprintf( buf, "Frequency %lu Hz   dt %lu   t_addon %lu   ticks_count %lu\n\r", freq, was_dt, was_t_addon, was_ticks_count );
+    sprintf( buf, "%lu Hz\n\r", f );
+    //itoa( freq, buf, 100 );
+    HAL_UART_Transmit( &huart2, buf, strlen(buf), 100 );
 
     /* USER CODE END WHILE */
 
