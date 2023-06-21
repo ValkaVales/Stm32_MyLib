@@ -68,6 +68,22 @@ void HAL_HRTIM_Fault1Callback(HRTIM_HandleTypeDef *hhrtim)
   sprintf( buf, "Fault!\n\r" );
   HAL_UART_Transmit( &huart2, buf, strlen(buf), 100 );
 }
+
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim)
+{
+  uint32_t r1 = hhrtim1.Instance->sTimerxRegs[1].FLTxR;
+  uint32_t r2 = hhrtim1.Instance->sCommonRegs.FLTINR1;
+
+  sprintf( buf, "TIM2 elapsed  r1 %lu   r2 %lu\n\r", r1, r2 );
+  HAL_UART_Transmit( &huart2, buf, strlen(buf), 100 );
+
+
+  //HAL_HRTIM_FaultCounterReset( &hhrtim1, HRTIM_FAULT_1 );
+
+  HAL_HRTIM_WaveformOutputStart     ( &hhrtim1, HRTIM_OUTPUT_TA1 | HRTIM_OUTPUT_TA2 );
+  HAL_HRTIM_WaveformCounterStart_IT ( &hhrtim1, HRTIM_TIMERID_TIMER_A );
+}
+
 /* USER CODE END 0 */
 
 /**
@@ -106,6 +122,8 @@ int main(void)
   __HAL_HRTIM_CLEAR_IT              ( &hhrtim1, HRTIM_IT_FLT1 );
   HAL_HRTIM_WaveformOutputStart     ( &hhrtim1, HRTIM_OUTPUT_TA1 | HRTIM_OUTPUT_TA2 );
   HAL_HRTIM_WaveformCounterStart_IT ( &hhrtim1, HRTIM_TIMERID_TIMER_A );
+
+  HAL_TIM_Base_Start_IT( &htim2 );
 
   /* USER CODE END 2 */
 
@@ -219,7 +237,7 @@ static void MX_HRTIM1_Init(void)
   {
     Error_Handler();
   }
-  pFaultBlkCfg.Threshold = 0;
+  pFaultBlkCfg.Threshold = 1;
   pFaultBlkCfg.ResetMode = HRTIM_FAULTCOUNTERRST_CONDITIONAL;
   pFaultBlkCfg.BlankingSource = HRTIM_FAULTBLANKINGMODE_MOVING;
   if (HAL_HRTIM_FaultCounterConfig(&hhrtim1, HRTIM_FAULT_1, &pFaultBlkCfg) != HAL_OK)
