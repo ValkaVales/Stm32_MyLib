@@ -1,0 +1,116 @@
+#pragma once
+
+#include "../Types/structs.h"
+#include "../MySpi/my_spi.h"
+
+
+class LcdAndTouch
+{
+public:
+  enum LcdType
+  {
+    ILI9341
+  };
+
+private:
+  MySpi spi;
+  LcdType lcd_type;
+
+  ScreenOrientation orientation;
+  Point2D screen_size;
+
+  Point2D               touch_coordinate;
+  TouchCalibrationType  touch_calibration;
+  ScalarCalibrator      touch_scalar;
+  ThreePointCalibrator  touch_3point;
+
+  TouchPressedFunc  touch_pressed_begin;
+  TouchReleasedFunc touch_pressed_end;
+  TouchMovedFunc    touch_move;
+
+  GPIO_TypeDef *touch_irq_port;
+  u16           touch_irq_pin;
+
+  bool touch_normalize;
+  bool touch_pressed;
+
+  u32 touch_pressed_start_time;
+  u32 touch_released_start_time;
+
+public:
+  LcdAndTouch(
+      SPI_HandleTypeDef * spi_hal,
+      SpiPorts & spi_ports,
+
+      LcdType lcd_type,
+      ScreenOrientation orientation,
+
+      GPIO_TypeDef * touch_irq_port,
+      u16 touch_irq_pin,
+
+      bool touch_normalize
+      );
+
+  ~LcdAndTouch();
+
+  MySpi & getSpi() { return spi; }
+  Point2D const & getScreenSize() const { return screen_size; }
+
+  void calibrateByTwoPoints(
+      u16 x1,
+      u16 y1,
+      u16 x2,
+      u16 y2
+      );
+
+  void calibrateByThreePoints(
+      u16 scale_width, u16 scale_height,
+      i32 screen_a_x, i32 screen_a_y,
+      i32 screen_b_x, i32 screen_b_y,
+      i32 screen_c_x, i32 screen_c_y,
+      i32 touch_a_x,  i32 touch_a_y,
+      i32 touch_b_x,  i32 touch_b_y,
+      i32 touch_c_x,  i32 touch_c_y
+      );
+
+  void setTouchBeginCallback( TouchPressedFunc callback );
+  void setTouchEndCallback  ( TouchReleasedFunc callback );
+  void setTouchMoveCallback ( TouchMovedFunc callback );
+
+  void touchInterrupt();
+
+private:
+  bool isTouchPressed();
+  TouchPressed calcTouchCoordinate( u16 * x, u16 * y );
+  bool getTouchSample( u16 * x, u16 * y );
+
+  void reset();
+  void initIli9341();
+
+  static Point2D calcScreenSize( ScreenOrientation orientation );
+
+  static u8 screenRotation( ScreenOrientation orientation );
+
+  static Point2D clipTouchCoordinate(
+      Point2D coord,
+      Point2D p1,
+      Point2D p2
+      );
+
+  Point2D projectTouchCoordinate(
+      u16 x,
+      u16 y
+      );
+
+  Point2D projectScalar(
+      u16 x,
+      u16 y
+      );
+
+  Point2D projectThreePoints(
+      u16 x,
+      u16 y
+      );
+};
+
+

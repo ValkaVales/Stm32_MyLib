@@ -1,0 +1,68 @@
+#pragma once
+
+#include "spi_ports.h"
+
+
+class MySpi
+{
+private:
+  SPI_HandleTypeDef * spi_hal;
+  SpiPorts & spi_ports;
+
+public:
+  MySpi(
+      SPI_HandleTypeDef  * spi_hal,
+      SpiPorts & spi_ports
+      );
+  ~MySpi();
+
+  void disableTouchSupport() { spi_ports.disableTouchSupport(); }
+
+  void setSpeedFast();
+  void setSpeedSlow();
+
+  inline SPI_HandleTypeDef * getSpiHal() { return spi_hal; }
+  void waitForDMAtransmit();
+
+  // SpiPorts delegates
+  inline void setCommandMode() { spi_ports.setCommandMode(); }
+  inline void setDataMode   () { spi_ports.setDataMode   (); }
+
+  inline void resetOn () { spi_ports.resetOn(); }
+  inline void resetOff() { spi_ports.resetOff(); }
+
+  inline void selectLcd   () { spi_ports.selectLcd(); }
+  inline void releaseLcd  () { spi_ports.releaseLcd(); }
+  inline void selectTouch () { spi_ports.selectTouch(); }
+  inline void releaseTouch( bool force = false ) { spi_ports.releaseTouch( force ); }
+
+  //
+  void slowTransmitByte   ( u8 data );
+  void fastTransmitByte   ( u8 data );
+  void fastTransmitWord   ( u16 data );
+  void fastTransmit2Words ( u16 data1, u16 data2 );
+
+  void fastTransmitWordsArray     ( u16 * data, u16 size );
+  void fastTransmitOneWordAsArray ( u16   data, u16 size );
+
+  //
+  void sendCommand( u8 command );
+  void sendDataArray( u16 data_sz, u8 data[] );
+  void sendAndReceive(
+      u16 data_sz,
+      u8 tx_data[],
+      u8 rx_data[]
+      );
+
+  void sendData2Words(
+      u16 data1,
+      u16 data2
+      );
+
+  void sendCommandAnd2WordsOfData(
+      u8 command,
+      u16 data1,
+      u16 data2
+      );
+};
+

@@ -28,6 +28,8 @@
 
 #include "../CppCode/Libs/Display/St7735/st7735.h"
 #include "../CppCode/Libs/Display/St7735/testimg.h"
+
+#include "../../../MyLib/Display/MyGraphics/my_graphics.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -65,7 +67,7 @@ static void MX_SPI1_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-uint8_t r = 0;
+uint8_t r = 1;
 
 void demoTFT(void)
 {
@@ -106,10 +108,21 @@ void demoTFT(void)
 
  // Check fonts
  ST7735_FillScreen(ST7735_BLACK);
- ST7735_DrawString(0, 0, "Font_7x10, red on black, lorem ipsum dolor sit amet", Font_7x10, ST7735_RED, ST7735_BLACK);
- ST7735_DrawString(0, 3*10, "Font_11x18, green, lorem ipsum", Font_11x18, ST7735_GREEN, ST7735_BLACK);
- ST7735_DrawString(0, 3*10+3*18, "Font_16x26", Font_16x26, ST7735_BLUE, ST7735_BLACK);
- HAL_Delay(2000);
+ uint32_t t1 = HAL_GetTick();
+ for ( int i = 0; i < 100; ++i )
+ {
+   ST7735_DrawString(0, 0, "Font_7x10, red on black, lorem ipsum dolor sit amet", Font_7x10, ST7735_RED, ST7735_BLACK);
+   ST7735_DrawString(0, 3*10, "Font_11x18, green, lorem ipsum", Font_11x18, ST7735_GREEN, ST7735_BLACK);
+   ST7735_DrawString(0, 3*10+3*18, "Font_16x26", Font_16x26, ST7735_BLUE, ST7735_BLACK);
+ }
+ uint32_t t2 = HAL_GetTick();
+ uint32_t dt = t2 - t1;
+
+ char buf[100];
+ sprintf( buf, "time: %u", dt );
+ ST7735_FillScreen(ST7735_BLACK);
+ ST7735_DrawString(0, 0, buf, Font_7x10, ST7735_RED, ST7735_BLACK);
+ HAL_Delay(5000);
 
  // Check colors
  ST7735_FillScreen(ST7735_BLACK);
