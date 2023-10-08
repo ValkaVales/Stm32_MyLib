@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../../Common/types.h"
-#include "../../Config/include_config.h"
+#include "../Common/types.h"
+//#include "../../Config/include_config.h"
 
 #ifdef __cplusplus
 extern "C" {

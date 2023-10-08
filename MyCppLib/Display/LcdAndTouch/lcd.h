@@ -9,7 +9,8 @@ class LcdAndTouch
 public:
   enum LcdType
   {
-    ILI9341
+    LCD_ILI9341,
+    LCD_ST7735
   };
 
 private:
@@ -85,7 +86,9 @@ private:
   bool getTouchSample( u16 * x, u16 * y );
 
   void reset();
-  void initIli9341();
+
+  void init_Ili9341();
+  void init_St7735();
 
   static Point2D calcScreenSize( ScreenOrientation orientation );
 

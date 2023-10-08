@@ -29,7 +29,7 @@
 #include "../CppCode/Libs/Display/St7735/st7735.h"
 #include "../CppCode/Libs/Display/St7735/testimg.h"
 
-#include "../../../MyLib/Display/MyGraphics/my_graphics.h"
+#include "../../../MyCppLib/Display/MyGraphics/my_graphics.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
