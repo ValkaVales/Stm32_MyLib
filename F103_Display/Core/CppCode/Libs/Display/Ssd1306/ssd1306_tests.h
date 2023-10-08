@@ -1,6 +1,6 @@
-#if false
-#ifndef __SSD1306_TEST_H__
-#define __SSD1306_TEST_H__
+#pragma once
+
+#ifdef USE_SSD1306
 
 #include <_ansi.h>
 
@@ -21,5 +21,4 @@ void ssd1306_TestDrawBitmap(void);
 
 _END_STD_C
 
-#endif // __SSD1306_TEST_H__
-#endif
+#endif // USE_SSD1306

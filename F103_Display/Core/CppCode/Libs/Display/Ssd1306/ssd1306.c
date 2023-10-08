@@ -1,5 +1,7 @@
-#if false
 #include "ssd1306.h"
+
+#ifdef USE_SSD1306
+
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>  // For memcpy
@@ -567,4 +569,5 @@ void ssd1306_SetDisplayOn(const uint8_t on) {
 uint8_t ssd1306_GetDisplayOn() {
     return SSD1306.DisplayOn;
 }
-#endif
+
+#endif // USE_SSD1306

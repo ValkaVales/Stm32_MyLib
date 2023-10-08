@@ -1,3 +1,7 @@
+#include "../display_conf.h"
+
+#ifdef USE_ST7789
+
 #include "fonts.h"
 
 static const uint16_t Font7x10 [] = {
@@ -1161,3 +1165,5 @@ FontDef Font_7x10 = {7,10,Font7x10};
 FontDef Font_11x18 = {11,18,Font11x18};
 FontDef Font_16x26 = {16,26,Font16x26};
 
+
+#endif // USE_ST7789

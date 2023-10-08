@@ -1,4 +1,6 @@
-#if false
+#include "../display_conf.h"
+
+#ifdef USE_SSD1306
 
 #include "ssd1306_fonts.h"
 
@@ -620,4 +622,4 @@ FontDef Font_16x26 = {16,26,Font16x26};
 FontDef Font_16x24 = {16,24,Font16x24};
 #endif
 
-#endif
+#endif // USE_SSD1306

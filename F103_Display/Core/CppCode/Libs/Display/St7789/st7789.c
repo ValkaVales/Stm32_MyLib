@@ -1,5 +1,7 @@
 #include "st7789.h"
 
+#ifdef USE_ST7789
+
 #ifdef USE_DMA
 #include <string.h>
 uint16_t DMA_MIN_SIZE = 16;
@@ -745,3 +747,5 @@ void ST7789_Test(void)
 	ST7789_DrawImage(0, 0, 128, 128, (uint16_t *)saber);
 	HAL_Delay(3000);
 }
+
+#endif // USE_ST7789

@@ -1,5 +1,9 @@
-#ifndef __ST7789_H
-#define __ST7789_H
+#pragma once
+
+#include "../display_conf.h"
+
+#ifdef USE_ST7789
+
 #include "fonts.h"
 #include "main.h"
 
@@ -8,7 +12,7 @@
 extern SPI_HandleTypeDef ST7789_SPI_PORT;
 
 /* choose whether use DMA or not */
-#define USE_DMA
+//#define USE_DMA
 
 /* If u need CS control, comment below*/
 //#define CFG_NO_CS
@@ -262,5 +266,5 @@ void ST7789_Test(void);
     #error You should at least choose a display rotation!
 #endif
 
-#endif
+#endif // USE_ST7789
 

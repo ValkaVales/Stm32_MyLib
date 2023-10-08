@@ -1,5 +1,6 @@
-#ifndef __FONT_H
-#define __FONT_H
+#pragma once
+
+#ifdef USE_ST7789
 
 #include "stdint.h"
 
@@ -31,4 +32,5 @@ extern const uint16_t knky[][240];
 extern const uint16_t tek[][240];
 extern const uint16_t adi1[][240];
 */
-#endif
+
+#endif // USE_ST7789
