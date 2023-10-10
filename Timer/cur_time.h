@@ -1,0 +1,46 @@
+#pragma once
+
+#include "Common/types.h"
+
+extern u32 cur_millisecond;
+extern TIM_HandleTypeDef htim2;
+
+
+static inline void incCurMillisecondOnInterrupt()
+{
+  ++cur_millisecond;
+}
+
+static inline volatile u32 curTick()
+{
+  return DWT->CYCCNT;
+}
+
+static inline volatile u32 curMicrosecond()
+{
+  return cur_millisecond * 1000 + htim2.Instance->CNT;
+}
+
+static inline volatile u32 curMillisecond()
+{
+  return cur_millisecond;
+}
+
+static inline volatile uint8_t timeIsSmaller( u32 t_now, u32 t_start, u32 t_finish )
+{
+  if ( t_finish >= t_start )
+    return t_now < t_finish;
+
+  if ( t_now >= t_start )
+    return 0; // false
+
+  return t_now < t_finish;
+}
+
+static inline void delayMicro( volatile u32 micros )
+{
+  micros *= (SystemCoreClock / 1000000) / 5;
+  while ( micros-- )
+    ;
+}
+

@@ -1,0 +1,1052 @@
+#include "my_graphics.h"
+#include "Common/common.h"
+#include "Dbg/dbg.h"
+#include <math.h>
+#include <string.h>
+
+
+MyGraphics::MyGraphics(
+      MySpi & spi
+    , Point2D const & screen_size
+#ifdef USE_DIGITS_SUB_BUFFERING
+    , MyColor text_bk_color
+    , MyColor text_caching_color_1
+    , MyColor text_caching_color_2
+#endif
+    )
+
+  : screen_buf            ( NULL )
+  , font1_buf_for_direct  ( NULL )
+
+#ifdef USE_DIGITS_SUB_BUFFERING
+  , font3_buf             ( NULL )
+  , text_caching_color_2  ( text_caching_color_2 )
+#endif
+  , spi                   ( spi )
+  , screen_size           ( screen_size )
+{
+  screen_buf            = new u16[SCREEN_BUFFER_SIZE];
+  font1_buf_for_direct  = new u16[FONT1_CHAR_SIZE];
+
+#ifdef USE_DIGITS_SUB_BUFFERING
+  font3_buf = new u16[FONT_BUFFERED_CHARS_COUNT * FONT3_CHAR_SIZE];
+
+  for ( i8 i = 0; i < FONT_BUFFERED_CHARS_COUNT; ++i )
+  {
+    char c = '0' + (i % 10);
+
+    TextAttr attr;
+    attr.font     = fontStructFromFont( MyFont::FONT_16_26 );
+    attr.bk_color = text_bk_color;
+    attr.color    = (i / 10) ? text_caching_color_2 : text_caching_color_1;
+
+    attr.origin_x = 0;
+    attr.origin_y = 0;
+
+    cacheCharToBuf( attr, c, font3_buf + (i * FONT3_CHAR_SIZE), 16, 26 );
+  }
+#endif
+}
+
+MyGraphics::~MyGraphics()
+{
+#ifdef USE_DIGITS_SUB_BUFFERING
+  delete [] font3_buf;
+#endif
+
+  delete [] font1_buf_for_direct;
+  delete [] screen_buf;
+}
+
+#ifdef USE_SCREEN_BUFFERING
+void MyGraphics::flushBufferUsingDMA()
+{
+  static bool first_half = true;
+
+  u32 block_sz;
+
+  //
+  u16 * pp = screen_buf;
+
+  if ( first_half )
+  {
+    setAddressRect( 0, 0, SCREEN_W - 1, SCREEN_SPI_BUF_H - 1 );
+    block_sz = MAX_SPI_TX_FILL_SIZE;
+  } else
+  {
+    setAddressRect( 0, SCREEN_SPI_BUF_H, SCREEN_W - 1, SCREEN_BUF_H - 1 );
+
+    pp += MAX_SPI_TX_FILL_SIZE;
+    block_sz = SCREEN_BUFFER_SIZE - MAX_SPI_TX_FILL_SIZE;
+  }
+
+  first_half = !first_half;
+
+  spi.selectLcd();
+  spi.setDataMode();
+
+  transmitColorsArray( block_sz, pp, false, true );
+
+  //!!spi.releaseLcd();
+}
+
+void MyGraphics::waitForPreviousDMA()
+{
+  spi.waitForDMAtransmit();
+}
+#endif
+
+// ------------------------------------------------------- exported functions --
+/*
+color_rgb_t MyGraphics::rgb_wheel( u8 * pos )
+{
+  color_rgb_t rgb;
+  u8 cur = *pos;
+  *pos += 1;
+
+  cur = 0xFF - cur;
+
+  if ( cur < 0x55 )
+  {
+    rgb.red   = 0x03 * cur;
+    rgb.green = 0xFF - cur * 0x03;
+    rgb.blue  = 0x00;
+  } else
+  if ( cur < 0xAA )
+  {
+    cur -= 0x55;
+    rgb.red   = 0xFF - cur * 0x03;
+    rgb.green = 0x00;
+    rgb.blue  = 0x03 * cur;
+  } else
+  {
+    cur -= 0xAA;
+    rgb.red   = 0x00;
+    rgb.green = 0x03 * cur;
+    rgb.blue  = 0xFF - cur * 0x03;
+  }
+
+  return rgb;
+}
+
+my_color_t MyGraphics::color_wheel( u8 * pos )
+{
+  color_rgb_t rgb = rgb_wheel( pos );
+  return __ILI9341_COLOR565_RGB( rgb );
+}
+*/
+void MyGraphics::setAddressRect(
+    u16 x0,
+    u16 y0,
+    u16 x1,
+    u16 y1
+    )
+{
+  spi.selectLcd();
+
+  // column address set
+  spi.sendCommandAnd2WordsOfData(
+      0x2A, __LEu16(&x0), __LEu16(&x1)
+      );
+
+  // row address set
+  spi.sendCommandAnd2WordsOfData(
+      0x2B, __LEu16(&y0), __LEu16(&y1)
+      );
+
+  // write to RAM
+  spi.sendCommand( 0x2C );
+
+  spi.releaseLcd();
+}
+
+void MyGraphics::transmitColorsArray(
+    u32 size,
+    u16 * buf, // already byte-swapped (LE)
+    bool wait,
+    bool is_buffered
+    )
+{
+  if ( 0 == size  ||  NULL == buf )
+    return;
+
+  if ( !is_buffered )
+  {
+    spi.fastTransmitWordsArray( buf, size );
+    //HAL_SPI_Transmit( spi.getSpiHal(), (u8*)buf, size * 2, 1000 );
+  } else
+  {
+    //if ( wait )
+    //  spi.waitForDMAtransmit();
+
+    HAL_StatusTypeDef res = HAL_SPI_Transmit_DMA( spi.getSpiHal(), (u8 *)buf, size * 2 );
+    if ( res != HAL_OK )
+      logg( "ERROR res %d", res );
+
+    //HAL_DMA_GetState( spi.getSpiHal()->hdmatx );
+
+    if ( wait )
+      spi.waitForDMAtransmit();
+  }
+}
+
+void MyGraphics::transmitOneColorAsArray(
+    u32 size,
+    u16 color_le // already byte-swapped (LE)
+    )
+{
+  if ( 0 == size )
+    return;
+
+  spi.fastTransmitOneWordAsArray( color_le, size );
+}
+
+void MyGraphics::drawPixelToBuf(
+    i16 x,
+    i16 y,
+    MyColor color
+    )
+{
+  if ( !checkPixelBuffered( x, y ) )
+    return;
+
+  u16 color_le = __LEu16( &color );
+
+  screen_buf[ idxFromPoint( x, y ) ] = color_le;
+}
+
+void MyGraphics::drawPixelDirect(
+    i16 x,
+    i16 y,
+    MyColor color
+    )
+{
+  if ( !checkPixelDirect( x, y ) )
+    return;
+
+  u16 color_le = __LEu16( &color );
+
+  drawPixelDirect_NoCheck( x, y, color_le );
+}
+
+void MyGraphics::drawPixelToBuf_NoCheck(
+    i16 x,
+    i16 y,
+    MyColor color_le // already byte-swapped (LE)
+    )
+{
+  screen_buf[ idxFromPoint( x, y ) ] = color_le;
+}
+
+void MyGraphics::drawPixelDirect_NoCheck(
+    i16 x,
+    i16 y,
+    MyColor color_le // already byte-swapped (LE)
+    )
+{
+  setAddressRect( x, y, x + 1, y + 1 );
+
+  spi.selectLcd();
+
+  spi.setDataMode();
+  spi.fastTransmitWord( color_le );
+
+  spi.releaseLcd();
+}
+
+void MyGraphics::horizLine(
+    i16 x0,
+    i16 x1,
+    i16 y,
+    MyColor color,
+    bool is_buffered
+    )
+{
+  if ( x0 > x1 )
+  {
+    i16 tmp = x0;
+    x0 = x1;
+    x1 = tmp;
+  }
+
+  fillRect( x0, y, x1 - x0, 1, color, is_buffered );
+}
+
+void MyGraphics::vertLine(
+    i16 x,
+    i16 y0,
+    i16 y1,
+    MyColor color,
+    bool is_buffered
+    )
+{
+  if ( y0 > y1 )
+  {
+    i16 tmp = y0;
+    y0 = y1;
+    y1 = tmp;
+  }
+
+  if ( is_buffered )
+  {
+    u16 w = 1;
+    u16 h = y1 - y0;
+    if ( !clipRect( x, y0, w, h, true ) )
+      return;
+
+    y1 = y0 + h;
+
+    u16 color_le = __LEu16( &color );
+
+    u16 * pp = screen_buf + idxFromPoint( x, y0 );
+
+    while ( y0++ <= y1 )
+    {
+      *pp = color_le;
+      pp += SCREEN_W;
+    }
+  } else
+  {
+    fillRect( x, y0, 1, y1 - y0, color, false );
+  }
+}
+
+void MyGraphics::vertDottedBufferedLine(
+    i16 x,
+    i16 y0,
+    i16 y1,
+    MyColor color
+    )
+{
+  if ( y0 > y1 )
+  {
+    i16 tmp = y0;
+    y0 = y1;
+    y1 = tmp;
+  }
+
+  u16 w = 1;
+  u16 h = y1 - y0;
+  if ( !clipRect( x, y0, w, h, true ) )
+    return;
+
+  y1 = y0 + h;
+
+  u16 color_le = __LEu16( &color );
+
+  u16 * pp = screen_buf + idxFromPoint( x, y0 );
+
+  const i16 STEP = 2;
+  while ( true )
+  {
+    y0 += STEP;
+    if ( y0 > y1 )
+      break;
+
+    *pp = color_le;
+    pp += SCREEN_W * STEP;
+  }
+}
+
+void MyGraphics::drawLine(
+    i16 x0,
+    i16 y0,
+    i16 x1,
+    i16 y1,
+    MyColor color,
+    bool is_buffered
+    )
+{
+  i16 dx = x1 - x0;
+  i16 dy = y1 - y0;
+
+  if ( 0 == dx )
+  {
+    // vertical line
+    if ( 0 != dy )
+      vertLine( x0, y0, y1, color, is_buffered );
+    return;
+  }
+
+  if ( 0 == dy )
+  {
+    // horizontal line
+    if ( 0 != dx )
+      horizLine( x0, x1, y0, color, is_buffered );
+    return;
+  }
+
+  bool is_steep = abs(dy) > abs(dx);
+  if ( is_steep )
+  {
+    __SWAP( i16, x0, y0 );
+    __SWAP( i16, x1, y1 );
+  }
+
+  if ( x0 > x1 )
+  {
+    __SWAP( i16, x0, x1 );
+    __SWAP( i16, y0, y1 );
+  }
+
+  dx = x1 - x0;
+  dy = abs( y1 - y0 );
+
+  u16 color_le = __LEu16( &color );
+
+  i16 err = dx >> 1;
+  i16 step = (y0 < y1) ? 1 : -1;
+
+  i16 ww = SCREEN_W;
+  i16 h1 = is_buffered ?         0 : SCREEN_H1;
+  i16 h2 = is_buffered ? SCREEN_H1 : SCREEN_H2;
+
+  register i16 curx = x0;
+  register i16 cury = y0;
+
+  while ( curx <= x1 )
+  {
+    register i16 x;
+    register i16 y;
+
+    if ( is_steep )
+    {
+      x = cury;
+      y = curx;
+    } else
+    {
+      x = curx;
+      y = cury;
+    }
+
+    // continue algorithm even if current pixel is outside of screen
+    // bounds, so that the line is drawn at correct position once
+    // it actually enters screen bounds (if ever).
+    if ( (x >=  0) && (x < ww) &&
+         (y >= h1) && (y < h2)
+         )
+    {
+      if ( is_buffered )
+        drawPixelToBuf_NoCheck( x, y, color_le );
+      else
+        drawPixelDirect_NoCheck( x, y, color_le );
+    }
+
+    err -= dy;
+    if ( err < 0 )
+    {
+      cury += step;
+      err += dx;
+    }
+
+    ++curx;
+  }
+}
+
+void MyGraphics::hollowRect(
+    i16 x,
+    i16 y,
+    u16 w,
+    u16 h,
+    MyColor color,
+    bool is_buffered
+    )
+{
+  horizLine( x,  x+w,     y, color, is_buffered );
+  horizLine( x,  x+w, y+h-1, color, is_buffered );
+
+  vertLine(     x,  y, y+h, color, is_buffered );
+  vertLine( x+w-1,  y, y+h, color, is_buffered );
+}
+
+void MyGraphics::fillRectToBuf(
+    i16 x,
+    i16 y,
+    u16 w,
+    u16 h,
+    MyColor color
+    )
+{
+  // verify we have something within screen dimensions to be drawn
+  if ( !clipRect( x, y, w, h, true ) )
+    return;
+
+  i16 y2 = y + h;
+
+  u16 color_le = __LEu16( &color );
+
+  while ( y < y2 )
+  {
+    u16 * pp = screen_buf + idxFromPoint( x, y++ );
+
+    for ( i16 i = 0; i < w; ++i )
+      *pp++ = color_le;
+  }
+}
+
+void MyGraphics::fillRectDirect(
+    i16 x,
+    i16 y,
+    u16 w,
+    u16 h,
+    MyColor color
+    )
+{
+  // verify we have something within screen dimensions to be drawn
+  if ( !clipRect( x, y, w, h, false ) )
+    return;
+
+  u32 pixels_left = w * h;
+
+  u32 block_sz = pixels_left;
+  if ( block_sz > MAX_SPI_TX_FILL_SIZE )
+    block_sz = MAX_SPI_TX_FILL_SIZE;
+
+  // fill entire block with ordered color data
+  u16 color_le = __LEu16( &color );
+
+  // select target region
+  setAddressRect( x, y, (x + w - 1), (y + h - 1) );
+  spi.selectLcd();
+
+  spi.setDataMode();
+
+  // repeatedly send MIN(remaining-words, block-words) words of color data until
+  // all rect words have been sent.
+  while ( pixels_left > 0 )
+  {
+    if ( block_sz > pixels_left )
+      block_sz = pixels_left;
+
+    transmitOneColorAsArray( block_sz, color_le );
+
+    pixels_left -= block_sz;
+  }
+
+  spi.releaseLcd();
+}
+
+void MyGraphics::hollowCircle(
+    i16 x,
+    i16 y,
+    i16 r,
+    MyColor color,
+    bool is_buffered
+    )
+{
+  i16 f  = 1 - r;
+  i16 fx = 1;
+  i16 fy = -2 * r;
+  i16 ix = 0;
+  i16 iy = r;
+
+  drawPixel( x, y + r, color, is_buffered );
+  drawPixel( x, y - r, color, is_buffered );
+  drawPixel( x + r, y, color, is_buffered );
+  drawPixel( x - r, y, color, is_buffered );
+
+  while ( ix < iy )
+  {
+    if ( f >= 0 )
+    {
+      iy--;
+      fy += 2;
+      f += fy;
+    }
+
+    ix++;
+    fx += 2;
+    f += fx;
+
+    drawPixel( x + ix, y + iy, color, is_buffered );
+    drawPixel( x - ix, y + iy, color, is_buffered );
+    drawPixel( x + ix, y - iy, color, is_buffered );
+    drawPixel( x - ix, y - iy, color, is_buffered );
+    drawPixel( x + iy, y + ix, color, is_buffered );
+    drawPixel( x - iy, y + ix, color, is_buffered );
+    drawPixel( x + iy, y - ix, color, is_buffered );
+    drawPixel( x - iy, y - ix, color, is_buffered );
+  }
+}
+
+void MyGraphics::fillCircle(
+    i16 x,
+    i16 y,
+    i16 r,
+    MyColor color,
+    bool is_buffered
+    )
+{
+  vertLine( x, y - r, (y - r) + (2 * r) + 1, color, is_buffered );
+  fillQuarterOfCircle( x, y, r, 3, 0, color, is_buffered );
+}
+
+void MyGraphics::fillBufferedScreen( MyColor color )
+{
+  fillRect( 0, 0, SCREEN_W, SCREEN_H1, color, true );
+}
+
+void MyGraphics::fillDirectScreen( MyColor color )
+{
+  fillRect( 0, SCREEN_H1, SCREEN_W, SCREEN_H2 - SCREEN_H1, color, false );
+}
+/*
+void MyGraphics::drawBitmapDirect(
+    i16 x,
+    i16 y,
+    u16 w,
+    u16 h,
+    MyColor color,
+    MyColor bk_color,
+    u8 * bmp
+    )
+{
+  if ( NULL == bmp )
+    return;
+
+  i16  _x = x, _y = y;
+  u16 _w = w, _h = h;
+
+  if ( !clipRect( _x, _y, _w, _h, false ) )
+    return;
+
+  i16 byteWidth = (w + 7) / 8;
+  u8 byte = 0;
+
+  u16 fg_le = __LEu16(&(color));
+  u16 bg_le = __LEu16(&(bk_color));
+
+  // select target region
+  setAddressRect( x, y, w, h );
+  spi.selectLcd();
+
+  spi.setDataMode();
+
+  for ( i16 j = 0; j < h; ++j, ++y )
+  {
+    u16 * pp = screen_buf + ((j&1) * w); // TODO: another buffer
+
+    for ( i16 i = 0; i < w; ++i )
+    {
+      if ( i & 7 )
+        byte <<= 1;
+      else
+        byte = bmp[j * byteWidth + i / 8];
+
+      pp[i] = ( byte & 0x80 )
+        ? fg_le
+        : bg_le;
+    }
+
+    spi.waitForDMAtransmit();
+    transmitColorsArray( w * 2, pp, false );
+  }
+
+  spi.releaseLcd();
+  spi.waitForDMAtransmit();
+}
+*/
+
+#ifdef USE_DIGITS_SUB_BUFFERING
+void MyGraphics::cacheCharToBuf( TextAttr attr, char ch, u16 * buf, u8 w, u8 h )
+{
+  u16 fg_le = __LEu16(&(attr.color));
+  u16 bg_le = __LEu16(&(attr.bk_color));
+
+  // initialize the buffer with glyph from selected font
+  u8 ch_index = glyph_index( ch );
+  u16 shift = ch_index * attr.font->height;
+
+  const i8 scale = 1;
+
+  for ( u8 yi = 0; yi < h; ++yi )
+  {
+    u32 gl = (u32)attr.font->glyph[shift + (yi / scale)];
+
+    for ( u8 xi = 0; xi < w; ++xi )
+    {
+      *buf++ = ((gl << (xi / scale)) & 0x8000)
+        ? fg_le
+        : bg_le;
+    }
+  }
+}
+
+bool isCachedChar( char ch, MyFont font )
+{
+  return ch >= '0' && ch <= '9' && font == MyFont::FONT_16_26;
+}
+#endif
+
+void MyGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
+{
+  if ( attr.font->font != MyFont::FONT_7_10 ) // Only FONT1 is allowed to be used in DIRECT (because of the buffer size)
+    return;
+
+  // verify we have something within screen dimensions to be drawn
+  i16 x = attr.origin_x;
+  i16 y = attr.origin_y;
+  u16 w = attr.font->width  * scale;
+  u16 h = attr.font->height * scale;
+
+  if ( !clipRect( x, y, w, h, false ) )
+    return;
+
+  u16 fg_le = __LEu16(&(attr.color));
+  u16 bg_le = __LEu16(&(attr.bk_color));
+
+  // initialize the buffer with glyph from selected font
+  u8 ch_index = glyph_index( ch );
+  u16 shift = ch_index * attr.font->height;
+
+  u16 * pp = font1_buf_for_direct; // NOTE! Only FONT1 is allowed to be used in DIRECT
+
+#ifdef USE_DIGITS_SUB_BUFFERING
+  if ( isCachedChar( ch, attr.font->font ) )
+  {
+    i8 k = (ch - '0') % 10;
+    if ( attr.color == text_caching_color_2 )
+      k += 10;
+
+    pp = font3_buf + (k * FONT3_CHAR_SIZE);
+  } else
+#endif
+  {
+    for ( u16 yi = 0; yi < h; ++yi )
+    {
+      u32 gl = (u32)attr.font->glyph[shift + (yi / scale)];
+
+      for ( u16 xi = 0; xi < w; ++xi )
+      {
+        *pp++ = ((gl << (xi / scale)) & 0x8000)
+          ? fg_le
+          : bg_le;
+      }
+    }
+
+    pp = font1_buf_for_direct;
+  }
+
+  // select target region
+  setAddressRect(
+      attr.origin_x,
+      attr.origin_y,
+      attr.origin_x + w - 1,
+      attr.origin_y + h - 1
+      );
+
+  //
+  u32 pixels_left = w * h;
+
+  u32 block_sz = pixels_left;
+  if ( block_sz > MAX_SPI_TX_FILL_SIZE )
+    block_sz = MAX_SPI_TX_FILL_SIZE;
+
+  // send to LCD
+  spi.selectLcd();
+  spi.setDataMode();
+
+  while ( pixels_left > 0 )
+  {
+    if ( block_sz > pixels_left )
+      block_sz = pixels_left;
+
+    transmitColorsArray( block_sz, pp, true, false );
+
+    pixels_left -= block_sz;
+    pp += block_sz;
+  }
+
+  spi.releaseLcd();
+}
+
+void MyGraphics::drawCharToBuf( TextAttr attr, char ch, u8 scale )
+{
+  // verify we have something within screen dimensions to be drawn
+  i16 x = attr.origin_x;
+  i16 y = attr.origin_y;
+  u16 w = attr.font->width  * scale;
+  u16 h = attr.font->height * scale;
+
+  if ( !clipRect( x, y, w, h, true ) )
+    return;
+
+  u16 fg_le = __LEu16(&(attr.color));
+  u16 bg_le = __LEu16(&(attr.bk_color));
+
+  // initialize the buffer with glyph from selected font
+  u8 ch_index = glyph_index( ch );
+  u16 shift = ch_index * attr.font->height;
+
+  u16 * pp = screen_buf + idxFromPoint( x, y );
+
+  for ( u16 yi = 0; yi < h; ++yi )
+  {
+    u32 gl = (u32)attr.font->glyph[shift + (yi / scale)];
+
+    for ( u16 xi = 0; xi < w; ++xi )
+    {
+      *pp++ = ((gl << (xi / scale)) & 0x8000)
+        ? fg_le
+        : bg_le;
+    }
+
+    pp += (SCREEN_W - w);
+  }
+}
+
+void MyGraphics::drawString(
+    TextAttr attr,
+    const char * str,
+    bool is_buffered,
+    u8 scale,
+    const char * was_str
+    )
+{
+  i16 cur_x   = attr.origin_x;
+  i16 cur_y   = attr.origin_y;
+  i16 start_x = attr.origin_x;
+
+  u8 w = attr.font->width  * scale;
+  u8 h = attr.font->height * scale;
+
+  //logg( "drawString( '%s' )", str );
+
+  //i16 h1 = is_buffered ?         0 : SCREEN_H1;
+  i16 h2 = is_buffered ? SCREEN_H1 : SCREEN_H2;
+
+  while ( 1 )
+  {
+    char ch = *str++;
+    if ( !ch )
+      break;
+
+    switch ( ch )
+    {
+    case '\r':
+      cur_x = start_x;
+      break;
+    case '\n':
+      cur_y += h;
+      cur_x = start_x;
+      break;
+    default:
+      if ( cur_x >= SCREEN_W - w )
+        continue;
+
+      if ( cur_y >= h2 - h )
+        return;
+
+      bool draw_char = true;
+      if ( was_str )
+      {
+        char was_ch = *was_str++;
+        if ( was_ch == ch )
+          draw_char = false;
+      }
+
+      if ( draw_char )
+      {
+        attr.origin_x = cur_x;
+        attr.origin_y = cur_y;
+
+        drawChar( attr, ch, scale, is_buffered );
+      }
+
+      cur_x += w;
+      break;
+    }
+  }
+}
+
+i16 MyGraphics::printInRect(
+    i16 x,
+    i16 y,
+    i16 w,
+    i16 h,
+    MyColor color,
+    MyColor bk_color,
+    char const * s,
+    MyFont font,
+    bool is_buffered,
+    u8 scale,
+    char const * was_str
+    )
+{
+  TextAttr attr;
+  attr.font     = fontStructFromFont( font );
+  attr.bk_color = bk_color;
+  attr.color    = color;
+
+  u16 len = strlen( s );
+  if ( was_str )
+  {
+    u16 was_len = strlen( was_str );
+    if ( was_len != len )
+      was_str = NULL;
+  }
+
+  u8 w0 = attr.font->width  * scale;
+  u8 h0 = attr.font->height * scale;
+
+  attr.origin_x = x + (w + 3*scale - len * w0) / 2;
+  attr.origin_y = y + (h + 3*scale -       h0) / 2;
+
+  drawString( attr, s, is_buffered, scale, was_str );
+
+  return attr.origin_x + len * w0;
+}
+
+// ------------------------------------------------------- private functions --
+
+MyFontStruct const * MyGraphics::fontStructFromFont( MyFont font )
+{
+  switch ( font )
+  {
+  case MyFont::FONT_7_10 : return &font_7x10;
+  case MyFont::FONT_11_18: return &font_11x18;
+  case MyFont::FONT_16_26: return &font_16x26;
+  default:
+    logErr( "Unknown font" );
+    return NULL;
+  }
+}
+
+bool MyGraphics::checkPixelBuffered(
+    i16 x,
+    i16 y
+    )
+{
+  if ( x < 0 || y < 0 )
+    return false;
+
+  if ( x >= SCREEN_W || y >= SCREEN_H1 )
+    return false;
+
+  return true;
+}
+
+bool MyGraphics::checkPixelDirect(
+    i16 x,
+    i16 y
+    )
+{
+  if ( x < 0 || y < SCREEN_H1 )
+    return false;
+
+  if ( x >= SCREEN_W || y >= SCREEN_H2 )
+    return false;
+
+  return true;
+}
+
+bool MyGraphics::clipRect(
+    i16 & x,
+    i16 & y,
+    u16 & w,
+    u16 & h,
+    bool is_buffered
+    )
+{
+  i16 h1 = is_buffered ?         0 : SCREEN_H1;
+  i16 h2 = is_buffered ? SCREEN_H1 : SCREEN_H2;
+
+  if ( x >= SCREEN_W || y >= h2 )
+    return false;
+
+  if ( !w || !h )
+    return false;
+
+  if ( x < 0 )
+  {
+    w += x;
+    x = 0;
+  }
+
+  if ( y < h1 )
+  {
+    h -= h1 - y;
+    y = h1;
+  }
+
+  if ( x + w > SCREEN_W )
+    w = SCREEN_W - x;
+
+  if ( y + h > h2 )
+    h = h2 - y;
+
+  return true;
+}
+
+void MyGraphics::fillQuarterOfCircle(
+    i16 x,
+    i16 y,
+    i16 r,
+    u8 corners,
+    i16 delta,
+    MyColor color,
+    bool is_buffered
+    )
+{
+  i16 f = 1 - r;
+  i16 fx = 1;
+  i16 fy = -2 * r;
+  i16 ix = 0;
+  i16 iy = r;
+  i16 px = ix;
+  i16 py = iy;
+  i16 tx;
+  i16 ty;
+
+  delta += 1;
+
+  while ( ix < iy )
+  {
+    if ( f >= 0 )
+    {
+      iy--;
+      fy += 2;
+      f += fy;
+    }
+
+    ix++;
+    fx += 2;
+    f += fx;
+
+    if ( ix < (iy + 1) )
+    {
+      if ( corners & 1 )
+      {
+        tx = x + ix;
+        ty = y - iy;
+        vertLine( tx, ty, ty + 2 * iy + delta, color, is_buffered );
+      }
+      if ( corners & 2 )
+      {
+        tx = x - ix;
+        ty = y - iy;
+        vertLine( tx, ty, ty + 2 * iy + delta, color, is_buffered );
+      }
+    }
+
+    if ( iy != py )
+    {
+      if ( corners & 1 )
+      {
+        tx = x + py;
+        ty = y - px;
+        vertLine( tx, ty, ty + 2 * px + delta, color, is_buffered );
+      }
+      if ( corners & 2 )
+      {
+        tx = x - py;
+        ty = y - px;
+        vertLine( tx, ty, ty + 2 * px + delta, color, is_buffered );
+      }
+      py = iy;
+    }
+
+    px = ix;
+  }
+}
+
