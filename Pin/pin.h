@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Common/my_hal_structs.h"
+#include "main.h"
 #include "Common/types.h"
 
 

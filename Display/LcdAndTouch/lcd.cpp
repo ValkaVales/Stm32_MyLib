@@ -3,6 +3,7 @@
 #include "Dbg/dbg.h"
 #include "../Font/my_font.h"
 #include "../MyGraphics/my_graphics.h"
+#include "../../../F103_Display/Core/CppCode/Config/lcd_config.h" // for DEBUG only!! TODO!!!
 
 
 #pragma GCC diagnostic push
@@ -15,8 +16,10 @@ LcdAndTouch::LcdAndTouch(
     LcdType lcd_type,
     ScreenOrientation orientation,
 
+#ifdef USE_TOUCH
     GPIO_TypeDef * touch_irq_port,
     u16 touch_irq_pin,
+#endif
 
     bool touch_normalize
     )
@@ -34,8 +37,10 @@ LcdAndTouch::LcdAndTouch(
   , touch_pressed_end     ( NULL )
   , touch_move            ( NULL )
 
+#ifdef USE_TOUCH
   , touch_irq_port        ( touch_irq_port )
   , touch_irq_pin         ( touch_irq_pin )
+#endif
 
   , touch_normalize       ( touch_normalize )
   , touch_pressed         ( false )
@@ -46,12 +51,14 @@ LcdAndTouch::LcdAndTouch(
   errorIfCondition( NULL == spi_hal );
 
   // we must either NOT support the touch interface, OR we must have valid touch interface parameters
+#ifdef USE_TOUCH
   if ( (NULL == touch_irq_port)
     || !IS_GPIO_PIN( touch_irq_pin )
     )
   {
     spi.disableTouchSupport();
   }
+#endif
 
   switch ( lcd_type )
   {

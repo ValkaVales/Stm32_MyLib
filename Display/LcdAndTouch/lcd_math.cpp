@@ -32,6 +32,7 @@ u8 LcdAndTouch::screenRotation( ScreenOrientation orientation )
   }
 }
 
+#if 0
 Point2D LcdAndTouch::clipTouchCoordinate(
     Point2D coord,
     Point2D p1,
@@ -263,3 +264,5 @@ void LcdAndTouch::calibrateByThreePoints(
               * (touch_a_x * touch_b_y - touch_b_x * touch_a_y) ) )
       ) / delta + 0.5;
 }
+#endif
+

@@ -15,8 +15,12 @@ MyGraphics::MyGraphics(
 #endif
     )
 
+#ifdef USE_SCREEN_BUFFERING
   : screen_buf            ( NULL )
   , font1_buf_for_direct  ( NULL )
+#else
+  : font1_buf_for_direct  ( NULL ) // TODO: check
+#endif
 
 #ifdef USE_DIGITS_SUB_BUFFERING
   , font3_buf             ( NULL )
@@ -25,8 +29,11 @@ MyGraphics::MyGraphics(
   , spi                   ( spi )
   , screen_size           ( screen_size )
 {
-  screen_buf            = new u16[SCREEN_BUFFER_SIZE];
-  font1_buf_for_direct  = new u16[FONT1_CHAR_SIZE];
+#ifdef USE_SCREEN_BUFFERING
+  screen_buf = new u16[SCREEN_BUFFER_SIZE];
+#endif
+
+  font1_buf_for_direct = new u16[FONT1_CHAR_SIZE];
 
 #ifdef USE_DIGITS_SUB_BUFFERING
   font3_buf = new u16[FONT_BUFFERED_CHARS_COUNT * FONT3_CHAR_SIZE];
@@ -55,7 +62,10 @@ MyGraphics::~MyGraphics()
 #endif
 
   delete [] font1_buf_for_direct;
+
+#ifdef USE_SCREEN_BUFFERING
   delete [] screen_buf;
+#endif
 }
 
 #ifdef USE_SCREEN_BUFFERING
@@ -170,11 +180,8 @@ void MyGraphics::transmitColorsArray(
   if ( 0 == size  ||  NULL == buf )
     return;
 
-  if ( !is_buffered )
-  {
-    spi.fastTransmitWordsArray( buf, size );
-    //HAL_SPI_Transmit( spi.getSpiHal(), (u8*)buf, size * 2, 1000 );
-  } else
+#ifdef USE_SCREEN_BUFFERING
+  if ( is_buffered )
   {
     //if ( wait )
     //  spi.waitForDMAtransmit();
@@ -187,6 +194,11 @@ void MyGraphics::transmitColorsArray(
 
     if ( wait )
       spi.waitForDMAtransmit();
+  } else
+#endif
+  {
+    spi.fastTransmitWordsArray( buf, size );
+    //HAL_SPI_Transmit( spi.getSpiHal(), (u8*)buf, size * 2, 1000 );
   }
 }
 
@@ -201,6 +213,7 @@ void MyGraphics::transmitOneColorAsArray(
   spi.fastTransmitOneWordAsArray( color_le, size );
 }
 
+#ifdef USE_SCREEN_BUFFERING
 void MyGraphics::drawPixelToBuf(
     i16 x,
     i16 y,
@@ -214,6 +227,7 @@ void MyGraphics::drawPixelToBuf(
 
   screen_buf[ idxFromPoint( x, y ) ] = color_le;
 }
+#endif
 
 void MyGraphics::drawPixelDirect(
     i16 x,
@@ -229,6 +243,7 @@ void MyGraphics::drawPixelDirect(
   drawPixelDirect_NoCheck( x, y, color_le );
 }
 
+#ifdef USE_SCREEN_BUFFERING
 void MyGraphics::drawPixelToBuf_NoCheck(
     i16 x,
     i16 y,
@@ -237,6 +252,7 @@ void MyGraphics::drawPixelToBuf_NoCheck(
 {
   screen_buf[ idxFromPoint( x, y ) ] = color_le;
 }
+#endif
 
 void MyGraphics::drawPixelDirect_NoCheck(
     i16 x,
@@ -287,6 +303,7 @@ void MyGraphics::vertLine(
     y1 = tmp;
   }
 
+#ifdef USE_SCREEN_BUFFERING
   if ( is_buffered )
   {
     u16 w = 1;
@@ -306,11 +323,13 @@ void MyGraphics::vertLine(
       pp += SCREEN_W;
     }
   } else
+#endif
   {
     fillRect( x, y0, 1, y1 - y0, color, false );
   }
 }
 
+#ifdef USE_SCREEN_BUFFERING
 void MyGraphics::vertDottedBufferedLine(
     i16 x,
     i16 y0,
@@ -347,6 +366,7 @@ void MyGraphics::vertDottedBufferedLine(
     pp += SCREEN_W * STEP;
   }
 }
+#endif
 
 void MyGraphics::drawLine(
     i16 x0,
@@ -398,8 +418,13 @@ void MyGraphics::drawLine(
   i16 step = (y0 < y1) ? 1 : -1;
 
   i16 ww = SCREEN_W;
+#ifdef USE_SCREEN_BUFFERING
   i16 h1 = is_buffered ?         0 : SCREEN_H1;
   i16 h2 = is_buffered ? SCREEN_H1 : SCREEN_H2;
+#else
+  i16 h1 = 0;
+  i16 h2 = SCREEN_H2;
+#endif
 
   register i16 curx = x0;
   register i16 cury = y0;
@@ -426,9 +451,11 @@ void MyGraphics::drawLine(
          (y >= h1) && (y < h2)
          )
     {
+#ifdef USE_SCREEN_BUFFERING
       if ( is_buffered )
         drawPixelToBuf_NoCheck( x, y, color_le );
       else
+#endif
         drawPixelDirect_NoCheck( x, y, color_le );
     }
 
@@ -459,6 +486,7 @@ void MyGraphics::hollowRect(
   vertLine( x+w-1,  y, y+h, color, is_buffered );
 }
 
+#ifdef USE_SCREEN_BUFFERING
 void MyGraphics::fillRectToBuf(
     i16 x,
     i16 y,
@@ -483,6 +511,7 @@ void MyGraphics::fillRectToBuf(
       *pp++ = color_le;
   }
 }
+#endif
 
 void MyGraphics::fillRectDirect(
     i16 x,
@@ -581,10 +610,12 @@ void MyGraphics::fillCircle(
   fillQuarterOfCircle( x, y, r, 3, 0, color, is_buffered );
 }
 
+#ifdef USE_SCREEN_BUFFERING
 void MyGraphics::fillBufferedScreen( MyColor color )
 {
   fillRect( 0, 0, SCREEN_W, SCREEN_H1, color, true );
 }
+#endif
 
 void MyGraphics::fillDirectScreen( MyColor color )
 {
@@ -760,6 +791,7 @@ void MyGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
   spi.releaseLcd();
 }
 
+#ifdef USE_SCREEN_BUFFERING
 void MyGraphics::drawCharToBuf( TextAttr attr, char ch, u8 scale )
 {
   // verify we have something within screen dimensions to be drawn
@@ -794,6 +826,7 @@ void MyGraphics::drawCharToBuf( TextAttr attr, char ch, u8 scale )
     pp += (SCREEN_W - w);
   }
 }
+#endif
 
 void MyGraphics::drawString(
     TextAttr attr,
@@ -812,8 +845,13 @@ void MyGraphics::drawString(
 
   //logg( "drawString( '%s' )", str );
 
+#ifdef USE_SCREEN_BUFFERING
   //i16 h1 = is_buffered ?         0 : SCREEN_H1;
   i16 h2 = is_buffered ? SCREEN_H1 : SCREEN_H2;
+#else
+  //i16 h1 = 0;
+  i16 h2 = SCREEN_H2;
+#endif
 
   while ( 1 )
   {
@@ -912,6 +950,7 @@ MyFontStruct const * MyGraphics::fontStructFromFont( MyFont font )
   }
 }
 
+#ifdef USE_SCREEN_BUFFERING
 bool MyGraphics::checkPixelBuffered(
     i16 x,
     i16 y
@@ -925,6 +964,7 @@ bool MyGraphics::checkPixelBuffered(
 
   return true;
 }
+#endif
 
 bool MyGraphics::checkPixelDirect(
     i16 x,
@@ -948,8 +988,13 @@ bool MyGraphics::clipRect(
     bool is_buffered
     )
 {
+#ifdef USE_SCREEN_BUFFERING
   i16 h1 = is_buffered ?         0 : SCREEN_H1;
   i16 h2 = is_buffered ? SCREEN_H1 : SCREEN_H2;
+#else
+  i16 h1 = 0;
+  i16 h2 = SCREEN_H2;
+#endif
 
   if ( x >= SCREEN_W || y >= h2 )
     return false;

@@ -5,6 +5,7 @@
 
 // This touch scheme requires the touch interrupt GPIO EXTI be set to detect both falling and rising edges.
 
+#ifdef USE_TOUCH
 
 void LcdAndTouch::setTouchBeginCallback( TouchPressedFunc callback )
 {
@@ -225,3 +226,4 @@ bool LcdAndTouch::isTouchPressed()
   return (GPIO_PIN_RESET == res);
 }
 
+#endif // USE_TOUCH

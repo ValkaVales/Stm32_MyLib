@@ -1,7 +1,7 @@
 #pragma once
 
+#include "main.h"
 #include "Common/types.h"
-//#include "Config/include_config.h"
 
 
 class SpiPorts

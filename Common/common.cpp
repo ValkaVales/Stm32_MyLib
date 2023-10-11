@@ -1,7 +1,8 @@
 #include "common.h"
-#include "stm32g4xx_hal.h"
+#include "main.h"
 
 
+#ifdef USE_RANDOM_GENERATOR
 extern RNG_HandleTypeDef hrng;
 
 
@@ -11,6 +12,7 @@ u16 getRandWord( u16 to )
   HAL_RNG_GenerateRandomNumber( &hrng, &rnd );
   return (u16)(rnd % to);
 }
+#endif
 
 i32 interpolate( i32 x, i32 x0, i32 x1, i32 to0, i32 to1 ) // mapValue
 {

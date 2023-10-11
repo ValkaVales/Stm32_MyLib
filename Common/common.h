@@ -34,7 +34,10 @@
 #define __FABS(v) ((v) < 0.0F ? -(v) : (v))
 
 
+#ifdef USE_RANDOM_GENERATOR
 u16 getRandWord( u16 to );
+#endif
+
 i32 interpolate( i32 x, i32 x0, i32 x1, i32 to0, i32 to1 );
 
 //template <typename T>

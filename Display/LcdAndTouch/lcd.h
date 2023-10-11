@@ -29,8 +29,8 @@ private:
   TouchReleasedFunc touch_pressed_end;
   TouchMovedFunc    touch_move;
 
-  GPIO_TypeDef *touch_irq_port;
-  u16           touch_irq_pin;
+  //GPIO_TypeDef *touch_irq_port;
+  //u16           touch_irq_pin;
 
   bool touch_normalize;
   bool touch_pressed;
@@ -46,8 +46,8 @@ public:
       LcdType lcd_type,
       ScreenOrientation orientation,
 
-      GPIO_TypeDef * touch_irq_port,
-      u16 touch_irq_pin,
+      //GPIO_TypeDef * touch_irq_port,
+      //u16 touch_irq_pin,
 
       bool touch_normalize
       );
@@ -57,6 +57,7 @@ public:
   MySpi & getSpi() { return spi; }
   Point2D const & getScreenSize() const { return screen_size; }
 
+#if 0
   void calibrateByTwoPoints(
       u16 x1,
       u16 y1,
@@ -79,11 +80,14 @@ public:
   void setTouchMoveCallback ( TouchMovedFunc callback );
 
   void touchInterrupt();
+#endif
 
 private:
-  bool isTouchPressed();
+#if 0
+  //!!bool isTouchPressed();
   TouchPressed calcTouchCoordinate( u16 * x, u16 * y );
   bool getTouchSample( u16 * x, u16 * y );
+#endif
 
   void reset();
 
@@ -94,6 +98,7 @@ private:
 
   static u8 screenRotation( ScreenOrientation orientation );
 
+#if 0
   static Point2D clipTouchCoordinate(
       Point2D coord,
       Point2D p1,
@@ -114,6 +119,7 @@ private:
       u16 x,
       u16 y
       );
+#endif
 };
 
 

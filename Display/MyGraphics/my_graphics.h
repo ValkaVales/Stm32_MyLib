@@ -4,38 +4,15 @@
 #include "../Types/consts.h"
 #include "../Types/structs.h"
 
-/*
-#define __ILI9341_COLOR565(r,g,b) \
-    ( (((r) & 0xF8) << 8) |  \
-      (((g) & 0xFC) << 3) |  \
-      (((b) & 0xF8) >> 3) )
-
-#define __ILI9341_COLOR565_RGB(rgb) \
-    __ILI9341_COLOR565((rgb).red, (rgb).green, (rgb).blue)
-
-#define __ILI9341_RGB(r,g,b) \
-    (color_rgb_t){ .red = (r), .green = (g), .blue = (b) }
-*/
-
-
-#define USE_SCREEN_BUFFERING
-
-//#ifdef USE_SCREEN_BUFFERING
-//#define _drawPixel   drawPixelToBuf
-//#define _drawChar    drawCharToBuf
-//#define _fillRect    fillRectToBuf
-//#else
-//#define _drawPixel   drawPixelDirect
-//#define _drawChar    drawCharDirect
-//#define _fillRect    fillRectDirect
-//#define USE_DIGITS_SUB_BUFFERING
-//#endif
+//!!!#define USE_SCREEN_BUFFERING
 
 
 class MyGraphics
 {
 private:
+#ifdef USE_SCREEN_BUFFERING
   u16 * screen_buf; // default DMA TX buffer
+#endif
   u16 * font1_buf_for_direct;
 
 #ifdef USE_DIGITS_SUB_BUFFERING
@@ -71,16 +48,22 @@ public:
       bool is_buffered
       )
   {
+#ifdef USE_SCREEN_BUFFERING
     if ( is_buffered )
       drawPixelToBuf( x, y, color );
     else
+#endif
       drawPixelDirect( x, y, color );
   }
+
+#ifdef USE_SCREEN_BUFFERING
   void drawPixelToBuf(
       i16 x,
       i16 y,
       MyColor color
       );
+#endif
+
   void drawPixelDirect(
       i16 x,
       i16 y,
@@ -101,12 +84,14 @@ public:
       MyColor color,
       bool is_buffered// = true
       );
+#ifdef USE_SCREEN_BUFFERING
   void vertDottedBufferedLine(
       i16 x,
       i16 y0,
       i16 y1,
       MyColor color
       );
+#endif
 
   void drawLine(
       i16 x0,
@@ -135,11 +120,15 @@ public:
       bool is_buffered// = true
       )
   {
+#ifdef USE_SCREEN_BUFFERING
     if ( is_buffered )
       fillRectToBuf( x, y, w, h, color );
     else
+#endif
       fillRectDirect( x, y, w, h, color );
   }
+
+#ifdef USE_SCREEN_BUFFERING
   void fillRectToBuf(
       i16 x,
       i16 y,
@@ -147,6 +136,8 @@ public:
       u16 h,
       MyColor color
       );
+#endif
+
   void fillRectDirect(
       i16 x,
       i16 y,
@@ -170,7 +161,10 @@ public:
       bool is_buffered
       );
 
+#ifdef USE_SCREEN_BUFFERING
   void fillBufferedScreen ( MyColor color );
+#endif
+
   void fillDirectScreen   ( MyColor color );
 
   /*void drawBitmapDirect(
@@ -186,12 +180,18 @@ public:
 
   inline void drawChar( TextAttr attr, char ch, u8 scale, bool is_buffered )
   {
+#ifdef USE_SCREEN_BUFFERING
     if ( is_buffered )
       drawCharToBuf( attr, ch, scale );
     else
+#endif
       drawCharDirect( attr, ch, scale );
   }
+
+#ifdef USE_SCREEN_BUFFERING
   void drawCharToBuf  ( TextAttr attr, char ch, u8 scale );
+#endif
+
   void drawCharDirect ( TextAttr attr, char ch, u8 scale );
 
   void drawString(
@@ -248,21 +248,26 @@ private:
       );
 
 private:
+#ifdef USE_SCREEN_BUFFERING
   void drawPixelToBuf_NoCheck(
       i16 x,
       i16 y,
       MyColor color_le // already byte-swapped (LE)
       );
+#endif
+
   void drawPixelDirect_NoCheck(
       i16 x,
       i16 y,
       MyColor color_le // already byte-swapped (LE)
       );
 
+#ifdef USE_SCREEN_BUFFERING
   bool checkPixelBuffered(
       i16 x,
       i16 y
       );
+#endif
   bool checkPixelDirect(
       i16 x,
       i16 y

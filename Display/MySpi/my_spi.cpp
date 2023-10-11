@@ -105,7 +105,8 @@ void MySpi::sendCommand(
     )
 {
   setCommandMode();
-  fastTransmitByte( command );
+  //fastTransmitByte( command ); // TODO!!
+  slowTransmitByte( command );
 }
 
 void MySpi::sendDataArray(

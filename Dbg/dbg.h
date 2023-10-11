@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Common/types.h"
+#include "main.h"
 #include "Config/compiler_optimization_config.h"
 
 

@@ -16,7 +16,9 @@ public:
       );
   ~MySpi();
 
+#ifdef USE_TOUCH
   void disableTouchSupport() { spi_ports.disableTouchSupport(); }
+#endif
 
   void setSpeedFast();
   void setSpeedSlow();
