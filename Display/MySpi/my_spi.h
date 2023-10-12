@@ -26,6 +26,8 @@ public:
   inline SPI_HandleTypeDef * getSpiHal() { return spi_hal; }
   void waitForDMAtransmit();
 
+  void enableSpiIfNotEnabled();
+
   // SpiPorts delegates
   inline void setCommandMode() { spi_ports.setCommandMode(); }
   inline void setDataMode   () { spi_ports.setDataMode   (); }

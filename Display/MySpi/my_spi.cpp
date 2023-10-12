@@ -52,6 +52,16 @@ void MySpi::slowTransmitByte( u8 data )
 #define WAIT_TXE  while ( !((MY_SPI->SR) & SPI_FLAG_TXE) ) {}
 #define WAIT_BSY  while (   (MY_SPI->SR) & SPI_FLAG_BSY  ) {}
 
+void MySpi::enableSpiIfNotEnabled()
+{
+  // Check if the SPI is already enabled (TODO: move somewhere)
+  if ((MY_SPI->CR1 & SPI_CR1_SPE) != SPI_CR1_SPE)
+  {
+    // Enable SPI peripheral
+    MY_SPI->CR1 |= SPI_CR1_SPE;
+  }
+}
+
 void MySpi::fastTransmitByte( u8 data )
 {
   WAIT_TXE
@@ -105,8 +115,7 @@ void MySpi::sendCommand(
     )
 {
   setCommandMode();
-  //fastTransmitByte( command ); // TODO!!
-  slowTransmitByte( command );
+  fastTransmitByte( command );
 }
 
 void MySpi::sendDataArray(
