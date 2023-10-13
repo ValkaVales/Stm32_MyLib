@@ -3,7 +3,7 @@
 #include "Dbg/dbg.h"
 #include "../Font/my_font.h"
 #include "../MyGraphics/my_graphics.h"
-#include "../../../F103_Display/Core/CppCode/Config/lcd_config.h" // for DEBUG only!! TODO!!!
+//#include "../../../F103_Display/Core/CppCode/Config/lcd_config.h" // for DEBUG only!! TODO!!!
 
 
 #pragma GCC diagnostic push
@@ -29,7 +29,7 @@ LcdAndTouch::LcdAndTouch(
   , lcd_type              ( lcd_type )
 
   , orientation           ( orientation )
-  , screen_size           ( calcScreenSize(orientation) )
+  , screen_size           ( calcScreenSize( lcd_type, orientation ) )
 
   , touch_calibration     ( TouchCalibrationType::SCALAR )
 
@@ -130,7 +130,7 @@ void LcdAndTouch::init_Ili9341()
   // MADCTL
   spi.sendCommand( 0x36 );
   {
-    u8 data[] = { screenRotation(orientation) };
+    u8 data[] = { screenRotation( lcd_type, orientation ) };
     spi.sendDataArray( sizeof( data ), data );
   }
 
@@ -152,21 +152,21 @@ void LcdAndTouch::init_St7735()
   spi.sendCommand( 0x11 );
   HAL_Delay( 500 );
 
-  // Frame Rate Control - 1
+  // Frame Rate Control (In Normal mode)
   spi.sendCommand( 0xB1 );
   {
     u8 data[] = { 0x01, 0x2C, 0x2D };
     spi.sendDataArray( sizeof( data ), data );
   }
 
-  // Frame Rate Control - 2
+  // Frame Rate Control (In Idle mode)
   spi.sendCommand( 0xB2 );
   {
     u8 data[] = { 0x01, 0x2C, 0x2D };
     spi.sendDataArray( sizeof( data ), data );
   }
 
-  // Frame Rate Control - 3
+  // Frame Rate Control  (In Partial mode)
   spi.sendCommand( 0xB3 );
   {
     u8 data[] = { 0x01, 0x2C, 0x2D,
@@ -186,7 +186,7 @@ void LcdAndTouch::init_St7735()
   {
     u8 data[] = {
       0xA2,
-      0x02, // -4.6V
+      0x02, // 4.7V
       0x84  // AUTO mode
     };
     spi.sendDataArray( sizeof( data ), data );
@@ -236,7 +236,7 @@ void LcdAndTouch::init_St7735()
   // Memory Access Control (directions)
   spi.sendCommand( 0x36 );
   {
-    u8 data[] = { ST7735_DATA_ROTATION };
+    u8 data[] = { screenRotation( lcd_type, orientation ) };
     spi.sendDataArray( sizeof( data ), data );
   }
 
@@ -294,7 +294,7 @@ void LcdAndTouch::init_St7735()
   spi.sendCommand( 0x21 );
 #endif
 
-  // Some magic stuff
+  // Gamma adjustment - 1
   spi.sendCommand( 0xE0 );
   {
     u8 data[] = {
@@ -306,7 +306,7 @@ void LcdAndTouch::init_St7735()
     spi.sendDataArray( sizeof( data ), data );
   }
 
-  // Some magic stuff
+  // Gamma adjustment - 2
   spi.sendCommand( 0xE1 );
   {
     u8 data[] = {

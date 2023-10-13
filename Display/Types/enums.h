@@ -3,7 +3,7 @@
 
 enum class ScreenOrientation
 {
-  POITRAIT,
+  PORTRAIT,
   LANDSCAPE,
   PORTRAIT_2,
   LANDSCAPE_2

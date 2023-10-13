@@ -7,7 +7,7 @@ Point2D::Point2D()
 {
 }
 
-Point2D::Point2D( i32 x, i32 y )
+Point2D::Point2D( i16 x, i16 y )
   : x ( x )
   , y ( y )
 {

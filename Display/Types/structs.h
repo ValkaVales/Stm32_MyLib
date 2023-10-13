@@ -17,8 +17,8 @@ struct ScalarCalibrator
 struct ThreePointCalibrator
 {
   Point2D scale;
-  i32 delta_x;
-  i32 delta_y;
+  i32 delta_x; // i16??
+  i32 delta_y; // i16??
   float   alpha_x;
   float   beta_x;
   float   alpha_y;

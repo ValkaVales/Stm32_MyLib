@@ -4,32 +4,69 @@
 #include <math.h>
 
 
-Point2D LcdAndTouch::calcScreenSize( ScreenOrientation orientation )
+Point2D LcdAndTouch::calcScreenSize( LcdType lcd_type, ScreenOrientation orientation )
 {
+  i16 w;
+  i16 h;
+
+  switch ( lcd_type )
+  {
+  case LCD_ILI9341: w = 320; h = 240; break;
+  case LCD_ST7735 : w = 160; h = 128; break;
+
+  default:
+    logErr( "Unknown LCD" );
+    return g_zero_point;
+  }
+
   switch ( orientation )
   {
-  case ScreenOrientation::POITRAIT      : return Point2D( 240U, 320U );
-  case ScreenOrientation::LANDSCAPE     : return Point2D( 320U, 240U );
-  case ScreenOrientation::PORTRAIT_2  : return Point2D( 240U, 320U );
-  case ScreenOrientation::LANDSCAPE_2 : return Point2D( 320U, 240U );
+  case ScreenOrientation::PORTRAIT:
+  case ScreenOrientation::PORTRAIT_2:
+    return Point2D( h, w );
+  case ScreenOrientation::LANDSCAPE:
+  case ScreenOrientation::LANDSCAPE_2:
+    return Point2D( w, h );
   default:
     logErr( "Unknown orientation" );
     return g_zero_point;
   }
 }
 
-u8 LcdAndTouch::screenRotation( ScreenOrientation orientation )
+u8 LcdAndTouch::screenRotation( LcdType lcd_type, ScreenOrientation orientation )
 {
-  switch ( orientation )
+  switch ( lcd_type )
   {
-  case ScreenOrientation::POITRAIT      : return 0x40 | 0x08;
-  case ScreenOrientation::LANDSCAPE     : return 0x40 | 0x80 | 0x20 | 0x08;
-  case ScreenOrientation::PORTRAIT_2  : return 0x80 | 0x08;
-  case ScreenOrientation::LANDSCAPE_2 : return 0x20 | 0x08;
+  case LCD_ILI9341:
+    switch ( orientation )
+    {
+    case ScreenOrientation::PORTRAIT    : return 0x40 | 0x08;
+    case ScreenOrientation::LANDSCAPE   : return 0x40 | 0x80 | 0x20 | 0x08;
+    case ScreenOrientation::PORTRAIT_2  : return 0x80 | 0x08;
+    case ScreenOrientation::LANDSCAPE_2 : return 0x20 | 0x08;
+    default:
+      logErr( "Unknown orientation" );
+      return 0;
+    }
+    break;
+  case LCD_ST7735:
+    switch ( orientation )
+    {
+    case ScreenOrientation::PORTRAIT    : return 0x40 | 0x80;
+    case ScreenOrientation::LANDSCAPE   : return 0x80 | 0x20;
+    case ScreenOrientation::PORTRAIT_2  : return 0x00;
+    case ScreenOrientation::LANDSCAPE_2 : return 0x40 | 0x20;
+    default:
+      logErr( "Unknown orientation" );
+      return 0;
+    }
+    break;
+
   default:
-    logErr( "Unknown orientation" );
+    logErr( "Unknown LCD" );
     return 0;
   }
+
 }
 
 #if 0
@@ -59,7 +96,7 @@ Point2D LcdAndTouch::projectScalar(
 
   switch ( orientation )
   {
-  case ScreenOrientation::POITRAIT:
+  case ScreenOrientation::PORTRAIT:
   case ScreenOrientation::PORTRAIT_2:
     x_scaled = interpolate( coord.x,
         touch_scalar.p1.x, touch_scalar.p2.x,
@@ -133,7 +170,7 @@ Point2D LcdAndTouch::projectThreePoints(
 
   switch ( orientation )
   {
-  case ScreenOrientation::POITRAIT:
+  case ScreenOrientation::PORTRAIT:
     rotate.x = touch_3point.scale.width - coord.y;
     rotate.y = coord.x;
     break;

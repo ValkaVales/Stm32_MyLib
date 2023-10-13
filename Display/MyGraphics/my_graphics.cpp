@@ -620,7 +620,11 @@ void MyGraphics::fillBufferedScreen( MyColor color )
 
 void MyGraphics::fillDirectScreen( MyColor color )
 {
+#ifdef USE_SCREEN_BUFFERING
   fillRect( 0, SCREEN_H1, SCREEN_W, SCREEN_H2 - SCREEN_H1, color, false );
+#else
+  fillRect( 0, 0, screen_size.width, screen_size.height, color, false );
+#endif
 }
 /*
 void MyGraphics::drawBitmapDirect(
