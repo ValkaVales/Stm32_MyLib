@@ -42,6 +42,8 @@ public:
 
   //
   void slowTransmitByte   ( u8 data );
+  void slowTransmitWord   ( u16 data );
+
   void fastTransmitByte   ( u8 data );
   void fastTransmitWord   ( u16 data );
   void fastTransmit2Words ( u16 data1, u16 data2 );

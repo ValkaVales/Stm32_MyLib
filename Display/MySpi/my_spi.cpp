@@ -49,6 +49,12 @@ void MySpi::slowTransmitByte( u8 data )
   HAL_SPI_Transmit( spi_hal, &data, 1, __SPI_MAX_DELAY__ );
 }
 
+void MySpi::slowTransmitWord( u16 data )
+{
+  HAL_SPI_Transmit( spi_hal, (u8*)&data, 2, __SPI_MAX_DELAY__ );
+}
+
+
 #define WAIT_TXE  while ( !((MY_SPI->SR) & SPI_FLAG_TXE) ) {}
 #define WAIT_BSY  while (   (MY_SPI->SR) & SPI_FLAG_BSY  ) {}
 
@@ -127,15 +133,13 @@ void MySpi::sendDataArray(
 
   switch ( data_sz )
   {
-  /*case 1:
-    //ili9341_sendByte( *data );
+  case 1:
     fastTransmitByte( *data );
     break;
-*/
-  /*case 2:
-    *(i16*)(0) = 1;
-    ili9341_sendWord( *(u16*)data );
-    break;*/
+
+  case 2:
+    fastTransmitWord( *data );
+    break;
 
   default:
     HAL_SPI_Transmit( spi_hal, data, data_sz, __SPI_MAX_DELAY__ );
@@ -149,7 +153,9 @@ void MySpi::sendData2Words(
     )
 {
   setDataMode();
-  fastTransmit2Words( data1, data2 );
+  //!!!fastTransmit2Words( data1, data2 );
+  slowTransmitWord( data1 );
+  slowTransmitWord( data2 );
 }
 
 void MySpi::sendAndReceive(

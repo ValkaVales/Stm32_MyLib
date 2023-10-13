@@ -12,26 +12,18 @@
 #define B2STR(b) ((b) ? ("TRUE") : ("FALSE"))
 
 
-#define __MSBYTEu16(u) (u8)(((u16)(u) >> 8U) & 0xFF)
-#define __LSBYTEu16(u) (u8)(((u16)(u)      ) & 0xFF)
-
-// convert value at addr to little-endian (16-bit)
-#define __LEu16(addr)                                      \
+// convert value to little-endian (16-bit)
+#define _TO_LITTLE_ENDIAN(val) ((((u16)(val & 0xff)) << 8) | (u16)(val >> 8))
+/*#define __LEu16(addr)                                      \
     ( ( (((u16)(*(((u8 *)(addr)) + 1)))      ) | \
         (((u16)(*(((u8 *)(addr)) + 0))) << 8U) ) )
-
-// convert value at addr to little-endian (32-bit)
-#define __LEu32(addr)                                       \
-    ( ( (((u32)(*(((u8 *)(addr)) + 3)))       ) | \
-        (((u32)(*(((u8 *)(addr)) + 2))) <<  8U) | \
-        (((u32)(*(((u8 *)(addr)) + 1))) << 16U) | \
-        (((u32)(*(((u8 *)(addr)) + 0))) << 24U) ) )
+*/
 
 #define __SWAP(t, a, b) { t s; s = a; a = b; b = s; }
 
 // resulting integer width given as t, e.g. __FROUND(u16, -1.3)
-#define __FROUND(t, x) ((x) < 0.0F ? -((t)((-(x)) + 0.5F)) : (t)((x) + 0.5F))
-#define __FABS(v) ((v) < 0.0F ? -(v) : (v))
+#define __FROUND(t, x) ((x) < 0.0f ? -((t)((-(x)) + 0.5f)) : (t)((x) + 0.5f))
+#define __FABS(v) ((v) < 0.0f ? -(v) : (v))
 
 
 #ifdef USE_RANDOM_GENERATOR
