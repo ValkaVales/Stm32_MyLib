@@ -8,6 +8,7 @@ class MySpi
 private:
   SPI_HandleTypeDef * spi_hal;
   SpiPorts & spi_ports;
+  bool is_8bit_mode;
 
 public:
   MySpi(
@@ -26,7 +27,7 @@ public:
   inline SPI_HandleTypeDef * getSpiHal() { return spi_hal; }
   void waitForDMAtransmit();
 
-  void enableSpiIfNotEnabled();
+  void enableSPI_ifNotEnabled();
 
   // SpiPorts delegates
   inline void setCommandMode() { spi_ports.setCommandMode(); }

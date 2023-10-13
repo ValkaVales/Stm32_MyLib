@@ -75,6 +75,8 @@ void MyGraphics::flushBufferUsingDMA()
 
   u32 block_sz;
 
+  spi.selectLcd();
+
   //
   u16 * pp = screen_buf;
 
@@ -92,12 +94,11 @@ void MyGraphics::flushBufferUsingDMA()
 
   first_half = !first_half;
 
-  spi.selectLcd();
   spi.setDataMode();
 
   transmitColorsArray( block_sz, pp, false, true );
 
-  //!!spi.releaseLcd();
+  //!!??spi.releaseLcd();
 }
 
 void MyGraphics::waitForPreviousDMA()
@@ -152,22 +153,20 @@ void MyGraphics::setAddressRect(
     u16 y1
     )
 {
-  spi.selectLcd();
+  // lcd should be selected already
 
   // column address set
   spi.sendCommandAnd2WordsOfData(
-      0x2A, __LEu16(&x0), __LEu16(&x1)
+      0x2A, _TO_LITTLE_ENDIAN(x0), _TO_LITTLE_ENDIAN(x1)
       );
 
   // row address set
   spi.sendCommandAnd2WordsOfData(
-      0x2B, __LEu16(&y0), __LEu16(&y1)
+      0x2B, _TO_LITTLE_ENDIAN(y0), _TO_LITTLE_ENDIAN(y1)
       );
 
   // write to RAM
   spi.sendCommand( 0x2C );
-
-  spi.releaseLcd();
 }
 
 void MyGraphics::transmitColorsArray(
@@ -223,7 +222,7 @@ void MyGraphics::drawPixelToBuf(
   if ( !checkPixelBuffered( x, y ) )
     return;
 
-  u16 color_le = __LEu16( &color );
+  u16 color_le = _TO_LITTLE_ENDIAN( color );
 
   screen_buf[ idxFromPoint( x, y ) ] = color_le;
 }
@@ -238,9 +237,11 @@ void MyGraphics::drawPixelDirect(
   if ( !checkPixelDirect( x, y ) )
     return;
 
-  u16 color_le = __LEu16( &color );
+  u16 color_le = _TO_LITTLE_ENDIAN( color );
 
+  spi.selectLcd();
   drawPixelDirect_NoCheck( x, y, color_le );
+  spi.releaseLcd();
 }
 
 #ifdef USE_SCREEN_BUFFERING
@@ -262,12 +263,8 @@ void MyGraphics::drawPixelDirect_NoCheck(
 {
   setAddressRect( x, y, x + 1, y + 1 );
 
-  spi.selectLcd();
-
   spi.setDataMode();
   spi.fastTransmitWord( color_le );
-
-  spi.releaseLcd();
 }
 
 void MyGraphics::horizLine(
@@ -313,7 +310,7 @@ void MyGraphics::vertLine(
 
     y1 = y0 + h;
 
-    u16 color_le = __LEu16( &color );
+    u16 color_le = _TO_LITTLE_ENDIAN( color );
 
     u16 * pp = screen_buf + idxFromPoint( x, y0 );
 
@@ -351,7 +348,7 @@ void MyGraphics::vertDottedBufferedLine(
 
   y1 = y0 + h;
 
-  u16 color_le = __LEu16( &color );
+  u16 color_le = _TO_LITTLE_ENDIAN( color );
 
   u16 * pp = screen_buf + idxFromPoint( x, y0 );
 
@@ -412,7 +409,7 @@ void MyGraphics::drawLine(
   dx = x1 - x0;
   dy = abs( y1 - y0 );
 
-  u16 color_le = __LEu16( &color );
+  u16 color_le = _TO_LITTLE_ENDIAN( color );
 
   i16 err = dx >> 1;
   i16 step = (y0 < y1) ? 1 : -1;
@@ -425,6 +422,8 @@ void MyGraphics::drawLine(
   i16 h1 = 0;
   i16 h2 = SCREEN_H2;
 #endif
+
+  spi.selectLcd();
 
   register i16 curx = x0;
   register i16 cury = y0;
@@ -468,6 +467,8 @@ void MyGraphics::drawLine(
 
     ++curx;
   }
+
+  spi.releaseLcd();
 }
 
 void MyGraphics::hollowRect(
@@ -501,7 +502,7 @@ void MyGraphics::fillRectToBuf(
 
   i16 y2 = y + h;
 
-  u16 color_le = __LEu16( &color );
+  u16 color_le = _TO_LITTLE_ENDIAN( color );
 
   while ( y < y2 )
   {
@@ -532,11 +533,11 @@ void MyGraphics::fillRectDirect(
     block_sz = MAX_SPI_TX_FILL_SIZE;
 
   // fill entire block with ordered color data
-  u16 color_le = __LEu16( &color );
+  u16 color_le = _TO_LITTLE_ENDIAN( color );
 
   // select target region
-  setAddressRect( x, y, (x + w - 1), (y + h - 1) );
   spi.selectLcd();
+  setAddressRect( x, y, (x + w - 1), (y + h - 1) );
 
   spi.setDataMode();
 
@@ -644,12 +645,12 @@ void MyGraphics::drawBitmapDirect(
   i16 byteWidth = (w + 7) / 8;
   u8 byte = 0;
 
-  u16 fg_le = __LEu16(&(color));
-  u16 bg_le = __LEu16(&(bk_color));
+  u16 fg_le = _TO_LITTLE_ENDIAN( color );
+  u16 bg_le = _TO_LITTLE_ENDIAN( bk_color );
 
   // select target region
-  setAddressRect( x, y, w, h );
   spi.selectLcd();
+  setAddressRect( x, y, w, h );
 
   spi.setDataMode();
 
@@ -681,8 +682,8 @@ void MyGraphics::drawBitmapDirect(
 #ifdef USE_DIGITS_SUB_BUFFERING
 void MyGraphics::cacheCharToBuf( TextAttr attr, char ch, u16 * buf, u8 w, u8 h )
 {
-  u16 fg_le = __LEu16(&(attr.color));
-  u16 bg_le = __LEu16(&(attr.bk_color));
+  u16 fg_le = _TO_LITTLE_ENDIAN( attr.color );
+  u16 bg_le = _TO_LITTLE_ENDIAN( attr.bk_color );
 
   // initialize the buffer with glyph from selected font
   u8 ch_index = glyph_index( ch );
@@ -723,8 +724,8 @@ void MyGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
   if ( !clipRect( x, y, w, h, false ) )
     return;
 
-  u16 fg_le = __LEu16(&(attr.color));
-  u16 bg_le = __LEu16(&(attr.bk_color));
+  u16 fg_le = _TO_LITTLE_ENDIAN( attr.color );
+  u16 bg_le = _TO_LITTLE_ENDIAN( attr.bk_color );
 
   // initialize the buffer with glyph from selected font
   u8 ch_index = glyph_index( ch );
@@ -759,6 +760,8 @@ void MyGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
   }
 
   // select target region
+  spi.selectLcd();
+
   setAddressRect(
       attr.origin_x,
       attr.origin_y,
@@ -773,8 +776,7 @@ void MyGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
   if ( block_sz > MAX_SPI_TX_FILL_SIZE )
     block_sz = MAX_SPI_TX_FILL_SIZE;
 
-  // send to LCD
-  spi.selectLcd();
+  //
   spi.setDataMode();
 
   while ( pixels_left > 0 )
@@ -803,8 +805,8 @@ void MyGraphics::drawCharToBuf( TextAttr attr, char ch, u8 scale )
   if ( !clipRect( x, y, w, h, true ) )
     return;
 
-  u16 fg_le = __LEu16(&(attr.color));
-  u16 bg_le = __LEu16(&(attr.bk_color));
+  u16 fg_le = _TO_LITTLE_ENDIAN( attr.color );
+  u16 bg_le = _TO_LITTLE_ENDIAN( attr.bk_color );
 
   // initialize the buffer with glyph from selected font
   u8 ch_index = glyph_index( ch );
@@ -971,8 +973,13 @@ bool MyGraphics::checkPixelDirect(
     i16 y
     )
 {
+#ifdef USE_SCREEN_BUFFERING
   if ( x < 0 || y < SCREEN_H1 )
     return false;
+#else
+  if ( x < 0 || y < 0 )
+    return false;
+#endif
 
   if ( x >= SCREEN_W || y >= SCREEN_H2 )
     return false;

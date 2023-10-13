@@ -20,6 +20,7 @@ MySpi::MySpi(
 
   : spi_hal   ( spi_hal )
   , spi_ports ( spi_ports )
+  , is_8bit_mode ( spi_hal->Init.DataSize == SPI_DATASIZE_8BIT )
 {
 }
 
@@ -44,12 +45,12 @@ void MySpi::waitForDMAtransmit()
     ;
 }
 
-void MySpi::slowTransmitByte( u8 data )
+void MySpi::slowTransmitByte( u8 data ) // Just for DEBUG
 {
   HAL_SPI_Transmit( spi_hal, &data, 1, __SPI_MAX_DELAY__ );
 }
 
-void MySpi::slowTransmitWord( u16 data )
+void MySpi::slowTransmitWord( u16 data ) // Just for DEBUG
 {
   HAL_SPI_Transmit( spi_hal, (u8*)&data, 2, __SPI_MAX_DELAY__ );
 }
@@ -58,7 +59,17 @@ void MySpi::slowTransmitWord( u16 data )
 #define WAIT_TXE  while ( !((MY_SPI->SR) & SPI_FLAG_TXE) ) {}
 #define WAIT_BSY  while (   (MY_SPI->SR) & SPI_FLAG_BSY  ) {}
 
-void MySpi::enableSpiIfNotEnabled()
+#define TRANSMIT_BYTE1(data) *((__IO u8 *)&MY_SPI->DR) = (u8)(data & 0xff)
+#define TRANSMIT_BYTE2(data) *((__IO u8 *)&MY_SPI->DR) = (u8)(data >> 8)
+
+#define TRANSMIT_WORD_AS_2_BYTES(data) \
+    WAIT_TXE \
+    TRANSMIT_BYTE1( data ); \
+    WAIT_TXE \
+    TRANSMIT_BYTE2( data )
+
+
+void MySpi::enableSPI_ifNotEnabled()
 {
   // Check if the SPI is already enabled (TODO: move somewhere)
   if ((MY_SPI->CR1 & SPI_CR1_SPE) != SPI_CR1_SPE)
@@ -77,28 +88,52 @@ void MySpi::fastTransmitByte( u8 data )
 
 void MySpi::fastTransmitWord( u16 data )
 {
-  WAIT_TXE
-  MY_SPI->DR = data;
+  if ( is_8bit_mode )
+  {
+    TRANSMIT_WORD_AS_2_BYTES( data );
+  } else
+  {
+    WAIT_TXE
+    MY_SPI->DR = data;
+  }
+
   WAIT_BSY
 }
 
 void MySpi::fastTransmit2Words( u16 data1, u16 data2 )
 {
-  WAIT_TXE
-  MY_SPI->DR = data1;
+  if ( is_8bit_mode )
+  {
+    TRANSMIT_WORD_AS_2_BYTES( data1 );
+    TRANSMIT_WORD_AS_2_BYTES( data2 );
+  } else
+  {
+    WAIT_TXE
+    MY_SPI->DR = data1;
 
-  WAIT_TXE
-  MY_SPI->DR = data2;
+    WAIT_TXE
+    MY_SPI->DR = data2;
+  }
 
   WAIT_BSY
 }
 
 void MySpi::fastTransmitWordsArray( u16 * data, u16 size )
 {
-  while ( size-- )
+  if ( is_8bit_mode )
   {
-    WAIT_TXE
-    MY_SPI->DR = *data++;
+    while ( size-- )
+    {
+      register u16 k = *data++;
+      TRANSMIT_WORD_AS_2_BYTES( k );
+    }
+  } else
+  {
+    while ( size-- )
+    {
+      WAIT_TXE
+      MY_SPI->DR = *data++;
+    }
   }
 
   WAIT_BSY
@@ -106,10 +141,19 @@ void MySpi::fastTransmitWordsArray( u16 * data, u16 size )
 
 void MySpi::fastTransmitOneWordAsArray( u16 data, u16 size )
 {
-  while ( size-- )
+  if ( is_8bit_mode )
   {
-    WAIT_TXE
-    MY_SPI->DR = data;
+    while ( size-- )
+    {
+      TRANSMIT_WORD_AS_2_BYTES( data );
+    }
+  } else
+  {
+    while ( size-- )
+    {
+      WAIT_TXE
+      MY_SPI->DR = data;
+    }
   }
 
   WAIT_BSY
@@ -153,9 +197,7 @@ void MySpi::sendData2Words(
     )
 {
   setDataMode();
-  //!!!fastTransmit2Words( data1, data2 );
-  slowTransmitWord( data1 );
-  slowTransmitWord( data2 );
+  fastTransmit2Words( data1, data2 );
 }
 
 void MySpi::sendAndReceive(

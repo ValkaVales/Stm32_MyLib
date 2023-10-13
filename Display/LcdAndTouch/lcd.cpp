@@ -93,7 +93,7 @@ void LcdAndTouch::init_Ili9341()
 {
   reset();
   spi.selectLcd();
-  spi.enableSpiIfNotEnabled();
+  spi.enableSPI_ifNotEnabled();
 
   // Software Reset
   spi.sendCommand( 0x01 );
@@ -142,7 +142,7 @@ void LcdAndTouch::init_St7735()
 {
   reset();
   spi.selectLcd();
-  spi.enableSpiIfNotEnabled();
+  spi.enableSPI_ifNotEnabled();
 
   // Software Reset
   spi.sendCommand( 0x01 );
