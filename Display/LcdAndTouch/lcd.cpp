@@ -73,6 +73,8 @@ LcdAndTouch::LcdAndTouch(
   default:
     logErr( "Unknown lcd_type" );
   }
+
+  spi.backLightOn();
 }
 
 #pragma GCC diagnostic pop
@@ -329,3 +331,4 @@ void LcdAndTouch::init_St7735()
   //
   spi.releaseLcd();
 }
+

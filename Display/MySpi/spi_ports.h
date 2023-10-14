@@ -8,30 +8,37 @@ class SpiPorts
 {
 private:
   GPIO_TypeDef *data_command_port;
-  u16      data_command_pin;
+  u16           data_command_pin;
 
   GPIO_TypeDef *reset_port;
-  u16      reset_pin;
+  u16           reset_pin;
 
   GPIO_TypeDef *tft_select_port;
-  u16      tft_select_pin;
+  u16           tft_select_pin;
 
   GPIO_TypeDef *touch_select_port;
-  u16      touch_select_pin;
+  u16           touch_select_pin;
+
+  GPIO_TypeDef *back_light_port;
+  u16           back_light_pin;
 
   bool touch_support;
+  bool back_light_support;
 
 public:
   SpiPorts(
       GPIO_TypeDef * data_command_port, u16 data_command_pin,
-      GPIO_TypeDef * reset_port,        u16 reset_pin,
-      GPIO_TypeDef * tft_select_port,   u16 tft_select_pin,
-      GPIO_TypeDef * touch_select_port, u16 touch_select_pin
+      GPIO_TypeDef * reset_port       , u16 reset_pin,
+      GPIO_TypeDef * tft_select_port  , u16 tft_select_pin,
+      GPIO_TypeDef * touch_select_port, u16 touch_select_pin,
+      GPIO_TypeDef * back_light_port  , u16 back_light_pin
       );
 
   ~SpiPorts();
 
-  bool isValid() const;
+  inline bool hasTouch     () const { return touch_support; }
+  inline bool hasBackLight () const { return back_light_support; }
+
   void disableTouchSupport() { touch_support = false; }
   //void enableTouchSupport() { touch_support = true; }
 
@@ -44,5 +51,10 @@ public:
   void selectLcd   ();
   void releaseLcd  ();
   void selectTouch ();
-  void releaseTouch( bool force );
+  void releaseTouch();
+
+  void backLightOn();
+
+private:
+  static bool isValid( GPIO_TypeDef * port, u16 pin );
 };

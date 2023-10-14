@@ -6,13 +6,13 @@
 #include <math.h>
 
 extern "C" {
-#include "../../../F103_Display/Core/CppCode/Libs/Display/St7735/st7735.h" // for DEBUG only!
+//#include "../../../F103_Display/Core/CppCode/Libs/Display/St7735/st7735.h" // for DEBUG only!
 }
 
 
 #ifdef USE_GRAPHICS_TESTS
 
-#define USE_NOT_MY_LIBRARY
+//#define USE_NOT_MY_LIBRARY
 
 
 static u16 randColor()

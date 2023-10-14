@@ -39,7 +39,9 @@ public:
   inline void selectLcd   () { spi_ports.selectLcd(); }
   inline void releaseLcd  () { spi_ports.releaseLcd(); }
   inline void selectTouch () { spi_ports.selectTouch(); }
-  inline void releaseTouch( bool force = false ) { spi_ports.releaseTouch( force ); }
+  inline void releaseTouch() { spi_ports.releaseTouch(); }
+
+  inline void backLightOn() { spi_ports.backLightOn(); }
 
   //
   void slowTransmitByte   ( u8 data );

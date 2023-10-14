@@ -4,9 +4,10 @@
 
 SpiPorts::SpiPorts(
     GPIO_TypeDef * data_command_port, u16 data_command_pin,
-    GPIO_TypeDef * reset_port,        u16 reset_pin,
-    GPIO_TypeDef * tft_select_port,   u16 tft_select_pin,
-    GPIO_TypeDef * touch_select_port, u16 touch_select_pin
+    GPIO_TypeDef * reset_port       , u16 reset_pin,
+    GPIO_TypeDef * tft_select_port  , u16 tft_select_pin,
+    GPIO_TypeDef * touch_select_port, u16 touch_select_pin,
+    GPIO_TypeDef * back_light_port  , u16 back_light_pin
     )
 
   : data_command_port    ( data_command_port )
@@ -21,23 +22,27 @@ SpiPorts::SpiPorts(
   , touch_select_port    ( touch_select_port )
   , touch_select_pin     ( touch_select_pin )
 
+  , back_light_port      ( back_light_port )
+  , back_light_pin       ( back_light_pin )
+
   , touch_support ( false )
 {
   errorIfCondition( (NULL == reset_port)        || !IS_GPIO_PIN(reset_pin) );
   errorIfCondition( (NULL == tft_select_port)   || !IS_GPIO_PIN(tft_select_pin) );
   errorIfCondition( (NULL == data_command_port) || !IS_GPIO_PIN(data_command_pin) );
 
-  touch_support = isValid();
+  touch_support       = isValid( touch_select_port, touch_select_pin );
+  back_light_support  = isValid( back_light_port, back_light_pin );
 }
 
 SpiPorts::~SpiPorts()
 {
 }
 
-bool SpiPorts::isValid() const
+bool SpiPorts::isValid( GPIO_TypeDef * port, u16 pin )
 {
-  return (NULL != touch_select_port)
-    && IS_GPIO_PIN( touch_select_pin );
+  return (NULL != port)
+    && IS_GPIO_PIN( pin );
 }
 
 void SpiPorts::resetOn()
@@ -67,12 +72,18 @@ void SpiPorts::selectTouch()
   HAL_GPIO_WritePin( touch_select_port, touch_select_pin, GPIO_PIN_RESET );
 }
 
-void SpiPorts::releaseTouch( bool force )
+void SpiPorts::releaseTouch()
 {
-  if ( !touch_support && !force )
+  if ( !touch_support )
     return;
 
-  if ( isValid() )
-    HAL_GPIO_WritePin( touch_select_port, touch_select_pin, GPIO_PIN_SET );
+  HAL_GPIO_WritePin( touch_select_port, touch_select_pin, GPIO_PIN_SET );
 }
 
+void SpiPorts::backLightOn()
+{
+  if ( !back_light_support )
+    return;
+
+  HAL_GPIO_WritePin( back_light_port, back_light_pin, GPIO_PIN_SET );
+}
