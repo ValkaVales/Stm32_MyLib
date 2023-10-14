@@ -4,26 +4,32 @@
 #include "../Types/consts.h"
 #include "../Types/structs.h"
 
-//!!!#define USE_SCREEN_BUFFERING
+//#define USE_SCREEN_BUFFERING
 #define USE_GRAPHICS_TESTS
 
 
 class MyGraphics
 {
 private:
+  LcdAndTouch & lcd;
+  MySpi & spi;
+  Point2D screen_size;
+
+  u16 buf_height_for_spi;
+  u16 spi_buf_size;
+
 #ifdef USE_SCREEN_BUFFERING
+  u16 max_height_for_buffered;
+  u16 buf_size;
   u16 * screen_buf; // default DMA TX buffer
 #endif
-  u16 * font1_buf_for_direct;
+
+  u16 * font1_buf_for_direct; // buffer for font char drawing (in direct mode)
 
 #ifdef USE_DIGITS_SUB_BUFFERING
   u16 * font3_buf;
   MyColor text_caching_color_2;
 #endif
-
-  LcdAndTouch & lcd;
-  MySpi & spi;
-  Point2D screen_size;
 
 public:
   MyGraphics(
@@ -296,6 +302,11 @@ private:
       MyColor color,
       bool is_buffered
       );
+
+  //
+#ifdef USE_SCREEN_BUFFERING
+  void calcMaxBufferedHeight();
+#endif
 
   // Tests
 #ifdef USE_GRAPHICS_TESTS

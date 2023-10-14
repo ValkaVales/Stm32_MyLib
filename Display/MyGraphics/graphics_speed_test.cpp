@@ -43,7 +43,7 @@ void MyGraphics::runAllSpeedTests()
 
   u16 ww = screen_size.width;
 #ifdef USE_SCREEN_BUFFERING
-  u16 hh = SCREEN_H1;
+  u16 hh = max_height_for_buffered;
 #else
   u16 hh = screen_size.height;
 #endif

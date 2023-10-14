@@ -14,24 +14,31 @@ MyGraphics::MyGraphics(
 #endif
     )
 
+  : lcd                     ( lcd )
+  , spi                     ( lcd.getSpi() )
+  , screen_size             ( lcd.getScreenSize() )
+
+  , buf_height_for_spi      ( 0 )
+  , spi_buf_size            ( 0 )
+
 #ifdef USE_SCREEN_BUFFERING
-  : screen_buf            ( NULL )
-  , font1_buf_for_direct  ( NULL )
-#else
-  : font1_buf_for_direct  ( NULL ) // TODO: check
+  , max_height_for_buffered ( 0 )
+  , buf_size                ( 0 )
+  , screen_buf              ( NULL )
 #endif
+
+  , font1_buf_for_direct    ( NULL )
 
 #ifdef USE_DIGITS_SUB_BUFFERING
-  , font3_buf             ( NULL )
-  , text_caching_color_2  ( text_caching_color_2 )
+  , font3_buf               ( NULL )
+  , text_caching_color_2    ( text_caching_color_2 )
 #endif
-
-  , lcd                   ( lcd )
-  , spi                   ( lcd.getSpi() )
-  , screen_size           ( lcd.getScreenSize() )
 {
 #ifdef USE_SCREEN_BUFFERING
-  screen_buf = new u16[SCREEN_BUFFER_SIZE];
+  calcMaxBufferedHeight();
+  screen_buf = new u16[buf_size];
+
+  logg( "screen_buf is created" );
 #endif
 
   font1_buf_for_direct = new u16[FONT1_CHAR_SIZE];
@@ -81,19 +88,27 @@ void MyGraphics::flushBufferUsingDMA()
   //
   u16 * pp = screen_buf;
 
-  if ( first_half )
+  if ( max_height_for_buffered <= buf_height_for_spi ) // do not need to split the buffer to two parts
   {
-    setAddressRect( 0, 0, SCREEN_W - 1, SCREEN_SPI_BUF_H - 1 );
-    block_sz = MAX_SPI_TX_FILL_SIZE;
+    //logg( "flush entire screen.  buf_size %u   screen_size.width %d   max_height_for_buffered %u", buf_size, screen_size.width, max_height_for_buffered );
+    setAddressRect( 0, 0, screen_size.width - 1, max_height_for_buffered - 1 );
+    block_sz = buf_size;
   } else
   {
-    setAddressRect( 0, SCREEN_SPI_BUF_H, SCREEN_W - 1, SCREEN_BUF_H - 1 );
+    if ( first_half )
+    {
+      setAddressRect( 0, 0, screen_size.width - 1, buf_height_for_spi - 1 );
+      block_sz = spi_buf_size;
+    } else
+    {
+      setAddressRect( 0, buf_height_for_spi, screen_size.width - 1, max_height_for_buffered - 1 );
 
-    pp += MAX_SPI_TX_FILL_SIZE;
-    block_sz = SCREEN_BUFFER_SIZE - MAX_SPI_TX_FILL_SIZE;
+      pp += spi_buf_size;
+      block_sz = buf_size - spi_buf_size;
+    }
+
+    first_half = !first_half;
   }
-
-  first_half = !first_half;
 
   spi.setDataMode();
 
@@ -331,7 +346,7 @@ void MyGraphics::vertLine(
     while ( y0++ <= y1 )
     {
       *pp = color_le;
-      pp += SCREEN_W;
+      pp += screen_size.width;
     }
   } else
 #endif
@@ -374,7 +389,7 @@ void MyGraphics::vertDottedBufferedLine(
       break;
 
     *pp = color_le;
-    pp += SCREEN_W * STEP;
+    pp += screen_size.width * STEP;
   }
 }
 #endif
@@ -428,10 +443,10 @@ void MyGraphics::drawLine(
   i16 err = dx >> 1;
   i16 step = (y0 < y1) ? 1 : -1;
 
-  i16 ww = screen_size.width;// SCREEN_W;
+  i16 ww = screen_size.width;
 #ifdef USE_SCREEN_BUFFERING
-  i16 h1 = is_buffered ?         0 : SCREEN_H1;
-  i16 h2 = is_buffered ? SCREEN_H1 : SCREEN_H2;
+  i16 h1 = is_buffered ?                       0 : max_height_for_buffered;
+  i16 h2 = is_buffered ? max_height_for_buffered : screen_size.height;
 #else
   i16 h1 = 0;
   i16 h2 = screen_size.height;// SCREEN_H2;
@@ -543,8 +558,7 @@ void MyGraphics::fillRectDirect(
   u32 pixels_left = w * h;
 
   u32 block_sz = pixels_left;
-  if ( block_sz > MAX_SPI_TX_FILL_SIZE )
-    block_sz = MAX_SPI_TX_FILL_SIZE;
+  constrain_hi_u32( block_sz, MAX_SPI_TX_FILL_SIZE );
 
   // fill entire block with ordered color data
   u16 color_le = _TO_LITTLE_ENDIAN( color );
@@ -559,8 +573,7 @@ void MyGraphics::fillRectDirect(
   // all rect words have been sent.
   while ( pixels_left > 0 )
   {
-    if ( block_sz > pixels_left )
-      block_sz = pixels_left;
+    constrain_hi_u32( block_sz, pixels_left );
 
     transmitOneColorAsArray( block_sz, color_le );
 
@@ -628,14 +641,14 @@ void MyGraphics::fillCircle(
 #ifdef USE_SCREEN_BUFFERING
 void MyGraphics::fillBufferedScreen( MyColor color )
 {
-  fillRect( 0, 0, SCREEN_W, SCREEN_H1, color, true );
+  fillRect( 0, 0, screen_size.width, max_height_for_buffered, color, true );
 }
 #endif
 
 void MyGraphics::fillDirectScreen( MyColor color )
 {
 #ifdef USE_SCREEN_BUFFERING
-  fillRect( 0, SCREEN_H1, SCREEN_W, SCREEN_H2 - SCREEN_H1, color, false );
+  fillRect( 0, max_height_for_buffered, screen_size.width, screen_size.height - max_height_for_buffered, color, false );
 #else
   fillRect( 0, 0, screen_size.width, screen_size.height, color, false );
 #endif
@@ -791,16 +804,14 @@ void MyGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
   u32 pixels_left = w * h;
 
   u32 block_sz = pixels_left;
-  if ( block_sz > MAX_SPI_TX_FILL_SIZE )
-    block_sz = MAX_SPI_TX_FILL_SIZE;
+  constrain_hi_u32( block_sz, MAX_SPI_TX_FILL_SIZE );
 
   //
   spi.setDataMode();
 
   while ( pixels_left > 0 )
   {
-    if ( block_sz > pixels_left )
-      block_sz = pixels_left;
+    constrain_hi_u32( block_sz, pixels_left );
 
     transmitColorsArray( block_sz, pp, true, false );
 
@@ -843,7 +854,7 @@ void MyGraphics::drawCharToBuf( TextAttr attr, char ch, u8 scale )
         : bg_le;
     }
 
-    pp += (SCREEN_W - w);
+    pp += (screen_size.width - w);
   }
 }
 #endif
@@ -866,8 +877,8 @@ void MyGraphics::drawString(
   //logg( "drawString( '%s' )", str );
 
 #ifdef USE_SCREEN_BUFFERING
-  //i16 h1 = is_buffered ?         0 : SCREEN_H1;
-  i16 h2 = is_buffered ? SCREEN_H1 : SCREEN_H2;
+  //i16 h1 = is_buffered ?                     0 : max_height_for_buffered;
+  i16 h2 = is_buffered ? max_height_for_buffered : screen_size.height;
 #else
   //i16 h1 = 0;
   i16 h2 = screen_size.height;
@@ -979,7 +990,7 @@ bool MyGraphics::checkPixelBuffered(
   if ( x < 0 || y < 0 )
     return false;
 
-  if ( x >= SCREEN_W || y >= SCREEN_H1 )
+  if ( x >= screen_size.width || y >= max_height_for_buffered )
     return false;
 
   return true;
@@ -992,14 +1003,13 @@ bool MyGraphics::checkPixelDirect(
     )
 {
 #ifdef USE_SCREEN_BUFFERING
-  if ( x < 0 || y < SCREEN_H1 )
+  if ( x < 0 || y < max_height_for_buffered )
     return false;
 #else
   if ( x < 0 || y < 0 )
     return false;
 #endif
 
-  //if ( x >= SCREEN_W || y >= SCREEN_H2 )
   if ( x >= screen_size.width || y >= screen_size.height )
     return false;
 
@@ -1015,8 +1025,8 @@ bool MyGraphics::clipRect(
     )
 {
 #ifdef USE_SCREEN_BUFFERING
-  i16 h1 = is_buffered ?         0 : SCREEN_H1;
-  i16 h2 = is_buffered ? SCREEN_H1 : SCREEN_H2;
+  i16 h1 = is_buffered ?                       0 : max_height_for_buffered;
+  i16 h2 = is_buffered ? max_height_for_buffered : screen_size.height;
 #else
   i16 h1 = 0;
   i16 h2 = screen_size.height;
@@ -1120,4 +1130,21 @@ void MyGraphics::fillQuarterOfCircle(
     px = ix;
   }
 }
+
+#ifdef USE_SCREEN_BUFFERING
+void MyGraphics::calcMaxBufferedHeight()
+{
+  u16 h = 35u;//!!! 190u; // TODO
+  max_height_for_buffered = min2( screen_size.height, h );
+
+  u16 h_spi = MAX_SPI_TX_FILL_SIZE / screen_size.width;
+  buf_height_for_spi = min2( screen_size.height, h_spi );
+
+  buf_size = screen_size.width * max_height_for_buffered;
+  spi_buf_size = screen_size.width * buf_height_for_spi;
+
+  logg( "max_height_for_buffered %u   buf_size     %u", max_height_for_buffered, buf_size     );
+  logg( "buf_height_for_spi      %u   spi_buf_size %u", buf_height_for_spi     , spi_buf_size );
+}
+#endif
 
