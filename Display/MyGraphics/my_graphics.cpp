@@ -414,13 +414,13 @@ void MyGraphics::drawLine(
   i16 err = dx >> 1;
   i16 step = (y0 < y1) ? 1 : -1;
 
-  i16 ww = SCREEN_W;
+  i16 ww = screen_size.width;// SCREEN_W;
 #ifdef USE_SCREEN_BUFFERING
   i16 h1 = is_buffered ?         0 : SCREEN_H1;
   i16 h2 = is_buffered ? SCREEN_H1 : SCREEN_H2;
 #else
   i16 h1 = 0;
-  i16 h2 = SCREEN_H2;
+  i16 h2 = screen_size.height;// SCREEN_H2;
 #endif
 
   spi.selectLcd();
@@ -856,7 +856,7 @@ void MyGraphics::drawString(
   i16 h2 = is_buffered ? SCREEN_H1 : SCREEN_H2;
 #else
   //i16 h1 = 0;
-  i16 h2 = SCREEN_H2;
+  i16 h2 = screen_size.height;
 #endif
 
   while ( 1 )
@@ -985,7 +985,8 @@ bool MyGraphics::checkPixelDirect(
     return false;
 #endif
 
-  if ( x >= SCREEN_W || y >= SCREEN_H2 )
+  //if ( x >= SCREEN_W || y >= SCREEN_H2 )
+  if ( x >= screen_size.width || y >= screen_size.height )
     return false;
 
   return true;

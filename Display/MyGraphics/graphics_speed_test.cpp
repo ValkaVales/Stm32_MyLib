@@ -261,16 +261,15 @@ void MyGraphics::testTexts( u32 N, bool is_buffered )
   u32 t1 = HAL_GetTick();
 
   TextAttr text_attr;
-  //text_attr.font      = &font_11x18;
-  text_attr.font      = &font_16x26;
+  text_attr.font      = &font_7x10;
   text_attr.color     = COLOR_RED;
   text_attr.bk_color  = COLOR_BLACK;
   text_attr.origin_x  = 0;
   text_attr.origin_y  = 0;
 
   const u16 CHARS_COUNT = 10;
-  const u16 TEXT_W = 16 * CHARS_COUNT;
-  const u16 TEXT_H = 26;
+  const u16 TEXT_W = text_attr.font->width * CHARS_COUNT;
+  const u16 TEXT_H = text_attr.font->height;
   const u32 Ndiv2 = N / 2;
 
   for( u32 i = 0; i < N; i++ )
@@ -282,7 +281,9 @@ void MyGraphics::testTexts( u32 N, bool is_buffered )
     text_attr.origin_y = getRandWord( SCREEN_H1 - TEXT_H );
 
 #ifdef USE_NOT_MY_LIBRARY
-    ST7735_DrawString( text_attr.origin_x, text_attr.origin_y, "0123456789", Font_16x26, text_attr.color, COLOR_BLACK );
+    ST7735_DrawString( text_attr.origin_x, text_attr.origin_y, "0123456789",
+        Font_7x10,
+        text_attr.color, COLOR_BLACK );
 #else
     drawString( text_attr, "0123456789", is_buffered, 1 );
 #endif
