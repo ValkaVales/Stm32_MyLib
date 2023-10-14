@@ -1,4 +1,5 @@
 #include "lcd.h"
+#include "lcd_common_commands.h"
 #include "Common/common.h"
 #include "Dbg/dbg.h"
 #include "../Font/my_font.h"
@@ -74,6 +75,7 @@ LcdAndTouch::LcdAndTouch(
     break;
 
   case LCD_ST7789_240x240:
+  case LCD_ST7789_240x320:
     init_St7789();
     break;
 
@@ -335,13 +337,19 @@ void LcdAndTouch::init_St7735()
 
 void LcdAndTouch::init_St7789()
 {
+  HAL_Delay( 25 );
   reset();
+  HAL_Delay( 50 );
   spi.selectLcd();
   spi.enableSPI_ifNotEnabled();
 
   // Software Reset
   //spi.sendCommand( CMD_SOFTWARE_RESET );
   //HAL_Delay( 150 );
+
+  // Out of sleep mode
+  spi.sendCommand( CMD_EXIT_SLEEP );
+  HAL_Delay( 100 );
 
   // Set Color Mode
   spi.sendCommand( CMD_PIXEL_FORMAT );
@@ -431,7 +439,6 @@ void LcdAndTouch::init_St7789()
   }
 
   spi.sendCommand( CMD_COLOR_INVERSION_ON ); // Inversion ON
-  spi.sendCommand( CMD_EXIT_SLEEP ); // Out of sleep mode
   spi.sendCommand( CMD_NORMAL_DISPLAY_ON ); // Normal Display on
   spi.sendCommand( CMD_TURN_DISPLAY_ON ); // Main screen turned on
 }

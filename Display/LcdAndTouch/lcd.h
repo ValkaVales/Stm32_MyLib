@@ -11,7 +11,8 @@ public:
   {
     LCD_ILI9341_320x240,
     LCD_ST7735_160x128,
-    LCD_ST7789_240x240
+    LCD_ST7789_240x240,
+    LCD_ST7789_240x320
   };
 
 private:
