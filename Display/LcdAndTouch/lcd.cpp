@@ -105,18 +105,19 @@ void LcdAndTouch::init_Ili9341()
   spi.enableSPI_ifNotEnabled();
 
   // Software Reset
-  spi.sendCommand( 0x01 );
+  spi.sendCommand( CMD_SOFTWARE_RESET );
   HAL_Delay( 200 ); // 150?
 
   // Memory Access Control
-  spi.sendCommand( 0x36 );
+  // TODO: Remove it!! It is duplicated in applyOrientation()
+  spi.sendCommand( CMD_MEMORY_DISPLAY_CONTROL );
   {
     u8 data[] = { 0x48 };
     spi.sendDataArray( sizeof( data ), data );
   }
 
   // Pixel Format
-  spi.sendCommand( 0x3A );
+  spi.sendCommand( CMD_PIXEL_FORMAT );
   {
     u8 data[] = { 0x55 };
     spi.sendDataArray( sizeof( data ), data );
@@ -130,11 +131,11 @@ void LcdAndTouch::init_Ili9341()
   }
 
   // Exit Sleep
-  spi.sendCommand( 0x11 );
+  spi.sendCommand( CMD_EXIT_SLEEP );
   HAL_Delay( 120 );
 
   // Turn Display ON
-  spi.sendCommand( 0x29 );
+  spi.sendCommand( CMD_TURN_DISPLAY_ON );
 
   // MADCTL
   applyOrientation();
@@ -150,11 +151,11 @@ void LcdAndTouch::init_St7735()
   spi.enableSPI_ifNotEnabled();
 
   // Software Reset
-  spi.sendCommand( 0x01 );
+  spi.sendCommand( CMD_SOFTWARE_RESET );
   HAL_Delay( 150 );
 
   // Out of Sleep mode
-  spi.sendCommand( 0x11 );
+  spi.sendCommand( CMD_EXIT_SLEEP );
   HAL_Delay( 500 ); // Do we need this command?
 
   // Frame Rate Control (In Normal mode)
@@ -172,7 +173,7 @@ void LcdAndTouch::init_St7735()
   }
 
   // Frame Rate Control  (In Partial mode)
-  spi.sendCommand( 0xB3 );
+  spi.sendCommand( CMD_FRAME_RATE_CONTROL_IN_PARTIAL_MODE );
   {
     u8 data[] = { 0x01, 0x2C, 0x2D,
                   0x01, 0x2C, 0x2D };
@@ -242,7 +243,7 @@ void LcdAndTouch::init_St7735()
   applyOrientation();
 
   // Set Color Mode
-  spi.sendCommand( 0x3A );
+  spi.sendCommand( CMD_PIXEL_FORMAT );
   {
     u8 data[] = { 0x05 }; // 16-bit color
     spi.sendDataArray( sizeof( data ), data );
@@ -292,11 +293,11 @@ void LcdAndTouch::init_St7735()
   }
 
   // Invert colors
-  spi.sendCommand( 0x21 );
+  spi.sendCommand( CMD_COLOR_INVERSION_ON );
 #endif
 
   // Gamma adjustment - 1
-  spi.sendCommand( 0xE0 );
+  spi.sendCommand( CMD_GAMMA_ADJUSTMENT_1 );
   {
     u8 data[] = {
       0x02, 0x1c, 0x07, 0x12,
@@ -308,7 +309,7 @@ void LcdAndTouch::init_St7735()
   }
 
   // Gamma adjustment - 2
-  spi.sendCommand( 0xE1 );
+  spi.sendCommand( CMD_GAMMA_ADJUSTMENT_2 );
   {
     u8 data[] = {
       0x03, 0x1d, 0x07, 0x06,
@@ -320,11 +321,11 @@ void LcdAndTouch::init_St7735()
   }
 
   // Normal display On
-  spi.sendCommand( 0x13 );
+  spi.sendCommand( CMD_NORMAL_DISPLAY_ON );
   HAL_Delay( 10 );
 
   // Main screen turn On
-  spi.sendCommand( 0x29 );
+  spi.sendCommand( CMD_TURN_DISPLAY_ON );
   HAL_Delay( 100 );
 
   //
@@ -339,11 +340,11 @@ void LcdAndTouch::init_St7789()
   spi.enableSPI_ifNotEnabled();
 
   // Software Reset
-  //spi.sendCommand( 0x01 );
+  //spi.sendCommand( CMD_SOFTWARE_RESET );
   //HAL_Delay( 150 );
 
   // Set Color Mode
-  spi.sendCommand( 0x3A );
+  spi.sendCommand( CMD_PIXEL_FORMAT );
   {
     u8 data[] = { 0x55 }; // 16-bit color
     spi.sendDataArray( sizeof( data ), data );
@@ -416,23 +417,23 @@ void LcdAndTouch::init_St7789()
   }
 
   // Gamma - 1
-  spi.sendCommand( 0xE0 );
+  spi.sendCommand( CMD_GAMMA_ADJUSTMENT_1 );
   {
     u8 data[] = { 0xD0, 0x04, 0x0D, 0x11, 0x13, 0x2B, 0x3F, 0x54, 0x4C, 0x18, 0x0D, 0x0B, 0x1F, 0x23 };
     spi.sendDataArray( sizeof( data ), data );
   }
 
   // Gamma - 2
-  spi.sendCommand( 0xE1 );
+  spi.sendCommand( CMD_GAMMA_ADJUSTMENT_2 );
   {
     u8 data[] = { 0xD0, 0x04, 0x0C, 0x11, 0x13, 0x2C, 0x3F, 0x44, 0x51, 0x2F, 0x1F, 0x1F, 0x20, 0x23 };
     spi.sendDataArray( sizeof( data ), data );
   }
 
-  spi.sendCommand( 0x21 ); // Inversion ON
-  spi.sendCommand( 0x11 ); // Out of sleep mode
-  spi.sendCommand( 0x13 ); // Normal Display on
-  spi.sendCommand( 0x29 ); // Main screen turned on
+  spi.sendCommand( CMD_COLOR_INVERSION_ON ); // Inversion ON
+  spi.sendCommand( CMD_EXIT_SLEEP ); // Out of sleep mode
+  spi.sendCommand( CMD_NORMAL_DISPLAY_ON ); // Normal Display on
+  spi.sendCommand( CMD_TURN_DISPLAY_ON ); // Main screen turned on
 }
 
 void LcdAndTouch::setOrientation( ScreenOrientation new_orientation )
@@ -443,7 +444,7 @@ void LcdAndTouch::setOrientation( ScreenOrientation new_orientation )
 
 void LcdAndTouch::applyOrientation()
 {
-  spi.sendCommand( 0x36 ); // MADCTL
+  spi.sendCommand( CMD_MEMORY_DISPLAY_CONTROL ); // MADCTL
   {
     u8 data[] = { screenRotation( lcd_type, orientation ) };
     spi.sendDataArray( sizeof( data ), data );
