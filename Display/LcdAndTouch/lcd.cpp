@@ -66,7 +66,7 @@ LcdAndTouch::LcdAndTouch(
     init_Ili9341();
     break;
 
-  case LCD_ST7735:
+  case LCD_ST7735_160x128:
     init_St7735();
     break;
 

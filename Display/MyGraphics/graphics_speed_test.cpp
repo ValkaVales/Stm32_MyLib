@@ -1,0 +1,297 @@
+#include "my_graphics.h"
+#include "Common/common.h"
+#include "Dbg/dbg.h"
+#include "Timer/cur_time.h"
+#include "../Types/consts.h"
+#include <math.h>
+
+extern "C" {
+#include "../../../F103_Display/Core/CppCode/Libs/Display/St7735/st7735.h" // for DEBUG only!
+}
+
+
+#ifdef USE_GRAPHICS_TESTS
+
+#define USE_NOT_MY_LIBRARY
+
+
+static u16 randColor()
+{
+  return getRandWord( 0xffff );
+}
+
+
+void MyGraphics::runAllSpeedTests()
+{
+  const u32 N  = 5000;
+  const u32 N2 = 1000;
+
+  /*HAL_Delay( 1000 );
+  fillScreen( COLOR_RED );
+  HAL_Delay( 1000 );
+  fillScreen( COLOR_BLUE );
+  HAL_Delay( 1000 );
+  waitForPreviousDMA();
+*/
+
+  bool is_buffered =
+#ifdef USE_SCREEN_BUFFERING
+      true;
+#else
+      false;
+#endif
+
+
+#ifdef USE_NOT_MY_LIBRARY
+  ST7735_SetRotation( 1 );
+#endif
+
+  while ( 1 )
+  {
+#ifdef USE_SCREEN_BUFFERING
+    fillBufferedScreen( COLOR_GREEN );
+#else
+    fillDirectScreen( COLOR_GREEN );
+#endif
+    //fillRect( 0, 0, SCREEN_W, SCREEN_BUF_H, COLOR_GREEN );
+
+    //fillRect( 10, 10, 100, 60, COLOR_WHITE );
+    //flushBufferUsingDMA();
+    //logg( "tick..." );
+
+    //!!testFilledCircles ( N2, is_buffered );
+    testLines         ( N , is_buffered );
+    testHollowCircles ( N , is_buffered );
+    testHollowRects   ( N , is_buffered );
+    testFilledRects   ( N2, is_buffered );
+    testTexts         ( N2, is_buffered );
+
+#ifdef USE_SCREEN_BUFFERING
+    u32 t1 = HAL_GetTick();
+
+    flushBufferUsingDMA();
+
+    u32 t2 = HAL_GetTick();
+    u32 dt = t2 - t1;
+
+    logg( "flushBufferUsingDMA:             dt %lu ms", dt );
+#endif
+    HAL_Delay( 2500 );
+  }
+}
+
+void MyGraphics::testLines( u32 N, bool is_buffered )
+{
+  u32 t1 = HAL_GetTick();
+
+  for( u32 i = 0; i < N; i++ )
+  {
+    i32 x1 = getRandWord( SCREEN_W );
+    i32 x2 = getRandWord( SCREEN_W );
+
+    i32 y1 = getRandWord( SCREEN_H1 );
+    i32 y2 = getRandWord( SCREEN_H1 );
+
+#ifdef USE_NOT_MY_LIBRARY
+    ST7735_DrawLine(
+        x1, y1,
+        x2, y2,
+        randColor()
+        );
+#else
+    drawLine(
+        x1, y1,
+        x2, y2,
+        randColor(),
+        is_buffered
+        );
+#endif
+  }
+
+  u32 t2 = HAL_GetTick();
+  u32 dt = t2 - t1;
+
+  logg( "%lu LINES:             t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
+}
+
+void MyGraphics::testHollowCircles( u32 N, bool is_buffered )
+{
+  u32 t1 = HAL_GetTick();
+
+  for( u32 i = 0; i < N; i++ )
+  {
+#ifdef USE_NOT_MY_LIBRARY
+    ST7735_DrawCircle(
+        getRandWord( SCREEN_W ),
+        getRandWord( SCREEN_H1 ),
+        5 + getRandWord( 100 ),
+        randColor()
+        );
+#else
+    hollowCircle(
+        getRandWord( SCREEN_W ),
+        getRandWord( SCREEN_H1 ),
+        5 + getRandWord( 100 ),
+        randColor(),
+        is_buffered
+        );
+#endif
+  }
+
+  u32 t2 = HAL_GetTick();
+  u32 dt = t2 - t1;
+
+  logg( "%lu HOLLOW CIRCLES:    t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
+}
+
+void MyGraphics::testFilledCircles( u32 N, bool is_buffered )
+{
+  u32 t1 = HAL_GetTick();
+
+  for( u32 i = 0; i < N; i++ )
+  {
+    i16 r = 5 + getRandWord( 50 );
+    i16 x = r + 1 + getRandWord( SCREEN_W  - 2 * r - 2 );
+    i16 y = r + 1 + getRandWord( SCREEN_H1 - 2 * r - 2 );
+
+#ifdef USE_NOT_MY_LIBRARY
+    ST7735_FillCircle(
+        x, y,
+        r,
+        randColor()
+        );
+#else
+    fillCircle(
+        x, y,
+        r,
+        randColor(),
+        is_buffered
+        );
+#endif
+  }
+
+  u32 t2 = HAL_GetTick();
+  u32 dt = t2 - t1;
+
+  logg( "%lu FILLED CIRCLES:    t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
+}
+
+void MyGraphics::testFilledRects( u32 N, bool is_buffered )
+{
+  u32 t1 = HAL_GetTick();
+
+  for( u32 i = 0; i < N; i++ )
+  {
+    i16 x1 = getRandWord( SCREEN_W );
+    i16 x2 = getRandWord( SCREEN_W );
+
+    i16 y1 = getRandWord( SCREEN_H1 );
+    i16 y2 = getRandWord( SCREEN_H1 );
+
+    i16 xx1 = min2( x1, x2 );
+    i16 yy1 = min2( y1, y2 );
+
+    u16 w = abs( x2 - x1 );
+    u16 h = abs( y2 - y1 );
+
+#ifdef USE_NOT_MY_LIBRARY
+    ST7735_FillRectangle(
+        xx1, yy1,
+        w, h,
+        randColor()
+        );
+#else
+    fillRect(
+        xx1, yy1,
+        w, h,
+        randColor(),
+        is_buffered
+        );
+#endif
+  }
+
+  u32 t2 = HAL_GetTick();
+  u32 dt = t2 - t1;
+
+  logg( "%lu FILLED RECTS:      t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
+}
+
+void MyGraphics::testHollowRects( u32 N, bool is_buffered )
+{
+  u32 t1 = HAL_GetTick();
+
+  for( u32 i = 0; i < N; i++ )
+  {
+    i16 x1 = getRandWord( SCREEN_W );
+    i16 x2 = getRandWord( SCREEN_W );
+
+    i16 y1 = getRandWord( SCREEN_H1 );
+    i16 y2 = getRandWord( SCREEN_H1 );
+
+    i16 xx1 = min2( x1, x2 );
+    i16 yy1 = min2( y1, y2 );
+
+    u16 w = abs( x2 - x1 );
+    u16 h = abs( y2 - y1 );
+
+#ifdef USE_NOT_MY_LIBRARY
+    ST7735_DrawRect(
+        xx1, yy1,
+        w, h,
+        randColor()
+        );
+#else
+    hollowRect(
+        xx1, yy1,
+        w, h,
+        randColor(),
+        is_buffered
+        );
+#endif
+  }
+
+  u32 t2 = HAL_GetTick();
+  u32 dt = t2 - t1;
+
+  logg( "%lu HOLLOW RECTS:      t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
+}
+
+void MyGraphics::testTexts( u32 N, bool is_buffered )
+{
+  u32 t1 = HAL_GetTick();
+
+  TextAttr text_attr;
+  //text_attr.font      = &font_11x18;
+  text_attr.font      = &font_16x26;
+  text_attr.color     = COLOR_RED;
+  text_attr.bk_color  = COLOR_BLACK;
+  text_attr.origin_x  = 0;
+  text_attr.origin_y  = 0;
+
+  const u16 CHARS_COUNT = 10;
+  const u16 TEXT_W = 16 * CHARS_COUNT;
+  const u16 TEXT_H = 26;
+  const u32 Ndiv2 = N / 2;
+
+  for( u32 i = 0; i < N; i++ )
+  {
+    if ( i > Ndiv2 )
+      text_attr.color = COLOR_BLUE;
+
+    text_attr.origin_x = getRandWord( SCREEN_W  - TEXT_W );
+    text_attr.origin_y = getRandWord( SCREEN_H1 - TEXT_H );
+
+#ifdef USE_NOT_MY_LIBRARY
+    ST7735_DrawString( text_attr.origin_x, text_attr.origin_y, "0123456789", Font_16x26, text_attr.color, COLOR_BLACK );
+#else
+    drawString( text_attr, "0123456789", is_buffered, 1 );
+#endif
+  }
+
+  u32 t2 = HAL_GetTick();
+  u32 dt = t2 - t1;
+
+  logg( "%lu TEXTS:             t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
+}
+
+#endif // USE_GRAPHICS_TESTS

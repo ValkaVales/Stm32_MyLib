@@ -2,6 +2,10 @@
 
 #include "types.h"
 
+//#define USE_SYSTEM_RANDOM_GENERATOR
+#define USE_MY_RANDOM_GENERATOR
+
+
 //#ifdef __cplusplus
 //extern "C" {
 //#endif
@@ -26,7 +30,10 @@
 #define __FABS(v) ((v) < 0.0f ? -(v) : (v))
 
 
-#ifdef USE_RANDOM_GENERATOR
+#ifdef USE_SYSTEM_RANDOM_GENERATOR
+u16 getRandWord( u16 to );
+#endif
+#ifdef USE_MY_RANDOM_GENERATOR
 u16 getRandWord( u16 to );
 #endif
 

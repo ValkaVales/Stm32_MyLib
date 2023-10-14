@@ -2,7 +2,7 @@
 #include "main.h"
 
 
-#ifdef USE_RANDOM_GENERATOR
+#ifdef USE_SYSTEM_RANDOM_GENERATOR
 extern RNG_HandleTypeDef hrng;
 
 
@@ -11,6 +11,16 @@ u16 getRandWord( u16 to )
   u32 rnd;
   HAL_RNG_GenerateRandomNumber( &hrng, &rnd );
   return (u16)(rnd % to);
+}
+#endif
+
+#ifdef USE_MY_RANDOM_GENERATOR
+static u32 last_rnd = 0;
+
+u16 getRandWord( u16 to )
+{
+  last_rnd = last_rnd * 134775813 + 1;
+  return (u16)(last_rnd % to);
 }
 #endif
 

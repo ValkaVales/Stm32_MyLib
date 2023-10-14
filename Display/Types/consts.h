@@ -3,6 +3,7 @@
 #include "Common/types.h"
 
 
+// TODO: remove it!
 const u16 SCREEN_W          = 320U;
 const u16 SCREEN_H1         = 190U;//195U;
 const u16 SCREEN_H2         = 240U;

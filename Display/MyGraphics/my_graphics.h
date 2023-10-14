@@ -5,6 +5,7 @@
 #include "../Types/structs.h"
 
 //!!!#define USE_SCREEN_BUFFERING
+#define USE_GRAPHICS_TESTS
 
 
 class MyGraphics
@@ -218,6 +219,11 @@ public:
 
   static MyFontStruct const * fontStructFromFont( MyFont font );
 
+  // Tests
+#ifdef USE_GRAPHICS_TESTS
+  void runAllSpeedTests();
+#endif
+
 private:
   //color_rgb_t rgb_wheel ( u8 * pos );
   //my_color_t color_wheel( u8 * pos );
@@ -290,4 +296,14 @@ private:
       MyColor color,
       bool is_buffered
       );
+
+  // Tests
+#ifdef USE_GRAPHICS_TESTS
+  void testLines        ( u32 N, bool is_buffered );
+  void testHollowCircles( u32 N, bool is_buffered );
+  void testFilledCircles( u32 N, bool is_buffered );
+  void testFilledRects  ( u32 N, bool is_buffered );
+  void testHollowRects  ( u32 N, bool is_buffered );
+  void testTexts        ( u32 N, bool is_buffered );
+#endif // USE_GRAPHICS_TESTS
 };

@@ -10,7 +10,7 @@ public:
   enum LcdType
   {
     LCD_ILI9341,
-    LCD_ST7735
+    LCD_ST7735_160x128
   };
 
 private:
