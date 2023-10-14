@@ -62,12 +62,16 @@ LcdAndTouch::LcdAndTouch(
 
   switch ( lcd_type )
   {
-  case LCD_ILI9341:
+  case LCD_ILI9341_320x240:
     init_Ili9341();
     break;
 
   case LCD_ST7735_160x128:
     init_St7735();
+    break;
+
+  case LCD_ST7789_240x240:
+    init_St7789();
     break;
 
   default:
@@ -99,7 +103,7 @@ void LcdAndTouch::init_Ili9341()
 
   // Software Reset
   spi.sendCommand( 0x01 );
-  HAL_Delay( 200 );
+  HAL_Delay( 200 ); // 150?
 
   // Memory Access Control
   spi.sendCommand( 0x36 );
@@ -130,11 +134,7 @@ void LcdAndTouch::init_Ili9341()
   spi.sendCommand( 0x29 );
 
   // MADCTL
-  spi.sendCommand( 0x36 );
-  {
-    u8 data[] = { screenRotation( lcd_type, orientation ) };
-    spi.sendDataArray( sizeof( data ), data );
-  }
+  applyOrientation();
 
   //
   spi.releaseLcd();
@@ -152,7 +152,7 @@ void LcdAndTouch::init_St7735()
 
   // Out of Sleep mode
   spi.sendCommand( 0x11 );
-  HAL_Delay( 500 );
+  HAL_Delay( 500 ); // Do we need this command?
 
   // Frame Rate Control (In Normal mode)
   spi.sendCommand( 0xB1 );
@@ -236,11 +236,7 @@ void LcdAndTouch::init_St7735()
   spi.sendCommand( 0x20 );
 
   // Memory Access Control (directions)
-  spi.sendCommand( 0x36 );
-  {
-    u8 data[] = { screenRotation( lcd_type, orientation ) };
-    spi.sendDataArray( sizeof( data ), data );
-  }
+  applyOrientation();
 
   // Set Color Mode
   spi.sendCommand( 0x3A );
@@ -332,3 +328,121 @@ void LcdAndTouch::init_St7735()
   spi.releaseLcd();
 }
 
+
+void LcdAndTouch::init_St7789()
+{
+  reset();
+  spi.selectLcd();
+  spi.enableSPI_ifNotEnabled();
+
+  // Software Reset
+  spi.sendCommand( 0x01 );
+  HAL_Delay( 150 );
+
+  // Set Color Mode
+  spi.sendCommand( 0x3A );
+  {
+    u8 data[] = { 0x55 }; // 16-bit color
+    spi.sendDataArray( sizeof( data ), data );
+  }
+
+  // Porch control
+  spi.sendCommand( 0xB2 );
+  {
+    u8 data[] = { 0x0C, 0x0C, 0x00, 0x33, 0x33 };
+    spi.sendDataArray( sizeof( data ), data );
+  }
+
+  applyOrientation();
+
+  // --------------------------------- Voltage controls:
+  // Gate control
+  spi.sendCommand( 0XB7 );
+  {
+    u8 data[] = { 0x35 };
+    spi.sendDataArray( sizeof( data ), data );
+  }
+
+  // VCOM settings
+  spi.sendCommand( 0xBB );
+  {
+    u8 data[] = { 0x19 }; // 0.725v
+    spi.sendDataArray( sizeof( data ), data );
+  }
+
+  // LCMCTRL
+  spi.sendCommand( 0xC0 );
+  {
+    u8 data[] = { 0x2C };
+    spi.sendDataArray( sizeof( data ), data );
+  }
+
+  // VDV and VRH command Enable
+  spi.sendCommand( 0xC2 );
+  {
+    u8 data[] = { 0x01 };
+    spi.sendDataArray( sizeof( data ), data );
+  }
+
+  // VRH set
+  spi.sendCommand( 0xC3 );
+  {
+    u8 data[] = { 0x12 }; // +-4.45v (defalut +-4.1v for 0x0B)
+    spi.sendDataArray( sizeof( data ), data );
+  }
+
+  // VDV set
+  spi.sendCommand( 0xC4 );
+  {
+    u8 data[] = { 0x20 };
+    spi.sendDataArray( sizeof( data ), data );
+  }
+
+  // Frame rate control in normal mode
+  spi.sendCommand( 0xC6 );
+  {
+    u8 data[] = { 0x0F }; // 60 Hz
+    spi.sendDataArray( sizeof( data ), data );
+  }
+
+  // Power control
+  spi.sendCommand( 0xD0 );
+  {
+    u8 data[] = { 0xA4, 0xA1 };
+    spi.sendDataArray( sizeof( data ), data );
+  }
+
+  // Gamma - 1
+  spi.sendCommand( 0xE0 );
+  {
+    u8 data[] = { 0xD0, 0x04, 0x0D, 0x11, 0x13, 0x2B, 0x3F, 0x54, 0x4C, 0x18, 0x0D, 0x0B, 0x1F, 0x23 };
+    spi.sendDataArray( sizeof( data ), data );
+  }
+
+  // Gamma - 2
+  spi.sendCommand( 0xE1 );
+  {
+    u8 data[] = { 0xD0, 0x04, 0x0C, 0x11, 0x13, 0x2C, 0x3F, 0x44, 0x51, 0x2F, 0x1F, 0x1F, 0x20, 0x23 };
+    spi.sendDataArray( sizeof( data ), data );
+  }
+
+  spi.sendCommand( 0x21 ); // Inversion ON
+  spi.sendCommand( 0x11 ); // Out of sleep mode
+  spi.sendCommand( 0x13 ); // Normal Display on
+  spi.sendCommand( 0x29 ); // Main screen turned on
+}
+
+void LcdAndTouch::setOrientation( ScreenOrientation new_orientation )
+{
+  orientation = new_orientation;
+  applyOrientation();
+}
+
+void LcdAndTouch::applyOrientation()
+{
+  spi.sendCommand( 0x36 ); // MADCTL
+  {
+    u8 data[] = { screenRotation( lcd_type, orientation ) };
+    spi.sendDataArray( sizeof( data ), data );
+  }
+}

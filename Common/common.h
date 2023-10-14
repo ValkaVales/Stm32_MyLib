@@ -33,6 +33,7 @@
 #ifdef USE_SYSTEM_RANDOM_GENERATOR
 u16 getRandWord( u16 to );
 #endif
+
 #ifdef USE_MY_RANDOM_GENERATOR
 u16 getRandWord( u16 to );
 #endif

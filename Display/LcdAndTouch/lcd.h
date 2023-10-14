@@ -9,8 +9,9 @@ class LcdAndTouch
 public:
   enum LcdType
   {
-    LCD_ILI9341,
-    LCD_ST7735_160x128
+    LCD_ILI9341_320x240,
+    LCD_ST7735_160x128,
+    LCD_ST7789_240x240
   };
 
 private:
@@ -57,6 +58,8 @@ public:
   MySpi & getSpi() { return spi; }
   Point2D const & getScreenSize() const { return screen_size; }
 
+  void setOrientation( ScreenOrientation new_orientation );
+
 #if 0
   void calibrateByTwoPoints(
       u16 x1, // i16??
@@ -93,6 +96,9 @@ private:
 
   void init_Ili9341();
   void init_St7735();
+  void init_St7789();
+
+  void applyOrientation();
 
   static Point2D calcScreenSize( LcdType lcd_type, ScreenOrientation orientation );
 

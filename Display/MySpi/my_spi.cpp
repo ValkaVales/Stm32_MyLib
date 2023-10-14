@@ -41,6 +41,7 @@ void MySpi::setSpeedSlow()
 
 void MySpi::waitForDMAtransmit()
 {
+  // TODO: do not use HAL
   while ( HAL_DMA_STATE_BUSY == HAL_DMA_GetState( spi_hal->hdmatx ) )
     ;
 }
@@ -186,6 +187,7 @@ void MySpi::sendDataArray(
     break;
 
   default:
+    // TODO!!!
     HAL_SPI_Transmit( spi_hal, data, data_sz, __SPI_MAX_DELAY__ );
     break;
   }

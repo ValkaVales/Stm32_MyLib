@@ -11,8 +11,9 @@ Point2D LcdAndTouch::calcScreenSize( LcdType lcd_type, ScreenOrientation orienta
 
   switch ( lcd_type )
   {
-  case LCD_ILI9341: w = 320; h = 240; break;
+  case LCD_ILI9341_320x240: w = 320; h = 240; break;
   case LCD_ST7735_160x128 : w = 160; h = 128; break;
+  case LCD_ST7789_240x240 : w = 240; h = 240; break;
 
   default:
     logErr( "Unknown LCD" );
@@ -37,7 +38,7 @@ u8 LcdAndTouch::screenRotation( LcdType lcd_type, ScreenOrientation orientation 
 {
   switch ( lcd_type )
   {
-  case LCD_ILI9341:
+  case LCD_ILI9341_320x240:
     switch ( orientation )
     {
     case ScreenOrientation::PORTRAIT    : return 0x40 | 0x08;
@@ -49,7 +50,9 @@ u8 LcdAndTouch::screenRotation( LcdType lcd_type, ScreenOrientation orientation 
       return 0;
     }
     break;
+
   case LCD_ST7735_160x128:
+  case LCD_ST7789_240x240:
     switch ( orientation )
     {
     case ScreenOrientation::PORTRAIT    : return 0x40 | 0x80;
