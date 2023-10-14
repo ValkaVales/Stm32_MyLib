@@ -6,8 +6,7 @@
 
 
 MyGraphics::MyGraphics(
-      MySpi & spi
-    , Point2D const & screen_size
+      LcdAndTouch & lcd
 #ifdef USE_DIGITS_SUB_BUFFERING
     , MyColor text_bk_color
     , MyColor text_caching_color_1
@@ -26,8 +25,10 @@ MyGraphics::MyGraphics(
   , font3_buf             ( NULL )
   , text_caching_color_2  ( text_caching_color_2 )
 #endif
-  , spi                   ( spi )
-  , screen_size           ( screen_size )
+
+  , lcd                   ( lcd )
+  , spi                   ( lcd.getSpi() )
+  , screen_size           ( lcd.getScreenSize() )
 {
 #ifdef USE_SCREEN_BUFFERING
   screen_buf = new u16[SCREEN_BUFFER_SIZE];
@@ -154,6 +155,19 @@ void MyGraphics::setAddressRect(
     )
 {
   // lcd should be selected already
+
+  //
+  if ( lcd.hasXyShifts() )
+  {
+    register u16 shift_x = lcd.shiftX();
+    register u16 shift_y = lcd.shiftY();
+
+    x0 += shift_x;
+    x1 += shift_x;
+
+    y0 += shift_y;
+    y1 += shift_y;
+  }
 
   // column address set
   spi.sendCommandAnd2WordsOfData(
@@ -875,7 +889,7 @@ void MyGraphics::drawString(
       cur_x = start_x;
       break;
     default:
-      if ( cur_x >= SCREEN_W - w )
+      if ( cur_x >= screen_size.width - w )
         continue;
 
       if ( cur_y >= h2 - h )
@@ -1005,10 +1019,10 @@ bool MyGraphics::clipRect(
   i16 h2 = is_buffered ? SCREEN_H1 : SCREEN_H2;
 #else
   i16 h1 = 0;
-  i16 h2 = SCREEN_H2;
+  i16 h2 = screen_size.height;
 #endif
 
-  if ( x >= SCREEN_W || y >= h2 )
+  if ( x >= screen_size.width || y >= h2 )
     return false;
 
   if ( !w || !h )
@@ -1026,8 +1040,8 @@ bool MyGraphics::clipRect(
     y = h1;
   }
 
-  if ( x + w > SCREEN_W )
-    w = SCREEN_W - x;
+  if ( x + w > screen_size.width )
+    w = screen_size.width - x;
 
   if ( y + h > h2 )
     h = h2 - y;

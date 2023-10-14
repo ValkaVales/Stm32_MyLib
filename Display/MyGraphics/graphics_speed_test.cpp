@@ -41,6 +41,13 @@ void MyGraphics::runAllSpeedTests()
       false;
 #endif
 
+  u16 ww = screen_size.width;
+#ifdef USE_SCREEN_BUFFERING
+  u16 hh = SCREEN_H1;
+#else
+  u16 hh = screen_size.height;
+#endif
+
 
 #ifdef USE_NOT_MY_LIBRARY
   ST7735_SetRotation( 1 );
@@ -60,11 +67,11 @@ void MyGraphics::runAllSpeedTests()
     //logg( "tick..." );
 
     //!!testFilledCircles ( N2, is_buffered );
-    testLines         ( N , is_buffered );
-    testHollowCircles ( N , is_buffered );
-    testHollowRects   ( N , is_buffered );
-    testFilledRects   ( N2, is_buffered );
-    testTexts         ( N2, is_buffered );
+    testLines         ( N , ww, hh, is_buffered );
+    testHollowCircles ( N , ww, hh, is_buffered );
+    testHollowRects   ( N , ww, hh, is_buffered );
+    testFilledRects   ( N2, ww, hh, is_buffered );
+    testTexts         ( N2, ww, hh, is_buffered );
 
 #ifdef USE_SCREEN_BUFFERING
     u32 t1 = HAL_GetTick();
@@ -80,17 +87,17 @@ void MyGraphics::runAllSpeedTests()
   }
 }
 
-void MyGraphics::testLines( u32 N, bool is_buffered )
+void MyGraphics::testLines( u32 N, u16 ww, u16 hh, bool is_buffered )
 {
   u32 t1 = HAL_GetTick();
 
   for( u32 i = 0; i < N; i++ )
   {
-    i32 x1 = getRandWord( SCREEN_W );
-    i32 x2 = getRandWord( SCREEN_W );
+    i32 x1 = getRandWord( ww );
+    i32 x2 = getRandWord( ww );
 
-    i32 y1 = getRandWord( SCREEN_H1 );
-    i32 y2 = getRandWord( SCREEN_H1 );
+    i32 y1 = getRandWord( hh );
+    i32 y2 = getRandWord( hh );
 
 #ifdef USE_NOT_MY_LIBRARY
     ST7735_DrawLine(
@@ -114,7 +121,7 @@ void MyGraphics::testLines( u32 N, bool is_buffered )
   logg( "%lu LINES:             t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
 }
 
-void MyGraphics::testHollowCircles( u32 N, bool is_buffered )
+void MyGraphics::testHollowCircles( u32 N, u16 ww, u16 hh, bool is_buffered )
 {
   u32 t1 = HAL_GetTick();
 
@@ -129,8 +136,8 @@ void MyGraphics::testHollowCircles( u32 N, bool is_buffered )
         );
 #else
     hollowCircle(
-        getRandWord( SCREEN_W ),
-        getRandWord( SCREEN_H1 ),
+        getRandWord( ww ),
+        getRandWord( hh ),
         5 + getRandWord( 100 ),
         randColor(),
         is_buffered
@@ -144,15 +151,15 @@ void MyGraphics::testHollowCircles( u32 N, bool is_buffered )
   logg( "%lu HOLLOW CIRCLES:    t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
 }
 
-void MyGraphics::testFilledCircles( u32 N, bool is_buffered )
+void MyGraphics::testFilledCircles( u32 N, u16 ww, u16 hh, bool is_buffered )
 {
   u32 t1 = HAL_GetTick();
 
   for( u32 i = 0; i < N; i++ )
   {
     i16 r = 5 + getRandWord( 50 );
-    i16 x = r + 1 + getRandWord( SCREEN_W  - 2 * r - 2 );
-    i16 y = r + 1 + getRandWord( SCREEN_H1 - 2 * r - 2 );
+    i16 x = r + 1 + getRandWord( ww - 2 * r - 2 );
+    i16 y = r + 1 + getRandWord( hh - 2 * r - 2 );
 
 #ifdef USE_NOT_MY_LIBRARY
     ST7735_FillCircle(
@@ -176,17 +183,17 @@ void MyGraphics::testFilledCircles( u32 N, bool is_buffered )
   logg( "%lu FILLED CIRCLES:    t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
 }
 
-void MyGraphics::testFilledRects( u32 N, bool is_buffered )
+void MyGraphics::testFilledRects( u32 N, u16 ww, u16 hh, bool is_buffered )
 {
   u32 t1 = HAL_GetTick();
 
   for( u32 i = 0; i < N; i++ )
   {
-    i16 x1 = getRandWord( SCREEN_W );
-    i16 x2 = getRandWord( SCREEN_W );
+    i16 x1 = getRandWord( ww );
+    i16 x2 = getRandWord( ww );
 
-    i16 y1 = getRandWord( SCREEN_H1 );
-    i16 y2 = getRandWord( SCREEN_H1 );
+    i16 y1 = getRandWord( hh );
+    i16 y2 = getRandWord( hh );
 
     i16 xx1 = min2( x1, x2 );
     i16 yy1 = min2( y1, y2 );
@@ -216,17 +223,17 @@ void MyGraphics::testFilledRects( u32 N, bool is_buffered )
   logg( "%lu FILLED RECTS:      t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
 }
 
-void MyGraphics::testHollowRects( u32 N, bool is_buffered )
+void MyGraphics::testHollowRects( u32 N, u16 ww, u16 hh, bool is_buffered )
 {
   u32 t1 = HAL_GetTick();
 
   for( u32 i = 0; i < N; i++ )
   {
-    i16 x1 = getRandWord( SCREEN_W );
-    i16 x2 = getRandWord( SCREEN_W );
+    i16 x1 = getRandWord( ww );
+    i16 x2 = getRandWord( ww );
 
-    i16 y1 = getRandWord( SCREEN_H1 );
-    i16 y2 = getRandWord( SCREEN_H1 );
+    i16 y1 = getRandWord( hh );
+    i16 y2 = getRandWord( hh );
 
     i16 xx1 = min2( x1, x2 );
     i16 yy1 = min2( y1, y2 );
@@ -256,7 +263,7 @@ void MyGraphics::testHollowRects( u32 N, bool is_buffered )
   logg( "%lu HOLLOW RECTS:      t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
 }
 
-void MyGraphics::testTexts( u32 N, bool is_buffered )
+void MyGraphics::testTexts( u32 N, u16 ww, u16 hh, bool is_buffered )
 {
   u32 t1 = HAL_GetTick();
 
@@ -277,8 +284,8 @@ void MyGraphics::testTexts( u32 N, bool is_buffered )
     if ( i > Ndiv2 )
       text_attr.color = COLOR_BLUE;
 
-    text_attr.origin_x = getRandWord( SCREEN_W  - TEXT_W );
-    text_attr.origin_y = getRandWord( SCREEN_H1 - TEXT_H );
+    text_attr.origin_x = getRandWord( ww - TEXT_W );
+    text_attr.origin_y = getRandWord( hh - TEXT_H );
 
 #ifdef USE_NOT_MY_LIBRARY
     ST7735_DrawString( text_attr.origin_x, text_attr.origin_y, "0123456789",

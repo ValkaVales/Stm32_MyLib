@@ -39,6 +39,10 @@ private:
   u32 touch_pressed_start_time;
   u32 touch_released_start_time;
 
+  bool has_xy_shifts;
+  u16 shift_x;
+  u16 shift_y;
+
 public:
   LcdAndTouch(
       SPI_HandleTypeDef * spi_hal,
@@ -59,6 +63,10 @@ public:
   Point2D const & getScreenSize() const { return screen_size; }
 
   void setOrientation( ScreenOrientation new_orientation );
+
+  inline bool hasXyShifts() const { return has_xy_shifts; }
+  inline u16  shiftX() const { return shift_x; }
+  inline u16  shiftY() const { return shift_y; }
 
 #if 0
   void calibrateByTwoPoints(
@@ -99,10 +107,10 @@ private:
   void init_St7789();
 
   void applyOrientation();
+  void calcXyShifts();
 
-  static Point2D calcScreenSize( LcdType lcd_type, ScreenOrientation orientation );
-
-  static u8 screenRotation( LcdType lcd_type, ScreenOrientation orientation );
+  static Point2D  calcScreenSize( LcdType lcd_type, ScreenOrientation orientation );
+  static u8       screenRotation( LcdType lcd_type, ScreenOrientation orientation );
 
 #if 0
   static Point2D clipTouchCoordinate(

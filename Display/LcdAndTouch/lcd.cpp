@@ -3,7 +3,6 @@
 #include "Dbg/dbg.h"
 #include "../Font/my_font.h"
 #include "../MyGraphics/my_graphics.h"
-//#include "../../../F103_Display/Core/CppCode/Config/lcd_config.h" // for DEBUG only!! TODO!!!
 
 
 #pragma GCC diagnostic push
@@ -47,6 +46,10 @@ LcdAndTouch::LcdAndTouch(
 
   , touch_pressed_start_time  ( 0U )
   , touch_released_start_time ( 0U )
+
+  , has_xy_shifts ( false )
+  , shift_x       ( 0U )
+  , shift_y       ( 0U )
 {
   errorIfCondition( NULL == spi_hal );
 
@@ -336,8 +339,8 @@ void LcdAndTouch::init_St7789()
   spi.enableSPI_ifNotEnabled();
 
   // Software Reset
-  spi.sendCommand( 0x01 );
-  HAL_Delay( 150 );
+  //spi.sendCommand( 0x01 );
+  //HAL_Delay( 150 );
 
   // Set Color Mode
   spi.sendCommand( 0x3A );
@@ -366,7 +369,7 @@ void LcdAndTouch::init_St7789()
   // VCOM settings
   spi.sendCommand( 0xBB );
   {
-    u8 data[] = { 0x19 }; // 0.725v
+    u8 data[] = { 0x20 }; // 0.75v
     spi.sendDataArray( sizeof( data ), data );
   }
 
@@ -387,7 +390,7 @@ void LcdAndTouch::init_St7789()
   // VRH set
   spi.sendCommand( 0xC3 );
   {
-    u8 data[] = { 0x12 }; // +-4.45v (defalut +-4.1v for 0x0B)
+    u8 data[] = { 0x0B }; // +-4.1v
     spi.sendDataArray( sizeof( data ), data );
   }
 
@@ -445,4 +448,6 @@ void LcdAndTouch::applyOrientation()
     u8 data[] = { screenRotation( lcd_type, orientation ) };
     spi.sendDataArray( sizeof( data ), data );
   }
+
+  calcXyShifts();
 }

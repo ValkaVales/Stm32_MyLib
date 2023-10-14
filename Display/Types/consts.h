@@ -4,14 +4,14 @@
 
 
 // TODO: remove it!
-const u16 SCREEN_W          = 320U;
-const u16 SCREEN_H1         = 190U;//195U;
-const u16 SCREEN_H2         = 240U;
-const u16 SCREEN_BUF_H      = SCREEN_H1;
+//const u16 SCREEN_W          = 320U;
+//const u16 SCREEN_H1         = 190U;//195U;
+//const u16 SCREEN_H2         = 240U;
+//const u16 SCREEN_BUF_H      = SCREEN_H1;
 const u16 SCREEN_SPI_BUF_H  = 102U; // SCREEN_W * SCREEN_SPI_BUF_H should be less than 32768 (because of u16 size in HAL_SPI_Transmit_DMA function and structures)
 
-const u32 SCREEN_BUFFER_SIZE    = (u32)SCREEN_BUF_H * (u32)SCREEN_W;
-const u32 MAX_SPI_TX_FILL_SIZE  = SCREEN_W * SCREEN_SPI_BUF_H;
+const u32 SCREEN_BUFFER_SIZE    = 60800U;//(u32)SCREEN_BUF_H * (u32)SCREEN_W;
+const u32 MAX_SPI_TX_FILL_SIZE  = 32768U;//SCREEN_W * SCREEN_SPI_BUF_H;
 
 const u8 FONT1_W = 7;
 const u8 FONT1_H = 10;

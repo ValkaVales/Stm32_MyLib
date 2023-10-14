@@ -69,7 +69,37 @@ u8 LcdAndTouch::screenRotation( LcdType lcd_type, ScreenOrientation orientation 
     logErr( "Unknown LCD" );
     return 0;
   }
+}
 
+void LcdAndTouch::calcXyShifts()
+{
+  has_xy_shifts = false;
+
+  switch ( lcd_type )
+  {
+  case LCD_ILI9341_320x240:
+    break;
+
+  case LCD_ST7735_160x128:
+    break;
+
+  case LCD_ST7789_240x240:
+    switch ( orientation )
+    {
+    case ScreenOrientation::PORTRAIT    : has_xy_shifts = true;  shift_y = 80;  break;
+    case ScreenOrientation::LANDSCAPE   : has_xy_shifts = true;  shift_x = 80;  break;
+    case ScreenOrientation::PORTRAIT_2  : break;
+    case ScreenOrientation::LANDSCAPE_2 : break;
+    default:
+      logErr( "Unknown orientation" );
+      break;
+    }
+    break;
+
+  default:
+    logErr( "Unknown LCD" );
+    break;
+  }
 }
 
 #if 0

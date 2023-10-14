@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../MySpi/my_spi.h"
+#include "../LcdAndTouch/lcd.h"
 #include "../Types/consts.h"
 #include "../Types/structs.h"
 
@@ -21,13 +21,13 @@ private:
   MyColor text_caching_color_2;
 #endif
 
+  LcdAndTouch & lcd;
   MySpi & spi;
   Point2D screen_size;
 
 public:
   MyGraphics(
-        MySpi & spi
-      , Point2D const & screen_size
+        LcdAndTouch & lcd
 #ifdef USE_DIGITS_SUB_BUFFERING
       , MyColor text_bk_color
       , MyColor text_caching_color_1
@@ -228,7 +228,7 @@ private:
   //color_rgb_t rgb_wheel ( u8 * pos );
   //my_color_t color_wheel( u8 * pos );
 
-  inline static u32 idxFromPoint( u16 x, u16 y ) { return x + y * SCREEN_W; }
+  inline u32 idxFromPoint( u16 x, u16 y ) { return x + y * screen_size.width; }
 
 #ifdef USE_DIGITS_SUB_BUFFERING
   void cacheCharToBuf( TextAttr attr, char ch, u16 * buf, u8 w, u8 h );
@@ -299,11 +299,11 @@ private:
 
   // Tests
 #ifdef USE_GRAPHICS_TESTS
-  void testLines        ( u32 N, bool is_buffered );
-  void testHollowCircles( u32 N, bool is_buffered );
-  void testFilledCircles( u32 N, bool is_buffered );
-  void testFilledRects  ( u32 N, bool is_buffered );
-  void testHollowRects  ( u32 N, bool is_buffered );
-  void testTexts        ( u32 N, bool is_buffered );
+  void testLines        ( u32 N, u16 ww, u16 hh, bool is_buffered );
+  void testHollowCircles( u32 N, u16 ww, u16 hh, bool is_buffered );
+  void testFilledCircles( u32 N, u16 ww, u16 hh, bool is_buffered );
+  void testFilledRects  ( u32 N, u16 ww, u16 hh, bool is_buffered );
+  void testHollowRects  ( u32 N, u16 ww, u16 hh, bool is_buffered );
+  void testTexts        ( u32 N, u16 ww, u16 hh, bool is_buffered );
 #endif // USE_GRAPHICS_TESTS
 };
