@@ -103,7 +103,7 @@ void LcdAndTouch::calcXyShifts()
   }
 }
 
-#if 0
+#ifdef USE_TOUCH
 Point2D LcdAndTouch::clipTouchCoordinate(
     Point2D coord,
     Point2D p1,
@@ -182,14 +182,14 @@ Point2D LcdAndTouch::projectThreePoints(
   Point2D coord(
     __FROUND(
         u16,
-        touch_3point.alpha_x * coord.x +
-        touch_3point.beta_x * coord.y +
+        touch_3point.alpha_x * x +
+        touch_3point.beta_x * y +
         touch_3point.delta_x
         ),
     __FROUND(
         u16,
-        touch_3point.alpha_y * coord.x +
-        touch_3point.beta_y * coord.y +
+        touch_3point.alpha_y * x +
+        touch_3point.beta_y * y +
         touch_3point.delta_y
         )
     );
@@ -335,5 +335,5 @@ void LcdAndTouch::calibrateByThreePoints(
               * (touch_a_x * touch_b_y - touch_b_x * touch_a_y) ) )
       ) / delta + 0.5;
 }
-#endif
+#endif // USE_TOUCH
 

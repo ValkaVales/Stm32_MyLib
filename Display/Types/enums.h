@@ -22,3 +22,10 @@ enum class TouchPressed
   Partly
 };
 
+enum class TouchEvent
+{
+  Down,
+  Up,
+  Move,
+};
+

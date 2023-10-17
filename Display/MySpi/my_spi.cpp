@@ -2,6 +2,8 @@
 //#include "Dbg/dbg.h"
 
 
+#ifdef USE_SPI
+
 #define __SPI_MAX_DELAY__         HAL_MAX_DELAY
 
 //#define USE_SPI1
@@ -220,4 +222,6 @@ void MySpi::sendCommandAnd2WordsOfData(
   sendCommand( command );
   sendData2Words( data1, data2 );
 }
+
+#endif // USE_SPI
 

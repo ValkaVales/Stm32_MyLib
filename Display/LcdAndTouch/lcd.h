@@ -2,6 +2,7 @@
 
 #include "../Types/structs.h"
 #include "../MySpi/my_spi.h"
+#include "../MyI2c/my_i2c.h"
 
 
 class LcdAndTouch
@@ -9,19 +10,36 @@ class LcdAndTouch
 public:
   enum LcdType
   {
+#ifdef USE_ILI9341
     LCD_ILI9341_320x240,
+#endif
+#ifdef USE_ST7735
     LCD_ST7735_160x128,
+#endif
+#ifdef USE_ST7789
     LCD_ST7789_240x240,
-    LCD_ST7789_240x320
+    LCD_ST7789_240x320,
+#endif
+
+    // I2C displays
+#ifdef SSD_1306
+    LCD_SSD_1306
+#endif
   };
 
 private:
+#ifdef USE_SPI
   MySpi spi;
+#elif defined( USE_I2C )
+  MyI2c i2c;
+#endif
+
   LcdType lcd_type;
 
   ScreenOrientation orientation;
   Point2D screen_size;
 
+#ifdef USE_TOUCH
   Point2D               touch_coordinate;
   TouchCalibrationType  touch_calibration;
   ScalarCalibrator      touch_scalar;
@@ -31,32 +49,47 @@ private:
   TouchReleasedFunc touch_pressed_end;
   TouchMovedFunc    touch_move;
 
-  //GPIO_TypeDef *touch_irq_port;
-  //u16           touch_irq_pin;
+  GPIO_TypeDef *touch_irq_port;
+  u16           touch_irq_pin;
 
   bool touch_normalize;
   bool touch_pressed;
 
   u32 touch_pressed_start_time;
   u32 touch_released_start_time;
+#endif
 
   bool has_xy_shifts;
   u16 shift_x;
   u16 shift_y;
 
 public:
+#ifdef USE_SPI
   LcdAndTouch(
       SPI_HandleTypeDef * spi_hal,
       SpiPorts & spi_ports,
 
       LcdType lcd_type,
-      ScreenOrientation orientation,
+      ScreenOrientation orientation
 
-      //GPIO_TypeDef * touch_irq_port,
-      //u16 touch_irq_pin,
+#ifdef USE_TOUCH
+      , GPIO_TypeDef * touch_irq_port
+      , u16 touch_irq_pin
 
-      bool touch_normalize
+      , bool touch_normalize
+#endif
       );
+#endif // USE_SPI
+
+#ifdef USE_I2C
+  LcdAndTouch(
+      I2C_HandleTypeDef * i2c_hal,
+      I2cPorts & i2c_ports,
+
+      LcdType lcd_type,
+      ScreenOrientation orientation
+      );
+#endif
 
   ~LcdAndTouch();
 
@@ -69,7 +102,7 @@ public:
   inline u16  shiftX() const { return shift_x; }
   inline u16  shiftY() const { return shift_y; }
 
-#if 0
+#ifdef USE_TOUCH
   void calibrateByTwoPoints(
       u16 x1, // i16??
       u16 y1,
@@ -95,25 +128,38 @@ public:
 #endif
 
 private:
-#if 0
-  //!!bool isTouchPressed();
+#ifdef USE_TOUCH
+  bool isTouchPressed();
   TouchPressed calcTouchCoordinate( u16 * x, u16 * y );
   bool getTouchSample( u16 * x, u16 * y );
 #endif
 
-  void reset();
+#ifdef USE_SPI
+  void resetSpi();
+#endif
 
+  // -------------------------------------- Init methods
+#ifdef USE_ILI9341
   void init_Ili9341();
+#endif
+#ifdef USE_ST7735
   void init_St7735();
+#endif
+#ifdef USE_ST7789
   void init_St7789();
+#endif
+#ifdef SSD_1306
+  void LcdAndTouch::init_Ssd1306()
+#endif
 
+  // --------------------------------------
   void applyOrientation();
   void calcXyShifts();
 
   static Point2D  calcScreenSize( LcdType lcd_type, ScreenOrientation orientation );
   static u8       screenRotation( LcdType lcd_type, ScreenOrientation orientation );
 
-#if 0
+#ifdef USE_TOUCH
   static Point2D clipTouchCoordinate(
       Point2D coord,
       Point2D p1,

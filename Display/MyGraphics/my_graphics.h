@@ -1,11 +1,10 @@
 #pragma once
 
 #include "../LcdAndTouch/lcd.h"
-#include "../Types/consts.h"
 #include "../Types/structs.h"
+#include "Config/the_lib_config.h"
 
-//#define USE_SCREEN_BUFFERING
-#define USE_GRAPHICS_TESTS
+//#define USE_GRAPHICS_TESTS
 
 
 class MyGraphics

@@ -2,11 +2,15 @@
 #include "Dbg/dbg.h"
 
 
+#ifdef USE_SPI
+
 SpiPorts::SpiPorts(
     GPIO_TypeDef * data_command_port, u16 data_command_pin,
     GPIO_TypeDef * reset_port       , u16 reset_pin,
     GPIO_TypeDef * tft_select_port  , u16 tft_select_pin,
+#ifdef USE_TOUCH
     GPIO_TypeDef * touch_select_port, u16 touch_select_pin,
+#endif
     GPIO_TypeDef * back_light_port  , u16 back_light_pin
     )
 
@@ -19,8 +23,10 @@ SpiPorts::SpiPorts(
   , tft_select_port      ( tft_select_port )
   , tft_select_pin       ( tft_select_pin )
 
+#ifdef USE_TOUCH
   , touch_select_port    ( touch_select_port )
   , touch_select_pin     ( touch_select_pin )
+#endif
 
   , back_light_port      ( back_light_port )
   , back_light_pin       ( back_light_pin )
@@ -31,8 +37,11 @@ SpiPorts::SpiPorts(
   errorIfCondition( (NULL == tft_select_port)   || !IS_GPIO_PIN(tft_select_pin) );
   errorIfCondition( (NULL == data_command_port) || !IS_GPIO_PIN(data_command_pin) );
 
-  touch_support       = isValid( touch_select_port, touch_select_pin );
   back_light_support  = isValid( back_light_port, back_light_pin );
+
+#ifdef USE_TOUCH
+  touch_support       = isValid( touch_select_port, touch_select_pin );
+#endif
 }
 
 SpiPorts::~SpiPorts()
@@ -64,6 +73,7 @@ void SpiPorts::releaseLcd()
   HAL_GPIO_WritePin( tft_select_port, tft_select_pin, GPIO_PIN_SET );
 }
 
+#ifdef USE_TOUCH
 void SpiPorts::selectTouch()
 {
   if ( !touch_support )
@@ -79,6 +89,7 @@ void SpiPorts::releaseTouch()
 
   HAL_GPIO_WritePin( touch_select_port, touch_select_pin, GPIO_PIN_SET );
 }
+#endif // USE_TOUCH
 
 void SpiPorts::backLightOn()
 {
@@ -87,3 +98,5 @@ void SpiPorts::backLightOn()
 
   HAL_GPIO_WritePin( back_light_port, back_light_pin, GPIO_PIN_SET );
 }
+
+#endif // USE_SPI

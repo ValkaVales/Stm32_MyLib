@@ -3,6 +3,8 @@
 #include "spi_ports.h"
 
 
+#ifdef USE_SPI
+
 class MySpi
 {
 private:
@@ -12,7 +14,7 @@ private:
 
 public:
   MySpi(
-      SPI_HandleTypeDef  * spi_hal,
+      SPI_HandleTypeDef * spi_hal,
       SpiPorts & spi_ports
       );
   ~MySpi();
@@ -38,8 +40,10 @@ public:
 
   inline void selectLcd   () { spi_ports.selectLcd(); }
   inline void releaseLcd  () { spi_ports.releaseLcd(); }
+#ifdef USE_TOUCH
   inline void selectTouch () { spi_ports.selectTouch(); }
   inline void releaseTouch() { spi_ports.releaseTouch(); }
+#endif
 
   inline void backLightOn() { spi_ports.backLightOn(); }
 
@@ -75,3 +79,4 @@ public:
       );
 };
 
+#endif // USE_SPI

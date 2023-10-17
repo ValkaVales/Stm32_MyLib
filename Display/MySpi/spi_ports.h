@@ -2,7 +2,10 @@
 
 #include "main.h"
 #include "Common/types.h"
+#include "Config/the_lib_config.h"
 
+
+#ifdef USE_SPI
 
 class SpiPorts
 {
@@ -16,8 +19,10 @@ private:
   GPIO_TypeDef *tft_select_port;
   u16           tft_select_pin;
 
+#ifdef USE_TOUCH
   GPIO_TypeDef *touch_select_port;
   u16           touch_select_pin;
+#endif
 
   GPIO_TypeDef *back_light_port;
   u16           back_light_pin;
@@ -30,7 +35,9 @@ public:
       GPIO_TypeDef * data_command_port, u16 data_command_pin,
       GPIO_TypeDef * reset_port       , u16 reset_pin,
       GPIO_TypeDef * tft_select_port  , u16 tft_select_pin,
+#ifdef USE_TOUCH
       GPIO_TypeDef * touch_select_port, u16 touch_select_pin,
+#endif
       GPIO_TypeDef * back_light_port  , u16 back_light_pin
       );
 
@@ -50,11 +57,16 @@ public:
 
   void selectLcd   ();
   void releaseLcd  ();
+
+#ifdef USE_TOUCH
   void selectTouch ();
   void releaseTouch();
+#endif
 
   void backLightOn();
 
 private:
   static bool isValid( GPIO_TypeDef * port, u16 pin );
 };
+
+#endif // USE_SPI
