@@ -1,7 +1,7 @@
 #pragma once
 
 #include "main.h"
-#include "Config/the_lib_config.h"
+#include "Config/the_lib_config.hpp"
 #include "Common/types.h"
 
 

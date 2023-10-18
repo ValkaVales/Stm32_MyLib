@@ -54,10 +54,10 @@ void constrain_hi_u   ( u16 & value, u16 to );
 void constrain_u      ( u16 & value, u16 from, u16 to );
 
 void constrain_lo_32  ( i32 & value, i32 from );
-void constrain_hi_32  ( i32 & value, i16 to );
+void constrain_hi_32  ( i32 & value, i32 to );
 void constrain_32     ( i32 & value, i32 from, i32 to );
 
 void constrain_lo_u32 ( u32 & value, u32 from );
-void constrain_hi_u32 ( u32 & value, u16 to );
+void constrain_hi_u32 ( u32 & value, u32 to );
 void constrain_u32    ( u32 & value, u32 from, u32 to );
 

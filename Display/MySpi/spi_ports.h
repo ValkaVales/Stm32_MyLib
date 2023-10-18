@@ -2,7 +2,7 @@
 
 #include "main.h"
 #include "Common/types.h"
-#include "Config/the_lib_config.h"
+#include "Config/the_lib_config.hpp"
 
 
 #ifdef USE_SPI
