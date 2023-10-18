@@ -27,6 +27,7 @@ const u16 FONT3_CHAR_SIZE = FONT3_W * FONT3_H;
 const u8 FONT_BUFFERED_CHARS_COUNT = 20; // 10 digits in 2 colors each
 
 typedef u16 MyColor;
+typedef u8  I2cColor;
 
 extern MyColor const COLOR_BLACK;
 extern MyColor const COLOR_DARKGREY;

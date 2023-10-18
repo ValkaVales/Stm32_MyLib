@@ -189,7 +189,7 @@ void MySpi::sendDataArray(
     break;
 
   default:
-    // TODO!!!
+    // TODO!!! optimize
     HAL_SPI_Transmit( spi_hal, data, data_sz, __SPI_MAX_DELAY__ );
     break;
   }

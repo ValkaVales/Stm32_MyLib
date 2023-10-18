@@ -15,12 +15,6 @@ extern "C" {
 //#define USE_NOT_MY_LIBRARY
 
 
-static u16 randColor()
-{
-  return getRandWord( 0xffff );
-}
-
-
 void I2cGraphics::runAllSpeedTests()
 {
   const u32 N  = 5000;
@@ -34,20 +28,8 @@ void I2cGraphics::runAllSpeedTests()
   waitForPreviousDMA();
 */
 
-  bool is_buffered =
-#ifdef USE_SCREEN_BUFFERING
-      true;
-#else
-      false;
-#endif
-
   u16 ww = screen_size.width;
-#ifdef USE_SCREEN_BUFFERING
-  u16 hh = max_height_for_buffered;
-#else
   u16 hh = screen_size.height;
-#endif
-
 
 #ifdef USE_NOT_MY_LIBRARY
   ST7735_SetRotation( 1 );
@@ -55,25 +37,20 @@ void I2cGraphics::runAllSpeedTests()
 
   while ( 1 )
   {
-#ifdef USE_SCREEN_BUFFERING
-    fillBufferedScreen( COLOR_GREEN );
-#else
-    fillDirectScreen( COLOR_GREEN );
-#endif
+    fillScreen( 0 );
     //fillRect( 0, 0, SCREEN_W, SCREEN_BUF_H, COLOR_GREEN );
 
     //fillRect( 10, 10, 100, 60, COLOR_WHITE );
     //flushBufferUsingDMA();
     //logg( "tick..." );
 
-    //!!testFilledCircles ( N2, is_buffered );
-    testLines         ( N , ww, hh, is_buffered );
-    testHollowCircles ( N2, ww, hh, is_buffered );
-    testHollowRects   ( N , ww, hh, is_buffered );
-    testFilledRects   ( N2, ww, hh, is_buffered );
-    testTexts         ( N2, ww, hh, is_buffered );
+    //!!testFilledCircles ( N2 );
+    testLines         ( N , ww, hh );
+    testHollowCircles ( N2, ww, hh );
+    testHollowRects   ( N , ww, hh );
+    testFilledRects   ( N2, ww, hh );
+    testTexts         ( N2, ww, hh );
 
-#ifdef USE_SCREEN_BUFFERING
     u32 t1 = HAL_GetTick();
 
     flushBufferUsingDMA();
@@ -82,12 +59,11 @@ void I2cGraphics::runAllSpeedTests()
     u32 dt = t2 - t1;
 
     logg( "flushBufferUsingDMA:             dt %lu ms", dt );
-#endif
     HAL_Delay( 2500 );
   }
 }
 
-void I2cGraphics::testLines( u32 N, u16 ww, u16 hh, bool is_buffered )
+void I2cGraphics::testLines( u32 N, u16 ww, u16 hh )
 {
   u32 t1 = HAL_GetTick();
 
@@ -103,14 +79,13 @@ void I2cGraphics::testLines( u32 N, u16 ww, u16 hh, bool is_buffered )
     ST7735_DrawLine(
         x1, y1,
         x2, y2,
-        randColor()
+        1
         );
 #else
     drawLine(
         x1, y1,
         x2, y2,
-        randColor(),
-        is_buffered
+        1
         );
 #endif
   }
@@ -121,7 +96,7 @@ void I2cGraphics::testLines( u32 N, u16 ww, u16 hh, bool is_buffered )
   logg( "%lu LINES:             t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
 }
 
-void I2cGraphics::testHollowCircles( u32 N, u16 ww, u16 hh, bool is_buffered )
+void I2cGraphics::testHollowCircles( u32 N, u16 ww, u16 hh )
 {
   u32 t1 = HAL_GetTick();
 
@@ -132,15 +107,14 @@ void I2cGraphics::testHollowCircles( u32 N, u16 ww, u16 hh, bool is_buffered )
         getRandWord( SCREEN_W ),
         getRandWord( SCREEN_H1 ),
         5 + getRandWord( 100 ),
-        randColor()
+        1
         );
 #else
     hollowCircle(
         getRandWord( ww ),
         getRandWord( hh ),
         5 + getRandWord( 100 ),
-        randColor(),
-        is_buffered
+        1
         );
 #endif
   }
@@ -151,7 +125,7 @@ void I2cGraphics::testHollowCircles( u32 N, u16 ww, u16 hh, bool is_buffered )
   logg( "%lu HOLLOW CIRCLES:    t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
 }
 
-void I2cGraphics::testFilledCircles( u32 N, u16 ww, u16 hh, bool is_buffered )
+void I2cGraphics::testFilledCircles( u32 N, u16 ww, u16 hh )
 {
   u32 t1 = HAL_GetTick();
 
@@ -165,14 +139,13 @@ void I2cGraphics::testFilledCircles( u32 N, u16 ww, u16 hh, bool is_buffered )
     ST7735_FillCircle(
         x, y,
         r,
-        randColor()
+        1
         );
 #else
     fillCircle(
         x, y,
         r,
-        randColor(),
-        is_buffered
+        1
         );
 #endif
   }
@@ -183,7 +156,7 @@ void I2cGraphics::testFilledCircles( u32 N, u16 ww, u16 hh, bool is_buffered )
   logg( "%lu FILLED CIRCLES:    t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
 }
 
-void I2cGraphics::testFilledRects( u32 N, u16 ww, u16 hh, bool is_buffered )
+void I2cGraphics::testFilledRects( u32 N, u16 ww, u16 hh )
 {
   u32 t1 = HAL_GetTick();
 
@@ -205,14 +178,13 @@ void I2cGraphics::testFilledRects( u32 N, u16 ww, u16 hh, bool is_buffered )
     ST7735_FillRectangle(
         xx1, yy1,
         w, h,
-        randColor()
+        1
         );
 #else
     fillRect(
         xx1, yy1,
         w, h,
-        randColor(),
-        is_buffered
+        1
         );
 #endif
   }
@@ -223,7 +195,7 @@ void I2cGraphics::testFilledRects( u32 N, u16 ww, u16 hh, bool is_buffered )
   logg( "%lu FILLED RECTS:      t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
 }
 
-void I2cGraphics::testHollowRects( u32 N, u16 ww, u16 hh, bool is_buffered )
+void I2cGraphics::testHollowRects( u32 N, u16 ww, u16 hh )
 {
   u32 t1 = HAL_GetTick();
 
@@ -245,14 +217,13 @@ void I2cGraphics::testHollowRects( u32 N, u16 ww, u16 hh, bool is_buffered )
     ST7735_DrawRect(
         xx1, yy1,
         w, h,
-        randColor()
+        1
         );
 #else
     hollowRect(
         xx1, yy1,
         w, h,
-        randColor(),
-        is_buffered
+        1
         );
 #endif
   }
@@ -263,7 +234,7 @@ void I2cGraphics::testHollowRects( u32 N, u16 ww, u16 hh, bool is_buffered )
   logg( "%lu HOLLOW RECTS:      t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
 }
 
-void I2cGraphics::testTexts( u32 N, u16 ww, u16 hh, bool is_buffered )
+void I2cGraphics::testTexts( u32 N, u16 ww, u16 hh )
 {
   u32 t1 = HAL_GetTick();
 
@@ -292,7 +263,7 @@ void I2cGraphics::testTexts( u32 N, u16 ww, u16 hh, bool is_buffered )
         Font_7x10,
         text_attr.color, COLOR_BLACK );
 #else
-    drawString( text_attr, "0123456789", is_buffered, 1 );
+    drawString( text_attr, "0123456789", 1 );
 #endif
   }
 
