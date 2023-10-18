@@ -70,7 +70,7 @@ u8 LcdAndTouch::screenRotation( LcdType lcd_type, ScreenOrientation orientation 
 
   case LCD_Ssd1306_128x64:
     logErr( "LCD_Ssd1306_128x64 orientation NOT IMPLEMENTED" );
-    break; 0;
+    return 0;
 
   default:
     logErr( "Unknown LCD" );

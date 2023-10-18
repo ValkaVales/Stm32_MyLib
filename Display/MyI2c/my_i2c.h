@@ -29,7 +29,7 @@ public:
 
   // SpiPorts delegates
   //inline void setCommandMode() {}
-  //inline void setDataMode   () {}
+  inline void setDataMode   () {}
 
   //inline void resetOn () {}
   //inline void resetOff() {}
