@@ -99,14 +99,10 @@ LcdAndTouch::LcdAndTouch(
 #ifdef USE_I2C
 LcdAndTouch::LcdAndTouch(
     I2C_HandleTypeDef * i2c_hal,
-    I2cPorts & i2c_ports,
-
     LcdType lcd_type,
     ScreenOrientation orientation
     )
-  : i2c                   ( i2c_hal, i2c_ports )
-
-
+  : i2c                   ( i2c_hal )
   , lcd_type              ( lcd_type )
 
   , orientation           ( orientation )
@@ -138,8 +134,8 @@ LcdAndTouch::LcdAndTouch(
   switch ( lcd_type )
   {
 #ifdef SSD_1306
-  case LCD_SSD_1306:
-    init_Ssd1306();
+  case LCD_Ssd1306_128x64:
+    init_Ssd1306( 64 );
     break;
 #endif
 

@@ -11,7 +11,7 @@ class MyGraphics
 {
 private:
   LcdAndTouch & lcd;
-  MySpi & spi;
+  MyConnection & conn;
   Point2D screen_size;
 
   u16 buf_height_for_spi;

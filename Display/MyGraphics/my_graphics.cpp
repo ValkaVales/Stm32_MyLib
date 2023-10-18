@@ -15,7 +15,7 @@ MyGraphics::MyGraphics(
     )
 
   : lcd                     ( lcd )
-  , spi                     ( lcd.getSpi() )
+  , conn                    ( lcd.getConnection() )
   , screen_size             ( lcd.getScreenSize() )
 
   , buf_height_for_spi      ( 0 )
@@ -83,7 +83,7 @@ void MyGraphics::flushBufferUsingDMA()
 
   u32 block_sz;
 
-  spi.selectLcd();
+  conn.selectLcd();
 
   //
   u16 * pp = screen_buf;
@@ -110,16 +110,16 @@ void MyGraphics::flushBufferUsingDMA()
     first_half = !first_half;
   }
 
-  spi.setDataMode();
+  conn.setDataMode();
 
   transmitColorsArray( block_sz, pp, false, true );
 
-  //!!??spi.releaseLcd();
+  //!!??conn.releaseLcd();
 }
 
 void MyGraphics::waitForPreviousDMA()
 {
-  spi.waitForDMAtransmit();
+  conn.waitForDMAtransmit();
 }
 #endif
 
@@ -185,17 +185,17 @@ void MyGraphics::setAddressRect(
   }
 
   // column address set
-  spi.sendCommandAnd2WordsOfData(
+  conn.sendCommandAnd2WordsOfData(
       0x2A, _TO_LITTLE_ENDIAN(x0), _TO_LITTLE_ENDIAN(x1)
       );
 
   // row address set
-  spi.sendCommandAnd2WordsOfData(
+  conn.sendCommandAnd2WordsOfData(
       0x2B, _TO_LITTLE_ENDIAN(y0), _TO_LITTLE_ENDIAN(y1)
       );
 
   // write to RAM
-  spi.sendCommand( 0x2C );
+  conn.sendCommand( 0x2C );
 }
 
 void MyGraphics::transmitColorsArray(
@@ -212,21 +212,21 @@ void MyGraphics::transmitColorsArray(
   if ( is_buffered )
   {
     //if ( wait )
-    //  spi.waitForDMAtransmit();
+    //  conn.waitForDMAtransmit();
 
-    HAL_StatusTypeDef res = HAL_SPI_Transmit_DMA( spi.getSpiHal(), (u8 *)buf, size * 2 );
+    HAL_StatusTypeDef res = HAL_SPI_Transmit_DMA( conn.getSpiHal(), (u8 *)buf, size * 2 );
     if ( res != HAL_OK )
       logg( "ERROR res %d", res );
 
-    //HAL_DMA_GetState( spi.getSpiHal()->hdmatx );
+    //HAL_DMA_GetState( conn.getSpiHal()->hdmatx );
 
     if ( wait )
-      spi.waitForDMAtransmit();
+      conn.waitForDMAtransmit();
   } else
 #endif
   {
-    spi.fastTransmitWordsArray( buf, size );
-    //HAL_SPI_Transmit( spi.getSpiHal(), (u8*)buf, size * 2, 1000 );
+    conn.fastTransmitWordsArray( buf, size );
+    //HAL_SPI_Transmit( conn.getSpiHal(), (u8*)buf, size * 2, 1000 );
   }
 }
 
@@ -238,7 +238,7 @@ void MyGraphics::transmitOneColorAsArray(
   if ( 0 == size )
     return;
 
-  spi.fastTransmitOneWordAsArray( color_le, size );
+  conn.fastTransmitOneWordAsArray( color_le, size );
 }
 
 #ifdef USE_SCREEN_BUFFERING
@@ -268,9 +268,9 @@ void MyGraphics::drawPixelDirect(
 
   u16 color_le = _TO_LITTLE_ENDIAN( color );
 
-  spi.selectLcd();
+  conn.selectLcd();
   drawPixelDirect_NoCheck( x, y, color_le );
-  spi.releaseLcd();
+  conn.releaseLcd();
 }
 
 #ifdef USE_SCREEN_BUFFERING
@@ -292,8 +292,7 @@ void MyGraphics::drawPixelDirect_NoCheck(
 {
   setAddressRect( x, y, x + 1, y + 1 );
 
-  spi.setDataMode();
-  spi.fastTransmitWord( color_le );
+  conn.sendDataWord( color_le );
 }
 
 void MyGraphics::horizLine(
@@ -452,7 +451,7 @@ void MyGraphics::drawLine(
   i16 h2 = screen_size.height;// SCREEN_H2;
 #endif
 
-  spi.selectLcd();
+  conn.selectLcd();
 
   register i16 curx = x0;
   register i16 cury = y0;
@@ -497,7 +496,7 @@ void MyGraphics::drawLine(
     ++curx;
   }
 
-  spi.releaseLcd();
+  conn.releaseLcd();
 }
 
 void MyGraphics::hollowRect(
@@ -564,10 +563,10 @@ void MyGraphics::fillRectDirect(
   u16 color_le = _TO_LITTLE_ENDIAN( color );
 
   // select target region
-  spi.selectLcd();
+  conn.selectLcd();
   setAddressRect( x, y, (x + w - 1), (y + h - 1) );
 
-  spi.setDataMode();
+  conn.setDataMode();
 
   // repeatedly send MIN(remaining-words, block-words) words of color data until
   // all rect words have been sent.
@@ -580,7 +579,7 @@ void MyGraphics::fillRectDirect(
     pixels_left -= block_sz;
   }
 
-  spi.releaseLcd();
+  conn.releaseLcd();
 }
 
 void MyGraphics::hollowCircle(
@@ -680,10 +679,10 @@ void MyGraphics::drawBitmapDirect(
   u16 bg_le = _TO_LITTLE_ENDIAN( bk_color );
 
   // select target region
-  spi.selectLcd();
+  conn.selectLcd();
   setAddressRect( x, y, w, h );
 
-  spi.setDataMode();
+  conn.setDataMode();
 
   for ( i16 j = 0; j < h; ++j, ++y )
   {
@@ -701,12 +700,12 @@ void MyGraphics::drawBitmapDirect(
         : bg_le;
     }
 
-    spi.waitForDMAtransmit();
+    conn.waitForDMAtransmit();
     transmitColorsArray( w * 2, pp, false );
   }
 
-  spi.releaseLcd();
-  spi.waitForDMAtransmit();
+  conn.releaseLcd();
+  conn.waitForDMAtransmit();
 }
 */
 
@@ -791,7 +790,7 @@ void MyGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
   }
 
   // select target region
-  spi.selectLcd();
+  conn.selectLcd();
 
   setAddressRect(
       attr.origin_x,
@@ -807,7 +806,7 @@ void MyGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
   constrain_hi_u32( block_sz, MAX_SPI_TX_FILL_SIZE );
 
   //
-  spi.setDataMode();
+  conn.setDataMode();
 
   while ( pixels_left > 0 )
   {
@@ -819,7 +818,7 @@ void MyGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
     pp += block_sz;
   }
 
-  spi.releaseLcd();
+  conn.releaseLcd();
 }
 
 #ifdef USE_SCREEN_BUFFERING

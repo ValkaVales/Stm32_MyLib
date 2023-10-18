@@ -1,22 +1,78 @@
 #pragma once
 
-#include "i2c_ports.h"
+#include "main.h"
+#include "Config/the_lib_config.h"
+#include "Common/types.h"
 
 
 #ifdef USE_I2C
+
+#define MyConnection MyI2c
+
 
 class MyI2c
 {
 private:
   I2C_HandleTypeDef * i2c_hal;
-  I2cPorts & i2c_ports;
 
 public:
-  MyI2c(
-      I2C_HandleTypeDef * i2c_hal,
-      I2cPorts & i2c_ports
-      );
+  MyI2c( I2C_HandleTypeDef * i2c_hal );
   ~MyI2c();
+
+  void setSpeedFast();
+  void setSpeedSlow();
+
+  //inline SPI_HandleTypeDef * getSpiHal() { return spi_hal; }
+  void waitForDMAtransmit();
+
+  //void enableSPI_ifNotEnabled();
+
+  // SpiPorts delegates
+  //inline void setCommandMode() {}
+  //inline void setDataMode   () {}
+
+  //inline void resetOn () {}
+  //inline void resetOff() {}
+
+  inline void selectLcd   () {}
+  inline void releaseLcd  () {}
+
+  //inline void backLightOn() { spi_ports.backLightOn(); }
+
+  //
+  void fastTransmitWordsArray     ( u16 * data, u16 size );
+  void fastTransmitOneWordAsArray ( u16   data, u16 size );
+
+  //
+  void sendCommand( u8 command );
+  void sendDataArray( u16 data_sz, u8 data[] );
+  void sendAndReceive(
+      u16 data_sz,
+      u8 tx_data[],
+      u8 rx_data[]
+      );
+
+  void sendDataWord( u16 data );
+
+  void sendData2Words(
+      u16 data1,
+      u16 data2
+      );
+
+  void sendCommandAnd2WordsOfData(
+      u8 command,
+      u16 data1,
+      u16 data2
+      );
+
+private:
+/*  void slowTransmitByte   ( u8 data );
+  void slowTransmitWord   ( u16 data );
+
+  void fastTransmitByte   ( u8 data );
+  void fastTransmitWord   ( u16 data );
+  void fastTransmit2Words ( u16 data1, u16 data2 );
+*/
 };
 
 #endif // USE_I2C

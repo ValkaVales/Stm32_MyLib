@@ -10,21 +10,13 @@ class LcdAndTouch
 public:
   enum LcdType
   {
-#ifdef USE_ILI9341
     LCD_ILI9341_320x240,
-#endif
-#ifdef USE_ST7735
     LCD_ST7735_160x128,
-#endif
-#ifdef USE_ST7789
     LCD_ST7789_240x240,
     LCD_ST7789_240x320,
-#endif
 
     // I2C displays
-#ifdef SSD_1306
-    LCD_SSD_1306
-#endif
+    LCD_Ssd1306_128x64
   };
 
 private:
@@ -79,21 +71,22 @@ public:
       , bool touch_normalize
 #endif
       );
+
+  MySpi & getConnection() { return spi; }
 #endif // USE_SPI
 
 #ifdef USE_I2C
   LcdAndTouch(
       I2C_HandleTypeDef * i2c_hal,
-      I2cPorts & i2c_ports,
-
       LcdType lcd_type,
       ScreenOrientation orientation
       );
+
+  MyI2c & getConnection() { return i2c; }
 #endif
 
   ~LcdAndTouch();
 
-  MySpi & getSpi() { return spi; }
   Point2D const & getScreenSize() const { return screen_size; }
 
   void setOrientation( ScreenOrientation new_orientation );
@@ -149,7 +142,7 @@ private:
   void init_St7789();
 #endif
 #ifdef SSD_1306
-  void LcdAndTouch::init_Ssd1306()
+  void init_Ssd1306( int height, bool mirror_vert = false, bool mirror_horiz = false, bool inverse_colors = false );
 #endif
 
   // --------------------------------------

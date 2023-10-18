@@ -15,6 +15,7 @@ Point2D LcdAndTouch::calcScreenSize( LcdType lcd_type, ScreenOrientation orienta
   case LCD_ST7735_160x128 : w = 160; h = 128; break;
   case LCD_ST7789_240x240 : w = 240; h = 240; break;
   case LCD_ST7789_240x320 : w = 320; h = 240; break;
+  case LCD_Ssd1306_128x64 : w = 128; h =  64; break;
 
   default:
     logErr( "Unknown LCD" );
@@ -66,6 +67,10 @@ u8 LcdAndTouch::screenRotation( LcdType lcd_type, ScreenOrientation orientation 
       return 0;
     }
     break;
+
+  case LCD_Ssd1306_128x64:
+    logErr( "LCD_Ssd1306_128x64 orientation NOT IMPLEMENTED" );
+    break; 0;
 
   default:
     logErr( "Unknown LCD" );

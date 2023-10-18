@@ -4,104 +4,60 @@
 
 #ifdef SSD_1306
 
-void LcdAndTouch::init_Ssd1306()
+void LcdAndTouch::init_Ssd1306( int height, bool mirror_vert, bool mirror_horiz, bool inverse_colors )
 {
-  // Reset OLED
-  ssd1306_Reset();
-
   // Wait for the screen to boot
-  HAL_Delay(100);
+  HAL_Delay( 100 );
 
   // Init OLED
-  ssd1306_SetDisplayOn(0); //display off
+  i2c.sendCommand( 0xAE ); // Turn display off
 
-  ssd1306_WriteCommand(0x20); //Set Memory Addressing Mode
-  ssd1306_WriteCommand(0x00); // 00b,Horizontal Addressing Mode; 01b,Vertical Addressing Mode;
-                              // 10b,Page Addressing Mode (RESET); 11b,Invalid
+  i2c.sendCommand( 0x20 ); // Set Memory Addressing Mode
+  i2c.sendCommand( 0x00 ); // 00b - Horizontal Addressing Mode; 01b,Vertical Addressing Mode
+                           // 10b - Page Addressing Mode (RESET)
 
-  ssd1306_WriteCommand(0xB0); //Set Page Start Address for Page Addressing Mode,0-7
+  i2c.sendCommand( 0xB0 ); // Set Page Start Address for Page Addressing Mode,0-7
 
-#ifdef SSD1306_MIRROR_VERT
-  ssd1306_WriteCommand(0xC0); // Mirror vertically
-#else
-  ssd1306_WriteCommand(0xC8); //Set COM Output Scan Direction
-#endif
+  i2c.sendCommand( mirror_vert ? 0xC0 : 0xC8 ); // Mirror vertically or not
 
-  ssd1306_WriteCommand(0x00); //---set low column address
-  ssd1306_WriteCommand(0x10); //---set high column address
+  i2c.sendCommand( 0x00 ); // Set low column address
+  i2c.sendCommand( 0x10 ); // Set high column address
 
-  ssd1306_WriteCommand(0x40); //--set start line address - CHECK
+  i2c.sendCommand( 0x40 ); // Set start line address - CHECK
 
-  ssd1306_SetContrast(0xFF);
+  // set max contrast
+  i2c.sendCommand( 0x81 );
+  i2c.sendCommand( 0xFF );
 
-#ifdef SSD1306_MIRROR_HORIZ
-  ssd1306_WriteCommand(0xA0); // Mirror horizontally
-#else
-  ssd1306_WriteCommand(0xA1); //--set segment re-map 0 to 127 - CHECK
-#endif
+  i2c.sendCommand( mirror_horiz ? 0xA0 : 0xA1 ); // Mirror horizontally or not
 
-#ifdef SSD1306_INVERSE_COLOR
-  ssd1306_WriteCommand(0xA7); //--set inverse color
-#else
-  ssd1306_WriteCommand(0xA6); //--set normal color
-#endif
+  i2c.sendCommand( inverse_colors ? 0xA7 : 0xA6 ); // Inverse colors or not
 
-// Set multiplex ratio.
-#if (SSD1306_HEIGHT == 128)
-  // Found in the Luma Python lib for SH1106.
-  ssd1306_WriteCommand(0xFF);
-#else
-  ssd1306_WriteCommand(0xA8); //--set multiplex ratio(1 to 64) - CHECK
-#endif
+  i2c.sendCommand( height == 128 ? 0xFF : 0xA8 ); // Set multiplex ratio.
+  i2c.sendCommand( height == 32 ? 0x1F : 0x3F );
 
-#if (SSD1306_HEIGHT == 32)
-  ssd1306_WriteCommand(0x1F); //
-#elif (SSD1306_HEIGHT == 64)
-  ssd1306_WriteCommand(0x3F); //
-#elif (SSD1306_HEIGHT == 128)
-  ssd1306_WriteCommand(0x3F); // Seems to work for 128px high displays too.
-#else
-#error "Only 32, 64, or 128 lines of height are supported!"
-#endif
+  i2c.sendCommand( 0xA4 ); // 0xa4 - Output follows RAM content
+                           // 0xa5 - Output ignores RAM content
 
-  ssd1306_WriteCommand(0xA4); //0xa4,Output follows RAM content;0xa5,Output ignores RAM content
+  i2c.sendCommand( 0xD3 ); // Set display offset
+  i2c.sendCommand( 0x00 ); // Not offset
 
-  ssd1306_WriteCommand(0xD3); //-set display offset - CHECK
-  ssd1306_WriteCommand(0x00); //-not offset
+  i2c.sendCommand( 0xD5 ); // Set display clock divide ratio/oscillator frequency
+  i2c.sendCommand( 0xF0 ); // Set divide ratio
 
-  ssd1306_WriteCommand(0xD5); //--set display clock divide ratio/oscillator frequency
-  ssd1306_WriteCommand(0xF0); //--set divide ratio
+  i2c.sendCommand( 0xD9 ); // Set pre-charge period
+  i2c.sendCommand( 0x22 );
 
-  ssd1306_WriteCommand(0xD9); //--set pre-charge period
-  ssd1306_WriteCommand(0x22); //
+  i2c.sendCommand( 0xDA ); // Set com pins hardware configuration
 
-  ssd1306_WriteCommand(0xDA); //--set com pins hardware configuration - CHECK
-#if (SSD1306_HEIGHT == 32)
-  ssd1306_WriteCommand(0x02);
-#elif (SSD1306_HEIGHT == 64)
-  ssd1306_WriteCommand(0x12);
-#elif (SSD1306_HEIGHT == 128)
-  ssd1306_WriteCommand(0x12);
-#else
-#error "Only 32, 64, or 128 lines of height are supported!"
-#endif
+  i2c.sendCommand( height == 32 ? 0x02 : 0x12 );
 
-  ssd1306_WriteCommand(0xDB); //--set vcomh
-  ssd1306_WriteCommand(0x20); //0x20,0.77xVcc
+  i2c.sendCommand( 0xDB ); // Set vcomh
+  i2c.sendCommand( 0x20 ); // 0.77 VCC
 
-  ssd1306_WriteCommand(0x8D); //--set DC-DC enable
-  ssd1306_WriteCommand(0x14); //
-  ssd1306_SetDisplayOn(1); //--turn on SSD1306 panel
-
-  // Clear screen
-  ssd1306_Fill(Black);
-
-  // Flush buffer to screen
-  ssd1306_UpdateScreen();
-
-  // Set default values for screen object
-  SSD1306.CurrentX = 0;
-  SSD1306.CurrentY = 0;
+  i2c.sendCommand( 0x8D ); // Set DC-DC enable
+  i2c.sendCommand( 0x14 );
+  i2c.sendCommand( 0xAF ); // Turn display on
 }
 
 #endif // SSD_1306
