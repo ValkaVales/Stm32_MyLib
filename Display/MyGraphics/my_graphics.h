@@ -5,11 +5,13 @@
 #include "Config/the_lib_config.hpp"
 
 
+#ifdef USE_SPI
+
 class MyGraphics
 {
 private:
   LcdAndTouch & lcd;
-  MyConnection & conn;
+  MySpi & spi;
   Point2D screen_size;
 
   u16 buf_height_for_spi;
@@ -315,3 +317,6 @@ private:
   void testTexts        ( u32 N, u16 ww, u16 hh, bool is_buffered );
 #endif // USE_GRAPHICS_TESTS
 };
+
+#endif // USE_SPI
+

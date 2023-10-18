@@ -1,4 +1,4 @@
-#include "my_graphics.h"
+#include "i2c_graphics.h"
 #include "Common/common.h"
 #include "Dbg/dbg.h"
 #include "Timer/cur_time.h"
@@ -9,7 +9,7 @@ extern "C" {
 //#include "../../../F103_Display/Core/CppCode/Libs/Display/St7735/st7735.h" // for DEBUG only!
 }
 
-
+#ifdef USE_I2C
 #ifdef USE_GRAPHICS_TESTS
 
 //#define USE_NOT_MY_LIBRARY
@@ -21,7 +21,7 @@ static u16 randColor()
 }
 
 
-void MyGraphics::runAllSpeedTests()
+void I2cGraphics::runAllSpeedTests()
 {
   const u32 N  = 5000;
   const u32 N2 = 1000;
@@ -87,7 +87,7 @@ void MyGraphics::runAllSpeedTests()
   }
 }
 
-void MyGraphics::testLines( u32 N, u16 ww, u16 hh, bool is_buffered )
+void I2cGraphics::testLines( u32 N, u16 ww, u16 hh, bool is_buffered )
 {
   u32 t1 = HAL_GetTick();
 
@@ -121,7 +121,7 @@ void MyGraphics::testLines( u32 N, u16 ww, u16 hh, bool is_buffered )
   logg( "%lu LINES:             t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
 }
 
-void MyGraphics::testHollowCircles( u32 N, u16 ww, u16 hh, bool is_buffered )
+void I2cGraphics::testHollowCircles( u32 N, u16 ww, u16 hh, bool is_buffered )
 {
   u32 t1 = HAL_GetTick();
 
@@ -151,7 +151,7 @@ void MyGraphics::testHollowCircles( u32 N, u16 ww, u16 hh, bool is_buffered )
   logg( "%lu HOLLOW CIRCLES:    t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
 }
 
-void MyGraphics::testFilledCircles( u32 N, u16 ww, u16 hh, bool is_buffered )
+void I2cGraphics::testFilledCircles( u32 N, u16 ww, u16 hh, bool is_buffered )
 {
   u32 t1 = HAL_GetTick();
 
@@ -183,7 +183,7 @@ void MyGraphics::testFilledCircles( u32 N, u16 ww, u16 hh, bool is_buffered )
   logg( "%lu FILLED CIRCLES:    t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
 }
 
-void MyGraphics::testFilledRects( u32 N, u16 ww, u16 hh, bool is_buffered )
+void I2cGraphics::testFilledRects( u32 N, u16 ww, u16 hh, bool is_buffered )
 {
   u32 t1 = HAL_GetTick();
 
@@ -223,7 +223,7 @@ void MyGraphics::testFilledRects( u32 N, u16 ww, u16 hh, bool is_buffered )
   logg( "%lu FILLED RECTS:      t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
 }
 
-void MyGraphics::testHollowRects( u32 N, u16 ww, u16 hh, bool is_buffered )
+void I2cGraphics::testHollowRects( u32 N, u16 ww, u16 hh, bool is_buffered )
 {
   u32 t1 = HAL_GetTick();
 
@@ -263,7 +263,7 @@ void MyGraphics::testHollowRects( u32 N, u16 ww, u16 hh, bool is_buffered )
   logg( "%lu HOLLOW RECTS:      t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
 }
 
-void MyGraphics::testTexts( u32 N, u16 ww, u16 hh, bool is_buffered )
+void I2cGraphics::testTexts( u32 N, u16 ww, u16 hh, bool is_buffered )
 {
   u32 t1 = HAL_GetTick();
 
@@ -303,3 +303,4 @@ void MyGraphics::testTexts( u32 N, u16 ww, u16 hh, bool is_buffered )
 }
 
 #endif // USE_GRAPHICS_TESTS
+#endif // USE_I2C

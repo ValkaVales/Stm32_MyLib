@@ -7,9 +7,6 @@
 
 #ifdef USE_I2C
 
-#define MyConnection MyI2c
-
-
 class MyI2c
 {
 private:

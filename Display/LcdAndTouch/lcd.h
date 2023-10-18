@@ -72,7 +72,7 @@ public:
 #endif
       );
 
-  MySpi & getConnection() { return spi; }
+  MySpi & getSpi() { return spi; }
 #endif // USE_SPI
 
 #ifdef USE_I2C
@@ -82,7 +82,7 @@ public:
       ScreenOrientation orientation
       );
 
-  MyI2c & getConnection() { return i2c; }
+  MyI2c & getI2c() { return i2c; }
 #endif
 
   ~LcdAndTouch();

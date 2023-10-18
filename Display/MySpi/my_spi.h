@@ -5,9 +5,6 @@
 
 #ifdef USE_SPI
 
-#define MyConnection MySpi
-
-
 class MySpi
 {
 private:
