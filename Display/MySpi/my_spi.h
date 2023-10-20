@@ -52,7 +52,7 @@ public:
   void fastTransmitOneWordAsArray ( u16   data, u16 size );
 
   //
-  void sendCommand( u8 command );
+  void sendCommand( u8 command ); // TODO: make inline
   void sendDataArray( u16 data_sz, u8 data[] );
   void sendAndReceive(
       u16 data_sz,
@@ -60,10 +60,11 @@ public:
       u8 rx_data[]
       );
 
+  void sendDataByte( u8 data ); // TODO: make inline
   inline void sendDataWord( u16 data )
   {
     setDataMode();
-    fastTransmitWord( color_le );
+    fastTransmitWord( data );
   }
 
   void sendData2Words(

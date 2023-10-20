@@ -6,7 +6,7 @@
 #define CMD_EXIT_SLEEP              0x11
 #define CMD_TURN_DISPLAY_ON         0x29
 #define CMD_NORMAL_DISPLAY_ON       0x13
-#define CMD_MEMORY_DISPLAY_CONTROL  0x36
+#define CMD_MEMORY_DISPLAY_CONTROL  0x36  // Memory Access
 
 #define CMD_GAMMA_ADJUSTMENT_1      0xE0
 #define CMD_GAMMA_ADJUSTMENT_2      0xE1
@@ -15,5 +15,14 @@
 // Rarely used, but common for some displays
 #define CMD_FRAME_RATE_CONTROL_IN_PARTIAL_MODE 0xB3
 
+#define CMD_POWER_CONTROL_1         0XC0
+#define CMD_POWER_CONTROL_2         0XC1
+#define CMD_POWER_CONTROL_3         0XC2
+#define CMD_POWER_CONTROL_4         0XC3
+#define CMD_POWER_CONTROL_5         0XC4
+#define CMD_POWER_CONTROL_6         0XC5 // VCOM
+
+#define CMD_FRATE_RATE              0xB1
+#define CMD_INVERSION_CONTROL       0xB4
 
 

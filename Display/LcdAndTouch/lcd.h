@@ -11,6 +11,7 @@ public:
   enum LcdType
   {
     LCD_ILI9341_320x240,
+    LCD_ILI9488_480x320,
     LCD_ST7735_160x128,
     LCD_ST7789_240x240,
     LCD_ST7789_240x320,
@@ -134,6 +135,9 @@ private:
   // -------------------------------------- Init methods
 #ifdef USE_ILI9341
   void init_Ili9341();
+#endif
+#ifdef USE_ILI9488
+  void init_Ili9488();
 #endif
 #ifdef USE_ST7735
   void init_St7735();

@@ -17,7 +17,7 @@ MyGraphics::MyGraphics(
     )
 
   : lcd                     ( lcd )
-  , conn                    ( lcd.getConnection() )
+  , spi                     ( lcd.getSpi() )
   , screen_size             ( lcd.getScreenSize() )
 
   , buf_height_for_spi      ( 0 )

@@ -163,12 +163,16 @@ void MySpi::fastTransmitOneWordAsArray( u16 data, u16 size )
 }
 
 
-void MySpi::sendCommand(
-    u8 command
-    )
+void MySpi::sendCommand( u8 command )
 {
   setCommandMode();
   fastTransmitByte( command );
+}
+
+void MySpi::sendDataByte( u8 data )
+{
+  setCommandMode();
+  fastTransmitByte( data );
 }
 
 void MySpi::sendDataArray(

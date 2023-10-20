@@ -19,7 +19,7 @@ void LcdAndTouch::init_St7735()
   HAL_Delay( 500 ); // Do we need this command?
 
   // Frame Rate Control (In Normal mode)
-  spi.sendCommand( 0xB1 );
+  spi.sendCommand( CMD_FRATE_RATE );
   {
     u8 data[] = { 0x01, 0x2C, 0x2D };
     spi.sendDataArray( sizeof( data ), data );
@@ -41,14 +41,14 @@ void LcdAndTouch::init_St7735()
   }
 
   // Display Inversion Control
-  spi.sendCommand( 0xB4 );
+  spi.sendCommand( CMD_INVERSION_CONTROL );
   {
     u8 data[] = { 0x07 }; // no inversion
     spi.sendDataArray( sizeof( data ), data );
   }
 
   // Power Control - 1
-  spi.sendCommand( 0xC0 );
+  spi.sendCommand( CMD_POWER_CONTROL_1 );
   {
     u8 data[] = {
       0xA2,
@@ -59,14 +59,14 @@ void LcdAndTouch::init_St7735()
   }
 
   // Power Control - 2
-  spi.sendCommand( 0xC1 );
+  spi.sendCommand( CMD_POWER_CONTROL_2 );
   {
     u8 data[] = { 0xC5 }; // VGH25 = 2.4C VGSEL = -10 VGH = 3 * AVDD
     spi.sendDataArray( sizeof( data ), data );
   }
 
   // Power Control - 3
-  spi.sendCommand( 0xC2 );
+  spi.sendCommand( CMD_POWER_CONTROL_3 );
   {
     u8 data[] = {
       0x0A, // Opamp current small
@@ -76,21 +76,21 @@ void LcdAndTouch::init_St7735()
   }
 
   // Power Control - 4
-  spi.sendCommand( 0xC3 );
+  spi.sendCommand( CMD_POWER_CONTROL_4 );
   {
     u8 data[] = { 0x8A, 0x2A }; // BCLK/2, Opamp current small & Medium low
     spi.sendDataArray( sizeof( data ), data );
   }
 
   // Power Control - 5
-  spi.sendCommand( 0xC4 );
+  spi.sendCommand( CMD_POWER_CONTROL_5 );
   {
     u8 data[] = { 0x8A, 0xEE };
     spi.sendDataArray( sizeof( data ), data );
   }
 
   // Power Control - 6
-  spi.sendCommand( 0xC5 );
+  spi.sendCommand( CMD_POWER_CONTROL_6 );
   {
     u8 data[] = { 0x0E };
     spi.sendDataArray( sizeof( data ), data );
