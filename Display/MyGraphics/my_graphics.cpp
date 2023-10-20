@@ -314,7 +314,7 @@ void MyGraphics::horizLine(
     x1 = tmp;
   }
 
-  fillRect( x0, y, x1 - x0, 1, color, is_buffered );
+  fillRect( x0, y, x1 - x0 + 1, 1, color, is_buffered );
 }
 
 void MyGraphics::vertLine(
@@ -336,7 +336,7 @@ void MyGraphics::vertLine(
   if ( is_buffered )
   {
     u16 w = 1;
-    u16 h = y1 - y0;
+    u16 h = y1 - y0 + 1;
     if ( !clipRect( x, y0, w, h, true ) )
       return;
 
@@ -346,7 +346,7 @@ void MyGraphics::vertLine(
 
     u16 * pp = screen_buf + idxFromPoint( x, y0 );
 
-    while ( y0++ < y1 ) // was <= !
+    while ( y0++ < y1 )
     {
       *pp = color_le;
       pp += screen_size.width;
@@ -354,7 +354,7 @@ void MyGraphics::vertLine(
   } else
 #endif
   {
-    fillRect( x, y0, 1, y1 - y0, color, false );
+    fillRect( x, y0, 1, y1 - y0 + 1, color, false );
   }
 }
 
@@ -890,7 +890,7 @@ void MyGraphics::drawString(
   i16 h2 = screen_size.height;
 #endif
 
-  while ( 1 )
+  while ( true )
   {
     char ch = *str++;
     if ( !ch )

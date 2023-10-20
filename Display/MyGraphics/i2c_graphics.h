@@ -13,7 +13,7 @@ private:
   LcdAndTouch & lcd;
   MyI2c & i2c;
   Point2D screen_size;
-  u8 width_power_of_2;
+  //u8 width_power_of_2;
 
   u16 buf_size;
   u8 * screen_buf; // TODO: u16 ?
@@ -132,8 +132,8 @@ private:
       screen_buf[ xyToIdx(x, y) ] &= ~(1 << (y & 0x07));
   }
 
-  //inline i16 xyToIdx( i16 x, i16 y ) const  { return x + (y >> 3) * screen_size.width; }
-  inline i16 xyToIdx( i16 x, i16 y ) const  { return x + ((y >> 3) << width_power_of_2); }
+  inline i16 xyToIdx( i16 x, i16 y ) const  { return x + (y >> 3) * screen_size.width; }
+  //inline i16 xyToIdx( i16 x, i16 y ) const  { return x + ((y >> 3) << width_power_of_2); }
 
   bool checkPixel(
       i16 x,

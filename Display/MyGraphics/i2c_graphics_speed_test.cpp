@@ -12,17 +12,28 @@ extern "C" {
 #ifdef USE_I2C
 #ifdef USE_GRAPHICS_TESTS
 
+//#define ONLY_ONE_EACH_FIGIRE
+
 //#define USE_NOT_MY_LIBRARY
 
 I2cColor randColor()
 {
+#ifdef ONLY_ONE_EACH_FIGIRE
+  return 1;
+#else
   return rand() & 1;
+#endif
 }
 
 void I2cGraphics::runAllSpeedTests()
 {
-  const u32 N  = 5000;//5000;
-  const u32 N2 = 1000;//1000;
+#ifdef ONLY_ONE_EACH_FIGIRE
+  const u32 N  = 1;
+  const u32 N2 = 1;
+#else
+  const u32 N  = 500000;//5000;
+  const u32 N2 = 100000;//1000;
+#endif
 
   logg( "runAllSpeedTests()" );
 /*
@@ -49,27 +60,43 @@ void I2cGraphics::runAllSpeedTests()
     fillScreen( 0 );
     testFilledCircles ( N2, ww, hh );
     flushBufferUsingDMA();
-    //HAL_Delay( 1000 );
 
-    //fillScreen( 0 );
+#ifdef ONLY_ONE_EACH_FIGIRE
+    HAL_Delay( 2000 );
+    fillScreen( 0 );
+#endif
+
     testLines         ( N , ww, hh );
     flushBufferUsingDMA();
-    //HAL_Delay( 1000 );
 
-    //fillScreen( 0 );
+#ifdef ONLY_ONE_EACH_FIGIRE
+    HAL_Delay( 2000 );
+    fillScreen( 0 );
+#endif
+
     testHollowCircles ( N2, ww, hh );
     flushBufferUsingDMA();
-    //HAL_Delay( 1000 );
 
-    //fillScreen( 0 );
+#ifdef ONLY_ONE_EACH_FIGIRE
+    HAL_Delay( 2000 );
+    fillScreen( 0 );
+#endif
+
     testHollowRects   ( N , ww, hh );
     flushBufferUsingDMA();
-    //HAL_Delay( 1000 );
 
-    //fillScreen( 0 );
+#ifdef ONLY_ONE_EACH_FIGIRE
+    HAL_Delay( 2000 );
+    fillScreen( 0 );
+#endif
+
     testFilledRects   ( N2, ww, hh );
     flushBufferUsingDMA();
-    //HAL_Delay( 1000 );
+
+#ifdef ONLY_ONE_EACH_FIGIRE
+    HAL_Delay( 2000 );
+    fillScreen( 0 );
+#endif
 
     testTexts         ( N2, ww, hh );
 

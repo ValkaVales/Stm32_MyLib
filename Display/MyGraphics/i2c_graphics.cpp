@@ -16,15 +16,15 @@ I2cGraphics::I2cGraphics( LcdAndTouch & lcd )
   , screen_buf              ( NULL )
 {
   screen_buf = new u8[buf_size];
-
+/*
   switch ( screen_size.width )
   {
-  case  64: width_power_of_2 = 8; break;
-  case 128: width_power_of_2 = 9; break;
+  case  64: width_power_of_2 = 6; break;
+  case 128: width_power_of_2 = 7; break;
   default:
     logg( "ERROR: Unknown screen_size.width %d", screen_size.width );
   }
-
+*/
   logg( "screen_buf is created" );
 }
 
@@ -132,7 +132,15 @@ void I2cGraphics::horizLine(
     x1 = tmp;
   }
 
-  fillRect( x0, y, x1 - x0, 1, color );
+  u16 w = x1 - x0 + 1;
+  u16 h = 1;
+  if ( !clipRect( x0, y, w, h ) )
+    return;
+
+  x1 = x0 + w;
+
+  while ( x0 < x1 )
+    drawPixel_NoCheck( x0++, y, color );
 }
 
 void I2cGraphics::vertLine(
@@ -149,15 +157,7 @@ void I2cGraphics::vertLine(
     y1 = tmp;
   }
 
-  u16 w = 1;
-  u16 h = y1 - y0;
-  if ( !clipRect( x, y0, w, h ) )
-    return;
-
-  y1 = y0 + h;
-
-  while ( y0++ < y1 )
-    drawPixel_NoCheck( x, y0, color ); // TODO: optimize
+  fillRect( x, y0, 1, y1 - y0 + 1, color );
 }
 
 void I2cGraphics::vertDottedLine(
@@ -314,15 +314,39 @@ void I2cGraphics::fillRect(
   if ( !clipRect( x, y, w, h ) )
     return;
 
-  i16 y2 = y + h;
+  i16 yy = y + h;
+  i16 y1 = (y + 7) >> 3;
+  i16 y2 = yy >> 3;
 
-  while ( y < y2 )
+  i16 xx = x + w;
+
+  if ( y2 > y1 )
   {
-    // can be optimized for big (wide) rectangles
-    for ( i16 i = 0; i < w; ++i )
-      drawPixel_NoCheck( x + i, y, color );
+    for ( i16 i = x; i < xx; ++i )
+    {
+      register i16 j;
+      for ( j = (y1 << 3) - 1; j >= y; --j )
+        drawPixel_NoCheck( i, j, color );
 
-    ++y;
+      for ( j = y2 << 3; j < yy; ++j )
+        drawPixel_NoCheck( i, j, color );
+
+      if ( color )
+      {
+        for ( j = y1; j < y2; ++j )
+          screen_buf[xyToIdx(i, j << 3)] = 0xff;
+      } else
+      {
+        for ( j = y1; j < y2; ++j )
+          screen_buf[xyToIdx(i, j << 3)] = 0x00;
+      }
+
+    }
+  } else
+  {
+    for ( i16 i = x; i < xx; ++i )
+      for ( i16 j = y; j < yy; ++j )
+        drawPixel_NoCheck( i, j, color );
   }
 }
 
@@ -432,7 +456,7 @@ void I2cGraphics::drawString(
   //i16 h1 = 0;
   i16 h2 = screen_size.height;
 
-  while ( 1 )
+  while ( true )
   {
     char ch = *str++;
     if ( !ch )
