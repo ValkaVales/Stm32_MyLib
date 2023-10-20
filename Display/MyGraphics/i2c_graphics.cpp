@@ -16,15 +16,6 @@ I2cGraphics::I2cGraphics( LcdAndTouch & lcd )
   , screen_buf              ( NULL )
 {
   screen_buf = new u8[buf_size];
-/*
-  switch ( screen_size.width )
-  {
-  case  64: width_power_of_2 = 6; break;
-  case 128: width_power_of_2 = 7; break;
-  default:
-    logg( "ERROR: Unknown screen_size.width %d", screen_size.width );
-  }
-*/
   logg( "screen_buf is created" );
 }
 
@@ -302,6 +293,23 @@ void I2cGraphics::hollowRect(
   vertLine( x2, y, y2, color );
 }
 
+#define FILLRECT_DRAW_PART1(pixel_func) \
+  { \
+    for ( j = (y1 << 3) - 1; j >= y; --j ) \
+      pixel_func( i, j ); \
+    \
+    for ( j = y2 << 3; j < yy; ++j ) \
+      pixel_func( i, j ); \
+  }
+
+#define FILLRECT_DRAW_PART2(pixel_func) \
+  { \
+    for ( i16 i = x; i < xx; ++i ) \
+      for ( register i16 j = y; j < yy; ++j ) \
+        pixel_func( i, j ); \
+  }
+
+
 void I2cGraphics::fillRect(
     i16 x,
     i16 y,
@@ -325,11 +333,11 @@ void I2cGraphics::fillRect(
     for ( i16 i = x; i < xx; ++i )
     {
       register i16 j;
-      for ( j = (y1 << 3) - 1; j >= y; --j )
-        drawPixel_NoCheck( i, j, color );
 
-      for ( j = y2 << 3; j < yy; ++j )
-        drawPixel_NoCheck( i, j, color );
+      if ( color )
+        FILLRECT_DRAW_PART1( drawPixel_NoCheck )
+      else
+        FILLRECT_DRAW_PART1( clearPixel_NoCheck );
 
       if ( color )
       {
@@ -344,9 +352,10 @@ void I2cGraphics::fillRect(
     }
   } else
   {
-    for ( i16 i = x; i < xx; ++i )
-      for ( i16 j = y; j < yy; ++j )
-        drawPixel_NoCheck( i, j, color );
+    if ( color )
+      FILLRECT_DRAW_PART2( drawPixel_NoCheck )
+    else
+      FILLRECT_DRAW_PART2( clearPixel_NoCheck );
   }
 }
 

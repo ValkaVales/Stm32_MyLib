@@ -13,7 +13,6 @@ private:
   LcdAndTouch & lcd;
   MyI2c & i2c;
   Point2D screen_size;
-  //u8 width_power_of_2;
 
   u16 buf_size;
   u8 * screen_buf; // TODO: u16 ?
@@ -127,13 +126,15 @@ private:
   inline void drawPixel_NoCheck( i16 x, i16 y, I2cColor color )
   {
     if ( color )
-      screen_buf[ xyToIdx(x, y) ] |= 1 << (y & 0x07);
+      drawPixel_NoCheck( x, y );
     else
-      screen_buf[ xyToIdx(x, y) ] &= ~(1 << (y & 0x07));
+      clearPixel_NoCheck( x, y );
   }
 
+  inline void drawPixel_NoCheck ( i16 x, i16 y )  { screen_buf[ xyToIdx(x, y) ] |=   1 << (y & 0x07) ; }
+  inline void clearPixel_NoCheck( i16 x, i16 y )  { screen_buf[ xyToIdx(x, y) ] &= ~(1 << (y & 0x07)); }
+
   inline i16 xyToIdx( i16 x, i16 y ) const  { return x + (y >> 3) * screen_size.width; }
-  //inline i16 xyToIdx( i16 x, i16 y ) const  { return x + ((y >> 3) << width_power_of_2); }
 
   bool checkPixel(
       i16 x,
