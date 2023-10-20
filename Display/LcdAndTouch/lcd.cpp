@@ -133,7 +133,7 @@ LcdAndTouch::LcdAndTouch(
 
   switch ( lcd_type )
   {
-#ifdef SSD_1306
+#ifdef USE_SSD_1306
   case LCD_Ssd1306_128x64:
     init_Ssd1306( 64 );
     break;

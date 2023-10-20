@@ -346,7 +346,7 @@ void MyGraphics::vertLine(
 
     u16 * pp = screen_buf + idxFromPoint( x, y0 );
 
-    while ( y0++ <= y1 )
+    while ( y0++ < y1 ) // was <= !
     {
       *pp = color_le;
       pp += screen_size.width;
@@ -512,11 +512,14 @@ void MyGraphics::hollowRect(
     bool is_buffered
     )
 {
-  horizLine( x,  x+w,     y, color, is_buffered );
-  horizLine( x,  x+w, y+h-1, color, is_buffered );
+  i16 x2 = x + w - 1;
+  i16 y2 = y + h - 1;
 
-  vertLine(     x,  y, y+h, color, is_buffered );
-  vertLine( x+w-1,  y, y+h, color, is_buffered );
+  horizLine( x, x2, y , color, is_buffered );
+  horizLine( x, x2, y2, color, is_buffered );
+
+  vertLine( x , y, y2, color, is_buffered );
+  vertLine( x2, y, y2, color, is_buffered );
 }
 
 #ifdef USE_SCREEN_BUFFERING

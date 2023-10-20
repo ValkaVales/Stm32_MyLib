@@ -14,20 +14,29 @@ extern "C" {
 
 //#define USE_NOT_MY_LIBRARY
 
+I2cColor randColor()
+{
+  return rand() & 1;
+}
 
 void I2cGraphics::runAllSpeedTests()
 {
-  const u32 N  = 5000;
-  const u32 N2 = 1000;
+  const u32 N  = 5000;//5000;
+  const u32 N2 = 1000;//1000;
 
-  /*HAL_Delay( 1000 );
-  fillScreen( COLOR_RED );
+  logg( "runAllSpeedTests()" );
+/*
   HAL_Delay( 1000 );
-  fillScreen( COLOR_BLUE );
-  HAL_Delay( 1000 );
+  fillScreen( 1 );
+  flushBufferUsingDMA();
+  HAL_Delay( 5000 );
+
+  fillScreen( 0 );
+  flushBufferUsingDMA();
+  HAL_Delay( 5000 );
+
   waitForPreviousDMA();
 */
-
   u16 ww = screen_size.width;
   u16 hh = screen_size.height;
 
@@ -38,17 +47,30 @@ void I2cGraphics::runAllSpeedTests()
   while ( 1 )
   {
     fillScreen( 0 );
-    //fillRect( 0, 0, SCREEN_W, SCREEN_BUF_H, COLOR_GREEN );
+    testFilledCircles ( N2, ww, hh );
+    flushBufferUsingDMA();
+    //HAL_Delay( 1000 );
 
-    //fillRect( 10, 10, 100, 60, COLOR_WHITE );
-    //flushBufferUsingDMA();
-    //logg( "tick..." );
-
-    //!!testFilledCircles ( N2 );
+    //fillScreen( 0 );
     testLines         ( N , ww, hh );
+    flushBufferUsingDMA();
+    //HAL_Delay( 1000 );
+
+    //fillScreen( 0 );
     testHollowCircles ( N2, ww, hh );
+    flushBufferUsingDMA();
+    //HAL_Delay( 1000 );
+
+    //fillScreen( 0 );
     testHollowRects   ( N , ww, hh );
+    flushBufferUsingDMA();
+    //HAL_Delay( 1000 );
+
+    //fillScreen( 0 );
     testFilledRects   ( N2, ww, hh );
+    flushBufferUsingDMA();
+    //HAL_Delay( 1000 );
+
     testTexts         ( N2, ww, hh );
 
     u32 t1 = HAL_GetTick();
@@ -79,13 +101,13 @@ void I2cGraphics::testLines( u32 N, u16 ww, u16 hh )
     ST7735_DrawLine(
         x1, y1,
         x2, y2,
-        1
+        randColor()
         );
 #else
     drawLine(
         x1, y1,
         x2, y2,
-        1
+        randColor()
         );
 #endif
   }
@@ -100,21 +122,26 @@ void I2cGraphics::testHollowCircles( u32 N, u16 ww, u16 hh )
 {
   u32 t1 = HAL_GetTick();
 
+  const i16 MIN_R = 5;
+  const i16 MAX_R = 20;
+
   for( u32 i = 0; i < N; i++ )
   {
+    i16 r = MIN_R + getRandWord( MAX_R - MIN_R );
+    i16 x = r + 1 + getRandWord( ww - 2 * r - 2 );
+    i16 y = r + 1 + getRandWord( hh - 2 * r - 2 );
+
 #ifdef USE_NOT_MY_LIBRARY
     ST7735_DrawCircle(
-        getRandWord( SCREEN_W ),
-        getRandWord( SCREEN_H1 ),
-        5 + getRandWord( 100 ),
-        1
+        x, y,
+        r,
+        randColor()
         );
 #else
     hollowCircle(
-        getRandWord( ww ),
-        getRandWord( hh ),
-        5 + getRandWord( 100 ),
-        1
+        x, y,
+        r,
+        randColor()
         );
 #endif
   }
@@ -129,9 +156,12 @@ void I2cGraphics::testFilledCircles( u32 N, u16 ww, u16 hh )
 {
   u32 t1 = HAL_GetTick();
 
+  const i16 MIN_R = 5;
+  const i16 MAX_R = 20;
+
   for( u32 i = 0; i < N; i++ )
   {
-    i16 r = 5 + getRandWord( 50 );
+    i16 r = MIN_R + getRandWord( MAX_R - MIN_R );
     i16 x = r + 1 + getRandWord( ww - 2 * r - 2 );
     i16 y = r + 1 + getRandWord( hh - 2 * r - 2 );
 
@@ -139,13 +169,13 @@ void I2cGraphics::testFilledCircles( u32 N, u16 ww, u16 hh )
     ST7735_FillCircle(
         x, y,
         r,
-        1
+        randColor()
         );
 #else
     fillCircle(
         x, y,
         r,
-        1
+        randColor()
         );
 #endif
   }
@@ -178,13 +208,13 @@ void I2cGraphics::testFilledRects( u32 N, u16 ww, u16 hh )
     ST7735_FillRectangle(
         xx1, yy1,
         w, h,
-        1
+        randColor()
         );
 #else
     fillRect(
         xx1, yy1,
         w, h,
-        1
+        randColor()
         );
 #endif
   }
@@ -217,13 +247,13 @@ void I2cGraphics::testHollowRects( u32 N, u16 ww, u16 hh )
     ST7735_DrawRect(
         xx1, yy1,
         w, h,
-        1
+        randColor()
         );
 #else
     hollowRect(
         xx1, yy1,
         w, h,
-        1
+        randColor()
         );
 #endif
   }

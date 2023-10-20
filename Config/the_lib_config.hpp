@@ -22,7 +22,7 @@ int kkasdfsf = sfljsdf;
 //#define USE_ST7789
 
 // I2C displays
-#define SSD_1306
+#define USE_SSD_1306
 
 
 

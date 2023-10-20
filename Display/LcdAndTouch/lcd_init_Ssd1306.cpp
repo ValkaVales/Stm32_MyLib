@@ -2,7 +2,7 @@
 #include "lcd_common_commands.h"
 
 
-#ifdef SSD_1306
+#ifdef USE_SSD_1306
 
 void LcdAndTouch::init_Ssd1306( int height, bool mirror_vert, bool mirror_horiz, bool inverse_colors )
 {

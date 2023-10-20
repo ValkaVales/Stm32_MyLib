@@ -15,7 +15,15 @@ I2cGraphics::I2cGraphics( LcdAndTouch & lcd )
   , buf_size                ( screen_size.width * screen_size.height / 8 )
   , screen_buf              ( NULL )
 {
-  screen_buf = new u16[buf_size];
+  screen_buf = new u8[buf_size];
+
+  switch ( screen_size.width )
+  {
+  case  64: width_power_of_2 = 8; break;
+  case 128: width_power_of_2 = 9; break;
+  default:
+    logg( "ERROR: Unknown screen_size.width %d", screen_size.width );
+  }
 
   logg( "screen_buf is created" );
 }
@@ -148,7 +156,7 @@ void I2cGraphics::vertLine(
 
   y1 = y0 + h;
 
-  while ( y0++ <= y1 )
+  while ( y0++ < y1 )
     drawPixel_NoCheck( x, y0, color ); // TODO: optimize
 }
 
@@ -231,8 +239,7 @@ void I2cGraphics::drawLine(
   i16 step = (y0 < y1) ? 1 : -1;
 
   i16 ww = screen_size.width;
-  i16 h1 = 0;
-  i16 h2 = screen_size.height;// SCREEN_H2;
+  i16 hh = screen_size.height;
 
   i2c.selectLcd();
 
@@ -257,8 +264,8 @@ void I2cGraphics::drawLine(
     // continue algorithm even if current pixel is outside of screen
     // bounds, so that the line is drawn at correct position once
     // it actually enters screen bounds (if ever).
-    if ( (x >=  0) && (x < ww) &&
-         (y >= h1) && (y < h2)
+    if ( (x >= 0) && (x < ww) &&
+         (y >= 0) && (y < hh)
          )
     {
       drawPixel_NoCheck( x, y, color );
@@ -285,11 +292,14 @@ void I2cGraphics::hollowRect(
     I2cColor color
     )
 {
-  horizLine( x,  x+w,     y, color );
-  horizLine( x,  x+w, y+h-1, color );
+  i16 x2 = x + w - 1;
+  i16 y2 = y + h - 1;
 
-  vertLine(     x,  y, y+h, color );
-  vertLine( x+w-1,  y, y+h, color );
+  horizLine( x, x2, y , color );
+  horizLine( x, x2, y2, color );
+
+  vertLine( x , y, y2, color );
+  vertLine( x2, y, y2, color );
 }
 
 void I2cGraphics::fillRect(
@@ -308,8 +318,11 @@ void I2cGraphics::fillRect(
 
   while ( y < y2 )
   {
+    // can be optimized for big (wide) rectangles
     for ( i16 i = 0; i < w; ++i )
       drawPixel_NoCheck( x + i, y, color );
+
+    ++y;
   }
 }
 

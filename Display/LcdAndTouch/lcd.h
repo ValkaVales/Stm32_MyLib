@@ -141,7 +141,7 @@ private:
 #ifdef USE_ST7789
   void init_St7789();
 #endif
-#ifdef SSD_1306
+#ifdef USE_SSD_1306
   void init_Ssd1306( int height, bool mirror_vert = false, bool mirror_horiz = false, bool inverse_colors = false );
 #endif
 
