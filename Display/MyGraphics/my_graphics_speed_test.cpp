@@ -26,6 +26,7 @@ void MyGraphics::runAllSpeedTests()
   const u32 N0 = 1000000;
   const u32 N  =   5000;
   const u32 N2 =   1000;
+  const u32 N3 =    300;
 
   /*HAL_Delay( 1000 );
   fillScreen( COLOR_RED );
@@ -82,12 +83,12 @@ void MyGraphics::runAllSpeedTests()
   {
     fillScreen( COLOR_BLACK, is_buffered );
 
-    testLines         ( N , ww, hh, is_buffered );
+    testLines         ( N2, ww, hh, is_buffered );
     testHollowCircles ( N2, ww, hh, is_buffered );
     testFilledCircles ( N2, ww, hh, is_buffered );
     testHollowRects   ( N , ww, hh, is_buffered );
-    testFilledRects   ( N2, ww, hh, is_buffered );
-    testTexts         ( N2, ww, hh, is_buffered );
+    testFilledRects   ( N3, ww, hh, is_buffered );
+    testTexts         ( N , ww, hh, is_buffered );
 
 
 #ifdef USE_SCREEN_BUFFERING
@@ -98,7 +99,7 @@ void MyGraphics::runAllSpeedTests()
     u32 t2 = HAL_GetTick();
     u32 dt = t2 - t1;
 
-    logg( "flushBufferUsingDMA:             dt %lu ms", dt );
+    logg( "------------------------------------ flushBufferUsingDMA:             dt %lu ms", dt );
 #endif
     HAL_Delay( 2500 );
   }

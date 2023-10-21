@@ -84,6 +84,7 @@ void MySpi::enableSPI_ifNotEnabled()
 
 void MySpi::fastTransmitByte( u8 data )
 {
+  // TODO: check in 16-bit mode
   WAIT_TXE
   *((__IO u8 *)&MY_SPI->DR) = data;
   WAIT_BSY
@@ -193,8 +194,17 @@ void MySpi::sendDataArray(
     break;
 
   default:
-    // TODO!!! optimize
-    HAL_SPI_Transmit( spi_hal, data, data_sz, __SPI_MAX_DELAY__ );
+    // TODO: check in 16-bit mode
+    register u8 * p = data;
+    register u16 i = data_sz;
+    while ( i-- )
+    {
+      WAIT_TXE
+      *((__IO u8 *)&MY_SPI->DR) = *p++;
+    }
+    WAIT_BSY
+
+    //HAL_SPI_Transmit( spi_hal, data, data_sz, __SPI_MAX_DELAY__ );
     break;
   }
 }
