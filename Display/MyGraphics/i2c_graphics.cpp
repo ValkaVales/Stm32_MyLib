@@ -731,7 +731,7 @@ void I2cGraphics::generateInversedFont6x8()
   const u8 FONT_WIDTH  = 6;
   const u8 FONT_HEIGHT = 8;
 
-  //MyFontStruct const & font = font_6x8;
+  MyFontStruct const & font = font_6x8;
 
   u16 glyphs_count = (FONT_FIRST_GLYPH - FONT_LAST_GLYPH + 1);
   u16 font_buf_sz = glyphs_count * FONT_WIDTH;
@@ -747,24 +747,23 @@ void I2cGraphics::generateInversedFont6x8()
     u8 ch_index = glyphIndex( ch );
     u16 shift = ch_index * FONT_HEIGHT;
 
-    u8 glyph_buf[FONT_WIDTH];
+    u8 glyph_buf[FONT_WIDTH] = {0};
 
-    for ( u8 yi = 0; yi < h; ++yi )
+    for ( u8 yi = 0; yi < FONT_HEIGHT; ++yi )
     {
       // TODO: u16
-      u32 gl = (u32)attr.font->glyph[shift + yi];
+      u32 gl = (u32)font.glyph[shift + yi];
+      u8 mask = (1 << (yi & 0x07));
 
-      for ( u8 xi = 0; xi < w; ++xi )
+      for ( u8 xi = 0; xi < FONT_WIDTH; ++xi )
       {
         I2cColor color = ((gl << xi) & 0x8000)
           ? 1 : 0;
 
-        u8 mask = 1 << (y & 0x07);
-
         if ( color )
           glyph_buf[xi] |=  mask;
-        else
-          glyph_buf[xi] &= ~mask;
+        //else
+        //  glyph_buf[xi] &= ~mask;
       }
 
       // cache it
