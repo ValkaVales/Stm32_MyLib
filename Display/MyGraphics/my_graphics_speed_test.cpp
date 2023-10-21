@@ -23,8 +23,9 @@ static u16 randColor()
 
 void MyGraphics::runAllSpeedTests()
 {
-  const u32 N  = 5000;
-  const u32 N2 = 1000;
+  const u32 N0 = 1000000;
+  const u32 N  =   5000;
+  const u32 N2 =   1000;
 
   /*HAL_Delay( 1000 );
   fillScreen( COLOR_RED );
@@ -67,25 +68,27 @@ void MyGraphics::runAllSpeedTests()
     HAL_Delay( 1000 );
   }
 */
+
+#ifdef TEST_RANDOM_IN_GRAPHICS_TESTS
+  fillScreen( COLOR_BLACK, is_buffered );
+  testRandom_drawHistogram( N0, ww, hh, is_buffered );
+  HAL_Delay( 4000 );
+
+  fillScreen( COLOR_BLACK, is_buffered );
+  testPixels( N0, ww, hh, is_buffered );
+#endif
+
   while ( 1 )
   {
-#ifdef USE_SCREEN_BUFFERING
-    fillBufferedScreen( COLOR_GREEN );
-#else
-    fillDirectScreen( COLOR_GREEN );
-#endif
-    //fillRect( 0, 0, SCREEN_W, SCREEN_BUF_H, COLOR_GREEN );
+    fillScreen( COLOR_BLACK, is_buffered );
 
-    //fillRect( 10, 10, 100, 60, COLOR_WHITE );
-    //flushBufferUsingDMA();
-    //logg( "tick..." );
-
-    testFilledCircles ( N2, ww, hh, is_buffered );
     testLines         ( N , ww, hh, is_buffered );
     testHollowCircles ( N2, ww, hh, is_buffered );
+    testFilledCircles ( N2, ww, hh, is_buffered );
     testHollowRects   ( N , ww, hh, is_buffered );
     testFilledRects   ( N2, ww, hh, is_buffered );
     testTexts         ( N2, ww, hh, is_buffered );
+
 
 #ifdef USE_SCREEN_BUFFERING
     u32 t1 = HAL_GetTick();
@@ -99,6 +102,71 @@ void MyGraphics::runAllSpeedTests()
 #endif
     HAL_Delay( 2500 );
   }
+}
+
+void MyGraphics::testRandom_drawHistogram( u32 N, u16 ww, u16 hh, bool is_buffered )
+{
+  u32 t1 = HAL_GetTick();
+
+  const u16 MAX_NUMBER = ww;
+
+  u32 arr[MAX_NUMBER] = {0};
+
+  for( u32 i = 0; i < N; i++ )
+  {
+    u16 number = getRandWord( MAX_NUMBER );
+    arr[number] ++;
+  }
+
+  u32 max_number = 0;
+  for( u32 i = 0; i < MAX_NUMBER; i++ )
+    constrain_lo_u32( max_number, arr[i] );
+
+  logg( "N %lu   max_number %lu", N, max_number );
+
+  for( u32 i = 0; i < MAX_NUMBER; i++ )
+  {
+    u32 number = arr[i];
+    u16 y = (number * hh) / max_number;
+
+    vertLine( i, hh - y - 1, hh - 1, COLOR_WHITE, is_buffered );
+  }
+
+  u32 t2 = HAL_GetTick();
+  u32 dt = t2 - t1;
+
+  logg( "%lu testRandom:        t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
+}
+
+void MyGraphics::testPixels( u32 N, u16 ww, u16 hh, bool is_buffered )
+{
+  u32 t1 = HAL_GetTick();
+
+  for( u32 i = 0; i < N; i++ )
+  {
+    i32 x1 = getRandWord( ww );
+    i32 y1 = getRandWord( hh );
+
+    u16 color = COLOR_WHITE;//randColor();
+
+#ifdef USE_NOT_MY_LIBRARY
+    ST7735_DrawPixel(
+        x1, y1,
+        color
+        );
+#else
+    drawPixel(
+        x1, y1,
+        color,
+        is_buffered
+        );
+#endif
+  }
+
+  u32 t2 = HAL_GetTick();
+  u32 dt = t2 - t1;
+
+  logg( "%lu PIXELS:            t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
 }
 
 void MyGraphics::testLines( u32 N, u16 ww, u16 hh, bool is_buffered )

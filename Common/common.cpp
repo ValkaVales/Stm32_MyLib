@@ -19,7 +19,8 @@ static u32 last_rnd = 0;
 
 u16 getRandWord( u16 to )
 {
-  last_rnd = last_rnd * 134775813 + 1;
+  last_rnd = (last_rnd * 100000037 + 5377289);
+  last_rnd ^= last_rnd >> 15;
   return (u16)(last_rnd % to);
 }
 #endif

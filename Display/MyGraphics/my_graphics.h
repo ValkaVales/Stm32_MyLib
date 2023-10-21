@@ -170,8 +170,17 @@ public:
 #ifdef USE_SCREEN_BUFFERING
   void fillBufferedScreen ( MyColor color );
 #endif
-
   void fillDirectScreen   ( MyColor color );
+
+  void fillScreen( MyColor color, bool is_buffered )
+  {
+#ifdef USE_SCREEN_BUFFERING
+    if ( is_buffered )
+      fillBufferedScreen( color )
+    else
+#endif
+      fillDirectScreen( color );
+  }
 
   /*void drawBitmapDirect(
       i16 x,
@@ -313,6 +322,8 @@ private:
 
   // Tests
 #ifdef USE_GRAPHICS_TESTS
+  void testRandom_drawHistogram( u32 N, u16 ww, u16 hh, bool is_buffered );
+  void testPixels       ( u32 N, u16 ww, u16 hh, bool is_buffered );
   void testLines        ( u32 N, u16 ww, u16 hh, bool is_buffered );
   void testHollowCircles( u32 N, u16 ww, u16 hh, bool is_buffered );
   void testFilledCircles( u32 N, u16 ww, u16 hh, bool is_buffered );
