@@ -30,9 +30,11 @@ void I2cGraphics::runAllSpeedTests()
 #ifdef ONLY_ONE_EACH_FIGIRE
   const u32 N  = 1;
   const u32 N2 = 1;
+  const u32 N3 = 1;
 #else
-  const u32 N  = 500000;//5000;
+  const u32 N  = 200000;//5000;
   const u32 N2 = 100000;//1000;
+  const u32 N3 =  50000;//1000;
 #endif
 
   logg( "runAllSpeedTests()" );
@@ -58,7 +60,7 @@ void I2cGraphics::runAllSpeedTests()
   while ( 1 )
   {
     fillScreen( 0 );
-    testFilledCircles ( N2, ww, hh );
+    testFilledCircles ( N3, ww, hh );
     flushBufferUsingDMA();
 
 #ifdef ONLY_ONE_EACH_FIGIRE
@@ -98,8 +100,11 @@ void I2cGraphics::runAllSpeedTests()
     fillScreen( 0 );
 #endif
 
-    testTexts         ( N2, ww, hh, false );
-    testTexts         ( N2, ww, hh, true );
+    testTexts         ( N3, ww, hh, false );
+    flushBufferUsingDMA();
+    HAL_Delay( 3000 );
+
+    testTexts         ( N3, ww, hh, true );
 
     u32 t1 = HAL_GetTick();
 
@@ -109,7 +114,7 @@ void I2cGraphics::runAllSpeedTests()
     u32 dt = t2 - t1;
 
     logg( "flushBufferUsingDMA:             dt %lu ms", dt );
-    HAL_Delay( 2500 );
+    HAL_Delay( 5000 );
   }
 }
 
@@ -299,21 +304,17 @@ void I2cGraphics::testTexts( u32 N, u16 ww, u16 hh, bool fast )
   TextAttr text_attr;
   //text_attr.font      = &font_7x10;
   text_attr.font      = &font_6x8;
-  text_attr.color     = COLOR_RED;
-  text_attr.bk_color  = COLOR_BLACK;
+  text_attr.color     = 1;
+  text_attr.bk_color  = 0;
   text_attr.origin_x  = 0;
   text_attr.origin_y  = 0;
 
   const u16 CHARS_COUNT = 10;
   const u16 TEXT_W = text_attr.font->width * CHARS_COUNT;
   const u16 TEXT_H = text_attr.font->height;
-  const u32 Ndiv2 = N / 2;
 
   for( u32 i = 0; i < N; i++ )
   {
-    if ( i > Ndiv2 )
-      text_attr.color = COLOR_BLUE;
-
     text_attr.origin_x = getRandWord( ww - TEXT_W );
     text_attr.origin_y = getRandWord( hh - TEXT_H );
 
