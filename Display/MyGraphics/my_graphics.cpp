@@ -296,8 +296,28 @@ void MyGraphics::drawPixelDirect_NoCheck(
 {
   setAddressRect( x, y, x + 1, y + 1 );
 
+#ifdef USE_18BIT_COLOR
+  u16 color = _TO_LITTLE_ENDIAN( color_le ); // TODO: may be optimized
+  send18bitPixelDirect( color );
+#else
   spi.sendDataWord( color_le );
+#endif
 }
+
+#ifdef USE_18BIT_COLOR
+void MyGraphics::send18bitPixelDirect( MyColor color )
+{
+  u8 r = (color & 0xF800) >> 11;
+  u8 g = (color & 0x07E0) >> 5;
+  u8 b = color & 0x001F;
+
+  r = (r * 255) / 31;
+  g = (g * 255) / 63;
+  b = (b * 255) / 31;
+  u8 data[3] = {r, g, b};
+  spi.sendDataArray( 3, data );
+}
+#endif
 
 void MyGraphics::horizLine(
     i16 x0,
@@ -581,7 +601,13 @@ void MyGraphics::fillRectDirect(
   {
     constrain_hi_u32( block_sz, pixels_left );
 
+#ifdef USE_18BIT_COLOR
+    // TODO: optimize!
+    for ( u32 i = 0; i < block_sz; ++i )
+      send18bitPixelDirect( color );
+#else
     transmitOneColorAsArray( block_sz, color_le );
+#endif
 
     pixels_left -= block_sz;
   }
@@ -723,7 +749,7 @@ void MyGraphics::cacheCharToBuf( TextAttr attr, char ch, u16 * buf, u8 w, u8 h )
   u16 bg_le = _TO_LITTLE_ENDIAN( attr.bk_color );
 
   // initialize the buffer with glyph from selected font
-  u8 ch_index = glyph_index( ch );
+  u8 ch_index = glyphIndex( ch );
   u16 shift = ch_index * attr.font->height;
 
   const i8 scale = 1;
@@ -749,8 +775,15 @@ bool isCachedChar( char ch, MyFont font )
 
 void MyGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
 {
-  if ( attr.font->font != MyFont::FONT_7_10 ) // Only FONT1 is allowed to be used in DIRECT (because of the buffer size)
+  switch ( attr.font->font )
+  {
+  case MyFont::FONT_6_8:
+  case MyFont::FONT_7_10: // Only these small fonts are allowed to be used in DIRECT (because of the buffer size)
+    break;
+
+  default:
     return;
+  }
 
   // verify we have something within screen dimensions to be drawn
   i16 x = attr.origin_x;
@@ -765,7 +798,7 @@ void MyGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
   u16 bg_le = _TO_LITTLE_ENDIAN( attr.bk_color );
 
   // initialize the buffer with glyph from selected font
-  u8 ch_index = glyph_index( ch );
+  u8 ch_index = glyphIndex( ch );
   u16 shift = ch_index * attr.font->height;
 
   u16 * pp = font1_buf_for_direct; // NOTE! Only FONT1 is allowed to be used in DIRECT
@@ -844,7 +877,7 @@ void MyGraphics::drawCharToBuf( TextAttr attr, char ch, u8 scale )
   u16 bg_le = _TO_LITTLE_ENDIAN( attr.bk_color );
 
   // initialize the buffer with glyph from selected font
-  u8 ch_index = glyph_index( ch );
+  u8 ch_index = glyphIndex( ch );
   u16 shift = ch_index * attr.font->height;
 
   u16 * pp = screen_buf + idxFromPoint( x, y );
@@ -964,7 +997,7 @@ i16 MyGraphics::printInRect(
   u8 w0 = attr.font->width  * scale;
   u8 h0 = attr.font->height * scale;
 
-  attr.origin_x = x + (w + 3*scale - len * w0) / 2;
+  attr.origin_x = x + (w + 3*scale - len * w0) / 2; // TODO: what is 3??
   attr.origin_y = y + (h + 3*scale -       h0) / 2;
 
   drawString( attr, s, is_buffered, scale, was_str );

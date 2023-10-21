@@ -14,9 +14,17 @@ I2cGraphics::I2cGraphics( LcdAndTouch & lcd )
 
   , buf_size                ( screen_size.width * screen_size.height / 8 )
   , screen_buf              ( NULL )
+
+#ifdef USE_FAST_INVERSED_FONT_6X8
+  , inversed_font_data_6x8  ( NULL )
+#endif
 {
   screen_buf = new u8[buf_size];
   logg( "screen_buf is created" );
+
+#ifdef USE_FAST_INVERSED_FONT_6X8
+  generateInversedFont6x8();
+#endif
 }
 
 I2cGraphics::~I2cGraphics()
@@ -417,28 +425,59 @@ void I2cGraphics::fillScreen( I2cColor color )
   fillRect( 0, 0, screen_size.width, screen_size.height, color );
 }
 
-void I2cGraphics::drawChar( TextAttr attr, char ch, u8 scale )
+#ifdef USE_FAST_INVERSED_FONT_6X8
+void I2cGraphics::drawCharFast( TextAttr attr, char ch ) // only for 6x8 font, only when y%8 == 0
 {
+  if ( attr.font->font != MyFont::FONT_6_8 ) // Only this font is allowed to be used in this method (because of height == 8)
+    return;
+
   // verify we have something within screen dimensions to be drawn
   i16 x = attr.origin_x;
   i16 y = attr.origin_y;
-  u16 w = attr.font->width  * scale;
-  u16 h = attr.font->height * scale;
+  u16 w = attr.font->width;
+  u16 h = attr.font->height;
+
+  y = (y >> 3) << 3;
 
   if ( !clipRect( x, y, w, h ) )
     return;
 
   // initialize the buffer with glyph from selected font
-  u8 ch_index = glyph_index( ch );
+  u8 ch_index = glyphIndex( ch );
+  u16 shift = ch_index * attr.font->width;
+
+  i16 buf_idx = xyToIdx( x, y );
+
+  for ( u16 xi = 0; xi < w; ++xi )
+  {
+    u8 k = inversed_font_data_6x8[shift + xi];
+    screen_buf[buf_idx++] = k;
+  }
+}
+#endif // USE_FAST_INVERSED_FONT_6X8
+
+void I2cGraphics::drawChar( TextAttr attr, char ch )
+{
+  // verify we have something within screen dimensions to be drawn
+  i16 x = attr.origin_x;
+  i16 y = attr.origin_y;
+  u16 w = attr.font->width;
+  u16 h = attr.font->height;
+
+  if ( !clipRect( x, y, w, h ) )
+    return;
+
+  // initialize the buffer with glyph from selected font
+  u8 ch_index = glyphIndex( ch );
   u16 shift = ch_index * attr.font->height;
 
   for ( u16 yi = 0; yi < h; ++yi )
   {
-    u32 gl = (u32)attr.font->glyph[shift + (yi / scale)];
+    u32 gl = (u32)attr.font->glyph[shift + yi];
 
     for ( u16 xi = 0; xi < w; ++xi )
     {
-      I2cColor color = ((gl << (xi / scale)) & 0x8000)
+      I2cColor color = ((gl << xi) & 0x8000)
         ? 1 : 0;
 
       drawPixel_NoCheck( x + xi, y + yi, color ); // TODO: optimize
@@ -449,7 +488,7 @@ void I2cGraphics::drawChar( TextAttr attr, char ch, u8 scale )
 void I2cGraphics::drawString(
     TextAttr attr,
     const char * str,
-    u8 scale,
+    bool fast,
     const char * was_str
     )
 {
@@ -457,8 +496,8 @@ void I2cGraphics::drawString(
   i16 cur_y   = attr.origin_y;
   i16 start_x = attr.origin_x;
 
-  u8 w = attr.font->width  * scale;
-  u8 h = attr.font->height * scale;
+  u8 w = attr.font->width;
+  u8 h = attr.font->height;
 
   //logg( "drawString( '%s' )", str );
 
@@ -500,7 +539,10 @@ void I2cGraphics::drawString(
         attr.origin_x = cur_x;
         attr.origin_y = cur_y;
 
-        drawChar( attr, ch, scale );
+        if ( fast )
+          drawCharFast( attr, ch );
+        else
+          drawChar( attr, ch );
       }
 
       cur_x += w;
@@ -518,7 +560,7 @@ i16 I2cGraphics::printInRect(
     I2cColor bk_color,
     char const * s,
     MyFont font,
-    u8 scale,
+    bool fast,
     char const * was_str
     )
 {
@@ -535,13 +577,13 @@ i16 I2cGraphics::printInRect(
       was_str = NULL;
   }
 
-  u8 w0 = attr.font->width  * scale;
-  u8 h0 = attr.font->height * scale;
+  u8 w0 = attr.font->width;
+  u8 h0 = attr.font->height;
 
-  attr.origin_x = x + (w + 3*scale - len * w0) / 2;
-  attr.origin_y = y + (h + 3*scale -       h0) / 2;
+  attr.origin_x = x + (w - len * w0) / 2;
+  attr.origin_y = y + (h -       h0) / 2;
 
-  drawString( attr, s, scale, was_str );
+  drawString( attr, s, fast, was_str );
 
   return attr.origin_x + len * w0;
 }
@@ -682,5 +724,57 @@ void I2cGraphics::fillQuarterOfCircle(
     px = ix;
   }
 }
+
+#ifdef USE_FAST_INVERSED_FONT_6X8
+void I2cGraphics::generateInversedFont6x8()
+{
+  const u8 FONT_WIDTH  = 6;
+  const u8 FONT_HEIGHT = 8;
+
+  //MyFontStruct const & font = font_6x8;
+
+  u16 glyphs_count = (FONT_FIRST_GLYPH - FONT_LAST_GLYPH + 1);
+  u16 font_buf_sz = glyphs_count * FONT_WIDTH;
+
+  logg( "generateInversedFont6x8()    font_buf_sz %d", font_buf_sz );
+
+  inversed_font_data_6x8 = new u8[font_buf_sz];
+
+  u8 k = 0;
+
+  for ( u8 ch = FONT_FIRST_GLYPH; ch != FONT_LAST_GLYPH; ++ch )
+  {
+    u8 ch_index = glyphIndex( ch );
+    u16 shift = ch_index * FONT_HEIGHT;
+
+    u8 glyph_buf[FONT_WIDTH];
+
+    for ( u8 yi = 0; yi < h; ++yi )
+    {
+      // TODO: u16
+      u32 gl = (u32)attr.font->glyph[shift + yi];
+
+      for ( u8 xi = 0; xi < w; ++xi )
+      {
+        I2cColor color = ((gl << xi) & 0x8000)
+          ? 1 : 0;
+
+        u8 mask = 1 << (y & 0x07);
+
+        if ( color )
+          glyph_buf[xi] |=  mask;
+        else
+          glyph_buf[xi] &= ~mask;
+      }
+
+      // cache it
+      for ( u8 i = 0; i < FONT_WIDTH; ++i )
+        inversed_font_data_6x8[k++] = glyph_buf[i];
+    }
+  }
+
+  logg( "generateInversedFont6x8() FINISHED,   k %d", k );
+}
+#endif
 
 #endif // USE_I2C

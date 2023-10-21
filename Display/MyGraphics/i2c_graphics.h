@@ -15,7 +15,11 @@ private:
   Point2D screen_size;
 
   u16 buf_size;
-  u8 * screen_buf; // TODO: u16 ?
+  u8 * screen_buf;
+
+#ifdef USE_FAST_INVERSED_FONT_6X8
+  u8 * inversed_font_data_6x8;
+#endif
 
 public:
   I2cGraphics( LcdAndTouch & lcd );
@@ -93,12 +97,16 @@ public:
 
   void fillScreen( I2cColor color );
 
-  void drawChar( TextAttr attr, char ch, u8 scale );
+  void drawChar( TextAttr attr, char ch );
+
+#ifdef USE_FAST_INVERSED_FONT_6X8
+  void drawCharFast( TextAttr attr, char ch ); // only for 6x8 font, only when y%8 == 0
+#endif
 
   void drawString(
       TextAttr attr,
       const char * str,
-      u8 scale,
+      bool fast,
       const char * was_str = NULL
       );
 
@@ -111,7 +119,7 @@ public:
       I2cColor bk_color,
       char const * s,
       MyFont font,
-      u8 scale = 1,
+      bool fast,
       char const * was_str = NULL
       );
 
@@ -157,6 +165,10 @@ private:
       I2cColor color
       );
 
+#ifdef USE_FAST_INVERSED_FONT_6X8
+  void generateInversedFont6x8();
+#endif
+
   // Tests
 #ifdef USE_GRAPHICS_TESTS
   void testLines        ( u32 N, u16 ww, u16 hh );
@@ -164,7 +176,7 @@ private:
   void testFilledCircles( u32 N, u16 ww, u16 hh );
   void testFilledRects  ( u32 N, u16 ww, u16 hh );
   void testHollowRects  ( u32 N, u16 ww, u16 hh );
-  void testTexts        ( u32 N, u16 ww, u16 hh );
+  void testTexts        ( u32 N, u16 ww, u16 hh, bool fast );
 #endif // USE_GRAPHICS_TESTS
 };
 

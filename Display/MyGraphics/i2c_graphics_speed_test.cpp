@@ -98,7 +98,8 @@ void I2cGraphics::runAllSpeedTests()
     fillScreen( 0 );
 #endif
 
-    testTexts         ( N2, ww, hh );
+    testTexts         ( N2, ww, hh, false );
+    testTexts         ( N2, ww, hh, true );
 
     u32 t1 = HAL_GetTick();
 
@@ -291,12 +292,13 @@ void I2cGraphics::testHollowRects( u32 N, u16 ww, u16 hh )
   logg( "%lu HOLLOW RECTS:      t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
 }
 
-void I2cGraphics::testTexts( u32 N, u16 ww, u16 hh )
+void I2cGraphics::testTexts( u32 N, u16 ww, u16 hh, bool fast )
 {
   u32 t1 = HAL_GetTick();
 
   TextAttr text_attr;
-  text_attr.font      = &font_7x10;
+  //text_attr.font      = &font_7x10;
+  text_attr.font      = &font_6x8;
   text_attr.color     = COLOR_RED;
   text_attr.bk_color  = COLOR_BLACK;
   text_attr.origin_x  = 0;
@@ -320,7 +322,7 @@ void I2cGraphics::testTexts( u32 N, u16 ww, u16 hh )
         Font_7x10,
         text_attr.color, COLOR_BLACK );
 #else
-    drawString( text_attr, "0123456789", 1 );
+    drawString( text_attr, "0123456789", fast );
 #endif
   }
 

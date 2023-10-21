@@ -52,7 +52,21 @@ void MyGraphics::runAllSpeedTests()
 #ifdef USE_NOT_MY_LIBRARY
   ST7735_SetRotation( 1 );
 #endif
+/*
+  while ( 1 )
+  {
+    fillDirectScreen( COLOR_BLACK );
 
+    for ( int i = 0; i < 100; ++i )
+    {
+      i32 x = getRandWord( ww );
+      i32 y = getRandWord( ww );
+      drawPixelDirect( x, y, randColor() );
+    }
+
+    HAL_Delay( 1000 );
+  }
+*/
   while ( 1 )
   {
 #ifdef USE_SCREEN_BUFFERING
@@ -66,7 +80,7 @@ void MyGraphics::runAllSpeedTests()
     //flushBufferUsingDMA();
     //logg( "tick..." );
 
-    //!!testFilledCircles ( N2, is_buffered );
+    testFilledCircles ( N2, ww, hh, is_buffered );
     testLines         ( N , ww, hh, is_buffered );
     testHollowCircles ( N2, ww, hh, is_buffered );
     testHollowRects   ( N , ww, hh, is_buffered );

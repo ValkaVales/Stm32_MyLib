@@ -273,6 +273,10 @@ private:
       MyColor color_le // already byte-swapped (LE)
       );
 
+#ifdef USE_18BIT_COLOR
+  void send18bitPixelDirect( MyColor color );
+#endif
+
 #ifdef USE_SCREEN_BUFFERING
   bool checkPixelBuffered(
       i16 x,
