@@ -23,7 +23,7 @@ private:
   u16 * screen_buf; // default DMA TX buffer
 #endif
 
-  u16 * font1_buf_for_direct; // buffer for font char drawing (in direct mode)
+  //u16 * font1_buf_for_direct; // buffer for font char drawing (in direct mode)
 
 #ifdef USE_DIGITS_SUB_BUFFERING
   u16 * font3_buf;
@@ -322,8 +322,10 @@ private:
 
   // Tests
 #ifdef USE_GRAPHICS_TESTS
+#ifdef TEST_RANDOM_IN_GRAPHICS_TESTS
   void testRandom_drawHistogram( u32 N, u16 ww, u16 hh, bool is_buffered );
-  void testPixels       ( u32 N, u16 ww, u16 hh, bool is_buffered );
+  void testPixels              ( u32 N, u16 ww, u16 hh, bool is_buffered );
+#endif
   void testLines        ( u32 N, u16 ww, u16 hh, bool is_buffered );
   void testHollowCircles( u32 N, u16 ww, u16 hh, bool is_buffered );
   void testFilledCircles( u32 N, u16 ww, u16 hh, bool is_buffered );

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Common/types.h"
+#include "Config/the_lib_config.hpp"
 
 
 // TODO: remove it!
@@ -13,18 +14,14 @@
 //const u32 SCREEN_BUFFER_SIZE    = 60800U;//(u32)SCREEN_BUF_H * (u32)SCREEN_W;
 const u32 MAX_SPI_TX_FILL_SIZE  = 32768U;//SCREEN_W * SCREEN_SPI_BUF_H;
 
-const u8 FONT1_W = 7;
-const u8 FONT1_H = 10;
-const u16 FONT1_CHAR_SIZE = FONT1_W * FONT1_H;
 
-const u8 FONT2_W = 11;
-const u8 FONT2_H = 18;
-
+#ifdef USE_DIGITS_SUB_BUFFERING
 const u8 FONT3_W = 16;
 const u8 FONT3_H = 26;
 const u16 FONT3_CHAR_SIZE = FONT3_W * FONT3_H;
 
 const u8 FONT_BUFFERED_CHARS_COUNT = 20; // 10 digits in 2 colors each
+#endif
 
 typedef u16 MyColor;
 typedef u8  I2cColor;

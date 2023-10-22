@@ -23,7 +23,10 @@ static u16 randColor()
 
 void MyGraphics::runAllSpeedTests()
 {
+#ifdef TEST_RANDOM_IN_GRAPHICS_TESTS
   const u32 N0 = 1000000;
+#endif
+
   const u32 N  =   5000;
   const u32 N2 =   1000;
   const u32 N3 =    300;
@@ -101,10 +104,11 @@ void MyGraphics::runAllSpeedTests()
 
     logg( "------------------------------------ flushBufferUsingDMA:             dt %lu ms", dt );
 #endif
-    HAL_Delay( 2500 );
+    HAL_Delay( 3000 );
   }
 }
 
+#ifdef TEST_RANDOM_IN_GRAPHICS_TESTS
 void MyGraphics::testRandom_drawHistogram( u32 N, u16 ww, u16 hh, bool is_buffered )
 {
   u32 t1 = HAL_GetTick();
@@ -169,6 +173,7 @@ void MyGraphics::testPixels( u32 N, u16 ww, u16 hh, bool is_buffered )
 
   logg( "%lu PIXELS:            t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
 }
+#endif
 
 void MyGraphics::testLines( u32 N, u16 ww, u16 hh, bool is_buffered )
 {
@@ -351,7 +356,7 @@ void MyGraphics::testTexts( u32 N, u16 ww, u16 hh, bool is_buffered )
   u32 t1 = HAL_GetTick();
 
   TextAttr text_attr;
-  text_attr.font      = &font_7x10;
+  text_attr.font      = &font_11x18;
   text_attr.color     = COLOR_RED;
   text_attr.bk_color  = COLOR_BLACK;
   text_attr.origin_x  = 0;
@@ -372,7 +377,7 @@ void MyGraphics::testTexts( u32 N, u16 ww, u16 hh, bool is_buffered )
 
 #ifdef USE_NOT_MY_LIBRARY
     ST7735_DrawString( text_attr.origin_x, text_attr.origin_y, "0123456789",
-        Font_7x10,
+        Font_11x18,
         text_attr.color, COLOR_BLACK );
 #else
     drawString( text_attr, "0123456789", is_buffered, 1 );

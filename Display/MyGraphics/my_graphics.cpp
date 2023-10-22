@@ -29,7 +29,7 @@ MyGraphics::MyGraphics(
   , screen_buf              ( NULL )
 #endif
 
-  , font1_buf_for_direct    ( NULL )
+  //, font1_buf_for_direct    ( NULL )
 
 #ifdef USE_DIGITS_SUB_BUFFERING
   , font3_buf               ( NULL )
@@ -43,7 +43,7 @@ MyGraphics::MyGraphics(
   logg( "screen_buf is created" );
 #endif
 
-  font1_buf_for_direct = new u16[FONT1_CHAR_SIZE];
+  //font1_buf_for_direct = new u16[MIN_FONT_FOR_DIRECT_CHAR_BUF_SIZE];
 
 #ifdef USE_DIGITS_SUB_BUFFERING
   font3_buf = new u16[FONT_BUFFERED_CHARS_COUNT * FONT3_CHAR_SIZE];
@@ -71,7 +71,7 @@ MyGraphics::~MyGraphics()
   delete [] font3_buf;
 #endif
 
-  delete [] font1_buf_for_direct;
+  //delete [] font1_buf_for_direct;
 
 #ifdef USE_SCREEN_BUFFERING
   delete [] screen_buf;
@@ -211,7 +211,7 @@ void MyGraphics::transmitColorsArray(
     return;
 
 #ifdef USE_SCREEN_BUFFERING
-  if ( is_buffered )
+  if ( is_buffered ) // Used only in flushBufferUsingDMA() !! TODO: rename & refactor this method
   {
     //if ( wait )
     //  spi.waitForDMAtransmit();
@@ -297,7 +297,9 @@ void MyGraphics::drawPixelDirect_NoCheck(
   setAddressRect( x, y, x + 1, y + 1 );
 
 #ifdef USE_18BIT_COLOR
-  u16 color = _TO_LITTLE_ENDIAN( color_le ); // TODO: may be optimized
+  u16 color = _TO_LITTLE_ENDIAN( color_le ); // TODO: optimize
+
+  spi.setDataMode();
   send18bitPixelDirect( color );
 #else
   spi.sendDataWord( color_le );
@@ -309,13 +311,13 @@ void MyGraphics::send18bitPixelDirect( MyColor color )
 {
   u8 r = (color & 0xF800) >> 11;
   u8 g = (color & 0x07E0) >> 5;
-  u8 b = color & 0x001F;
+  u8 b =  color & 0x001F;
 
   r = (r * 255) / 31;
   g = (g * 255) / 63;
   b = (b * 255) / 31;
-  u8 data[3] = {r, g, b};
-  spi.sendDataArray( 3, data );
+
+  spi.fastTransmitThreeBytes( r, g, b );
 }
 #endif
 
@@ -587,7 +589,9 @@ void MyGraphics::fillRectDirect(
   constrain_hi_u32( block_sz, MAX_SPI_TX_FILL_SIZE );
 
   // fill entire block with ordered color data
+#ifndef USE_18BIT_COLOR
   u16 color_le = _TO_LITTLE_ENDIAN( color );
+#endif
 
   // select target region
   spi.selectLcd();
@@ -595,15 +599,13 @@ void MyGraphics::fillRectDirect(
 
   spi.setDataMode();
 
-  // repeatedly send MIN(remaining-words, block-words) words of color data until
-  // all rect words have been sent.
-  while ( pixels_left > 0 )
+  while ( pixels_left > 0 ) // TODO: no need to use blocks
   {
     constrain_hi_u32( block_sz, pixels_left );
 
 #ifdef USE_18BIT_COLOR
-    // TODO: optimize!
-    for ( u32 i = 0; i < block_sz; ++i )
+    u16 kk = (u16)block_sz;
+    while ( kk-- )
       send18bitPixelDirect( color );
 #else
     transmitOneColorAsArray( block_sz, color_le );
@@ -775,16 +777,18 @@ bool isCachedChar( char ch, MyFont font )
 
 void MyGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
 {
+/*
   switch ( attr.font->font )
   {
   case MyFont::FONT_6_8:
   case MyFont::FONT_7_10: // Only these small fonts are allowed to be used in DIRECT (because of the buffer size)
+  case MyFont::FONT_11_18: // Only these small fonts are allowed to be used in DIRECT (because of the buffer size)
     break;
 
   default:
     return;
   }
-
+*/
   // verify we have something within screen dimensions to be drawn
   i16 x = attr.origin_x;
   i16 y = attr.origin_y;
@@ -794,14 +798,31 @@ void MyGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
   if ( !clipRect( x, y, w, h, false ) )
     return;
 
+#ifdef USE_18BIT_COLOR
+  u16 fg_le = attr.color;
+  u16 bg_le = attr.bk_color;
+#else
   u16 fg_le = _TO_LITTLE_ENDIAN( attr.color );
   u16 bg_le = _TO_LITTLE_ENDIAN( attr.bk_color );
+#endif
 
   // initialize the buffer with glyph from selected font
   u8 ch_index = glyphIndex( ch );
   u16 shift = ch_index * attr.font->height;
 
-  u16 * pp = font1_buf_for_direct; // NOTE! Only FONT1 is allowed to be used in DIRECT
+  //u16 * pp = font1_buf_for_direct; // NOTE! Only FONT1 is allowed to be used in DIRECT
+
+  // select target region
+  spi.selectLcd();
+
+  setAddressRect(
+      attr.origin_x,
+      attr.origin_y,
+      attr.origin_x + w - 1,
+      attr.origin_y + h - 1
+      );
+
+  spi.setDataMode();
 
 #ifdef USE_DIGITS_SUB_BUFFERING
   if ( isCachedChar( ch, attr.font->font ) )
@@ -814,21 +835,34 @@ void MyGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
   } else
 #endif
   {
+
     for ( u16 yi = 0; yi < h; ++yi )
     {
       u32 gl = (u32)attr.font->glyph[shift + (yi / scale)];
 
       for ( u16 xi = 0; xi < w; ++xi )
       {
+#ifdef USE_18BIT_COLOR
+        send18bitPixelDirect(
+            ((gl << (xi / scale)) & 0x8000)
+            ? fg_le
+            : bg_le
+              );
+#else
+        spi.fastTransmitWord( color_le );
+#endif
+
+/*
         *pp++ = ((gl << (xi / scale)) & 0x8000)
           ? fg_le
           : bg_le;
+*/
       }
     }
 
-    pp = font1_buf_for_direct;
+    //pp = font1_buf_for_direct;
   }
-
+/*
   // select target region
   spi.selectLcd();
 
@@ -852,12 +886,12 @@ void MyGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
   {
     constrain_hi_u32( block_sz, pixels_left );
 
-    transmitColorsArray( block_sz, pp, true, false );
+    transmitColorsArray( block_sz, pp, true, false ); // TODO: remove this!
 
     pixels_left -= block_sz;
     pp += block_sz;
   }
-
+*/
   spi.releaseLcd();
 }
 

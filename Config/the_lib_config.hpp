@@ -6,7 +6,7 @@
 
 //#define USE_SCREEN_BUFFERING
 #define USE_GRAPHICS_TESTS
-#define TEST_RANDOM_IN_GRAPHICS_TESTS
+//#define TEST_RANDOM_IN_GRAPHICS_TESTS
 
 //#define USE_DIGITS_SUB_BUFFERING // TODO: remove it
 
@@ -19,6 +19,8 @@
 // I2C displays
 //#define USE_SSD_1306
 
+// SPI parameters
+//#define USE_SPI_16BIT
 
 // Fonts
 #define USE_FONT_6X8
@@ -27,7 +29,10 @@
 #define USE_FONT_16x24
 #define USE_FONT_16x26
 
-// Auto defines
+//#define MIN_FONT_FOR_DIRECT_W   11 // TODO: delete it
+//#define MIN_FONT_FOR_DIRECT_H   18
+
+// ------------------------ Auto defines
 
 #ifdef USE_SSD_1306
 #define USE_I2C

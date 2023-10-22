@@ -10,7 +10,6 @@ class MySpi
 private:
   SPI_HandleTypeDef * spi_hal;
   SpiPorts & spi_ports;
-  bool is_8bit_mode;
 
 public:
   MySpi(
@@ -66,6 +65,12 @@ public:
     setDataMode();
     fastTransmitWord( data );
   }
+
+  void fastTransmitThreeBytes(
+      u8 b1,
+      u8 b2,
+      u8 b3
+      );
 
   void sendData2Words(
       u16 data1,
