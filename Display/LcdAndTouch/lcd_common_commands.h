@@ -8,8 +8,9 @@
 #define CMD_NORMAL_DISPLAY_ON       0x13
 #define CMD_MEMORY_DISPLAY_CONTROL  0x36  // Memory Access
 
-#define CMD_GAMMA_ADJUSTMENT_1      0xE0
-#define CMD_GAMMA_ADJUSTMENT_2      0xE1
+#define CMD_GAMMA_ADJUSTMENT_1      0xE0  // Positive Gamma Control
+#define CMD_GAMMA_ADJUSTMENT_2      0xE1  // Negative Gamma Correction
+#define CMD_GAMMA_ADJUSTMENT_3      0xE2  // Digital Gamma Control
 #define CMD_COLOR_INVERSION_ON      0x21
 
 // Rarely used, but common for some displays
