@@ -142,7 +142,11 @@ private:
   inline void drawPixel_NoCheck ( i16 x, i16 y )  { screen_buf[ xyToIdx(x, y) ] |=   1 << (y & 0x07) ; }
   inline void clearPixel_NoCheck( i16 x, i16 y )  { screen_buf[ xyToIdx(x, y) ] &= ~(1 << (y & 0x07)); }
 
-  inline i16 xyToIdx( i16 x, i16 y ) const  { return 1 + x + (y >> 3) * screen_size.width; }
+  inline i16 xyToIdx( i16 x, i16 y ) const  { return x + (y >> 3) * screen_size.width
+#ifdef USE_I2C_DMA
+      + 1
+#endif
+      ; }
 
   bool checkPixel(
       i16 x,

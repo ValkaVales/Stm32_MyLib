@@ -12,7 +12,11 @@ I2cGraphics::I2cGraphics( LcdAndTouch & lcd )
   , i2c                     ( lcd.getI2c() )
   , screen_size             ( lcd.getScreenSize() )
 
-  , buf_size                ( screen_size.width * screen_size.height / 8 + 1 )
+  , buf_size                ( screen_size.width * screen_size.height / 8
+#ifdef USE_I2C_DMA
+      + 1
+#endif
+      )
   , screen_buf              ( NULL )
 
 #ifdef USE_FAST_INVERSED_FONT_6X8
@@ -32,15 +36,10 @@ I2cGraphics::~I2cGraphics()
   delete [] screen_buf;
 }
 
-#define SSD1306_I2C_ADDR         0x78
-
-
 void I2cGraphics::flushBufferUsingDMA()
 {
 #ifdef USE_I2C_DMA
-  screen_buf[0] = 0x40;
-
-  HAL_I2C_Master_Transmit_DMA( i2c.getI2cHal(), SSD1306_I2C_ADDR, screen_buf, buf_size );
+  i2c.flushDataBufferUsingDMA( screen_buf, buf_size );
   i2c.waitForDMAtransmit();
 #else
   i16 hh = screen_size.height / 8;

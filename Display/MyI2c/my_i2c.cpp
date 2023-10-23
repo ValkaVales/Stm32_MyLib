@@ -26,6 +26,15 @@ void MyI2c::waitForDMAtransmit()
 #endif
 }
 
+#ifdef USE_I2C_DMA
+void MyI2c::flushDataBufferUsingDMA( u8 * data, u16 size )
+{
+  data[0] = 0x40;
+
+  HAL_I2C_Master_Transmit_DMA( i2c_hal, I2C_ADDR, data, size );
+}
+#endif
+
 void MyI2c::fastTransmitWordsArray( u16 * data, u16 size )
 {
   sendDataArray( size * 2, (u8*)data );
