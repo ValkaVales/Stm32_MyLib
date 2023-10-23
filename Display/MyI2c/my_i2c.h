@@ -19,7 +19,7 @@ public:
   void setSpeedFast();
   void setSpeedSlow();
 
-  inline I2C_HandleTypeDef * getI2cHal() { return i2c_hal; }
+  inline I2C_HandleTypeDef * getI2cHal() { return i2c_hal; } // TODO: remove
   void waitForDMAtransmit();
 
   //void enableSPI_ifNotEnabled();

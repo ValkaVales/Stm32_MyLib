@@ -25,7 +25,7 @@ public:
   void setSpeedFast();
   void setSpeedSlow();
 
-  inline SPI_HandleTypeDef * getSpiHal() { return spi_hal; }
+  inline SPI_HandleTypeDef * getSpiHal() { return spi_hal; } // TODO: remove
   void waitForDMAtransmit();
 
   void enableSPI_ifNotEnabled();

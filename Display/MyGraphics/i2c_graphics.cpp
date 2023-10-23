@@ -39,22 +39,22 @@ I2cGraphics::~I2cGraphics()
 void I2cGraphics::startDmaUpdating()
 {
   //DATA;
-  DMA1_Channel6->CCR&=~(DMA_CCR1_EN);//Р’С‹РєР»СЋС‡РёС‚СЊ DMA
+  DMA1_Channel6->CCR&=~(DMA_CCR1_EN);//Выключить DMA
   DMA1_Channel6->CPAR=SSD1306_I2C_ADDR;
-  DMA1_Channel6->CMAR=(uint32_t)screen_buf;//РђРґСЂРµСЃ РґР°РЅРЅС‹С…
+  DMA1_Channel6->CMAR=(uint32_t)screen_buf;//Адрес данных
   DMA1_Channel6->CNDTR=buf_size;
   DMA1->IFCR&=~(DMA_IFCR_CGIF3);
 
-  //CS_RES;//Р’С‹Р±РѕСЂ СѓСЃС‚СЂРѕР№СЃС‚РІР° РЅР° С€РёРЅРµ
-  DMA1_Channel6->CCR|=DMA_CCR1_CIRC;//Р¦РёРєР»РёС‡РµСЃРєРёР№ СЂРµР¶РёРј DMA
-  DMA1_Channel6->CCR|=DMA_CCR1_EN;//Р’РєР»СЋС‡РёС‚СЊ DMA
+  //CS_RES;//Выбор устройства на шине
+  DMA1_Channel6->CCR|=DMA_CCR1_CIRC;//Циклический режим DMA
+  DMA1_Channel6->CCR|=DMA_CCR1_EN;//Включить DMA
 }
 
 void I2cGraphics::stopDmaUpdating()
 {
-  //CS_SET;//Р”РµР·Р°РєС‚РёРІР°С†РёСЏ СѓСЃС‚СЂРѕР№СЃС‚РІР° РЅР° С€РёРЅРµ
-  DMA1_Channel6->CCR&=~(DMA_CCR1_EN);//Р’С‹РєР»СЋС‡РёС‚СЊ DMA
-  DMA1_Channel6->CCR&=~DMA_CCR1_CIRC;//Р’С‹РєР»СЋС‡РёС‚СЊ С†РёРєР»РёС‡РµСЃРєРёР№ СЂРµР¶РёРј
+  //CS_SET;//Дезактивация устройства на шине
+  DMA1_Channel6->CCR&=~(DMA_CCR1_EN);//Выключить DMA
+  DMA1_Channel6->CCR&=~DMA_CCR1_CIRC;//Выключить циклический режим
 }
 */
 void I2cGraphics::flushBufferUsingDMA()
@@ -74,8 +74,8 @@ void I2cGraphics::flushBufferUsingDMA()
     shift += screen_size.width;
   }
 */
-  //i32 status = HAL_I2C_IsDeviceReady( i2c.getI2cHal(), SSD1306_I2C_ADDR, 1, 20000 );
-  //logg( "HAL_I2C_IsDeviceReady()   status %ld   ", status );
+  i32 status = HAL_I2C_IsDeviceReady( i2c.getI2cHal(), SSD1306_I2C_ADDR, 1, 20000 );
+  logg( "HAL_I2C_IsDeviceReady()   status %ld   ", status );
 
   screen_buf[0] = 0x40;
   //i2c.sendCommand( 0xB0 + 0 ); // Set the current RAM page address.
@@ -83,8 +83,8 @@ void I2cGraphics::flushBufferUsingDMA()
   //i2c.sendCommand( 0x10 );
 
   i2c.waitForDMAtransmit();
-  HAL_I2C_Master_Transmit_DMA( i2c.getI2cHal(), SSD1306_I2C_ADDR, screen_buf, buf_size );
-  //logg( "HAL_I2C_Master_Transmit_DMA()   status %ld   ", status );
+  status = HAL_I2C_Master_Transmit_DMA( i2c.getI2cHal(), SSD1306_I2C_ADDR, screen_buf, buf_size );
+  logg( "HAL_I2C_Master_Transmit_DMA()   status %ld   ", status );
 
   //logg( "after wait" );
 }

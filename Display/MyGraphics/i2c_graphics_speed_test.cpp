@@ -135,7 +135,7 @@ void I2cGraphics::testFPS( u32 N, u16 ww, u16 hh )
 
     u32 t1 = HAL_GetTick();
     u32 dt = t1 - t0;
-    u32 fps = 1000 / dt;
+    u32 fps = 1000 / (dt + 1);
 
     logg( "dt %lu   FPS %lu", dt, fps );
   }

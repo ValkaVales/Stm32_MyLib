@@ -8,6 +8,8 @@
 #define USE_GRAPHICS_TESTS
 //#define TEST_RANDOM_IN_GRAPHICS_TESTS
 
+#define USE_I2C_DMA
+
 //#define USE_DIGITS_SUB_BUFFERING // TODO: remove it
 
 // SPI displays
