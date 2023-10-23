@@ -14,12 +14,12 @@
 
 // SPI displays
 //#define USE_ILI9341
-//#define USE_ILI9488
+#define USE_ILI9488 // Identical to USE_ILI9486
 //#define USE_ST7735
 //#define USE_ST7789
 
 // I2C displays
-#define USE_SSD_1306
+//#define USE_SSD_1306
 
 // SPI parameters
 //#define USE_SPI_16BIT // instead of 8bit

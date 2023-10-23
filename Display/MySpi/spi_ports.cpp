@@ -58,19 +58,10 @@ void SpiPorts::resetOn()
 {
   HAL_GPIO_WritePin( reset_port, reset_pin, GPIO_PIN_RESET );
 }
+
 void SpiPorts::resetOff()
 {
   HAL_GPIO_WritePin( reset_port, reset_pin, GPIO_PIN_SET );
-}
-
-void SpiPorts::selectLcd()
-{
-  HAL_GPIO_WritePin( tft_select_port, tft_select_pin, GPIO_PIN_RESET );
-}
-
-void SpiPorts::releaseLcd()
-{
-  HAL_GPIO_WritePin( tft_select_port, tft_select_pin, GPIO_PIN_SET );
 }
 
 #ifdef USE_TOUCH

@@ -55,8 +55,8 @@ public:
   void resetOn();
   void resetOff();
 
-  void selectLcd   (); // TODO: make inline
-  void releaseLcd  ();
+  inline void selectLcd   () { HAL_GPIO_WritePin( tft_select_port, tft_select_pin, GPIO_PIN_RESET ); }
+  inline void releaseLcd  () { HAL_GPIO_WritePin( tft_select_port, tft_select_pin, GPIO_PIN_SET   ); }
 
 #ifdef USE_TOUCH
   void selectTouch ();

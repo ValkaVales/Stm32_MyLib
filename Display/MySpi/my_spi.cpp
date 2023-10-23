@@ -176,19 +176,6 @@ void MySpi::fastTransmitOneWordAsArray( u16 data, u16 size )
   WAIT_BSY
 }
 
-
-void MySpi::sendCommand( u8 command )
-{
-  setCommandMode();
-  fastTransmitByte( command );
-}
-
-void MySpi::sendDataByte( u8 data )
-{
-  setCommandMode();
-  fastTransmitByte( data );
-}
-
 void MySpi::sendDataArray(
     u16 data_sz,
     u8 data[]
