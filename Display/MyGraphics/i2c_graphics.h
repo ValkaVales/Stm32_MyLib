@@ -169,9 +169,6 @@ private:
   void generateInversedFont6x8();
 #endif
 
-  //void startDmaUpdating();
-  //void stopDmaUpdating();
-
   // Tests
 #ifdef USE_GRAPHICS_TESTS
   void testFPS          ( u32 N, u16 ww, u16 hh );

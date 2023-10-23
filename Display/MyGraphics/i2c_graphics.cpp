@@ -25,8 +25,6 @@ I2cGraphics::I2cGraphics( LcdAndTouch & lcd )
 #ifdef USE_FAST_INVERSED_FONT_6X8
   generateInversedFont6x8();
 #endif
-
-  //startDmaUpdating();
 }
 
 I2cGraphics::~I2cGraphics()
@@ -35,31 +33,16 @@ I2cGraphics::~I2cGraphics()
 }
 
 #define SSD1306_I2C_ADDR         0x78
-/*
-void I2cGraphics::startDmaUpdating()
-{
-  //DATA;
-  DMA1_Channel6->CCR&=~(DMA_CCR1_EN);//Выключить DMA
-  DMA1_Channel6->CPAR=SSD1306_I2C_ADDR;
-  DMA1_Channel6->CMAR=(uint32_t)screen_buf;//Адрес данных
-  DMA1_Channel6->CNDTR=buf_size;
-  DMA1->IFCR&=~(DMA_IFCR_CGIF3);
 
-  //CS_RES;//Выбор устройства на шине
-  DMA1_Channel6->CCR|=DMA_CCR1_CIRC;//Циклический режим DMA
-  DMA1_Channel6->CCR|=DMA_CCR1_EN;//Включить DMA
-}
 
-void I2cGraphics::stopDmaUpdating()
-{
-  //CS_SET;//Дезактивация устройства на шине
-  DMA1_Channel6->CCR&=~(DMA_CCR1_EN);//Выключить DMA
-  DMA1_Channel6->CCR&=~DMA_CCR1_CIRC;//Выключить циклический режим
-}
-*/
 void I2cGraphics::flushBufferUsingDMA()
 {
-/*
+#ifdef USE_I2C_DMA
+  screen_buf[0] = 0x40;
+
+  HAL_I2C_Master_Transmit_DMA( i2c.getI2cHal(), SSD1306_I2C_ADDR, screen_buf, buf_size );
+  i2c.waitForDMAtransmit();
+#else
   i16 hh = screen_size.height / 8;
   i16 shift = 0;
 
@@ -73,20 +56,7 @@ void I2cGraphics::flushBufferUsingDMA()
 
     shift += screen_size.width;
   }
-*/
-  i32 status = HAL_I2C_IsDeviceReady( i2c.getI2cHal(), SSD1306_I2C_ADDR, 1, 20000 );
-  logg( "HAL_I2C_IsDeviceReady()   status %ld   ", status );
-
-  screen_buf[0] = 0x40;
-  //i2c.sendCommand( 0xB0 + 0 ); // Set the current RAM page address.
-  //i2c.sendCommand( 0x00 );
-  //i2c.sendCommand( 0x10 );
-
-  i2c.waitForDMAtransmit();
-  status = HAL_I2C_Master_Transmit_DMA( i2c.getI2cHal(), SSD1306_I2C_ADDR, screen_buf, buf_size );
-  logg( "HAL_I2C_Master_Transmit_DMA()   status %ld   ", status );
-
-  //logg( "after wait" );
+#endif
 }
 
 void I2cGraphics::waitForPreviousDMA()
