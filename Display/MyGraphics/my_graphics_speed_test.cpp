@@ -91,7 +91,7 @@ void MyGraphics::runAllSpeedTests()
     testFilledCircles ( N2, ww, hh, is_buffered );
     testHollowRects   ( N , ww, hh, is_buffered );
     testFilledRects   ( N3, ww, hh, is_buffered );
-    testTexts         ( N , ww, hh, is_buffered );
+    testTexts         ( N2, ww, hh, is_buffered );
 
 
 #ifdef USE_SCREEN_BUFFERING

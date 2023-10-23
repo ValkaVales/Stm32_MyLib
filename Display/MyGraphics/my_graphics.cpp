@@ -216,7 +216,7 @@ void MyGraphics::transmitColorsArray(
     //if ( wait )
     //  spi.waitForDMAtransmit();
 
-    TODO!!!
+    TODO!!! move to MySpi
 
     HAL_StatusTypeDef res = HAL_SPI_Transmit_DMA( spi.getSpiHal(), (u8 *)buf, size * 2 );
     if ( res != HAL_OK )

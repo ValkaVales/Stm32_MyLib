@@ -12,15 +12,15 @@
 
 // SPI displays
 //#define USE_ILI9341
-#define USE_ILI9488
+//#define USE_ILI9488
 //#define USE_ST7735
 //#define USE_ST7789
 
 // I2C displays
-//#define USE_SSD_1306
+#define USE_SSD_1306
 
 // SPI parameters
-//#define USE_SPI_16BIT
+//#define USE_SPI_16BIT // instead of 8bit
 
 // Fonts
 #define USE_FONT_6X8
@@ -28,9 +28,6 @@
 #define USE_FONT_11x18
 #define USE_FONT_16x24
 #define USE_FONT_16x26
-
-//#define MIN_FONT_FOR_DIRECT_W   11 // TODO: delete it
-//#define MIN_FONT_FOR_DIRECT_H   18
 
 // ------------------------ Auto defines
 

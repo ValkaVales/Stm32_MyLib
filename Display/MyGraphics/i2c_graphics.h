@@ -142,7 +142,7 @@ private:
   inline void drawPixel_NoCheck ( i16 x, i16 y )  { screen_buf[ xyToIdx(x, y) ] |=   1 << (y & 0x07) ; }
   inline void clearPixel_NoCheck( i16 x, i16 y )  { screen_buf[ xyToIdx(x, y) ] &= ~(1 << (y & 0x07)); }
 
-  inline i16 xyToIdx( i16 x, i16 y ) const  { return x + (y >> 3) * screen_size.width; }
+  inline i16 xyToIdx( i16 x, i16 y ) const  { return 1 + x + (y >> 3) * screen_size.width; }
 
   bool checkPixel(
       i16 x,
@@ -169,8 +169,12 @@ private:
   void generateInversedFont6x8();
 #endif
 
+  //void startDmaUpdating();
+  //void stopDmaUpdating();
+
   // Tests
 #ifdef USE_GRAPHICS_TESTS
+  void testFPS          ( u32 N, u16 ww, u16 hh );
   void testLines        ( u32 N, u16 ww, u16 hh );
   void testHollowCircles( u32 N, u16 ww, u16 hh );
   void testFilledCircles( u32 N, u16 ww, u16 hh );

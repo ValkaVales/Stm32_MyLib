@@ -55,7 +55,7 @@ public:
   void resetOn();
   void resetOff();
 
-  void selectLcd   ();
+  void selectLcd   (); // TODO: make inline
   void releaseLcd  ();
 
 #ifdef USE_TOUCH

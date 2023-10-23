@@ -21,6 +21,10 @@ void MyI2c::setSpeedSlow() {}
 //inline SPI_HandleTypeDef * getSpiHal() { return spi_hal; }
 void MyI2c::waitForDMAtransmit()
 {
+#ifdef USE_I2C_DMA
+  while ( HAL_DMA_STATE_BUSY == HAL_DMA_GetState( i2c_hal->hdmatx ) )
+    ;
+#endif
 }
 
 //void enableSPI_ifNotEnabled();

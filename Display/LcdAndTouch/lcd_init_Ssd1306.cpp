@@ -13,7 +13,8 @@ void LcdAndTouch::init_Ssd1306( int height, bool mirror_vert, bool mirror_horiz,
   i2c.sendCommand( 0xAE ); // Turn display off
 
   i2c.sendCommand( 0x20 ); // Set Memory Addressing Mode
-  i2c.sendCommand( 0x00 ); // 00b - Horizontal Addressing Mode; 01b,Vertical Addressing Mode
+  i2c.sendCommand( 0x00 ); // 00b - Horizontal Addressing Mode
+                           // 01b - Vertical Addressing Mode
                            // 10b - Page Addressing Mode (RESET)
 
   i2c.sendCommand( 0xB0 ); // Set Page Start Address for Page Addressing Mode,0-7

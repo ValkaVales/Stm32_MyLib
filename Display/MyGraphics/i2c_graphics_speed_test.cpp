@@ -57,6 +57,8 @@ void I2cGraphics::runAllSpeedTests()
   ST7735_SetRotation( 1 );
 #endif
 
+  testFPS( 10, ww, hh );
+
   while ( 1 )
   {
     fillScreen( 0 );
@@ -115,6 +117,27 @@ void I2cGraphics::runAllSpeedTests()
 
     logg( "flushBufferUsingDMA:             dt %lu ms", dt );
     HAL_Delay( 5000 );
+  }
+}
+
+void I2cGraphics::testFPS( u32 N, u16 ww, u16 hh )
+{
+  i16 x = ww / 2;
+  i16 y = hh / 2;
+
+  for ( u32 i = 0; i < N; ++i )
+  {
+    u32 t0 = HAL_GetTick();
+
+    fillScreen( 0 );
+    drawPixel( x, y, 1 );
+    flushBufferUsingDMA();
+
+    u32 t1 = HAL_GetTick();
+    u32 dt = t1 - t0;
+    u32 fps = 1000 / dt;
+
+    logg( "dt %lu   FPS %lu", dt, fps );
   }
 }
 
