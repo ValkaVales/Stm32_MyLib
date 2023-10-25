@@ -85,6 +85,12 @@ LcdAndTouch::LcdAndTouch(
     break;
 #endif
 
+#ifdef USE_NT35510
+  case LCD_NT35510_800X480:
+    init_Nt35510();
+    break;
+#endif
+
 #ifdef USE_ST7789
   case LCD_ST7789_240x240:
   case LCD_ST7789_240x320:
@@ -187,5 +193,11 @@ void LcdAndTouch::applyOrientation()
 #ifdef USE_I2C
   // TODO
 #endif
+}
+
+void LcdAndTouch::commandWithData( u8 command, u8 data )
+{
+  spi.sendCommand( command );
+  spi.sendDataByte( data );
 }
 

@@ -15,6 +15,7 @@ public:
     LCD_ST7735_160x128,
     LCD_ST7789_240x240,
     LCD_ST7789_240x320,
+    LCD_NT35510_800X480,
 
     // I2C displays
     LCD_Ssd1306_128x64
@@ -145,6 +146,9 @@ private:
 #ifdef USE_ST7789
   void init_St7789();
 #endif
+#ifdef USE_NT35510
+  void init_Nt35510();
+#endif
 #ifdef USE_SSD_1306
   void init_Ssd1306( int height, bool mirror_vert = false, bool mirror_horiz = false, bool inverse_colors = false );
 #endif
@@ -152,6 +156,8 @@ private:
   // --------------------------------------
   void applyOrientation();
   void calcXyShifts();
+
+  void commandWithData( u8 command, u8 data );
 
   static Point2D  calcScreenSize( LcdType lcd_type, ScreenOrientation orientation );
   static u8       screenRotation( LcdType lcd_type, ScreenOrientation orientation );

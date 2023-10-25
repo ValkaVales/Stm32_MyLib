@@ -1,4 +1,5 @@
 #include "my_graphics.h"
+#include "../LcdAndTouch/lcd_common_commands.h"
 #include "Common/common.h"
 #include "Dbg/dbg.h"
 #include <math.h>
@@ -188,16 +189,16 @@ void MyGraphics::setAddressRect(
 
   // column address set
   spi.sendCommandAnd2WordsOfData(
-      0x2A, _TO_LITTLE_ENDIAN(x0), _TO_LITTLE_ENDIAN(x1)
+      CMD_COLUMN_ADRESS_SET, _TO_LITTLE_ENDIAN(x0), _TO_LITTLE_ENDIAN(x1)
       );
 
   // row address set
   spi.sendCommandAnd2WordsOfData(
-      0x2B, _TO_LITTLE_ENDIAN(y0), _TO_LITTLE_ENDIAN(y1)
+      CMD_ROW_ADRESS_SET, _TO_LITTLE_ENDIAN(y0), _TO_LITTLE_ENDIAN(y1)
       );
 
   // write to RAM
-  spi.sendCommand( 0x2C );
+  spi.sendCommand( CMD_MEMORY_WRITE );
 }
 
 void MyGraphics::transmitColorsArray(
@@ -842,14 +843,14 @@ void MyGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
 
       for ( u16 xi = 0; xi < w; ++xi )
       {
+        u16 color = ((gl << (xi / scale)) & 0x8000)
+                ? fg_le
+                : bg_le;
+
 #ifdef USE_18BIT_COLOR
-        send18bitPixelDirect(
-            ((gl << (xi / scale)) & 0x8000)
-            ? fg_le
-            : bg_le
-              );
+        send18bitPixelDirect( color );
 #else
-        spi.fastTransmitWord( color_le );
+        spi.fastTransmitWord( color );
 #endif
 
 /*

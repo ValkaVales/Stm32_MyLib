@@ -47,6 +47,8 @@ public:
   inline void backLightOn() { spi_ports.backLightOn(); }
 
   //
+  void fastTransmitWord( u16 data );
+
   void fastTransmitWordsArray     ( u16 * data, u16 size );
   void fastTransmitOneWordAsArray ( u16   data, u16 size );
 
@@ -98,7 +100,6 @@ private:
   void slowTransmitWord   ( u16 data );
 
   void fastTransmitByte   ( u8  data );
-  void fastTransmitWord   ( u16 data );
   void fastTransmit2Words ( u16 data1, u16 data2 );
 };
 

@@ -13,6 +13,11 @@
 #define CMD_GAMMA_ADJUSTMENT_3      0xE2  // Digital Gamma Control
 #define CMD_COLOR_INVERSION_ON      0x21
 
+#define CMD_COLUMN_ADRESS_SET       0x2A
+#define CMD_ROW_ADRESS_SET          0x2B
+#define CMD_MEMORY_WRITE            0x2C
+
+
 // Rarely used, but common for some displays
 #define CMD_FRAME_RATE_CONTROL_IN_PARTIAL_MODE 0xB3
 
@@ -25,5 +30,4 @@
 
 #define CMD_FRATE_RATE              0xB1
 #define CMD_INVERSION_CONTROL       0xB4
-
 

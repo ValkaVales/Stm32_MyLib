@@ -16,6 +16,7 @@ Point2D LcdAndTouch::calcScreenSize( LcdType lcd_type, ScreenOrientation orienta
   case LCD_ST7735_160x128 : w = 160; h = 128; break;
   case LCD_ST7789_240x240 : w = 240; h = 240; break;
   case LCD_ST7789_240x320 : w = 320; h = 240; break;
+  case LCD_NT35510_800X480: w = 800; h = 480; break;
   case LCD_Ssd1306_128x64 : w = 128; h =  64; break;
 
   default:
@@ -58,6 +59,7 @@ u8 LcdAndTouch::screenRotation( LcdType lcd_type, ScreenOrientation orientation 
   case LCD_ST7735_160x128:
   case LCD_ST7789_240x240:
   case LCD_ST7789_240x320:
+  case LCD_NT35510_800X480: // TODO: check PORTRAIT and LANDSCAPE (without _2)
     switch ( orientation )
     {
     case ScreenOrientation::PORTRAIT    : return 0x40 | 0x80;
@@ -90,6 +92,7 @@ void LcdAndTouch::calcXyShifts()
   case LCD_ILI9488_480x320:
   case LCD_ST7735_160x128:
   case LCD_ST7789_240x320:
+  case LCD_NT35510_800X480:
     break;
 
   case LCD_ST7789_240x240:
