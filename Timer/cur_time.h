@@ -1,7 +1,7 @@
 #pragma once
 
 #include "main.h"
-#include "../Common/types.h"
+#include "Common/types.h"
 
 extern u32 cur_millisecond;
 extern TIM_HandleTypeDef htim2;

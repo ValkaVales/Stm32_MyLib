@@ -176,7 +176,7 @@ public:
   {
 #ifdef USE_SCREEN_BUFFERING
     if ( is_buffered )
-      fillBufferedScreen( color )
+      fillBufferedScreen( color );
     else
 #endif
       fillDirectScreen( color );

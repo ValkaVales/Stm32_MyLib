@@ -4,7 +4,7 @@
 // -------------------------------------------------------------------- Display
 //#define USE_TOUCH
 
-//#define USE_SCREEN_BUFFERING
+#define USE_SCREEN_BUFFERING
 #define USE_GRAPHICS_TESTS
 //#define TEST_RANDOM_IN_GRAPHICS_TESTS
 
