@@ -5,7 +5,9 @@
 //#define USE_TOUCH
 
 #define USE_SCREEN_BUFFERING
-#define USE_GRAPHICS_TESTS
+#define MAX_BUFFERED_HEIGHT 190  // 35 for stm32f103c8b6
+
+//#define USE_GRAPHICS_TESTS
 //#define TEST_RANDOM_IN_GRAPHICS_TESTS
 
 //#define USE_I2C_DMA
@@ -13,11 +15,11 @@
 //#define USE_DIGITS_SUB_BUFFERING // TODO: remove it
 
 // SPI displays
-//#define USE_ILI9341
+#define USE_ILI9341
 //#define USE_ILI9488 // Identical to USE_ILI9486
 //#define USE_ST7735
 //#define USE_ST7789
-#define USE_NT35510
+//#define USE_NT35510
 
 // I2C displays
 //#define USE_SSD_1306

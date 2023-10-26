@@ -20,16 +20,15 @@ static u16 randColor()
   return getRandWord( 0xffff );
 }
 
-
 void MyGraphics::runAllSpeedTests()
 {
 #ifdef TEST_RANDOM_IN_GRAPHICS_TESTS
   const u32 N0 = 1000000;
 #endif
 
-  const u32 N  =   5000;
-  const u32 N2 =   1000;
-  const u32 N3 =    300;
+  const u32 N  =   50000;
+  const u32 N2 =   10000;
+  const u32 N3 =    3000;
 
   /*HAL_Delay( 1000 );
   fillScreen( COLOR_RED );
@@ -87,10 +86,25 @@ void MyGraphics::runAllSpeedTests()
     fillScreen( COLOR_BLACK, is_buffered );
 
     testLines         ( N2, ww, hh, is_buffered );
+#ifdef USE_SCREEN_BUFFERING
+    flushBufferUsingDMA();
+#endif
     testHollowCircles ( N2, ww, hh, is_buffered );
+#ifdef USE_SCREEN_BUFFERING
+    flushBufferUsingDMA();
+#endif
     testFilledCircles ( N2, ww, hh, is_buffered );
+#ifdef USE_SCREEN_BUFFERING
+    flushBufferUsingDMA();
+#endif
     testHollowRects   ( N , ww, hh, is_buffered );
+#ifdef USE_SCREEN_BUFFERING
+    flushBufferUsingDMA();
+#endif
     testFilledRects   ( N3, ww, hh, is_buffered );
+#ifdef USE_SCREEN_BUFFERING
+    flushBufferUsingDMA();
+#endif
     testTexts         ( N2, ww, hh, is_buffered );
 
 

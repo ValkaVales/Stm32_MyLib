@@ -217,7 +217,7 @@ void MyGraphics::transmitColorsArray(
     //if ( wait )
     //  spi.waitForDMAtransmit();
 
-    TODO!!! move to MySpi
+    //!!TODO!!! move to MySpi
 
     HAL_StatusTypeDef res = HAL_SPI_Transmit_DMA( spi.getSpiHal(), (u8 *)buf, size * 2 );
     if ( res != HAL_OK )
@@ -1208,8 +1208,7 @@ void MyGraphics::fillQuarterOfCircle(
 #ifdef USE_SCREEN_BUFFERING
 void MyGraphics::calcMaxBufferedHeight()
 {
-  u16 h = 35u;//!!! 190u; // TODO
-  max_height_for_buffered = min2( screen_size.height, h );
+  max_height_for_buffered = min2( screen_size.height, MAX_BUFFERED_HEIGHT );
 
   u16 h_spi = MAX_SPI_TX_FILL_SIZE / screen_size.width;
   buf_height_for_spi = min2( screen_size.height, h_spi );
