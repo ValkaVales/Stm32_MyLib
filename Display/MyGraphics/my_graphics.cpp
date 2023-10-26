@@ -30,8 +30,6 @@ MyGraphics::MyGraphics(
   , screen_buf              ( NULL )
 #endif
 
-  //, font1_buf_for_direct    ( NULL )
-
 #ifdef USE_DIGITS_SUB_BUFFERING
   , font3_buf               ( NULL )
   , text_caching_color_2    ( text_caching_color_2 )
@@ -41,13 +39,14 @@ MyGraphics::MyGraphics(
   calcMaxBufferedHeight();
   screen_buf = new u16[buf_size];
 
-  logg( "screen_buf is created" );
+  logg( "screen_buf is created (buf_size %u)", buf_size );
 #endif
 
-  //font1_buf_for_direct = new u16[MIN_FONT_FOR_DIRECT_CHAR_BUF_SIZE];
-
 #ifdef USE_DIGITS_SUB_BUFFERING
-  font3_buf = new u16[FONT_BUFFERED_CHARS_COUNT * FONT3_CHAR_SIZE];
+  u16 sz = FONT_BUFFERED_CHARS_COUNT * FONT3_CHAR_SIZE;
+  logg( "sz %u", sz );
+  font3_buf = new u16[sz];
+  logg( "font3_buf is created" );
 
   for ( i8 i = 0; i < FONT_BUFFERED_CHARS_COUNT; ++i )
   {
@@ -63,6 +62,7 @@ MyGraphics::MyGraphics(
 
     cacheCharToBuf( attr, c, font3_buf + (i * FONT3_CHAR_SIZE), 16, 26 );
   }
+  logg( "chars are cached" );
 #endif
 }
 
@@ -71,8 +71,6 @@ MyGraphics::~MyGraphics()
 #ifdef USE_DIGITS_SUB_BUFFERING
   delete [] font3_buf;
 #endif
-
-  //delete [] font1_buf_for_direct;
 
 #ifdef USE_SCREEN_BUFFERING
   delete [] screen_buf;
@@ -778,18 +776,6 @@ bool isCachedChar( char ch, MyFont font )
 
 void MyGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
 {
-/*
-  switch ( attr.font->font )
-  {
-  case MyFont::FONT_6_8:
-  case MyFont::FONT_7_10: // Only these small fonts are allowed to be used in DIRECT (because of the buffer size)
-  case MyFont::FONT_11_18: // Only these small fonts are allowed to be used in DIRECT (because of the buffer size)
-    break;
-
-  default:
-    return;
-  }
-*/
   // verify we have something within screen dimensions to be drawn
   i16 x = attr.origin_x;
   i16 y = attr.origin_y;
@@ -811,8 +797,6 @@ void MyGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
   u8 ch_index = glyphIndex( ch );
   u16 shift = ch_index * attr.font->height;
 
-  //u16 * pp = font1_buf_for_direct; // NOTE! Only FONT1 is allowed to be used in DIRECT
-
   // select target region
   spi.selectLcd();
 
@@ -832,7 +816,8 @@ void MyGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
     if ( attr.color == text_caching_color_2 )
       k += 10;
 
-    pp = font3_buf + (k * FONT3_CHAR_SIZE);
+    u8 * pp = (u8*)(font3_buf + (k * FONT3_CHAR_SIZE));
+    spi.sendDataArray( w * h * 2, pp );
   } else
 #endif
   {
@@ -852,47 +837,10 @@ void MyGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
 #else
         spi.fastTransmitWord( color );
 #endif
-
-/*
-        *pp++ = ((gl << (xi / scale)) & 0x8000)
-          ? fg_le
-          : bg_le;
-*/
       }
     }
-
-    //pp = font1_buf_for_direct;
   }
-/*
-  // select target region
-  spi.selectLcd();
 
-  setAddressRect(
-      attr.origin_x,
-      attr.origin_y,
-      attr.origin_x + w - 1,
-      attr.origin_y + h - 1
-      );
-
-  //
-  u32 pixels_left = w * h;
-
-  u32 block_sz = pixels_left;
-  constrain_hi_u32( block_sz, MAX_SPI_TX_FILL_SIZE );
-
-  //
-  spi.setDataMode();
-
-  while ( pixels_left > 0 )
-  {
-    constrain_hi_u32( block_sz, pixels_left );
-
-    transmitColorsArray( block_sz, pp, true, false ); // TODO: remove this!
-
-    pixels_left -= block_sz;
-    pp += block_sz;
-  }
-*/
   spi.releaseLcd();
 }
 

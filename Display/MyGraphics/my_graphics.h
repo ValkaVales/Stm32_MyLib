@@ -23,8 +23,6 @@ private:
   u16 * screen_buf; // default DMA TX buffer
 #endif
 
-  //u16 * font1_buf_for_direct; // buffer for font char drawing (in direct mode)
-
 #ifdef USE_DIGITS_SUB_BUFFERING
   u16 * font3_buf;
   MyColor text_caching_color_2;

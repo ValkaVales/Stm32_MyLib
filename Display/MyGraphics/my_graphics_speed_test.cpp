@@ -86,25 +86,50 @@ void MyGraphics::runAllSpeedTests()
     fillScreen( COLOR_BLACK, is_buffered );
 
     testLines         ( N2, ww, hh, is_buffered );
+
 #ifdef USE_SCREEN_BUFFERING
     flushBufferUsingDMA();
+    waitForPreviousDMA();
+    flushBufferUsingDMA();
+    waitForPreviousDMA();
 #endif
+
     testHollowCircles ( N2, ww, hh, is_buffered );
+
 #ifdef USE_SCREEN_BUFFERING
     flushBufferUsingDMA();
+    waitForPreviousDMA();
+    flushBufferUsingDMA();
+    waitForPreviousDMA();
 #endif
+
     testFilledCircles ( N2, ww, hh, is_buffered );
+
 #ifdef USE_SCREEN_BUFFERING
     flushBufferUsingDMA();
+    waitForPreviousDMA();
+    flushBufferUsingDMA();
+    waitForPreviousDMA();
 #endif
+
     testHollowRects   ( N , ww, hh, is_buffered );
+
 #ifdef USE_SCREEN_BUFFERING
     flushBufferUsingDMA();
+    waitForPreviousDMA();
+    flushBufferUsingDMA();
+    waitForPreviousDMA();
 #endif
+
     testFilledRects   ( N3, ww, hh, is_buffered );
+
 #ifdef USE_SCREEN_BUFFERING
     flushBufferUsingDMA();
+    waitForPreviousDMA();
+    flushBufferUsingDMA();
+    waitForPreviousDMA();
 #endif
+
     testTexts         ( N2, ww, hh, is_buffered );
 
 
@@ -112,6 +137,9 @@ void MyGraphics::runAllSpeedTests()
     u32 t1 = HAL_GetTick();
 
     flushBufferUsingDMA();
+    waitForPreviousDMA();
+    flushBufferUsingDMA();
+    waitForPreviousDMA();
 
     u32 t2 = HAL_GetTick();
     u32 dt = t2 - t1;
@@ -370,7 +398,7 @@ void MyGraphics::testTexts( u32 N, u16 ww, u16 hh, bool is_buffered )
   u32 t1 = HAL_GetTick();
 
   TextAttr text_attr;
-  text_attr.font      = &font_11x18;
+  text_attr.font      = &font_16x26;//font_11x18;
   text_attr.color     = COLOR_RED;
   text_attr.bk_color  = COLOR_BLACK;
   text_attr.origin_x  = 0;
