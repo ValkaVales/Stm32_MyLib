@@ -157,7 +157,10 @@ private:
   void applyOrientation();
   void calcXyShifts();
 
+#ifdef USE_SPI
   void commandWithData( u8 command, u8 data );
+#endif
+
 
   static Point2D  calcScreenSize( LcdType lcd_type, ScreenOrientation orientation );
   static u8       screenRotation( LcdType lcd_type, ScreenOrientation orientation );

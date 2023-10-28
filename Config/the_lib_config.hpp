@@ -14,12 +14,14 @@
 
 //#define USE_DIGITS_SUB_BUFFERING // TODO: remove it
 
+// Direct-access displays
+//#define USE_NT35510
+
 // SPI displays
-#define USE_ILI9341
+//#define USE_ILI9341
 //#define USE_ILI9488 // Identical to USE_ILI9486
 //#define USE_ST7735
 //#define USE_ST7789
-//#define USE_NT35510
 
 // I2C displays
 //#define USE_SSD_1306
@@ -39,7 +41,7 @@
 #ifdef USE_SSD_1306
 #define USE_I2C
 #define USE_FAST_INVERSED_FONT_6X8
-#else
+#elif defined(USE_ILI9341) || defined(USE_ILI9488) || defined(USE_ST7735) || defined(USE_ST7789)
 #define USE_SPI
 #endif
 

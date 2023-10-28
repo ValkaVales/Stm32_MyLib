@@ -195,9 +195,11 @@ void LcdAndTouch::applyOrientation()
 #endif
 }
 
+#ifdef USE_SPI
 void LcdAndTouch::commandWithData( u8 command, u8 data )
 {
   spi.sendCommand( command );
   spi.sendDataByte( data );
 }
+#endif
 
