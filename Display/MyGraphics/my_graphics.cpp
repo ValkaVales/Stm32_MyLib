@@ -497,10 +497,7 @@ void MyGraphics::fillRectDirect(
   if ( !clipRect( x, y, w, h, false ) )
     return;
 
-  u32 pixels_left = w * h;
-
-  u32 block_sz = pixels_left;
-  constrain_hi_u32( block_sz, MAX_SPI_TX_FILL_SIZE );
+  u32 sz = w * h;
 
   // fill entire block with ordered color data
 #ifndef USE_18BIT_COLOR
@@ -513,20 +510,12 @@ void MyGraphics::fillRectDirect(
 
   spi.setDataMode();
 
-  while ( pixels_left > 0 ) // TODO: no need to use blocks
-  {
-    constrain_hi_u32( block_sz, pixels_left );
-
 #ifdef USE_18BIT_COLOR
-    u16 kk = (u16)block_sz;
-    while ( kk-- )
-      send18bitPixelDirect( color );
+  while ( sz-- )
+    send18bitPixelDirect( color );
 #else
-    spi.fastTransmitOneWordAsArray( color_le, block_sz );
+  spi.fastTransmitOneWordAsArray( color_le, sz );
 #endif
-
-    pixels_left -= block_sz;
-  }
 
   spi.releaseLcd();
 }
@@ -1076,7 +1065,7 @@ void MyGraphics::calcMaxBufferedHeight()
   u16 h_spi = MAX_SPI_TX_FILL_SIZE / screen_size.width;
   buf_height_for_spi = min2( screen_size.height, h_spi );
 
-  buf_size = screen_size.width * max_height_for_buffered;
+  buf_size     = screen_size.width * max_height_for_buffered;
   spi_buf_size = screen_size.width * buf_height_for_spi;
 
   logg( "max_height_for_buffered %u   buf_size     %u", max_height_for_buffered, buf_size     );

@@ -15,6 +15,13 @@ extern "C" {
 //#define USE_NOT_MY_LIBRARY
 
 
+#define FLUSH_FULL_SCREEN_BUFFER \
+    flushBufferUsingDMA(); \
+    waitForPreviousDMA(); \
+    flushBufferUsingDMA(); \
+    waitForPreviousDMA();
+
+
 static u16 randColor()
 {
   return getRandWord( 0xffff );
@@ -30,19 +37,28 @@ void MyGraphics::runAllSpeedTests()
   const u32 N2 =   10000;
   const u32 N3 =    3000;
 
-  /*HAL_Delay( 1000 );
-  fillScreen( COLOR_RED );
-  HAL_Delay( 1000 );
-  fillScreen( COLOR_BLUE );
-  HAL_Delay( 1000 );
-  waitForPreviousDMA();
-*/
-
   bool is_buffered =
 #ifdef USE_SCREEN_BUFFERING
       true;
 #else
       false;
+#endif
+
+#ifdef USE_SCREEN_BUFFERING
+  fillScreen( COLOR_RED, is_buffered );
+  FLUSH_FULL_SCREEN_BUFFER
+  HAL_Delay( 1000 );
+
+  fillScreen( COLOR_GREEN, is_buffered );
+  FLUSH_FULL_SCREEN_BUFFER
+  HAL_Delay( 1000 );
+
+  fillScreen( COLOR_BLUE, is_buffered );
+  FLUSH_FULL_SCREEN_BUFFER
+  HAL_Delay( 1000 );
+
+  fillScreen( COLOR_BLACK, is_buffered );
+  FLUSH_FULL_SCREEN_BUFFER
 #endif
 
   u16 ww = screen_size.width;
@@ -88,46 +104,31 @@ void MyGraphics::runAllSpeedTests()
     testLines         ( N2, ww, hh, is_buffered );
 
 #ifdef USE_SCREEN_BUFFERING
-    flushBufferUsingDMA();
-    waitForPreviousDMA();
-    flushBufferUsingDMA();
-    waitForPreviousDMA();
+    FLUSH_FULL_SCREEN_BUFFER
 #endif
 
     testHollowCircles ( N2, ww, hh, is_buffered );
 
 #ifdef USE_SCREEN_BUFFERING
-    flushBufferUsingDMA();
-    waitForPreviousDMA();
-    flushBufferUsingDMA();
-    waitForPreviousDMA();
+    FLUSH_FULL_SCREEN_BUFFER
 #endif
 
     testFilledCircles ( N2, ww, hh, is_buffered );
 
 #ifdef USE_SCREEN_BUFFERING
-    flushBufferUsingDMA();
-    waitForPreviousDMA();
-    flushBufferUsingDMA();
-    waitForPreviousDMA();
+    FLUSH_FULL_SCREEN_BUFFER
 #endif
 
     testHollowRects   ( N , ww, hh, is_buffered );
 
 #ifdef USE_SCREEN_BUFFERING
-    flushBufferUsingDMA();
-    waitForPreviousDMA();
-    flushBufferUsingDMA();
-    waitForPreviousDMA();
+    FLUSH_FULL_SCREEN_BUFFER
 #endif
 
     testFilledRects   ( N3, ww, hh, is_buffered );
 
 #ifdef USE_SCREEN_BUFFERING
-    flushBufferUsingDMA();
-    waitForPreviousDMA();
-    flushBufferUsingDMA();
-    waitForPreviousDMA();
+    FLUSH_FULL_SCREEN_BUFFER
 #endif
 
     testTexts         ( N2, ww, hh, is_buffered );
@@ -136,10 +137,7 @@ void MyGraphics::runAllSpeedTests()
 #ifdef USE_SCREEN_BUFFERING
     u32 t1 = HAL_GetTick();
 
-    flushBufferUsingDMA();
-    waitForPreviousDMA();
-    flushBufferUsingDMA();
-    waitForPreviousDMA();
+    FLUSH_FULL_SCREEN_BUFFER
 
     u32 t2 = HAL_GetTick();
     u32 dt = t2 - t1;
