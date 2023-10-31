@@ -5,7 +5,7 @@
 #include "Config/the_lib_config.hpp"
 
 
-#ifdef USE_SPI
+#ifdef USE_DISPLAY_SPI
 
 class MyGraphics
 {
@@ -236,10 +236,8 @@ public:
   void runAllSpeedTests();
 #endif
 
+  // ------------------------------------------------------------------------------- Private methods
 private:
-  //color_rgb_t rgb_wheel ( u8 * pos );
-  //my_color_t color_wheel( u8 * pos );
-
   inline u32 idxFromPoint( u16 x, u16 y ) { return x + y * screen_size.width; }
 
 #ifdef USE_DIGITS_SUB_BUFFERING
@@ -251,13 +249,6 @@ private:
       u16 y0,
       u16 x1,
       u16 y1
-      );
-
-  void transmitColorsArray(
-      u32 size,
-      u16 * buf, // already byte-swapped (LE)
-      bool wait,
-      bool is_buffered
       );
 
   void transmitOneColorAsArray(
@@ -333,5 +324,5 @@ private:
 #endif // USE_GRAPHICS_TESTS
 };
 
-#endif // USE_SPI
+#endif // USE_DISPLAY_SPI
 

@@ -20,13 +20,13 @@ void MyI2c::setSpeedSlow() {}
 
 void MyI2c::waitForDMAtransmit()
 {
-#ifdef USE_I2C_DMA
+#ifdef USE_DISPLAY_I2C_DMA
   while ( HAL_DMA_STATE_BUSY == HAL_DMA_GetState( i2c_hal->hdmatx ) )
     ;
 #endif
 }
 
-#ifdef USE_I2C_DMA
+#ifdef USE_DISPLAY_I2C_DMA
 void MyI2c::flushDataBufferUsingDMA( u8 * data, u16 size )
 {
   data[0] = 0x40;

@@ -4,18 +4,13 @@
 #include "Config/the_lib_config.hpp"
 
 
-// TODO: remove it!
-//const u16 SCREEN_W          = 320U;
-//const u16 SCREEN_H1         = 190U;//195U;
-//const u16 SCREEN_H2         = 240U;
-//const u16 SCREEN_BUF_H      = SCREEN_H1;
-//const u16 SCREEN_SPI_BUF_H  = 102U; // SCREEN_W * SCREEN_SPI_BUF_H should be less than 32768 (because of u16 size in HAL_SPI_Transmit_DMA function and structures)
-
-//const u32 SCREEN_BUFFER_SIZE    = 60800U;//(u32)SCREEN_BUF_H * (u32)SCREEN_W;
-const u32 MAX_SPI_TX_FILL_SIZE  = 32768U;//SCREEN_W * SCREEN_SPI_BUF_H;
+const u32 MAX_SPI_TX_FILL_SIZE  = 32768U; // Because of u16 size in HAL_SPI_Transmit_DMA function and structures
 
 
 #ifdef USE_DIGITS_SUB_BUFFERING
+// For Direct drawing - it's slightly faster (+20-30% for these digits), but more memory is used (for sub-buffering these digits).
+// For Buffered drawing - should be tested.
+
 const u8 FONT3_W = 16;
 const u8 FONT3_H = 26;
 const u16 FONT3_CHAR_SIZE = FONT3_W * FONT3_H;

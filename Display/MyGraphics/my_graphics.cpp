@@ -6,7 +6,7 @@
 #include <string.h>
 
 
-#ifdef USE_SPI
+#ifdef USE_DISPLAY_SPI
 
 MyGraphics::MyGraphics(
       LcdAndTouch & lcd
@@ -112,8 +112,7 @@ void MyGraphics::flushBufferUsingDMA()
   }
 
   spi.setDataMode();
-
-  transmitColorsArray( block_sz, pp, false, true );
+  spi.transmitDMA( block_sz, pp );
 
   //!!??spi.releaseLcd();
 }
@@ -124,45 +123,6 @@ void MyGraphics::waitForPreviousDMA()
 }
 #endif
 
-// ------------------------------------------------------- exported functions --
-/*
-color_rgb_t MyGraphics::rgb_wheel( u8 * pos )
-{
-  color_rgb_t rgb;
-  u8 cur = *pos;
-  *pos += 1;
-
-  cur = 0xFF - cur;
-
-  if ( cur < 0x55 )
-  {
-    rgb.red   = 0x03 * cur;
-    rgb.green = 0xFF - cur * 0x03;
-    rgb.blue  = 0x00;
-  } else
-  if ( cur < 0xAA )
-  {
-    cur -= 0x55;
-    rgb.red   = 0xFF - cur * 0x03;
-    rgb.green = 0x00;
-    rgb.blue  = 0x03 * cur;
-  } else
-  {
-    cur -= 0xAA;
-    rgb.red   = 0x00;
-    rgb.green = 0x03 * cur;
-    rgb.blue  = 0xFF - cur * 0x03;
-  }
-
-  return rgb;
-}
-
-my_color_t MyGraphics::color_wheel( u8 * pos )
-{
-  color_rgb_t rgb = rgb_wheel( pos );
-  return __ILI9341_COLOR565_RGB( rgb );
-}
-*/
 void MyGraphics::setAddressRect(
     u16 x0,
     u16 y0,
@@ -197,51 +157,6 @@ void MyGraphics::setAddressRect(
 
   // write to RAM
   spi.sendCommand( CMD_MEMORY_WRITE );
-}
-
-void MyGraphics::transmitColorsArray(
-    u32 size,
-    u16 * buf, // already byte-swapped (LE)
-    bool wait,
-    bool is_buffered
-    )
-{
-  if ( 0 == size  ||  NULL == buf )
-    return;
-
-#ifdef USE_SCREEN_BUFFERING
-  if ( is_buffered ) // Used only in flushBufferUsingDMA() !! TODO: rename & refactor this method
-  {
-    //if ( wait )
-    //  spi.waitForDMAtransmit();
-
-    //!!TODO!!! move to MySpi
-
-    HAL_StatusTypeDef res = HAL_SPI_Transmit_DMA( spi.getSpiHal(), (u8 *)buf, size * 2 );
-    if ( res != HAL_OK )
-      logg( "ERROR res %d", res );
-
-    //HAL_DMA_GetState( spi.getSpiHal()->hdmatx );
-
-    if ( wait )
-      spi.waitForDMAtransmit();
-  } else
-#endif
-  {
-    spi.fastTransmitWordsArray( buf, size );
-    //HAL_SPI_Transmit( spi.getSpiHal(), (u8*)buf, size * 2, 1000 );
-  }
-}
-
-void MyGraphics::transmitOneColorAsArray(
-    u32 size,
-    u16 color_le // already byte-swapped (LE)
-    )
-{
-  if ( 0 == size )
-    return;
-
-  spi.fastTransmitOneWordAsArray( color_le, size );
 }
 
 #ifdef USE_SCREEN_BUFFERING
@@ -607,7 +522,7 @@ void MyGraphics::fillRectDirect(
     while ( kk-- )
       send18bitPixelDirect( color );
 #else
-    transmitOneColorAsArray( block_sz, color_le );
+    spi.fastTransmitOneWordAsArray( color_le, block_sz );
 #endif
 
     pixels_left -= block_sz;
@@ -735,7 +650,7 @@ void MyGraphics::drawBitmapDirect(
     }
 
     spi.waitForDMAtransmit();
-    transmitColorsArray( w * 2, pp, false );
+    spi.fastTransmitWordsArray( w * 2, pp );
   }
 
   spi.releaseLcd();
@@ -1169,4 +1084,4 @@ void MyGraphics::calcMaxBufferedHeight()
 }
 #endif
 
-#endif // USE_SPI
+#endif // USE_DISPLAY_SPI

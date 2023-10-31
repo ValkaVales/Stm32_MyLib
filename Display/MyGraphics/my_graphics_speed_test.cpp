@@ -9,7 +9,7 @@ extern "C" {
 //#include "../../../F103_Display/Core/CppCode/Libs/Display/St7735/st7735.h" // for DEBUG only!
 }
 
-#ifdef USE_SPI
+#ifdef USE_DISPLAY_SPI
 #ifdef USE_GRAPHICS_TESTS
 
 //#define USE_NOT_MY_LIBRARY
@@ -433,4 +433,4 @@ void MyGraphics::testTexts( u32 N, u16 ww, u16 hh, bool is_buffered )
 }
 
 #endif // USE_GRAPHICS_TESTS
-#endif // USE_SPI
+#endif // USE_DISPLAY_SPI

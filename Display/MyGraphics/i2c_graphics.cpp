@@ -5,7 +5,7 @@
 #include <string.h>
 
 
-#ifdef USE_I2C
+#ifdef USE_DISPLAY_I2C
 
 I2cGraphics::I2cGraphics( LcdAndTouch & lcd )
   : lcd                     ( lcd )
@@ -13,21 +13,21 @@ I2cGraphics::I2cGraphics( LcdAndTouch & lcd )
   , screen_size             ( lcd.getScreenSize() )
 
   , buf_size                ( screen_size.width * screen_size.height / 8
-#ifdef USE_I2C_DMA
+#ifdef USE_DISPLAY_I2C_DMA
       + 1
 #endif
       )
   , screen_buf              ( NULL )
 
-#ifdef USE_FAST_INVERSED_FONT_6X8
-  , inversed_font_data_6x8  ( NULL )
+#ifdef USE_FAST_I2C_FONT_6X8
+  , fast_font_data_6x8  ( NULL )
 #endif
 {
   screen_buf = new u8[buf_size];
   logg( "screen_buf is created" );
 
-#ifdef USE_FAST_INVERSED_FONT_6X8
-  generateInversedFont6x8();
+#ifdef USE_FAST_I2C_FONT_6X8
+  generateFastFont6x8();
 #endif
 }
 
@@ -38,7 +38,7 @@ I2cGraphics::~I2cGraphics()
 
 void I2cGraphics::flushBufferUsingDMA()
 {
-#ifdef USE_I2C_DMA
+#ifdef USE_DISPLAY_I2C_DMA
   i2c.flushDataBufferUsingDMA( screen_buf, buf_size );
   i2c.waitForDMAtransmit();
 #else
@@ -63,46 +63,6 @@ void I2cGraphics::waitForPreviousDMA()
   i2c.waitForDMAtransmit();
 }
 
-// ------------------------------------------------------- exported functions --
-/*
-color_rgb_t I2cGraphics::rgb_wheel( u8 * pos )
-{
-  color_rgb_t rgb;
-  u8 cur = *pos;
-  *pos += 1;
-
-  cur = 0xFF - cur;
-
-  if ( cur < 0x55 )
-  {
-    rgb.red   = 0x03 * cur;
-    rgb.green = 0xFF - cur * 0x03;
-    rgb.blue  = 0x00;
-  } else
-  if ( cur < 0xAA )
-  {
-    cur -= 0x55;
-    rgb.red   = 0xFF - cur * 0x03;
-    rgb.green = 0x00;
-    rgb.blue  = 0x03 * cur;
-  } else
-  {
-    cur -= 0xAA;
-    rgb.red   = 0x00;
-    rgb.green = 0x03 * cur;
-    rgb.blue  = 0xFF - cur * 0x03;
-  }
-
-  return rgb;
-}
-
-my_color_t I2cGraphics::color_wheel( u8 * pos )
-{
-  color_rgb_t rgb = rgb_wheel( pos );
-  return __ILI9341_COLOR565_RGB( rgb );
-}
-*/
-
 void I2cGraphics::drawPixel(
     i16 x,
     i16 y,
@@ -114,18 +74,7 @@ void I2cGraphics::drawPixel(
 
   drawPixel_NoCheck( x, y, color );
 }
-/*
-void I2cGraphics::clearPixelFromBuf(
-    i16 x,
-    i16 y
-    )
-{
-  if ( !checkPixel( x, y ) )
-    return;
 
-  screen_buf[ xyToIdx(x, y) ] &= ~(1 << (y & 0x07));
-}
-*/
 void I2cGraphics::horizLine(
     i16 x0,
     i16 x1,
@@ -435,7 +384,7 @@ void I2cGraphics::fillScreen( I2cColor color )
   //fillRect( 0, 0, screen_size.width, screen_size.height, color );
 }
 
-#ifdef USE_FAST_INVERSED_FONT_6X8
+#ifdef USE_FAST_I2C_FONT_6X8
 void I2cGraphics::drawCharFast( TextAttr attr, char ch ) // only for 6x8 font, only when y%8 == 0
 {
   if ( attr.font->font != MyFont::FONT_6_8 ) // Only this font is allowed to be used in this method (because of height == 8)
@@ -460,11 +409,11 @@ void I2cGraphics::drawCharFast( TextAttr attr, char ch ) // only for 6x8 font, o
 
   for ( u16 xi = 0; xi < w; ++xi )
   {
-    u8 k = inversed_font_data_6x8[shift + xi];
+    u8 k = fast_font_data_6x8[shift + xi];
     screen_buf[buf_idx++] = k;
   }
 }
-#endif // USE_FAST_INVERSED_FONT_6X8
+#endif // USE_FAST_I2C_FONT_6X8
 
 void I2cGraphics::drawChar( TextAttr attr, char ch )
 {
@@ -735,8 +684,8 @@ void I2cGraphics::fillQuarterOfCircle(
   }
 }
 
-#ifdef USE_FAST_INVERSED_FONT_6X8
-void I2cGraphics::generateInversedFont6x8()
+#ifdef USE_FAST_I2C_FONT_6X8
+void I2cGraphics::generateFastFont6x8()
 {
   const u8 FONT_WIDTH  = 6;
   const u8 FONT_HEIGHT = 8;
@@ -748,9 +697,9 @@ void I2cGraphics::generateInversedFont6x8()
   u16 glyphs_count = (gl_last - gl_first + 1);
   u16 font_buf_sz = glyphs_count * FONT_WIDTH;
 
-  logg( "generateInversedFont6x8()    gl_first %u   gl_last %u   glyphs_count %u   font_buf_sz %u", gl_first, gl_last, glyphs_count, font_buf_sz );
+  logg( "generateFastFont6x8()    gl_first %u   gl_last %u   glyphs_count %u   font_buf_sz %u", gl_first, gl_last, glyphs_count, font_buf_sz );
 
-  inversed_font_data_6x8 = new u8[font_buf_sz];
+  fast_font_data_6x8 = new u8[font_buf_sz];
 
   u16 kk = 0;
 
@@ -777,11 +726,11 @@ void I2cGraphics::generateInversedFont6x8()
 
     // cache it
     for ( u8 i = 0; i < FONT_WIDTH; ++i )
-      inversed_font_data_6x8[kk++] = glyph_buf[i];
+      fast_font_data_6x8[kk++] = glyph_buf[i];
   }
 
-  logg( "generateInversedFont6x8() FINISHED,   kk %d", kk );
+  logg( "generateFastFont6x8() FINISHED,   kk %d", kk );
 }
 #endif
 
-#endif // USE_I2C
+#endif // USE_DISPLAY_I2C

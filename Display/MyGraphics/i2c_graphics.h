@@ -5,7 +5,7 @@
 #include "Config/the_lib_config.hpp"
 
 
-#ifdef USE_I2C
+#ifdef USE_DISPLAY_I2C
 
 class I2cGraphics
 {
@@ -17,8 +17,8 @@ private:
   u16 buf_size;
   u8 * screen_buf;
 
-#ifdef USE_FAST_INVERSED_FONT_6X8
-  u8 * inversed_font_data_6x8;
+#ifdef USE_FAST_I2C_FONT_6X8
+  u8 * fast_font_data_6x8;
 #endif
 
 public:
@@ -33,10 +33,6 @@ public:
       i16 y,
       I2cColor color
       );
-  /*void clearPixel(
-      i16 x,
-      i16 y
-      );*/
 
   void horizLine(
       i16 x0,
@@ -99,7 +95,7 @@ public:
 
   void drawChar( TextAttr attr, char ch );
 
-#ifdef USE_FAST_INVERSED_FONT_6X8
+#ifdef USE_FAST_I2C_FONT_6X8
   void drawCharFast( TextAttr attr, char ch ); // only for 6x8 font, only when y%8 == 0
 #endif
 
@@ -143,7 +139,7 @@ private:
   inline void clearPixel_NoCheck( i16 x, i16 y )  { screen_buf[ xyToIdx(x, y) ] &= ~(1 << (y & 0x07)); }
 
   inline i16 xyToIdx( i16 x, i16 y ) const  { return x + (y >> 3) * screen_size.width
-#ifdef USE_I2C_DMA
+#ifdef USE_DISPLAY_I2C_DMA
       + 1
 #endif
       ; }
@@ -169,8 +165,8 @@ private:
       I2cColor color
       );
 
-#ifdef USE_FAST_INVERSED_FONT_6X8
-  void generateInversedFont6x8();
+#ifdef USE_FAST_I2C_FONT_6X8
+  void generateFastFont6x8();
 #endif
 
   // Tests
@@ -185,4 +181,4 @@ private:
 #endif // USE_GRAPHICS_TESTS
 };
 
-#endif // USE_I2C
+#endif // USE_DISPLAY_I2C

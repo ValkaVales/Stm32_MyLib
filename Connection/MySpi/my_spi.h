@@ -25,7 +25,9 @@ public:
   void setSpeedFast();
   void setSpeedSlow();
 
-  inline SPI_HandleTypeDef * getSpiHal() { return spi_hal; } // TODO: remove
+  //inline SPI_HandleTypeDef * getSpiHal() { return spi_hal; } // TODO: remove
+
+  void transmitDMA( u32 size, u16 * buf );
   void waitForDMAtransmit();
 
   void enableSPI_ifNotEnabled();
@@ -49,8 +51,8 @@ public:
   //
   void fastTransmitWord( u16 data );
 
-  void fastTransmitWordsArray     ( u16 * data, u16 size );
-  void fastTransmitOneWordAsArray ( u16   data, u16 size );
+  void fastTransmitWordsArray     ( u16 * data, u32 size );
+  void fastTransmitOneWordAsArray ( u16   data, u32 size );
 
   //
   inline void sendCommand( u8 command )

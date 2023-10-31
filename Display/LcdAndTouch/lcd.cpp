@@ -9,7 +9,7 @@
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wshadow"
 
-#ifdef USE_SPI
+#ifdef USE_DISPLAY_SPI
 LcdAndTouch::LcdAndTouch(
     SPI_HandleTypeDef * spi_hal,
     SpiPorts & spi_ports,
@@ -104,11 +104,11 @@ LcdAndTouch::LcdAndTouch(
 
   spi.backLightOn();
 }
-#endif // USE_SPI
+#endif // USE_DISPLAY_SPI
 
 #pragma GCC diagnostic pop
 
-#ifdef USE_I2C
+#ifdef USE_DISPLAY_I2C
 LcdAndTouch::LcdAndTouch(
     I2C_HandleTypeDef * i2c_hal,
     LcdType lcd_type,
@@ -155,9 +155,9 @@ LcdAndTouch::LcdAndTouch(
     logErr( "Unknown lcd_type" );
   }
 }
-#endif // USE_I2C
+#endif // USE_DISPLAY_I2C
 
-#ifdef USE_SPI
+#ifdef USE_DISPLAY_SPI
 void LcdAndTouch::resetSpi()
 {
   spi.resetOn();
@@ -180,7 +180,7 @@ void LcdAndTouch::setOrientation( ScreenOrientation new_orientation )
 
 void LcdAndTouch::applyOrientation()
 {
-#ifdef USE_SPI
+#ifdef USE_DISPLAY_SPI
   spi.sendCommand( CMD_MEMORY_DISPLAY_CONTROL ); // MADCTL
   {
     u8 data[] = { screenRotation( lcd_type, orientation ) };
@@ -190,12 +190,12 @@ void LcdAndTouch::applyOrientation()
   calcXyShifts();
 #endif
 
-#ifdef USE_I2C
+#ifdef USE_DISPLAY_I2C
   // TODO
 #endif
 }
 
-#ifdef USE_SPI
+#ifdef USE_DISPLAY_SPI
 void LcdAndTouch::commandWithData( u8 command, u8 data )
 {
   spi.sendCommand( command );

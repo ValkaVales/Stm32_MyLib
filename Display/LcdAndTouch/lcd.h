@@ -1,8 +1,8 @@
 #pragma once
 
 #include "../Types/structs.h"
-#include "../MySpi/my_spi.h"
-#include "../MyI2c/my_i2c.h"
+#include "Connection/MySpi/my_spi.h"
+#include "Connection/MyI2c/my_i2c.h"
 
 
 class LcdAndTouch
@@ -22,9 +22,9 @@ public:
   };
 
 private:
-#ifdef USE_SPI
+#ifdef USE_DISPLAY_SPI
   MySpi spi;
-#elif defined( USE_I2C )
+#elif defined( USE_DISPLAY_I2C )
   MyI2c i2c;
 #endif
 
@@ -58,7 +58,7 @@ private:
   u16 shift_y;
 
 public:
-#ifdef USE_SPI
+#ifdef USE_DISPLAY_SPI
   LcdAndTouch(
       SPI_HandleTypeDef * spi_hal,
       SpiPorts & spi_ports,
@@ -75,9 +75,9 @@ public:
       );
 
   MySpi & getSpi() { return spi; }
-#endif // USE_SPI
+#endif // USE_DISPLAY_SPI
 
-#ifdef USE_I2C
+#ifdef USE_DISPLAY_I2C
   LcdAndTouch(
       I2C_HandleTypeDef * i2c_hal,
       LcdType lcd_type,
@@ -129,7 +129,7 @@ private:
   bool getTouchSample( u16 * x, u16 * y );
 #endif
 
-#ifdef USE_SPI
+#ifdef USE_DISPLAY_SPI
   void resetSpi();
 #endif
 
@@ -157,7 +157,7 @@ private:
   void applyOrientation();
   void calcXyShifts();
 
-#ifdef USE_SPI
+#ifdef USE_DISPLAY_SPI
   void commandWithData( u8 command, u8 data );
 #endif
 

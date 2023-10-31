@@ -22,7 +22,7 @@ public:
   //inline I2C_HandleTypeDef * getI2cHal() { return i2c_hal; }
   void waitForDMAtransmit();
 
-#ifdef USE_I2C_DMA
+#ifdef USE_DISPLAY_I2C_DMA
   void flushDataBufferUsingDMA( u8 * data, u16 size ); // First byte of the buffer should be not used!
 #endif
 

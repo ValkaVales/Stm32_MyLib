@@ -47,6 +47,15 @@ void MySpi::setSpeedSlow()
   MODIFY_REG( MY_SPI->CR1, SPI_CR1_BR, SPI_BAUDRATEPRESCALER_128 );
 }
 
+void MySpi::transmitDMA( u32 size, u16 * buf )
+{
+  HAL_StatusTypeDef res = HAL_SPI_Transmit_DMA( spi_hal, (u8 *)buf, size * 2 );
+  if ( res != HAL_OK )
+    logg( "transmitDMA()  ERROR res %d", res );
+
+  //HAL_DMA_GetState( spi.getSpiHal()->hdmatx );
+}
+
 void MySpi::waitForDMAtransmit()
 {
   // TODO: do not use HAL
@@ -139,7 +148,7 @@ void MySpi::fastTransmit2Words( u16 data1, u16 data2 )
   WAIT_BSY
 }
 
-void MySpi::fastTransmitWordsArray( u16 * data, u16 size )
+void MySpi::fastTransmitWordsArray( u16 * data, u32 size )
 {
 #ifdef USE_SPI_16BIT
   while ( size-- )
@@ -158,7 +167,7 @@ void MySpi::fastTransmitWordsArray( u16 * data, u16 size )
   WAIT_BSY
 }
 
-void MySpi::fastTransmitOneWordAsArray( u16 data, u16 size )
+void MySpi::fastTransmitOneWordAsArray( u16 data, u32 size )
 {
 #ifdef USE_SPI_16BIT
   while ( size-- )

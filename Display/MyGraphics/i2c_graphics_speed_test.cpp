@@ -9,7 +9,7 @@ extern "C" {
 //#include "../../../F103_Display/Core/CppCode/Libs/Display/St7735/st7735.h" // for DEBUG only!
 }
 
-#ifdef USE_I2C
+#ifdef USE_DISPLAY_I2C
 #ifdef USE_GRAPHICS_TESTS
 
 //#define ONLY_ONE_EACH_FIGIRE
@@ -357,4 +357,4 @@ void I2cGraphics::testTexts( u32 N, u16 ww, u16 hh, bool fast )
 }
 
 #endif // USE_GRAPHICS_TESTS
-#endif // USE_I2C
+#endif // USE_DISPLAY_I2C
