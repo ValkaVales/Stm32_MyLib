@@ -8,9 +8,6 @@ const u32 MAX_SPI_TX_FILL_SIZE  = 32768U; // Because of u16 size in HAL_SPI_Tran
 
 
 #ifdef USE_DIGITS_SUB_BUFFERING
-// For Direct drawing - it's slightly faster (+20-30% for these digits), but more memory is used (for sub-buffering these digits).
-// For Buffered drawing - should be tested.
-
 const u8 FONT3_W = 16;
 const u8 FONT3_H = 26;
 const u16 FONT3_CHAR_SIZE = FONT3_W * FONT3_H;

@@ -5,12 +5,17 @@
 //#define USE_TOUCH
 
 #define USE_SCREEN_BUFFERING
-#define MAX_BUFFERED_HEIGHT 190  // Limited only by memory. Should be 35 for stm32f103c8b6
+#define MAX_BUFFERED_HEIGHT 190  // Limited only by memory (120 kb from 128 kb for G474). Should be 35 for stm32f103c8b6
 
-#define USE_GRAPHICS_TESTS
+//#define USE_GRAPHICS_TESTS
 //#define TEST_RANDOM_IN_GRAPHICS_TESTS
 
 //#define USE_DIGITS_SUB_BUFFERING
+// 20 digits (of one font) are buffered (10 digits in two colors).
+// It's slightly faster, but more memory is used (for sub-buffering these digits), and MAX_BUFFERED_HEIGHT should be 165 only, not 190 (for G474_Big_BP).
+// For Direct drawing:   +20-30% for these digits.
+// For Buffered drawing: +10% for these digits.
+
 
 // SPI displays
 #define USE_ILI9341

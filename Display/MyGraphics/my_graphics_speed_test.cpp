@@ -33,9 +33,15 @@ void MyGraphics::runAllSpeedTests()
   const u32 N0 = 1000000;
 #endif
 
+#ifdef USE_SCREEN_BUFFERING
   const u32 N  =   50000;
   const u32 N2 =   10000;
   const u32 N3 =    3000;
+#else
+  const u32 N  =   5000;
+  const u32 N2 =   1000;
+  const u32 N3 =    300;
+#endif
 
   bool is_buffered =
 #ifdef USE_SCREEN_BUFFERING
@@ -143,6 +149,8 @@ void MyGraphics::runAllSpeedTests()
     u32 dt = t2 - t1;
 
     logg( "------------------------------------ flushBufferUsingDMA:             dt %lu ms", dt );
+#else
+    logg( "------------------------------------" );
 #endif
     HAL_Delay( 3000 );
   }
