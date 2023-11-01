@@ -18,7 +18,7 @@
 
 
 // SPI displays
-#define USE_ILI9341
+//#define USE_ILI9341
 //#define USE_ILI9488 // Identical to USE_ILI9486
 //#define USE_ST7735
 //#define USE_ST7789
@@ -27,7 +27,7 @@
 //#define USE_SSD_1306
 
 // 16-bit parallel displays
-//#define USE_NT35510
+#define USE_NT35510
 
 // SPI parameters
 //#define USE_SPI_16BIT // instead of 8bit (it NOT fully implemented & tested)
@@ -56,6 +56,15 @@
 #ifdef USE_DISPLAY_SPI
 #define USE_SPI
 #endif
+
+#ifdef USE_NT35510
+#define USE_16BIT_PARALLEL_DISPLAY
+
+#define LCD_BASE_ADDR       0x6c000000
+#define LCD_COMMAND_ADDR    (LCD_BASE_ADDR + 0x40)
+#define LCD_DATA_ADDR       (LCD_BASE_ADDR + 0x80)
+#endif
+
 
 #ifdef USE_ILI9488
 #define USE_18BIT_COLOR
