@@ -98,6 +98,7 @@ LcdAndTouch::LcdAndTouch(
     logErr( "LcdAndTouch(SPI)  Unknown lcd_type" );
   }
 
+  //setWindowOnEntireScreen();
   spi.backLightOn();
 }
 
@@ -126,16 +127,8 @@ void LcdAndTouch::applyOrientation()
 
 void LcdAndTouch::setCursor( u16 x, u16 y )
 {
-  //spi.sendCommandAndDataWord( CMD_COLUMN_ADRESS_SET, _TO_LITTLE_ENDIAN( x ) );
-  //spi.sendCommandAndDataWord( CMD_ROW_ADRESS_SET   , _TO_LITTLE_ENDIAN( y ) );
-
-  spi.sendCommand( CMD_COLUMN_ADRESS_SET );
-  spi.sendDataByte( x >> 8   );
-  spi.sendDataByte( x & 0xFF );
-
-  spi.sendCommand( CMD_ROW_ADRESS_SET );
-  spi.sendDataByte( y >> 8   );
-  spi.sendDataByte( y & 0xFF );
+  spi.sendCommandAnd2BytesOfData( CMD_COLUMN_ADRESS_SET, _WORD_AS_2_BYTES_IN_LITTLE_ENDIAN( x ) );
+  spi.sendCommandAnd2BytesOfData( CMD_ROW_ADRESS_SET   , _WORD_AS_2_BYTES_IN_LITTLE_ENDIAN( y ) );
 
   spi.sendCommand( CMD_MEMORY_WRITE );
 }
@@ -153,10 +146,18 @@ void LcdAndTouch::setWindow( u16 x0, u16 y0, u16 x1, u16 y1 )
   }
 #endif
 
-  spi.sendCommandAnd2WordsOfData( CMD_COLUMN_ADRESS_SET, _TO_LITTLE_ENDIAN(x0), _TO_LITTLE_ENDIAN(x1) );
-  spi.sendCommandAnd2WordsOfData( CMD_ROW_ADRESS_SET   , _TO_LITTLE_ENDIAN(y0), _TO_LITTLE_ENDIAN(y1) );
+  spi.sendCommandAnd4BytesOfData( CMD_COLUMN_ADRESS_SET, _WORD_AS_2_BYTES_IN_LITTLE_ENDIAN( x0 ), _WORD_AS_2_BYTES_IN_LITTLE_ENDIAN( x1 ) );
+  spi.sendCommandAnd4BytesOfData( CMD_ROW_ADRESS_SET   , _WORD_AS_2_BYTES_IN_LITTLE_ENDIAN( y0 ), _WORD_AS_2_BYTES_IN_LITTLE_ENDIAN( y1 ) );
+
+  //spi.sendCommandAnd2WordsOfData( CMD_COLUMN_ADRESS_SET, _TO_LITTLE_ENDIAN(x0), _TO_LITTLE_ENDIAN(x1) );
+  //spi.sendCommandAnd2WordsOfData( CMD_ROW_ADRESS_SET   , _TO_LITTLE_ENDIAN(y0), _TO_LITTLE_ENDIAN(y1) );
 
   spi.sendCommand( CMD_MEMORY_WRITE );
+}
+
+void LcdAndTouch::setWindowOnEntireScreen()
+{
+  setWindow( 0, 0, screen_size.width - 1, screen_size.height - 1 );
 }
 
 void LcdAndTouch::commandWithData( u8 command, u8 data )

@@ -148,7 +148,7 @@ void LcdAndTouch::setScanDirection( ScanDirection scan_dir )
     break;
   }
 
-  MyFsmc::writeReg( CMD_MEMORY_DISPLAY_CONTROL, regval );
+  commandWithData( CMD_MEMORY_DISPLAY_CONTROL, regval );
 
   u16 ww = screen_size.width;
   u16 hh = screen_size.height;
@@ -173,15 +173,15 @@ void LcdAndTouch::setScanDirection( ScanDirection scan_dir )
 */
   if ( lcd_type == LCD_NT35510_800X480 )
   {
-    MyFsmc::writeReg( CMD_COLUMN_ADRESS_SET    , 0 );
-    MyFsmc::writeReg( CMD_COLUMN_ADRESS_SET + 1, 0 );
-    MyFsmc::writeReg( CMD_COLUMN_ADRESS_SET + 2, (ww - 1) >> 8   );
-    MyFsmc::writeReg( CMD_COLUMN_ADRESS_SET + 3, (ww - 1) & 0xFF );
+    commandWithData( CMD_COLUMN_ADRESS_SET    , 0 );
+    commandWithData( CMD_COLUMN_ADRESS_SET + 1, 0 );
+    commandWithData( CMD_COLUMN_ADRESS_SET + 2, (ww - 1) >> 8   );
+    commandWithData( CMD_COLUMN_ADRESS_SET + 3, (ww - 1) & 0xFF );
 
-    MyFsmc::writeReg( CMD_ROW_ADRESS_SET    , 0 );
-    MyFsmc::writeReg( CMD_ROW_ADRESS_SET + 1, 0 );
-    MyFsmc::writeReg( CMD_ROW_ADRESS_SET + 2, (hh - 1) >> 8   );
-    MyFsmc::writeReg( CMD_ROW_ADRESS_SET + 3, (hh - 1) & 0xFF );
+    commandWithData( CMD_ROW_ADRESS_SET    , 0 );
+    commandWithData( CMD_ROW_ADRESS_SET + 1, 0 );
+    commandWithData( CMD_ROW_ADRESS_SET + 2, (hh - 1) >> 8   );
+    commandWithData( CMD_ROW_ADRESS_SET + 3, (hh - 1) & 0xFF );
   } else
   {
     MyFsmc::writeCommand( CMD_COLUMN_ADRESS_SET );
@@ -203,7 +203,7 @@ void LcdAndTouch::turnBackLight( bool on )
   HAL_GPIO_WritePin( LCD_FSMC_BACKLIGHT_GPIO_Port, LCD_FSMC_BACKLIGHT_Pin, on ? GPIO_PIN_RESET : GPIO_PIN_SET );
 }
 
-void LcdAndTouch::setDefaultDisplayOrientation() // TODO: remove this
+void LcdAndTouch::applyOrientation()
 {
   setScanDirection( scanDirectionFromCurOrientation() );
 }
@@ -212,10 +212,10 @@ void LcdAndTouch::setCursor( u16 x, u16 y )
 {
   if ( lcd_type == LCD_NT35510_800X480 )
   {
-    MyFsmc::writeReg( CMD_COLUMN_ADRESS_SET     , x >> 8   );
-    MyFsmc::writeReg( CMD_COLUMN_ADRESS_SET + 1 , x & 0xFF );
-    MyFsmc::writeReg( CMD_ROW_ADRESS_SET        , y >> 8   );
-    MyFsmc::writeReg( CMD_ROW_ADRESS_SET + 1    , y & 0xFF );
+    commandWithData( CMD_COLUMN_ADRESS_SET     , x >> 8   );
+    commandWithData( CMD_COLUMN_ADRESS_SET + 1 , x & 0xFF );
+    commandWithData( CMD_ROW_ADRESS_SET        , y >> 8   );
+    commandWithData( CMD_ROW_ADRESS_SET + 1    , y & 0xFF );
   } else
   {
     MyFsmc::writeCommand( CMD_COLUMN_ADRESS_SET );
@@ -232,15 +232,15 @@ void LcdAndTouch::setWindow( u16 x0, u16 y0, u16 x1, u16 y1 )
 {
   if ( lcd_type == LCD_NT35510_800X480 )
   {
-    MyFsmc::writeReg( CMD_COLUMN_ADRESS_SET    , x0 >> 8   );
-    MyFsmc::writeReg( CMD_COLUMN_ADRESS_SET + 1, x0 & 0xFF );
-    MyFsmc::writeReg( CMD_COLUMN_ADRESS_SET + 2, x1 >> 8   );
-    MyFsmc::writeReg( CMD_COLUMN_ADRESS_SET + 3, x1 & 0xFF );
+    commandWithData( CMD_COLUMN_ADRESS_SET    , x0 >> 8   );
+    commandWithData( CMD_COLUMN_ADRESS_SET + 1, x0 & 0xFF );
+    commandWithData( CMD_COLUMN_ADRESS_SET + 2, x1 >> 8   );
+    commandWithData( CMD_COLUMN_ADRESS_SET + 3, x1 & 0xFF );
 
-    MyFsmc::writeReg( CMD_ROW_ADRESS_SET    , y0 >> 8   );
-    MyFsmc::writeReg( CMD_ROW_ADRESS_SET + 1, y0 & 0xFF );
-    MyFsmc::writeReg( CMD_ROW_ADRESS_SET + 2, y1 >> 8   );
-    MyFsmc::writeReg( CMD_ROW_ADRESS_SET + 3, y1 & 0xFF );
+    commandWithData( CMD_ROW_ADRESS_SET    , y0 >> 8   );
+    commandWithData( CMD_ROW_ADRESS_SET + 1, y0 & 0xFF );
+    commandWithData( CMD_ROW_ADRESS_SET + 2, y1 >> 8   );
+    commandWithData( CMD_ROW_ADRESS_SET + 3, y1 & 0xFF );
   } else
   {
     MyFsmc::writeCommand( CMD_COLUMN_ADRESS_SET );
@@ -267,15 +267,10 @@ void LcdAndTouch::writeRam( u16 rgb_color )
   MyFsmc::writeData( rgb_color );
 }
 
-void LcdAndTouch::fillDisplay( u16 color )
+void LcdAndTouch::commandWithData( u16 command, u16 data )
 {
-  u32 sz = screen_size.width * screen_size.height;
-
-  setCursor( 0, 0 );
-  writeRamStart();
-
-  for ( u32 i = 0; i < sz; i++ )
-    writeRam( color );
+  MyFsmc::writeCommand( command );
+  MyFsmc::writeData   ( data );
 }
 
 #endif

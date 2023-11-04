@@ -23,7 +23,6 @@ public:
   }
 
   static u16 readData();
-  static void writeReg( volatile u16 reg, volatile u16 data );
 };
 
 #endif // USE_FSMC

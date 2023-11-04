@@ -85,29 +85,32 @@ public:
       u8 b2,
       u8 b3
       );
-
+/*
   void sendData2Words(
       u16 data1,
       u16 data2
       );
-
-  void sendCommandAndDataWord(
+*/
+  void sendCommandAnd2BytesOfData(
       u8 command,
-      u16 data
+      u8 data1,
+      u8 data2
       );
 
-  void sendCommandAnd2WordsOfData(
+  void sendCommandAnd4BytesOfData(
       u8 command,
-      u16 data1,
-      u16 data2
+      u8 data1,
+      u8 data2,
+      u8 data3,
+      u8 data4
       );
 
 private:
-  void slowTransmitByte   ( u8  data );
-  void slowTransmitWord   ( u16 data );
+  //void slowTransmitByte   ( u8  data );
+  //void slowTransmitWord   ( u16 data );
 
   void fastTransmitByte   ( u8  data );
-  void fastTransmit2Words ( u16 data1, u16 data2 );
+  //void fastTransmit2Words ( u16 data1, u16 data2 );
 };
 
 #endif // USE_SPI

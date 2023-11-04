@@ -62,7 +62,7 @@ void MySpi::waitForDMAtransmit()
   while ( HAL_DMA_STATE_BUSY == HAL_DMA_GetState( spi_hal->hdmatx ) )
     ;
 }
-
+/*
 void MySpi::slowTransmitByte( u8 data ) // Just for DEBUG
 {
   HAL_SPI_Transmit( spi_hal, &data, 1, __SPI_MAX_DELAY__ );
@@ -72,7 +72,7 @@ void MySpi::slowTransmitWord( u16 data ) // Just for DEBUG
 {
   HAL_SPI_Transmit( spi_hal, (u8*)&data, 2, __SPI_MAX_DELAY__ );
 }
-
+*/
 
 #define WAIT_TXE  while ( !((MY_SPI->SR) & SPI_FLAG_TXE) ) {}
 #define WAIT_BSY  while (   (MY_SPI->SR) & SPI_FLAG_BSY  ) {}
@@ -130,8 +130,9 @@ void MySpi::fastTransmitThreeBytes(
   WAIT_AND_TRANSMIT_BYTE( b1 );
   WAIT_AND_TRANSMIT_BYTE( b2 );
   WAIT_AND_TRANSMIT_BYTE( b3 );
+  //???WAIT_BSY // TODO: check
 }
-
+/*
 void MySpi::fastTransmit2Words( u16 data1, u16 data2 )
 {
 #ifdef USE_SPI_16BIT
@@ -147,7 +148,7 @@ void MySpi::fastTransmit2Words( u16 data1, u16 data2 )
 
   WAIT_BSY
 }
-
+*/
 void MySpi::fastTransmitWordsArray( u16 * data, u32 size )
 {
 #ifdef USE_SPI_16BIT
@@ -217,7 +218,7 @@ void MySpi::sendDataArray(
     break;
   }
 }
-
+/*
 void MySpi::sendData2Words(
     u16 data1,
     u16 data2
@@ -226,7 +227,7 @@ void MySpi::sendData2Words(
   setDataMode();
   fastTransmit2Words( data1, data2 );
 }
-
+*/
 void MySpi::sendAndReceive(
     u16 data_sz,
     u8 tx_data[],
@@ -236,24 +237,38 @@ void MySpi::sendAndReceive(
   HAL_SPI_TransmitReceive( spi_hal, tx_data, rx_data, data_sz, __SPI_MAX_DELAY__ );
 }
 
-void MySpi::sendCommandAndDataWord(
+void MySpi::sendCommandAnd2BytesOfData(
     u8 command,
-    u16 data
+    u8 data1,
+    u8 data2
     )
 {
   sendCommand( command );
   setDataMode();
-  fastTransmitWord( data );
+
+  // TODO: check in 16-bit mode
+  WAIT_AND_TRANSMIT_BYTE( data1 );
+  WAIT_AND_TRANSMIT_BYTE( data2 );
+  WAIT_BSY
 }
 
-void MySpi::sendCommandAnd2WordsOfData(
+void MySpi::sendCommandAnd4BytesOfData(
     u8 command,
-    u16 data1,
-    u16 data2
+    u8 data1,
+    u8 data2,
+    u8 data3,
+    u8 data4
     )
 {
   sendCommand( command );
-  sendData2Words( data1, data2 );
+  setDataMode();
+
+  // TODO: check in 16-bit mode
+  WAIT_AND_TRANSMIT_BYTE( data1 );
+  WAIT_AND_TRANSMIT_BYTE( data2 );
+  WAIT_AND_TRANSMIT_BYTE( data3 );
+  WAIT_AND_TRANSMIT_BYTE( data4 );
+  WAIT_BSY
 }
 
 #endif // USE_SPI

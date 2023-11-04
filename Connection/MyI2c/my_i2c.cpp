@@ -15,9 +15,6 @@ MyI2c::~MyI2c()
 {
 }
 
-void MyI2c::setSpeedFast() {}
-void MyI2c::setSpeedSlow() {}
-
 void MyI2c::waitForDMAtransmit()
 {
 #ifdef USE_DISPLAY_I2C_DMA
@@ -55,33 +52,6 @@ void MyI2c::sendCommand( u8 command )
 void MyI2c::sendDataArray( u16 data_sz, u8 data[] )
 {
   HAL_I2C_Mem_Write( i2c_hal, I2C_ADDR, 0x40, 1, data, data_sz, HAL_MAX_DELAY );
-}
-
-void MyI2c::sendAndReceive(
-    u16 data_sz,
-    u8 tx_data[],
-    u8 rx_data[]
-    )
-{
-}
-
-void MyI2c::sendDataWord( u16 data )
-{
-}
-
-void MyI2c::sendData2Words(
-    u16 data1,
-    u16 data2
-    )
-{
-}
-
-void MyI2c::sendCommandAnd2WordsOfData(
-    u8 command,
-    u16 data1,
-    u16 data2
-    )
-{
 }
 
 #endif // USE_I2C

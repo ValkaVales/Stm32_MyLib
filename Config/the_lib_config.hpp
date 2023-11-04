@@ -4,10 +4,10 @@
 // -------------------------------------------------------------------- Display
 //#define USE_TOUCH
 
-//#define USE_SCREEN_BUFFERING
+#define USE_SCREEN_BUFFERING
 #define MAX_BUFFERED_HEIGHT 190  // Limited only by memory (120 kb from 128 kb for G474). Should be 35 for stm32f103c8b6
 
-#define USE_GRAPHICS_TESTS
+//#define USE_GRAPHICS_TESTS
 //#define TEST_RANDOM_IN_GRAPHICS_TESTS
 
 //#define USE_DIGITS_SUB_BUFFERING
@@ -36,10 +36,10 @@
 //#define USE_SPI_16BIT // instead of 8bit (it NOT fully implemented & tested)
 
 // Fonts
-#define USE_FONT_6X8
+//#define USE_FONT_6X8
 #define USE_FONT_7x10
 #define USE_FONT_11x18
-#define USE_FONT_16x24
+//#define USE_FONT_16x24
 #define USE_FONT_16x26
 
 // ------------------------- Display Auto defines

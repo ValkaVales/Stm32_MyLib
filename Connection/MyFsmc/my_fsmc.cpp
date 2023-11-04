@@ -18,10 +18,5 @@ u16 MyFsmc::readData()
   return data;
 }
 
-void MyFsmc::writeReg( volatile u16 reg, volatile u16 data )
-{
-  writeCommand( reg );
-  writeData   ( data );
-}
 
 #endif // USE_FSMC

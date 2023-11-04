@@ -17,7 +17,8 @@
 
 
 // convert value to little-endian (16-bit)
-#define _TO_LITTLE_ENDIAN(val) ((((u16)(val & 0xff)) << 8) | (u16)(val >> 8))
+#define _TO_LITTLE_ENDIAN(val)                    ((((u16)(val & 0xff)) << 8) | (u16)(val >> 8))
+#define _WORD_AS_2_BYTES_IN_LITTLE_ENDIAN(val)    val >> 8, val & 0xFF
 /*#define __LEu16(addr)                                      \
     ( ( (((u16)(*(((u8 *)(addr)) + 1)))      ) | \
         (((u16)(*(((u8 *)(addr)) + 0))) << 8U) ) )

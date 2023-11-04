@@ -113,6 +113,7 @@ public:
 
   void setCursor( u16 x, u16 y );
   void setWindow( u16 x0, u16 y0, u16 x1, u16 y1 );
+  void setWindowOnEntireScreen();
 
 #ifdef USE_16BIT_PARALLEL_DISPLAY
   void writeRamStart();
@@ -187,8 +188,10 @@ private:
   void applyOrientation();
   void calcXyShifts();
 
-#ifdef USE_DISPLAY_SPI
+#ifdef USE_SPI
   void commandWithData( u8 command, u8 data );
+#elif defined(USE_16BIT_PARALLEL_DISPLAY)
+  void commandWithData( u16 command, u16 data );
 #endif
 
   static Point2D  calcScreenSize( LcdType lcd_type, ScreenOrientation orientation );
@@ -199,7 +202,6 @@ private:
 #ifdef USE_16BIT_PARALLEL_DISPLAY
   void readAndCheckDisplayID();
   void setScanDirection( ScanDirection scan_dir );
-  void setDefaultDisplayOrientation();
   void turnBackLight( bool on );
 #endif // USE_16BIT_PARALLEL_DISPLAY
 

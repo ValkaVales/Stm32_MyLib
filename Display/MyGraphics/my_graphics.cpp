@@ -172,7 +172,7 @@ void MyGraphics::drawPixelDirect_NoCheck(
     MyColor color_le // already byte-swapped (LE)
     )
 {
-  //lcd.setCursor( x, y ); // TODO: maybe only x, y can be set (not rect, but setCursor)
+  //lcd.setCursor( x, y );
   lcd.setWindow( x, y, x + 1, y + 1 );
 
 #ifdef USE_18BIT_COLOR
