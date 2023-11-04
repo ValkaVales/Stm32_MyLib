@@ -117,6 +117,7 @@ public:
 
 #ifdef USE_16BIT_PARALLEL_DISPLAY
   void setCursor( u16 x, u16 y );
+  void setWindow( u16 x0, u16 y0, u16 x1, u16 y1 );
   void writeRamStart();
   void writeRam   ( u16 color );
   void fillDisplay( u16 color );
@@ -193,7 +194,7 @@ private:
   static Point2D  calcScreenSize( LcdType lcd_type, ScreenOrientation orientation );
   static u8       screenRotation( LcdType lcd_type, ScreenOrientation orientation );
 
-  ScanDirection convertScanDirectionUsingOrientation( ScanDirection scan_dir );
+  ScanDirection scanDirectionFromCurOrientation();
 
 #ifdef USE_16BIT_PARALLEL_DISPLAY
   void readAndCheckDisplayID();

@@ -222,17 +222,6 @@ public:
 private:
   inline u32 idxFromPoint( u16 x, u16 y ) { return x + y * screen_size.width; }
 
-#ifdef USE_DIGITS_SUB_BUFFERING
-  void cacheCharToBuf( TextAttr attr, char ch, u16 * buf, u8 w, u8 h );
-#endif
-
-  void setAddressRect(
-      u16 x0,
-      u16 y0,
-      u16 x1,
-      u16 y1
-      );
-
   void transmitOneColorAsArray(
       u32 size,
       u16 color_le // already byte-swapped (LE)
@@ -252,10 +241,6 @@ private:
       i16 y,
       MyColor color_le // already byte-swapped (LE)
       );
-
-#ifdef USE_18BIT_COLOR
-  void send18bitPixelDirect( MyColor color );
-#endif
 
 #ifdef USE_SCREEN_BUFFERING
   bool checkPixelBuffered(

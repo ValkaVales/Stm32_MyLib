@@ -32,30 +32,6 @@ FsmcGraphics::~FsmcGraphics()
 #endif
 }
 
-void FsmcGraphics::setAddressRect(
-    u16 x0,
-    u16 y0,
-    u16 x1,
-    u16 y1
-    )
-{
-  // lcd should be selected already
-/*!!!
-  // column address set
-  spi.sendCommandAnd2WordsOfData(
-      CMD_COLUMN_ADRESS_SET, _TO_LITTLE_ENDIAN(x0), _TO_LITTLE_ENDIAN(x1)
-      );
-
-  // row address set
-  spi.sendCommandAnd2WordsOfData(
-      CMD_ROW_ADRESS_SET, _TO_LITTLE_ENDIAN(y0), _TO_LITTLE_ENDIAN(y1)
-      );
-
-  // write to RAM
-  spi.sendCommand( CMD_MEMORY_WRITE );
-*/
-}
-
 #ifdef USE_SCREEN_BUFFERING
 void FsmcGraphics::drawPixelToBuf(
     i16 x,
@@ -366,25 +342,12 @@ void FsmcGraphics::fillRectDirect(
 
   u32 sz = w * h;
 
-  // fill entire block with ordered color data
-#ifndef USE_18BIT_COLOR
-  //u16 color_le = _TO_LITTLE_ENDIAN( color );
-#endif
-
   // select target region
-  lcd.setCursor( 0,  0 );
+  lcd.setWindow( x, y, (x + w - 1), (y + h - 1) );
   lcd.writeRamStart();
 
   while ( sz-- )
     lcd.writeRam( color );
-  //setAddressRect( x, y, (x + w - 1), (y + h - 1) );
-
-#ifdef USE_18BIT_COLOR
-  while ( sz-- )
-    send18bitPixelDirect( color );
-#else
-  //!!!spi.fastTransmitOneWordAsArray( color_le, sz );
-#endif
 }
 
 void FsmcGraphics::hollowCircle(
@@ -485,7 +448,7 @@ void FsmcGraphics::drawBitmapDirect(
 
   // select target region
   spi.selectLcd();
-  setAddressRect( x, y, w, h );
+  lcd.setWindow( x, y, w, h );
 
   spi.setDataMode();
 
@@ -514,37 +477,6 @@ void FsmcGraphics::drawBitmapDirect(
 }
 */
 
-#ifdef USE_DIGITS_SUB_BUFFERING
-void FsmcGraphics::cacheCharToBuf( TextAttr attr, char ch, u16 * buf, u8 w, u8 h )
-{
-  u16 fg_le = _TO_LITTLE_ENDIAN( attr.color );
-  u16 bg_le = _TO_LITTLE_ENDIAN( attr.bk_color );
-
-  // initialize the buffer with glyph from selected font
-  u8 ch_index = glyphIndex( ch );
-  u16 shift = ch_index * attr.font->height;
-
-  const i8 scale = 1;
-
-  for ( u8 yi = 0; yi < h; ++yi )
-  {
-    u32 gl = (u32)attr.font->glyph[shift + (yi / scale)];
-
-    for ( u8 xi = 0; xi < w; ++xi )
-    {
-      *buf++ = ((gl << (xi / scale)) & 0x8000)
-        ? fg_le
-        : bg_le;
-    }
-  }
-}
-
-bool isCachedChar( char ch, MyFont font )
-{
-  return ch >= '0' && ch <= '9' && font == MyFont::FONT_16_26;
-}
-#endif
-
 void FsmcGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
 {
   // verify we have something within screen dimensions to be drawn
@@ -556,56 +488,34 @@ void FsmcGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
   if ( !clipRect( x, y, w, h, false ) )
     return;
 
-#ifdef USE_18BIT_COLOR
   u16 fg_le = attr.color;
   u16 bg_le = attr.bk_color;
-#else
-  u16 fg_le = _TO_LITTLE_ENDIAN( attr.color );
-  u16 bg_le = _TO_LITTLE_ENDIAN( attr.bk_color );
-#endif
 
   // initialize the buffer with glyph from selected font
   u8 ch_index = glyphIndex( ch );
   u16 shift = ch_index * attr.font->height;
 
   // select target region
-  setAddressRect(
+  lcd.setWindow(
       attr.origin_x,
       attr.origin_y,
       attr.origin_x + w - 1,
       attr.origin_y + h - 1
       );
 
-#ifdef USE_DIGITS_SUB_BUFFERING
-  if ( isCachedChar( ch, attr.font->font ) )
+  lcd.writeRamStart();
+  for ( u16 yi = 0; yi < h; ++yi )
   {
-    i8 k = (ch - '0') % 10;
-    if ( attr.color == text_caching_color_2 )
-      k += 10;
+    u32 gl = (u32)attr.font->glyph[shift + (yi / scale)];
 
-    u8 * pp = (u8*)(font3_buf + (k * FONT3_CHAR_SIZE));
-    spi.sendDataArray( w * h * 2, pp );
-  } else
-#endif
-  {
-
-    for ( u16 yi = 0; yi < h; ++yi )
+    for ( u16 xi = 0; xi < w; ++xi )
     {
-      u32 gl = (u32)attr.font->glyph[shift + (yi / scale)];
+      u16 color = ((gl << (xi / scale)) & 0x8000)
+              ? fg_le
+              : bg_le;
 
-      for ( u16 xi = 0; xi < w; ++xi )
-      {
-        u16 color = ((gl << (xi / scale)) & 0x8000)
-                ? fg_le
-                : bg_le;
-
-#ifdef USE_18BIT_COLOR
-        send18bitPixelDirect( color );
-#else
-        //!!!spi.fastTransmitWord( color );
-        lcd.writeRam( color );
-#endif
-      }
+      //!!!spi.fastTransmitWord( color );
+      lcd.writeRam( color );
     }
   }
 }
