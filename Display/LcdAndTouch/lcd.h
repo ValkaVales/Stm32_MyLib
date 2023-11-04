@@ -136,6 +136,7 @@ public:
   void touchInterrupt();
 #endif
 
+  // ============================================================================== Private methods
 private:
 #ifdef USE_TOUCH
   bool isTouchPressed();
@@ -180,6 +181,18 @@ private:
 
   static Point2D  calcScreenSize( LcdType lcd_type, ScreenOrientation orientation );
   static u8       screenRotation( LcdType lcd_type, ScreenOrientation orientation );
+
+  static ScanDirection convertScanDirectionUsingOrientation( ScanDirection scan_dir );
+
+#ifdef USE_16BIT_PARALLEL_DISPLAY
+  void readAndCheckDisplayID();
+  void setScanDirection( ScanDirection scan_dir );
+  void setDefaultDisplayOrientation();
+  void setCursor( u16 x_pos, u16 y_pos );
+  void writeRamStart();
+  void writeRam( u16 rgb_color );
+  void fillDisplay( u16 color );
+#endif // USE_16BIT_PARALLEL_DISPLAY
 
 #ifdef USE_TOUCH
   static Point2D clipTouchCoordinate(

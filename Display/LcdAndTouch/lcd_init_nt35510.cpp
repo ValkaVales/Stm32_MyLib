@@ -407,8 +407,8 @@ void LcdAndTouch::init_Nt35510()
   HAL_Delay(1 );
   writeCommand( 0x2900 );
 
-  setScreenOrientation( LCD_DEFAULT_DISPLAY_DIR );
-  turnDisplayOn();
+  setDefaultDisplayOrientation();
+  writeCommand( CMD_TURN_DISPLAY_ON );
   lcd_backlight_ctrl( LCD_BACKLIGHT_ON );
 }
 

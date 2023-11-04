@@ -103,8 +103,8 @@ void LcdAndTouch::init_Ili9341_16bit_parallel()
 
   HAL_Delay( 120 );
 
-  setScreenOrientation( LCD_DEFAULT_DISPLAY_DIR );
-  turnDisplayOn();
+  setDefaultDisplayOrientation();
+  writeCommand( CMD_TURN_DISPLAY_ON );
   lcd_backlight_ctrl( LCD_BACKLIGHT_ON );
 }
 

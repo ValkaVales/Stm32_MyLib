@@ -47,34 +47,24 @@ void LcdAndTouch::readAndCheckDisplayID()
   }
 }
 
-void LcdAndTouch::turnDisplayOn()
-{
-  writeCommand( CMD_TURN_DISPLAY_ON );
-}
-
-void LcdAndTouch::turnDisplayOff()
-{
-  writeCommand( CMD_TURN_DISPLAY_OFF );
-}
-
 ScanDirection LcdAndTouch::convertScanDirectionUsingOrientation( ScanDirection scan_dir )
 {
   switch ( orientation )
   {
   case ScreenOrientation::LANDSCAPE:
-    return dir;
+    return scan_dir;
 
   case ScreenOrientation::PORTRAIT:
     switch ( scan_dir )
     {
-    case ScanDirection::L2R_U2D:   return D2U_L2R;
-    case ScanDirection::L2R_D2U:   return D2U_R2L;
-    case ScanDirection::R2L_U2D:   return U2D_L2R;
-    case ScanDirection::R2L_D2U:   return U2D_R2L;
-    case ScanDirection::U2D_L2R:   return L2R_D2U;
-    case ScanDirection::U2D_R2L:   return L2R_U2D;
-    case ScanDirection::D2U_L2R:   return R2L_D2U;
-    case ScanDirection::D2U_R2L:   return R2L_U2D;
+    case ScanDirection::L2R_U2D:   return ScanDirection::D2U_L2R;
+    case ScanDirection::L2R_D2U:   return ScanDirection::D2U_R2L;
+    case ScanDirection::R2L_U2D:   return ScanDirection::U2D_L2R;
+    case ScanDirection::R2L_D2U:   return ScanDirection::U2D_R2L;
+    case ScanDirection::U2D_L2R:   return ScanDirection::L2R_D2U;
+    case ScanDirection::U2D_R2L:   return ScanDirection::L2R_U2D;
+    case ScanDirection::D2U_L2R:   return ScanDirection::R2L_D2U;
+    case ScanDirection::D2U_R2L:   return ScanDirection::R2L_U2D;
     }
     break;
 
@@ -83,6 +73,8 @@ ScanDirection LcdAndTouch::convertScanDirectionUsingOrientation( ScanDirection s
     logerr( "Not implemented yet!" );
     break;
   }
+
+  return ScanDirection::L2R_U2D;
 }
 
 void LcdAndTouch::setScanDirection( ScanDirection scan_dir )
@@ -127,7 +119,7 @@ void LcdAndTouch::setScanDirection( ScanDirection scan_dir )
     }
   }
 
-  if ( id == 0x5510 )
+  if ( lcd_type == LCD_NT35510_800X480 )
   {
     writeCommand( CMD_COLUMN_ADRESS_SET );
     writeData( 0 );
@@ -162,33 +154,14 @@ void LcdAndTouch::setScanDirection( ScanDirection scan_dir )
   }
 }
 
-void LcdAndTouch::setDisplayOrientation( ScreenOrientation dir )
+void LcdAndTouch::setDefaultDisplayOrientation() // TODO: remove this
 {
-  if ( dir == VERTICAL_DISP )
-  {
-    // Vertical orientation
-    lcd_params.lcd_direction = 0;
-  } else
-  {
-    // Horizontal orientation
-    lcd_params.lcd_direction = 1;
-  }
-
   setScanDirection( L2R_U2D );
 }
 
-void LcdAndTouch::setCursor( u16 x_pos, u16 y_pos )
+void LcdAndTouch::setCursor( u16 x_pos, u16 y_pos ) // TODO: remove this
 {
-  if ( id == 0x9341 || id == 0x5310 )
-  {
-    writeCommand( CMD_COLUMN_ADRESS_SET );
-    writeData( x_pos >> 8 );
-        writeData( x_pos & 0xFF );
-    writeCommand( CMD_ROW_ADRESS_SET );
-    writeData( y_pos >> 8 );
-        writeData( y_pos & 0xFF );
-  } else
-  if ( id == 0x5510 )
+  if ( lcd_type == LCD_NT35510_800X480 )
   {
     writeCommand( CMD_COLUMN_ADRESS_SET );
         writeData( x_pos >> 8 );
@@ -197,6 +170,14 @@ void LcdAndTouch::setCursor( u16 x_pos, u16 y_pos )
     writeCommand( CMD_ROW_ADRESS_SET );
         writeData( y_pos >> 8 );
     writeCommand( CMD_ROW_ADRESS_SET + 1 );
+        writeData( y_pos & 0xFF );
+  } else
+  {
+    writeCommand( CMD_COLUMN_ADRESS_SET );
+    writeData( x_pos >> 8 );
+        writeData( x_pos & 0xFF );
+    writeCommand( CMD_ROW_ADRESS_SET );
+    writeData( y_pos >> 8 );
         writeData( y_pos & 0xFF );
   }
 }

@@ -687,8 +687,8 @@ void LcdAndTouch::init_Nt35310()
   writeData( 0x82 );
   writeCommand( 0x2c );
 
-  setScreenOrientation( LCD_DEFAULT_DISPLAY_DIR );
-  turnDisplayOn();
+  setDefaultDisplayOrientation();
+  writeCommand( CMD_TURN_DISPLAY_ON );
   lcd_backlight_ctrl( LCD_BACKLIGHT_ON );
 }
 
