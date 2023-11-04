@@ -368,11 +368,16 @@ void FsmcGraphics::fillRectDirect(
 
   // fill entire block with ordered color data
 #ifndef USE_18BIT_COLOR
-  u16 color_le = _TO_LITTLE_ENDIAN( color );
+  //u16 color_le = _TO_LITTLE_ENDIAN( color );
 #endif
 
   // select target region
-  setAddressRect( x, y, (x + w - 1), (y + h - 1) );
+  lcd.setCursor( 0,  0 );
+  lcd.writeRamStart();
+
+  while ( sz-- )
+    lcd.writeRam( color );
+  //setAddressRect( x, y, (x + w - 1), (y + h - 1) );
 
 #ifdef USE_18BIT_COLOR
   while ( sz-- )

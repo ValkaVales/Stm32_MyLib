@@ -403,9 +403,9 @@ void LcdAndTouch::init_Nt35510()
   MyFsmc::writeReg( 0xC904,0x50 );
   MyFsmc::writeReg( 0x3500,0x00 );
   MyFsmc::writeReg( 0x3A00,0x55 );
+
   MyFsmc::writeCommand( 0x1100 );
-  HAL_Delay(1 );
-  MyFsmc::writeCommand( 0x2900 );
+  HAL_Delay( 1 );
 
   setDefaultDisplayOrientation();
   MyFsmc::writeCommand( CMD_TURN_DISPLAY_ON );
