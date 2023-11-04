@@ -4,6 +4,10 @@
 #include "Connection/MySpi/my_spi.h"
 #include "Connection/MyI2c/my_i2c.h"
 
+#ifdef USE_16BIT_PARALLEL_DISPLAY
+#include "Connection/MyFsmc/my_fsmc.h"
+#endif
+
 
 class LcdAndTouch
 {
@@ -111,6 +115,13 @@ public:
   inline u16  shiftX() const { return shift_x; }
   inline u16  shiftY() const { return shift_y; }
 
+#ifdef USE_16BIT_PARALLEL_DISPLAY
+  void setCursor( u16 x, u16 y );
+  void writeRamStart();
+  void writeRam   ( u16 color );
+  void fillDisplay( u16 color );
+#endif // USE_16BIT_PARALLEL_DISPLAY
+
 #ifdef USE_TOUCH
   void calibrateByTwoPoints(
       u16 x1, // i16??
@@ -182,16 +193,13 @@ private:
   static Point2D  calcScreenSize( LcdType lcd_type, ScreenOrientation orientation );
   static u8       screenRotation( LcdType lcd_type, ScreenOrientation orientation );
 
-  static ScanDirection convertScanDirectionUsingOrientation( ScanDirection scan_dir );
+  ScanDirection convertScanDirectionUsingOrientation( ScanDirection scan_dir );
 
 #ifdef USE_16BIT_PARALLEL_DISPLAY
   void readAndCheckDisplayID();
   void setScanDirection( ScanDirection scan_dir );
   void setDefaultDisplayOrientation();
-  void setCursor( u16 x_pos, u16 y_pos );
-  void writeRamStart();
-  void writeRam( u16 rgb_color );
-  void fillDisplay( u16 color );
+  void turnBackLight( bool on );
 #endif // USE_16BIT_PARALLEL_DISPLAY
 
 #ifdef USE_TOUCH

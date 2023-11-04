@@ -238,8 +238,10 @@ void LcdAndTouch::applyOrientation()
 #ifdef USE_DISPLAY_SPI
   spi.sendCommand( CMD_MEMORY_DISPLAY_CONTROL ); // MADCTL
   {
-    u8 data[] = { screenRotation( lcd_type, orientation ) };
-    spi.sendDataArray( sizeof( data ), data );
+    //u8 data[] = { screenRotation( lcd_type, orientation ) };
+    //spi.sendDataArray( sizeof( data ), data );
+    u8 data = screenRotation( lcd_type, orientation );
+    spi.sendDataByte( data );
   }
 
   calcXyShifts();

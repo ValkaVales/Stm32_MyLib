@@ -4,7 +4,7 @@
 // -------------------------------------------------------------------- Display
 //#define USE_TOUCH
 
-#define USE_SCREEN_BUFFERING
+//#define USE_SCREEN_BUFFERING
 #define MAX_BUFFERED_HEIGHT 190  // Limited only by memory (120 kb from 128 kb for G474). Should be 35 for stm32f103c8b6
 
 //#define USE_GRAPHICS_TESTS
@@ -66,6 +66,9 @@
 #define LCD_BASE_ADDR       0x6c000000
 #define LCD_COMMAND_ADDR    (LCD_BASE_ADDR + 0x40)
 #define LCD_DATA_ADDR       (LCD_BASE_ADDR + 0x80)
+
+#define LCD_FSMC_BACKLIGHT_GPIO_Port        GPIOB
+#define LCD_FSMC_BACKLIGHT_Pin              GPIO_PIN_15
 #endif
 
 

@@ -1,5 +1,6 @@
 #include "lcd.h"
 #include "lcd_common_commands.h"
+#include "Dbg/dbg.h"
 
 
 #ifdef USE_16BIT_PARALLEL_DISPLAY
@@ -11,38 +12,38 @@ void LcdAndTouch::readAndCheckDisplayID()
   switch ( lcd_type )
   {
   case LCD_ILI9341_320x240_16BIT_PARALLEL:
-    writeCommand( 0xD3 );
-    id = readData(); // why three times??
-    id = readData();
-    id = readData();
+    MyFsmc::writeCommand( 0xD3 );
+    id = MyFsmc::readData(); // why three times??
+    id = MyFsmc::readData();
+    id = MyFsmc::readData();
     id <<= 8;
-    id |= readData();
+    id |= MyFsmc::readData();
     MyAssert( id == 0x9341 );
     break;
 
   case LCD_NT35310_480X320:
-    writeCommand( 0xD4 );
-    id = readData();
-    id = readData();
-    id = readData();
+    MyFsmc::writeCommand( 0xD4 );
+    id = MyFsmc::readData();
+    id = MyFsmc::readData();
+    id = MyFsmc::readData();
     id <<= 8;
-    id |= readData();
+    id |= MyFsmc::readData();
     MyAssert( id == 0x5310 );
     break;
 
   case LCD_NT35510_800X480:
-    writeCommand( 0xDA00 );
-    id = readData();
-    writeCommand( 0xDB00 );
-    id = readData();
+    MyFsmc::writeCommand( 0xDA00 );
+    id = MyFsmc::readData();
+    MyFsmc::writeCommand( 0xDB00 );
+    id = MyFsmc::readData();
     id <<= 8;
-    writeCommand( 0xDC00 );
-    id |= readData();
+    MyFsmc::writeCommand( 0xDC00 );
+    id |= MyFsmc::readData();
     MyAssert( id == 0x8000 );
     break;
 
   default:
-    logerr( "readAndCheckDisplayID()  Unknown display type %d", lcd_type );
+    logErr( "readAndCheckDisplayID()  Unknown display type %d", lcd_type );
     break;
   }
 }
@@ -70,7 +71,7 @@ ScanDirection LcdAndTouch::convertScanDirectionUsingOrientation( ScanDirection s
 
   case ScreenOrientation::LANDSCAPE_2:
   case ScreenOrientation::PORTRAIT_2:
-    logerr( "Not implemented yet!" );
+    logErr( "Not implemented yet!" );
     break;
   }
 
@@ -80,8 +81,8 @@ ScanDirection LcdAndTouch::convertScanDirectionUsingOrientation( ScanDirection s
 void LcdAndTouch::setScanDirection( ScanDirection scan_dir )
 {
   scan_dir = convertScanDirectionUsingOrientation( scan_dir );
+
   u16 regval = 0;
-  u16 temp = 0;
 
   switch ( scan_dir )
   {
@@ -95,12 +96,21 @@ void LcdAndTouch::setScanDirection( ScanDirection scan_dir )
   case ScanDirection::D2U_R2L:   regval |= (1<<7)|(1<<6)|(1<<5);   break;
   }
 
-  if ( id == 0x9341 )
+  switch ( lcd_type )
+  {
+  case LCD_ILI9341_320x240:
+  case LCD_ILI9341_320x240_16BIT_PARALLEL:
+  case LCD_ILI9488_480x320:
     regval |= 0X08;
+    break;
 
-  writeCommand( CMD_MEMORY_DISPLAY_CONTROL );
-  writeData( regval );
+  default:
+    break;
+  }
 
+  MyFsmc::writeCommand( CMD_MEMORY_DISPLAY_CONTROL );
+  MyFsmc::writeData( regval );
+/*
   if ( regval & 0x20 )
   {
     if ( lcd_params.lcd_width < lcd_params.lcd_height )
@@ -118,83 +128,92 @@ void LcdAndTouch::setScanDirection( ScanDirection scan_dir )
       lcd_params.lcd_height = temp;
     }
   }
+*/
+
+  u16 ww = screen_size.width;
+  u16 hh = screen_size.height;
 
   if ( lcd_type == LCD_NT35510_800X480 )
   {
-    writeCommand( CMD_COLUMN_ADRESS_SET );
-    writeData( 0 );
-    writeCommand( CMD_COLUMN_ADRESS_SET + 1 );
-    writeData( 0 );
-    writeCommand( CMD_COLUMN_ADRESS_SET + 2 );
-    writeData( (lcd_params.lcd_width - 1) >> 8 );
-    writeCommand( CMD_COLUMN_ADRESS_SET + 3 );
-    writeData( (lcd_params.lcd_width - 1) & 0xFF );
+    MyFsmc::writeCommand( CMD_COLUMN_ADRESS_SET );
+    MyFsmc::writeData( 0 );
+    MyFsmc::writeCommand( CMD_COLUMN_ADRESS_SET + 1 );
+    MyFsmc::writeData( 0 );
+    MyFsmc::writeCommand( CMD_COLUMN_ADRESS_SET + 2 );
+    MyFsmc::writeData( (ww - 1) >> 8 );
+    MyFsmc::writeCommand( CMD_COLUMN_ADRESS_SET + 3 );
+    MyFsmc::writeData( (ww - 1) & 0xFF );
 
-    writeCommand( CMD_ROW_ADRESS_SET );
-    writeData( 0 );
-    writeCommand( CMD_ROW_ADRESS_SET + 1 );
-    writeData( 0 );
-    writeCommand( CMD_ROW_ADRESS_SET + 2 );
-    writeData( (lcd_params.lcd_height - 1) >> 8 );
-    writeCommand( CMD_ROW_ADRESS_SET + 3 );
-    writeData( (lcd_params.lcd_height - 1) & 0xFF );
+    MyFsmc::writeCommand( CMD_ROW_ADRESS_SET );
+    MyFsmc::writeData( 0 );
+    MyFsmc::writeCommand( CMD_ROW_ADRESS_SET + 1 );
+    MyFsmc::writeData( 0 );
+    MyFsmc::writeCommand( CMD_ROW_ADRESS_SET + 2 );
+    MyFsmc::writeData( (hh - 1) >> 8 );
+    MyFsmc::writeCommand( CMD_ROW_ADRESS_SET + 3 );
+    MyFsmc::writeData( (hh - 1) & 0xFF );
   } else
   {
-    writeCommand( CMD_COLUMN_ADRESS_SET );
-    writeData( 0 );
-    writeData( 0 );
-    writeData( (lcd_params.lcd_width - 1) >> 8 );
-    writeData( (lcd_params.lcd_width - 1) & 0xFF );
+    MyFsmc::writeCommand( CMD_COLUMN_ADRESS_SET );
+    MyFsmc::writeData( 0 );
+    MyFsmc::writeData( 0 );
+    MyFsmc::writeData( (ww - 1) >> 8 );
+    MyFsmc::writeData( (ww - 1) & 0xFF );
 
-    writeCommand( CMD_ROW_ADRESS_SET );
-    writeData( 0 );
-    writeData( 0 );
-    writeData( (lcd_params.lcd_height - 1) >> 8 );
-    writeData( (lcd_params.lcd_height - 1) & 0xFF );
+    MyFsmc::writeCommand( CMD_ROW_ADRESS_SET );
+    MyFsmc::writeData( 0 );
+    MyFsmc::writeData( 0 );
+    MyFsmc::writeData( (hh - 1) >> 8 );
+    MyFsmc::writeData( (hh - 1) & 0xFF );
   }
+}
+
+void LcdAndTouch::turnBackLight( bool on )
+{
+  HAL_GPIO_WritePin( LCD_FSMC_BACKLIGHT_GPIO_Port, LCD_FSMC_BACKLIGHT_Pin, on ? GPIO_PIN_SET : GPIO_PIN_RESET );
 }
 
 void LcdAndTouch::setDefaultDisplayOrientation() // TODO: remove this
 {
-  setScanDirection( L2R_U2D );
+  setScanDirection( ScanDirection::L2R_U2D );
 }
 
 void LcdAndTouch::setCursor( u16 x_pos, u16 y_pos ) // TODO: remove this
 {
   if ( lcd_type == LCD_NT35510_800X480 )
   {
-    writeCommand( CMD_COLUMN_ADRESS_SET );
-        writeData( x_pos >> 8 );
-    writeCommand( CMD_COLUMN_ADRESS_SET + 1 );
-        writeData( x_pos & 0xFF );
-    writeCommand( CMD_ROW_ADRESS_SET );
-        writeData( y_pos >> 8 );
-    writeCommand( CMD_ROW_ADRESS_SET + 1 );
-        writeData( y_pos & 0xFF );
+    MyFsmc::writeCommand( CMD_COLUMN_ADRESS_SET );
+        MyFsmc::writeData( x_pos >> 8 );
+    MyFsmc::writeCommand( CMD_COLUMN_ADRESS_SET + 1 );
+        MyFsmc::writeData( x_pos & 0xFF );
+    MyFsmc::writeCommand( CMD_ROW_ADRESS_SET );
+        MyFsmc::writeData( y_pos >> 8 );
+    MyFsmc::writeCommand( CMD_ROW_ADRESS_SET + 1 );
+        MyFsmc::writeData( y_pos & 0xFF );
   } else
   {
-    writeCommand( CMD_COLUMN_ADRESS_SET );
-    writeData( x_pos >> 8 );
-        writeData( x_pos & 0xFF );
-    writeCommand( CMD_ROW_ADRESS_SET );
-    writeData( y_pos >> 8 );
-        writeData( y_pos & 0xFF );
+    MyFsmc::writeCommand( CMD_COLUMN_ADRESS_SET );
+    MyFsmc::writeData( x_pos >> 8 );
+        MyFsmc::writeData( x_pos & 0xFF );
+    MyFsmc::writeCommand( CMD_ROW_ADRESS_SET );
+    MyFsmc::writeData( y_pos >> 8 );
+        MyFsmc::writeData( y_pos & 0xFF );
   }
 }
 
 void LcdAndTouch::writeRamStart()
 {
-  writeCommand( CMD_MEMORY_WRITE );
+  MyFsmc::writeCommand( CMD_MEMORY_WRITE );
 }
 
 void LcdAndTouch::writeRam( u16 rgb_color )
 {
-  writeData( rgb_color );
+  MyFsmc::writeData( rgb_color );
 }
 
 void LcdAndTouch::fillDisplay( u16 color )
 {
-  u32 sz = lcd_params.lcd_width * lcd_params.lcd_height;
+  u32 sz = screen_size.width * screen_size.height;
 
   setCursor( 0, 0 );
   writeRamStart();

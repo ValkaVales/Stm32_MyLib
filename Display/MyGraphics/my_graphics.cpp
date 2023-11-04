@@ -208,7 +208,7 @@ void MyGraphics::drawPixelDirect_NoCheck(
     MyColor color_le // already byte-swapped (LE)
     )
 {
-  setAddressRect( x, y, x + 1, y + 1 );
+  setAddressRect( x, y, x + 1, y + 1 ); // TODO: maybe only x, y can be set (not rect, but setCursor)
 
 #ifdef USE_18BIT_COLOR
   u16 color = _TO_LITTLE_ENDIAN( color_le ); // TODO: optimize
