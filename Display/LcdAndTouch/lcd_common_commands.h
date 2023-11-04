@@ -1,21 +1,35 @@
 #pragma once
 
+#include "Config/the_lib_config.hpp"
+
 
 #define CMD_SOFTWARE_RESET          0x01
 #define CMD_PIXEL_FORMAT            0x3A
 #define CMD_EXIT_SLEEP              0x11
-#define CMD_TURN_DISPLAY_ON         0x29
 #define CMD_NORMAL_DISPLAY_ON       0x13
-#define CMD_MEMORY_DISPLAY_CONTROL  0x36  // Memory Access
 
 #define CMD_GAMMA_ADJUSTMENT_1      0xE0  // Positive Gamma Control
 #define CMD_GAMMA_ADJUSTMENT_2      0xE1  // Negative Gamma Correction
 #define CMD_GAMMA_ADJUSTMENT_3      0xE2  // Digital Gamma Control
 #define CMD_COLOR_INVERSION_ON      0x21
 
+#ifdef USE_NT35510
+#define CMD_COLUMN_ADRESS_SET       0x2A00
+#define CMD_ROW_ADRESS_SET          0x2B00
+#define CMD_MEMORY_WRITE            0x2C00
+
+#define CMD_MEMORY_DISPLAY_CONTROL  0x3600  // Memory Access
+#define CMD_TURN_DISPLAY_ON         0x2900
+#define CMD_TURN_DISPLAY_OFF        0x2800
+#else
 #define CMD_COLUMN_ADRESS_SET       0x2A
 #define CMD_ROW_ADRESS_SET          0x2B
 #define CMD_MEMORY_WRITE            0x2C
+
+#define CMD_MEMORY_DISPLAY_CONTROL  0x36  // Memory Access
+#define CMD_TURN_DISPLAY_ON         0x29
+#define CMD_TURN_DISPLAY_OFF        0x28
+#endif
 
 
 // Rarely used, but common for some displays

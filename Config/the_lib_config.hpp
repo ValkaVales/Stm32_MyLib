@@ -17,17 +17,20 @@
 // For Buffered drawing: +10% for these digits.
 
 
-// SPI displays
+// ---------------------------------------------- SPI displays
 //#define USE_ILI9341
 //#define USE_ILI9488 // Identical to USE_ILI9486
 //#define USE_ST7735
 //#define USE_ST7789
 
-// I2C displays
+// ---------------------------------------------- I2C displays
 //#define USE_SSD_1306
 
-// 16-bit parallel displays
+// ---------------------------------------------- 16-bit parallel displays
+//#define USE_ILI9341_16BIT_PARALLEL
+//#define USE_NT35310
 #define USE_NT35510
+
 
 // SPI parameters
 //#define USE_SPI_16BIT // instead of 8bit (it NOT fully implemented & tested)
@@ -57,7 +60,7 @@
 #define USE_SPI
 #endif
 
-#ifdef USE_NT35510
+#if defined(USE_ILI9341_16BIT_PARALLEL) || defined(USE_NT35310) || defined(USE_NT35510)
 #define USE_16BIT_PARALLEL_DISPLAY
 
 #define LCD_BASE_ADDR       0x6c000000

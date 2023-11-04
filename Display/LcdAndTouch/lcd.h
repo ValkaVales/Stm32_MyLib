@@ -10,21 +10,28 @@ class LcdAndTouch
 public:
   enum LcdType
   {
+    // SPI displays
     LCD_ILI9341_320x240,
     LCD_ILI9488_480x320, // The same as LCD_ILI9486_480x320
     LCD_ST7735_160x128,
     LCD_ST7789_240x240,
     LCD_ST7789_240x320,
-    LCD_NT35510_800X480,
 
     // I2C displays
-    LCD_Ssd1306_128x64
+    LCD_Ssd1306_128x64,
+
+    // 16-bit parallel displays
+    LCD_ILI9341_320x240_16BIT_PARALLEL,
+    LCD_NT35310_480X320, // we have no such display
+    LCD_NT35510_800X480
   };
 
 private:
 #ifdef USE_DISPLAY_SPI
   MySpi spi;
-#elif defined( USE_DISPLAY_I2C )
+#endif
+
+#ifdef USE_DISPLAY_I2C
   MyI2c i2c;
 #endif
 
@@ -87,6 +94,13 @@ public:
   MyI2c & getI2c() { return i2c; }
 #endif
 
+#ifdef USE_16BIT_PARALLEL_DISPLAY
+  LcdAndTouch(
+      LcdType lcd_type,
+      ScreenOrientation orientation
+      );
+#endif
+
   ~LcdAndTouch();
 
   Point2D const & getScreenSize() const { return screen_size; }
@@ -146,11 +160,14 @@ private:
 #ifdef USE_ST7789
   void init_St7789();
 #endif
-#ifdef USE_NT35510
-  void init_Nt35510();
-#endif
 #ifdef USE_SSD_1306
   void init_Ssd1306( int height, bool mirror_vert = false, bool mirror_horiz = false, bool inverse_colors = false );
+#endif
+#ifdef USE_NT35310
+  void init_Nt35310();
+#endif
+#ifdef USE_NT35510
+  void init_Nt35510();
 #endif
 
   // --------------------------------------
@@ -160,7 +177,6 @@ private:
 #ifdef USE_DISPLAY_SPI
   void commandWithData( u8 command, u8 data );
 #endif
-
 
   static Point2D  calcScreenSize( LcdType lcd_type, ScreenOrientation orientation );
   static u8       screenRotation( LcdType lcd_type, ScreenOrientation orientation );

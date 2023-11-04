@@ -11,13 +11,20 @@ Point2D LcdAndTouch::calcScreenSize( LcdType lcd_type, ScreenOrientation orienta
 
   switch ( lcd_type )
   {
+  // SPI displays
   case LCD_ILI9341_320x240: w = 320; h = 240; break;
   case LCD_ILI9488_480x320: w = 480; h = 320; break;
   case LCD_ST7735_160x128 : w = 160; h = 128; break;
   case LCD_ST7789_240x240 : w = 240; h = 240; break;
   case LCD_ST7789_240x320 : w = 320; h = 240; break;
-  case LCD_NT35510_800X480: w = 800; h = 480; break;
+
+  // I2C displays
   case LCD_Ssd1306_128x64 : w = 128; h =  64; break;
+
+  // 16-bit parallel displays
+  case LCD_ILI9341_320x240_16BIT_PARALLEL : w = 320; h = 240; break;
+  case LCD_NT35310_480X320                : w = 480; h = 320; break;
+  case LCD_NT35510_800X480                : w = 800; h = 480; break;
 
   default:
     logErr( "Unknown LCD" );
