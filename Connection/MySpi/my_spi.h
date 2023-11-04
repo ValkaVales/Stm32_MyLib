@@ -70,7 +70,7 @@ public:
 
   inline void sendDataByte( u8 data )
   {
-    setCommandMode();
+    setDataMode();
     fastTransmitByte( data );
   }
 
@@ -89,6 +89,11 @@ public:
   void sendData2Words(
       u16 data1,
       u16 data2
+      );
+
+  void sendCommandAndDataWord(
+      u8 command,
+      u16 data
       );
 
   void sendCommandAnd2WordsOfData(

@@ -111,13 +111,10 @@ public:
 
   void setOrientation( ScreenOrientation new_orientation );
 
-  inline bool hasXyShifts() const { return has_xy_shifts; }
-  inline u16  shiftX() const { return shift_x; }
-  inline u16  shiftY() const { return shift_y; }
-
-#ifdef USE_16BIT_PARALLEL_DISPLAY
   void setCursor( u16 x, u16 y );
   void setWindow( u16 x0, u16 y0, u16 x1, u16 y1 );
+
+#ifdef USE_16BIT_PARALLEL_DISPLAY
   void writeRamStart();
   void writeRam   ( u16 color );
   void fillDisplay( u16 color );
@@ -175,6 +172,9 @@ private:
 #endif
 #ifdef USE_SSD_1306
   void init_Ssd1306( int height, bool mirror_vert = false, bool mirror_horiz = false, bool inverse_colors = false );
+#endif
+#ifdef USE_ILI9341_16BIT_PARALLEL
+  void init_Ili9341_16bit_parallel();
 #endif
 #ifdef USE_NT35310
   void init_Nt35310();

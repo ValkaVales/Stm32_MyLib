@@ -5,6 +5,62 @@
 
 #ifdef USE_16BIT_PARALLEL_DISPLAY
 
+LcdAndTouch::LcdAndTouch(
+      LcdType lcd_type,
+      ScreenOrientation orientation
+      )
+  : lcd_type              ( lcd_type )
+
+  , orientation           ( orientation )
+  , screen_size           ( calcScreenSize( lcd_type, orientation ) )
+
+#ifdef USE_TOUCH
+  , touch_calibration     ( TouchCalibrationType::SCALAR )
+
+  , touch_pressed_begin   ( NULL )
+  , touch_pressed_end     ( NULL )
+  , touch_move            ( NULL )
+
+  , touch_irq_port        ( touch_irq_port )
+  , touch_irq_pin         ( touch_irq_pin )
+
+  , touch_normalize       ( touch_normalize )
+  , touch_pressed         ( false )
+
+  , touch_pressed_start_time  ( 0U )
+  , touch_released_start_time ( 0U )
+#endif
+
+  , has_xy_shifts ( false )
+  , shift_x       ( 0U )
+  , shift_y       ( 0U )
+{
+  switch ( lcd_type )
+  {
+  // ---------------------------------------------- 16-bit parallel displays
+#ifdef USE_ILI9341_16BIT_PARALLEL
+  case LCD_ILI9341_320x240_16BIT_PARALLEL:
+    init_Ili9341_16bit_parallel();
+    break;
+#endif
+
+#ifdef USE_NT35310
+  case LCD_NT35310_480X320:
+    init_Nt35310();
+    break;
+#endif
+
+#ifdef USE_NT35510
+  case LCD_NT35510_800X480:
+    init_Nt35510();
+    break;
+#endif
+
+  default:
+    logErr( "LcdAndTouch(16-bit parallel)  Unknown lcd_type" );
+  }
+}
+
 void LcdAndTouch::readAndCheckDisplayID()
 {
   u16 id = 0;

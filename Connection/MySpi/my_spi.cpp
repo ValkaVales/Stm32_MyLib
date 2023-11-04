@@ -236,6 +236,16 @@ void MySpi::sendAndReceive(
   HAL_SPI_TransmitReceive( spi_hal, tx_data, rx_data, data_sz, __SPI_MAX_DELAY__ );
 }
 
+void MySpi::sendCommandAndDataWord(
+    u8 command,
+    u16 data
+    )
+{
+  sendCommand( command );
+  setDataMode();
+  fastTransmitWord( data );
+}
+
 void MySpi::sendCommandAnd2WordsOfData(
     u8 command,
     u16 data1,

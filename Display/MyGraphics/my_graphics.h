@@ -244,13 +244,6 @@ private:
   void cacheCharToBuf( TextAttr attr, char ch, u16 * buf, u8 w, u8 h );
 #endif
 
-  void setAddressRect(
-      u16 x0,
-      u16 y0,
-      u16 x1,
-      u16 y1
-      );
-
   void transmitOneColorAsArray(
       u32 size,
       u16 color_le // already byte-swapped (LE)

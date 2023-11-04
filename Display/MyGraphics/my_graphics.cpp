@@ -92,17 +92,17 @@ void MyGraphics::flushBufferUsingDMA()
   if ( max_height_for_buffered <= buf_height_for_spi ) // do not need to split the buffer to two parts
   {
     //logg( "flush entire screen.  buf_size %u   screen_size.width %d   max_height_for_buffered %u", buf_size, screen_size.width, max_height_for_buffered );
-    setAddressRect( 0, 0, screen_size.width - 1, max_height_for_buffered - 1 );
+    lcd.setWindow( 0, 0, screen_size.width - 1, max_height_for_buffered - 1 );
     block_sz = buf_size;
   } else
   {
     if ( first_half )
     {
-      setAddressRect( 0, 0, screen_size.width - 1, buf_height_for_spi - 1 );
+      lcd.setWindow( 0, 0, screen_size.width - 1, buf_height_for_spi - 1 );
       block_sz = spi_buf_size;
     } else
     {
-      setAddressRect( 0, buf_height_for_spi, screen_size.width - 1, max_height_for_buffered - 1 );
+      lcd.setWindow( 0, buf_height_for_spi, screen_size.width - 1, max_height_for_buffered - 1 );
 
       pp += spi_buf_size;
       block_sz = buf_size - spi_buf_size;
@@ -122,42 +122,6 @@ void MyGraphics::waitForPreviousDMA()
   spi.waitForDMAtransmit();
 }
 #endif
-
-void MyGraphics::setAddressRect(
-    u16 x0,
-    u16 y0,
-    u16 x1,
-    u16 y1
-    )
-{
-  // lcd should be selected already
-
-  //
-  if ( lcd.hasXyShifts() )
-  {
-    register u16 shift_x = lcd.shiftX();
-    register u16 shift_y = lcd.shiftY();
-
-    x0 += shift_x;
-    x1 += shift_x;
-
-    y0 += shift_y;
-    y1 += shift_y;
-  }
-
-  // column address set
-  spi.sendCommandAnd2WordsOfData(
-      CMD_COLUMN_ADRESS_SET, _TO_LITTLE_ENDIAN(x0), _TO_LITTLE_ENDIAN(x1)
-      );
-
-  // row address set
-  spi.sendCommandAnd2WordsOfData(
-      CMD_ROW_ADRESS_SET, _TO_LITTLE_ENDIAN(y0), _TO_LITTLE_ENDIAN(y1)
-      );
-
-  // write to RAM
-  spi.sendCommand( CMD_MEMORY_WRITE );
-}
 
 #ifdef USE_SCREEN_BUFFERING
 void MyGraphics::drawPixelToBuf(
@@ -208,7 +172,8 @@ void MyGraphics::drawPixelDirect_NoCheck(
     MyColor color_le // already byte-swapped (LE)
     )
 {
-  setAddressRect( x, y, x + 1, y + 1 ); // TODO: maybe only x, y can be set (not rect, but setCursor)
+  //lcd.setCursor( x, y ); // TODO: maybe only x, y can be set (not rect, but setCursor)
+  lcd.setWindow( x, y, x + 1, y + 1 );
 
 #ifdef USE_18BIT_COLOR
   u16 color = _TO_LITTLE_ENDIAN( color_le ); // TODO: optimize
@@ -506,7 +471,7 @@ void MyGraphics::fillRectDirect(
 
   // select target region
   spi.selectLcd();
-  setAddressRect( x, y, (x + w - 1), (y + h - 1) );
+  lcd.setWindow( x, y, (x + w - 1), (y + h - 1) );
 
   spi.setDataMode();
 
@@ -618,7 +583,7 @@ void MyGraphics::drawBitmapDirect(
 
   // select target region
   spi.selectLcd();
-  setAddressRect( x, y, w, h );
+  lcd.setWindow( x, y, w, h );
 
   spi.setDataMode();
 
@@ -704,7 +669,7 @@ void MyGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
   // select target region
   spi.selectLcd();
 
-  setAddressRect(
+  lcd.setWindow(
       attr.origin_x,
       attr.origin_y,
       attr.origin_x + w - 1,

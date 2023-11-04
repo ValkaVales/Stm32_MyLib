@@ -78,24 +78,12 @@ void LcdAndTouch::init_Ili9488()
   }
 
   // TODO: Remove it!! It is duplicated in applyOrientation()
-  spi.sendCommand( CMD_MEMORY_DISPLAY_CONTROL );      //Memory Access
-  spi.sendDataByte( 0x48 );
+  //commandWithData( CMD_MEMORY_DISPLAY_CONTROL, 0x48 );      //Memory Access
 
-  spi.sendCommand( CMD_PIXEL_FORMAT );      // Interface Pixel Format
-  //spi.sendDataByte( 0x55 );    // 16 bit
-  //spi.sendDataByte( 0x70 );    // 24 bit
-  spi.sendDataByte( 0x66 );    // 18 bit
-
-  spi.sendCommand( 0XB0 );     // Interface Mode Control
-  spi.sendDataByte( 0x80 );           //SDO NOT USE
-  //spi.sendDataByte( 0xB1 );
-
-  spi.sendCommand( CMD_FRATE_RATE );      //Frame rate
-  spi.sendDataByte( 0xA0 );    //60Hz
-  //spi.sendDataByte( 0x00 );    //60Hz
-
-  spi.sendCommand( CMD_INVERSION_CONTROL );      //Display Inversion Control
-  spi.sendDataByte( 0x02 );    //2-dot
+  commandWithData( CMD_PIXEL_FORMAT, 0x66 );      // Interface Pixel Format: 18 bit
+  commandWithData( 0XB0, 0x80 );                  // Interface Mode Control: NOT USE SDO
+  commandWithData( CMD_FRATE_RATE, 0xA0 );        // Frame rate: 60Hz
+  commandWithData( CMD_INVERSION_CONTROL, 0x02 ); // Display Inversion Control: 2-dot
 
   spi.sendCommand( 0XB6 ); //Display Function Control  RGB/MCU Interface Control
   {
@@ -104,8 +92,7 @@ void LcdAndTouch::init_Ili9488()
     spi.sendDataArray( sizeof( data ), data );
   }
 
-  spi.sendCommand( 0XE9 );      // Set Image Function
-  spi.sendDataByte( 0x00 );    // Disable 24 bit data
+  commandWithData( 0XE9, 0x00 );      // Set Image Function: Disable 24 bit data
 
   spi.sendCommand( 0xF7 );      // Adjust Control
   {
@@ -115,7 +102,6 @@ void LcdAndTouch::init_Ili9488()
 
 
 /*
-
   // Gamma Curve Selected
   spi.sendCommand( 0x26 );
   {

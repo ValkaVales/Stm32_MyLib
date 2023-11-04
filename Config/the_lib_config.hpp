@@ -18,7 +18,7 @@
 
 
 // ---------------------------------------------- SPI displays
-//#define USE_ILI9341
+#define USE_ILI9341
 //#define USE_ILI9488 // Identical to USE_ILI9486
 //#define USE_ST7735
 //#define USE_ST7789
@@ -29,7 +29,7 @@
 // ---------------------------------------------- 16-bit parallel displays
 //#define USE_ILI9341_16BIT_PARALLEL
 //#define USE_NT35310
-#define USE_NT35510
+//#define USE_NT35510
 
 
 // SPI parameters
@@ -42,7 +42,7 @@
 #define USE_FONT_16x24
 #define USE_FONT_16x26
 
-// ------------------------ Auto defines
+// ------------------------- Display Auto defines
 
 #ifdef USE_SSD_1306
 #define USE_DISPLAY_I2C
@@ -50,14 +50,6 @@
 //#define USE_DISPLAY_I2C_DMA // it's faster, if really neeeded. Btw, this can be even faster, if DMA is in circular mode (not normal mode) (TODO).
 #elif defined(USE_ILI9341) || defined(USE_ILI9488) || defined(USE_ST7735) || defined(USE_ST7789)
 #define USE_DISPLAY_SPI
-#endif
-
-#ifdef USE_DISPLAY_I2C
-#define USE_I2C
-#endif
-
-#ifdef USE_DISPLAY_SPI
-#define USE_SPI
 #endif
 
 #if defined(USE_ILI9341_16BIT_PARALLEL) || defined(USE_NT35310) || defined(USE_NT35510)
@@ -71,8 +63,22 @@
 #define LCD_FSMC_BACKLIGHT_Pin              GPIO_PIN_15
 #endif
 
+// ------------------------- Connections using
+#ifdef USE_DISPLAY_I2C
+#define USE_I2C
+#endif
 
+#ifdef USE_DISPLAY_SPI
+#define USE_SPI
+#endif
+
+#ifdef USE_16BIT_PARALLEL_DISPLAY
+#define USE_FSMC
+#endif
+
+// ------------------------- Specific auto-defines
 #ifdef USE_ILI9488
 #define USE_18BIT_COLOR
 #endif
+
 

@@ -1,5 +1,7 @@
 #include "my_fsmc.h"
 
+#ifdef USE_FSMC
+
 /*
 MyFsmc::MyFsmc()
 {
@@ -21,3 +23,5 @@ void MyFsmc::writeReg( volatile u16 reg, volatile u16 data )
   writeCommand( reg );
   writeData   ( data );
 }
+
+#endif // USE_FSMC
