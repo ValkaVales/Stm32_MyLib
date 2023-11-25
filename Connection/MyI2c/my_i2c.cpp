@@ -1,4 +1,6 @@
 #include <Common/types.h>
+//#include <Common/common.h>
+//#include "Dbg/dbg.h"
 #include "my_i2c.h"
 
 
@@ -59,7 +61,9 @@ void MyI2c::sendDataArrayToLcd( u16 data_sz, u8 data[] )
 // --------------------------------------------------------------------------------- Read commands
 void MyI2c::readBytes( u8 device_address, u8 mem_address, u8 len, u8 * data )
 {
+  //HAL_StatusTypeDef ret =
   HAL_I2C_Mem_Read( i2c_hal, device_address, mem_address, 1, data, len, HAL_MAX_DELAY );
+  //logg( "MyI2c::readBytes( dev %u, mem %u,  len %u )   ret %u   data[0] %u   data[1] %u   data[2] %u   data[3] %u", device_address, mem_address, len,  ret,  data[0], data[1], data[2], data[3] );
 }
 
 void MyI2c::readWords( u8 device_address, u8 mem_address, u8 len, u16 * data )
@@ -123,6 +127,8 @@ u8 MyI2c::readBitsFromByte( u8 device_address, u8 mem_address, i8 start_bit_idx,
   u8 mask = ((1 << len) - 1) << (start_bit_idx - len + 1);
   data &= mask;
   data >>= (start_bit_idx - len + 1);
+
+  //logg( "MyI2c::readBitsFromByte( dev %u, mem %u,  %u, %u )   mask %u   data %d", device_address, mem_address, start_bit_idx, len,  mask, data );
   return data;
 }
 
@@ -140,10 +146,15 @@ void MyI2c::writeBitToByte( u8 device_address, u8 mem_address, u8 bit_idx, bool 
 {
   u8 data = readByte( device_address, mem_address );
   u8 mask = 1u << bit_idx;
+
+  //u8 was_data = data;
+
   if ( value )
     data |= mask;
   else
     data &= ~mask;
+
+  //logg( "MyI2c::writeBitToByte( dev %u, mem %u,  %u,  %s )   was_data %u   mask %u   data %d", device_address, mem_address, bit_idx, B2STR(value), was_data, mask, data );
   writeByte( device_address, mem_address, data );
 }
 
@@ -162,10 +173,16 @@ void MyI2c::writeBitsToByte( u8 device_address, u8 mem_address, i8 start_bit_idx
 {
   u8 data = readByte( device_address, mem_address );
   u8 mask = ((1 << len) - 1) << (start_bit_idx - len + 1);
+
+  //u8 was_data = data;
+
   value <<= (start_bit_idx - len + 1);
   value &= mask;
   data &= ~(mask);
   data |= data;
+
+  //logg( "MyI2c::writeBitsToByte( dev %u, mem %u,  %u, %u,  %u )   was_data %u   mask %u   data %d", device_address, mem_address, start_bit_idx, len, value, was_data, mask, data );
+
   writeByte( device_address, mem_address, data );
 }
 

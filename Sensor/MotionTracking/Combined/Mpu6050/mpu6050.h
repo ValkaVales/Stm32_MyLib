@@ -19,23 +19,19 @@ public:
   void init();
   bool testConnection();
 
-  // AUX_VDDIO register
-  u8 getAuxVDDIOLevel();
-  void setAuxVDDIOLevel(u8 level);
-
   // SMPLRT_DIV register
   u8 getRate();
-  void setRate(u8 rate);
-/*
+  void setRate( u8 rate );
+
   // CONFIG register
   u8 getExternalFrameSync();
-  void setExternalFrameSync(u8 sync);
+  void setExternalFrameSync( u8 sync );
+
   u8 getDLPFMode();
   void setDLPFMode(u8 bandwidth);
 
   // GYRO_CONFIG register
   u8 getFullScaleGyroRange();
-*/
   void setFullScaleGyroRange( u8 range );
 /*
   // ACCEL_CONFIG register
@@ -48,10 +44,10 @@ public:
   u8 getFullScaleAccelRange();
 */
   void setFullScaleAccelRange( u8 range );
-/*
+
   u8 getDHPFMode();
   void setDHPFMode(u8 mode);
-
+/*
   // FF_THR register
   u8 getFreefallDetectionThreshold();
   void setFreefallDetectionThreshold(u8 threshold);
@@ -190,11 +186,12 @@ public:
   bool getIntFIFOBufferOverflowStatus();
   bool getIntI2CMasterStatus();
   bool getIntDataReadyStatus();
-
+*/
   // ACCEL_*OUT_* registers
-  void getMotion9(i16* ax, i16* ay, i16* az, i16* gx, i16* gy, i16* gz, i16* mx, i16* my, i16* mz);
-  void getMotion6(i16* ax, i16* ay, i16* az, i16* gx, i16* gy, i16* gz);
-  void getAcceleration(i16* x, i16* y, i16* z);
+  void getMotion9( i16 &ax, i16 &ay, i16 &az,  i16 &gx, i16 &gy, i16 &gz,  i16 &mx, i16 &my, i16 &mz,  i16 &tm );
+  void getMotion6( i16 &ax, i16 &ay, i16 &az,  i16 &gx, i16 &gy, i16 &gz,  i16 &tm );
+  void getAcceleration( i16 &x, i16 &y, i16 &z );
+
   i16 getAccelerationX();
   i16 getAccelerationY();
   i16 getAccelerationZ();
@@ -203,11 +200,11 @@ public:
   i16 getTemperature();
 
   // GYRO_*OUT_* registers
-  void getRotation(i16* x, i16* y, i16* z);
+  void getRotation( i16 &x, i16 &y, i16 &z );
   i16 getRotationX();
   i16 getRotationY();
   i16 getRotationZ();
-
+/*
   // EXT_SENS_DATA_* registers
   u8 getExternalSensorByte(int position);
   u16 getExternalSensorWord(int position);
