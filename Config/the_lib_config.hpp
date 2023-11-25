@@ -4,7 +4,7 @@
 // -------------------------------------------------------------------- Display
 //#define USE_TOUCH
 
-#define USE_SCREEN_BUFFERING
+//#define USE_SCREEN_BUFFERING // Screen buffering is always used for I2C display
 #define MAX_BUFFERED_HEIGHT 190  // Limited only by memory (120 kb from 128 kb for G474). Should be 35 for stm32f103c8b6
 
 //#define USE_GRAPHICS_TESTS
@@ -18,29 +18,31 @@
 
 
 // ---------------------------------------------- SPI displays
-#define USE_ILI9341
+//#define USE_ILI9341
 //#define USE_ILI9488 // Identical to USE_ILI9486
 //#define USE_ST7735
 //#define USE_ST7789
 
 // ---------------------------------------------- I2C displays
-//#define USE_SSD_1306
+#define USE_SSD_1306
 
 // ---------------------------------------------- 16-bit parallel displays
 //#define USE_ILI9341_16BIT_PARALLEL
 //#define USE_NT35310
 //#define USE_NT35510
 
+// ---------------------------------------------- Sensors
+#define USE_MPU6050
 
 // SPI parameters
 //#define USE_SPI_16BIT // instead of 8bit (it NOT fully implemented & tested)
 
 // Fonts
-//#define USE_FONT_6X8
-#define USE_FONT_7x10
-#define USE_FONT_11x18
+#define USE_FONT_6X8
+//#define USE_FONT_7x10
+//#define USE_FONT_11x18
 //#define USE_FONT_16x24
-#define USE_FONT_16x26
+//#define USE_FONT_16x26
 
 // ------------------------- Display Auto defines
 
@@ -64,7 +66,7 @@
 #endif
 
 // ------------------------- Connections using
-#ifdef USE_DISPLAY_I2C
+#if defined(USE_DISPLAY_I2C) || defined(USE_MPU6050)
 #define USE_I2C
 #endif
 

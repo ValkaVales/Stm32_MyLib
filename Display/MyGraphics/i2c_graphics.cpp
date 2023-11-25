@@ -47,11 +47,11 @@ void I2cGraphics::flushBufferUsingDMA()
 
   for( i16 i = 0; i < hh; ++i )
   {
-    i2c.sendCommand( 0xB0 + i ); // Set the current RAM page address.
-    i2c.sendCommand( 0x00 );
-    i2c.sendCommand( 0x10 );
+    i2c.sendLcdCommand( 0xB0 + i ); // Set the current RAM page address.
+    i2c.sendLcdCommand( 0x00 );
+    i2c.sendLcdCommand( 0x10 );
 
-    i2c.sendDataArray( screen_size.width, ((u8*)screen_buf) + shift );
+    i2c.sendDataArrayToLcd( screen_size.width, ((u8*)screen_buf) + shift );
 
     shift += screen_size.width;
   }
@@ -198,8 +198,6 @@ void I2cGraphics::drawLine(
   i16 ww = screen_size.width;
   i16 hh = screen_size.height;
 
-  i2c.selectLcd();
-
   register i16 curx = x0;
   register i16 cury = y0;
 
@@ -237,8 +235,6 @@ void I2cGraphics::drawLine(
 
     ++curx;
   }
-
-  i2c.releaseLcd();
 }
 
 void I2cGraphics::hollowRect(
@@ -553,9 +549,21 @@ MyFontStruct const * I2cGraphics::fontStructFromFont( MyFont font )
 {
   switch ( font )
   {
+#ifdef USE_FONT_6X8
+  case MyFont::FONT_6_8  : return &font_6x8;
+#endif
+#ifdef USE_FONT_7x10
   case MyFont::FONT_7_10 : return &font_7x10;
+#endif
+#ifdef USE_FONT_11x18
   case MyFont::FONT_11_18: return &font_11x18;
+#endif
+#ifdef USE_FONT_16x24
+  case MyFont::FONT_16_26: return &font_16x24;
+#endif
+#ifdef USE_FONT_16x26
   case MyFont::FONT_16_26: return &font_16x26;
+#endif
   default:
     logErr( "Unknown font" );
     return NULL;

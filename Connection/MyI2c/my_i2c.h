@@ -23,20 +23,33 @@ public:
   void flushDataBufferUsingDMA( u8 * data, u16 size ); // First byte of the buffer should be not used!
 #endif
 
-  // SpiPorts delegates
-  //inline void setCommandMode() {}
-  inline void setDataMode   () {}
+  // LCD commands
+  void sendLcdCommand( u8 command );
+  void sendDataArrayToLcd( u16 data_sz, u8 data[] );
 
-  inline void selectLcd   () {}
-  inline void releaseLcd  () {}
+  // Read commands
+  void readBytes( u8 device_address, u8 mem_address, u8 len, u8 * data );
+  void readWords( u8 device_address, u8 mem_address, u8 len, u16 * data );
+  u8   readByte ( u8 device_address, u8 mem_address );
+  u16  readWord ( u8 device_address, u8 mem_address );
 
-  //
-  void fastTransmitWordsArray     ( u16 * data, u16 size );
-  void fastTransmitOneWordAsArray ( u16   data, u16 size );
+  // Write commands
+  void writeBytes( u8 device_address, u8 mem_address, u8 len, u8 * data );
+  void writeWords( u8 device_address, u8 mem_address, u8 len, u16 * data );
+  void writeByte ( u8 device_address, u8 mem_address, u8 data );
+  void writeWord ( u8 device_address, u8 mem_address, u16 data );
 
-  //
-  void sendCommand( u8 command );
-  void sendDataArray( u16 data_sz, u8 data[] );
+  // Bit Read commands
+  bool readBitFromByte ( u8 device_address, u8 mem_address, u8 bit_idx );
+  bool readBitFromWord ( u8 device_address, u8 mem_address, u8 bit_idx );
+  u8   readBitsFromByte( u8 device_address, u8 mem_address, i8 start_bit_idx, u8 len );
+  u16  readBitsFromWord( u8 device_address, u8 mem_address, i8 start_bit_idx, u8 len );
+
+  // Bit Change commands
+  void writeBitToByte ( u8 device_address, u8 mem_address, u8 bit_idx, bool value );
+  void writeBitToWord ( u8 device_address, u8 mem_address, u8 bit_idx, bool value );
+  void writeBitsToByte( u8 device_address, u8 mem_address, i8 start_bit_idx, u8 len, u8 value );
+  void writeBitsToWord( u8 device_address, u8 mem_address, i8 start_bit_idx, u8 len, u16 value );
 };
 
 #endif // USE_I2C
