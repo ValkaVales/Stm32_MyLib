@@ -2,6 +2,7 @@
 #include "mpu6050_consts.h"
 #include "Connection/MyI2c/my_i2c.h"
 #include "Common/common.h"
+#include "Dbg/dbg.h"
 
 
 Mpu6050::Mpu6050( I2C_HandleTypeDef * i2c_hal )
@@ -25,6 +26,38 @@ void Mpu6050::init()
   setFullScaleAccelRange( MPU6050_ACCEL_FS_16 );
 
   setSleepEnabled( false  );
+
+  // log all offsets
+  i8 x_gyro_offset_tc = getXGyroOffsetTC();
+  i8 y_gyro_offset_tc = getYGyroOffsetTC();
+  i8 z_gyro_offset_tc = getZGyroOffsetTC();
+
+  logg( "x_gyro_offset_tc %d   y_gyro_offset_tc %d   z_gyro_offset_tc %d", x_gyro_offset_tc, y_gyro_offset_tc, z_gyro_offset_tc );
+
+  //
+  i8 x_fine_gain = getXFineGain();
+  i8 y_fine_gain = getYFineGain();
+  i8 z_fine_gain = getZFineGain();
+
+  logg( "x_fine_gain %d   y_fine_gain %d   z_fine_gain %d", x_fine_gain, y_fine_gain, z_fine_gain );
+
+  //
+  i16 x_accel_offset;
+  i16 y_accel_offset;
+  i16 z_accel_offset;
+
+  getAccelOffsets( x_accel_offset, y_accel_offset, z_accel_offset );
+
+  logg( "x_accel_offset %d   y_accel_offset %d   z_accel_offset %d", x_accel_offset, y_accel_offset, z_accel_offset );
+
+  //
+  i16 x_gyro_offset;
+  i16 y_gyro_offset;
+  i16 z_gyro_offset;
+
+  getGyroOffsets( x_gyro_offset, y_gyro_offset, z_gyro_offset );
+
+  logg( "x_gyro_offset %d   y_gyro_offset %d   z_gyro_offset %d", x_gyro_offset, y_gyro_offset, z_gyro_offset );
 }
 
 // Verify the I2C connection.
@@ -998,6 +1031,7 @@ void Mpu6050::setSlaveWriteMode( u8 num, bool mode )
   if (num > 3) return;
   i2c.writeBitToByte( device_address, MPU6050_RA_I2C_SLV0_CTRL + num*3, MPU6050_I2C_SLV_REG_DIS_BIT, mode );
 }
+
 // Get word pair grouping order offset for the specified slave (0-3).
 // This sets specifies the grouping order of word pairs received from registers.
 // When cleared to 0, bytes from register addresses 0 and 1, 2 and 3, etc (even,
@@ -1008,19 +1042,18 @@ void Mpu6050::setSlaveWriteMode( u8 num, bool mode )
 // @param num Slave number (0-3)
 // @return Current word pair grouping order offset for specified slave
 // @see MPU6050_RA_I2C_SLV0_CTRL
-
 bool Mpu6050::getSlaveWordGroupOffset( u8 num )
 {
   if (num > 3) return 0;
   i2c.readBit(device_address, MPU6050_RA_I2C_SLV0_CTRL + num*3, MPU6050_I2C_SLV_GRP_BIT, buffer, 0 );
   return buffer[0];
 }
+
 // Set word pair grouping order offset for the specified slave (0-3).
 // @param num Slave number (0-3)
 // @param enabled New word pair grouping order offset for specified slave
 // @see getSlaveWordGroupOffset()
 // @see MPU6050_RA_I2C_SLV0_CTRL
-
 void Mpu6050::setSlaveWordGroupOffset( u8 num, bool enabled )
 {
   if (num > 3) return;
@@ -2056,7 +2089,7 @@ u8 Mpu6050::getExternalSensorByte(int position )
 
 u16 MPU6050_getExternalSensorWord(int position )
 {
-  i2c.readBytes(device_address, MPU6050_RA_EXT_SENS_DATA_00 + position, 2, buffer, 0 );
+  i2c.readBytes( device_address, MPU6050_RA_EXT_SENS_DATA_00 + position, 2, buffer, 0 );
   return (((u16)buffer[0]) << 8) | buffer[1];
 }
 // Read double word (4 bytes) from external sensor data registers.
@@ -2066,7 +2099,7 @@ u16 MPU6050_getExternalSensorWord(int position )
 
 uint32_t MPU6050_getExternalSensorDWord(int position )
 {
-  i2c.readBytes(device_address, MPU6050_RA_EXT_SENS_DATA_00 + position, 4, buffer, 0 );
+  i2c.readBytes( device_address, MPU6050_RA_EXT_SENS_DATA_00 + position, 4, buffer, 0 );
   return (((uint32_t)buffer[0]) << 24) | (((uint32_t)buffer[1]) << 16) | (((u16)buffer[2]) << 8) | buffer[3];
 }
 
@@ -2782,7 +2815,7 @@ void Mpu6050::setStandbyZGyroEnabled( bool enabled )
 
 u16 MPU6050_getFIFOCount()
 {
-  i2c.readBytes(device_address, MPU6050_RA_FIFO_COUNTH, 2, buffer, 0 );
+  i2c.readBytes( device_address, MPU6050_RA_FIFO_COUNTH, 2, buffer, 0 );
   return (((u16)buffer[0]) << 8) | buffer[1];
 }
 
@@ -2820,7 +2853,7 @@ u8 Mpu6050::getFIFOByte()
 }
 void Mpu6050::getFIFOBytes( u8 *data, u8 length )
 {
-  i2c.readBytes(device_address, MPU6050_RA_FIFO_R_W, length, data, 0 );
+  i2c.readBytes( device_address, MPU6050_RA_FIFO_R_W, length, data, 0 );
 }
 // Write byte to FIFO MPU6050_buffer.
 // @see getFIFOByte()
@@ -2876,140 +2909,131 @@ void Mpu6050::setOTPBankValid( bool enabled )
 {
   i2c.writeBitToByte( device_address, MPU6050_RA_XG_OFFS_TC, MPU6050_TC_OTP_BNK_VLD_BIT, enabled );
 }
-int8_t MPU6050_getXGyroOffsetTC()
+*/
+
+i8 Mpu6050::getXGyroOffsetTC()
 {
   return i2c.readBitsFromByte( device_address, MPU6050_RA_XG_OFFS_TC, MPU6050_TC_OFFSET_BIT, MPU6050_TC_OFFSET_LENGTH );
 }
-void Mpu6050::setXGyroOffsetTC(int8_t offset )
+
+void Mpu6050::setXGyroOffsetTC( i8 offset )
 {
   i2c.writeBitsToByte( device_address, MPU6050_RA_XG_OFFS_TC, MPU6050_TC_OFFSET_BIT, MPU6050_TC_OFFSET_LENGTH, offset );
 }
 
 // ================================================================================================== YG_OFFS_TC register
 
-int8_t MPU6050_getYGyroOffsetTC()
+i8 Mpu6050::getYGyroOffsetTC()
 {
   return i2c.readBitsFromByte( device_address, MPU6050_RA_YG_OFFS_TC, MPU6050_TC_OFFSET_BIT, MPU6050_TC_OFFSET_LENGTH );
 }
-void Mpu6050::setYGyroOffsetTC(int8_t offset )
+
+void Mpu6050::setYGyroOffsetTC( i8 offset )
 {
   i2c.writeBitsToByte( device_address, MPU6050_RA_YG_OFFS_TC, MPU6050_TC_OFFSET_BIT, MPU6050_TC_OFFSET_LENGTH, offset );
 }
 
 // ================================================================================================== ZG_OFFS_TC register
 
-int8_t MPU6050_getZGyroOffsetTC()
+i8 Mpu6050::getZGyroOffsetTC()
 {
   return i2c.readBitsFromByte( device_address, MPU6050_RA_ZG_OFFS_TC, MPU6050_TC_OFFSET_BIT, MPU6050_TC_OFFSET_LENGTH );
 }
-void Mpu6050::setZGyroOffsetTC(int8_t offset )
+
+void Mpu6050::setZGyroOffsetTC( i8 offset )
 {
   i2c.writeBitsToByte( device_address, MPU6050_RA_ZG_OFFS_TC, MPU6050_TC_OFFSET_BIT, MPU6050_TC_OFFSET_LENGTH, offset );
 }
 
 // ================================================================================================== X_FINE_GAIN register
 
-int8_t MPU6050_getXFineGain()
+i8 Mpu6050::getXFineGain()
 {
   return i2c.readByte( device_address, MPU6050_RA_X_FINE_GAIN );
 }
-void Mpu6050::setXFineGain(int8_t gain )
+
+void Mpu6050::setXFineGain( i8 gain )
 {
   i2c.writeByte( device_address, MPU6050_RA_X_FINE_GAIN, gain );
 }
 
 // ================================================================================================== Y_FINE_GAIN register
 
-int8_t MPU6050_getYFineGain()
+i8 Mpu6050::getYFineGain()
 {
   return i2c.readByte(device_address, MPU6050_RA_Y_FINE_GAIN );
 }
-void Mpu6050::setYFineGain(int8_t gain )
+
+void Mpu6050::setYFineGain( i8 gain )
 {
   i2c.writeByte( device_address, MPU6050_RA_Y_FINE_GAIN, gain );
 }
 
 // ================================================================================================== Z_FINE_GAIN register
 
-int8_t MPU6050_getZFineGain()
+i8 Mpu6050::getZFineGain()
 {
   return i2c.readByte(device_address, MPU6050_RA_Z_FINE_GAIN );
 }
-void Mpu6050::setZFineGain(int8_t gain )
+
+void Mpu6050::setZFineGain( i8 gain )
 {
   i2c.writeByte( device_address, MPU6050_RA_Z_FINE_GAIN, gain );
 }
 
-// ================================================================================================== XA_OFFS_* registers
+// ================================================================================================== *A_OFFS_* registers
 
-i16 Mpu6050::getXAccelOffset()
+void Mpu6050::getAccelOffsets( i16 &x_accel_offset, i16 &y_accel_offset, i16 &z_accel_offset )
 {
-  return i2c.readWord( device_address, MPU6050_RA_XA_OFFS_H );
+  i2c.readBytes( device_address, MPU6050_RA_XA_OFFS_H, 9, buffer );
+
+  x_accel_offset = (((i16)buffer[0]) << 8) | buffer[1];
+  y_accel_offset = (((i16)buffer[3]) << 8) | buffer[4];
+  z_accel_offset = (((i16)buffer[6]) << 8) | buffer[7];
 }
+
 void Mpu6050::setXAccelOffset( i16 offset )
 {
   i2c.writeWord( device_address, MPU6050_RA_XA_OFFS_H, offset );
 }
 
-// ================================================================================================== YA_OFFS_* register
-
-i16 Mpu6050::getYAccelOffset()
-{
-  return i2c.readWord( device_address, MPU6050_RA_YA_OFFS_H );
-}
 void Mpu6050::setYAccelOffset( i16 offset )
 {
   i2c.writeWord( device_address, MPU6050_RA_YA_OFFS_H, offset );
 }
 
-// ================================================================================================== ZA_OFFS_* register
-
-i16 Mpu6050::getZAccelOffset()
+void Mpu6050::setZAccelOffset( i16 offset )
 {
-  i2c.readBytes(device_address, MPU6050_RA_ZA_OFFS_H, 2, buffer, 0 );
-  return (((i16)buffer[0]) << 8) | buffer[1];
-}
-void Mpu6050::setZAccelOffset(i16 offset )
-{
-  i2c.writeWord(device_address, MPU6050_RA_ZA_OFFS_H, offset );
+  i2c.writeWord( device_address, MPU6050_RA_ZA_OFFS_H, offset );
 }
 
-// ================================================================================================== XG_OFFS_USR* registers
+// ================================================================================================== *G_OFFS_USR* registers
 
-i16 Mpu6050::getXGyroOffset()
+void Mpu6050::getGyroOffsets( i16 &x_gyro_offset, i16 &y_gyro_offset, i16 &z_gyro_offset )
 {
-  i2c.readBytes(device_address, MPU6050_RA_XG_OFFS_USRH, 2, buffer, 0 );
-  return (((i16)buffer[0]) << 8) | buffer[1];
-}
-void Mpu6050::setXGyroOffset(i16 offset )
-{
-  i2c.writeWord(device_address, MPU6050_RA_XG_OFFS_USRH, offset );
-}
+  i2c.readBytes( device_address, MPU6050_RA_XG_OFFS_USRH, 2, buffer );
 
-// ================================================================================================== YG_OFFS_USR* register
-
-i16 Mpu6050::getYGyroOffset()
-{
-  i2c.readBytes(device_address, MPU6050_RA_YG_OFFS_USRH, 2, buffer, 0 );
-  return (((i16)buffer[0]) << 8) | buffer[1];
-}
-void Mpu6050::setYGyroOffset(i16 offset )
-{
-  i2c.writeWord(device_address, MPU6050_RA_YG_OFFS_USRH, offset );
+  x_gyro_offset = (((i16)buffer[0]) << 8) | buffer[1];
+  y_gyro_offset = (((i16)buffer[2]) << 8) | buffer[3];
+  z_gyro_offset = (((i16)buffer[4]) << 8) | buffer[5];
 }
 
-// ================================================================================================== ZG_OFFS_USR* register
-
-i16 Mpu6050::getZGyroOffset()
+void Mpu6050::setXGyroOffset( i16 offset )
 {
-  i2c.readBytes(device_address, MPU6050_RA_ZG_OFFS_USRH, 2, buffer, 0 );
-  return (((i16)buffer[0]) << 8) | buffer[1];
-}
-void Mpu6050::setZGyroOffset(i16 offset )
-{
-  i2c.writeWord(device_address, MPU6050_RA_ZG_OFFS_USRH, offset );
+  i2c.writeWord( device_address, MPU6050_RA_XG_OFFS_USRH, offset );
 }
 
+void Mpu6050::setYGyroOffset( i16 offset )
+{
+  i2c.writeWord( device_address, MPU6050_RA_YG_OFFS_USRH, offset );
+}
+
+void Mpu6050::setZGyroOffset( i16 offset )
+{
+  i2c.writeWord( device_address, MPU6050_RA_ZG_OFFS_USRH, offset );
+}
+
+/*
 // ================================================================================================== INT_ENABLE register (DMP functions)
 
 bool Mpu6050::getIntPLLReadyEnabled()
@@ -3139,7 +3163,7 @@ void Mpu6050::readMemoryBlock( u8 *data, u16 dataSize, u8 bank, u8 address )
       if (chunkSize > 256 - address) chunkSize = 256 - address;
 
       // read the chunk of data as specified
-      i2c.readBytes(device_address, MPU6050_RA_MEM_R_W, chunkSize, data + i, 0 );
+      i2c.readBytes( device_address, MPU6050_RA_MEM_R_W, chunkSize, data + i, 0 );
 
       // increase byte index by [chunkSize]
       i += chunkSize;
@@ -3194,7 +3218,7 @@ bool Mpu6050::writeMemoryBlock( const u8 *data, u16 dataSize, u8 bank, u8 addres
       {
           MPU6050_setMemoryBank(bank, false, false );
           MPU6050_setMemoryStartAddress(address );
-          i2c.readBytes(device_address, MPU6050_RA_MEM_R_W, chunkSize, verifyBuffer, 0 );
+          i2c.readBytes( device_address, MPU6050_RA_MEM_R_W, chunkSize, verifyBuffer, 0 );
           if (memcmp(progBuffer, verifyBuffer, chunkSize) != 0 )
           {
 #if 0

@@ -304,53 +304,44 @@ public:
   // XG_OFFS_TC register
   u8 getOTPBankValid();
   void setOTPBankValid(bool enabled);
-  int8_t getXGyroOffsetTC();
-  void setXGyroOffsetTC(int8_t offset);
+*/
+  i8 getXGyroOffsetTC();
+  void setXGyroOffsetTC( i8 offset );
 
   // YG_OFFS_TC register
-  int8_t getYGyroOffsetTC();
-  void setYGyroOffsetTC(int8_t offset);
+  i8 getYGyroOffsetTC();
+  void setYGyroOffsetTC( i8 offset );
 
   // ZG_OFFS_TC register
-  int8_t getZGyroOffsetTC();
-  void setZGyroOffsetTC(int8_t offset);
+  i8 getZGyroOffsetTC();
+  void setZGyroOffsetTC( i8 offset );
 
   // X_FINE_GAIN register
-  int8_t getXFineGain();
-  void setXFineGain(int8_t gain);
+  i8 getXFineGain();
+  void setXFineGain( i8 gain );
 
   // Y_FINE_GAIN register
-  int8_t getYFineGain();
-  void setYFineGain(int8_t gain);
+  i8 getYFineGain();
+  void setYFineGain( i8 gain );
 
   // Z_FINE_GAIN register
-  int8_t getZFineGain();
-  void setZFineGain(int8_t gain);
+  i8 getZFineGain();
+  void setZFineGain( i8 gain );
 
-  // XA_OFFS_* registers
-  i16 getXAccelOffset();
-  void setXAccelOffset(i16 offset);
+  // *A_OFFS_* registers
+  void getAccelOffsets( i16 &x_accel_offset, i16 &y_accel_offset, i16 &z_accel_offset );
 
-  // YA_OFFS_* register
-  i16 getYAccelOffset();
-  void setYAccelOffset(i16 offset);
-
-  // ZA_OFFS_* register
-  i16 getZAccelOffset();
-  void setZAccelOffset(i16 offset);
+  void setXAccelOffset( i16 offset );
+  void setYAccelOffset( i16 offset );
+  void setZAccelOffset( i16 offset );
 
   // XG_OFFS_USR* registers
-  i16 getXGyroOffset();
-  void setXGyroOffset(i16 offset);
+  void getGyroOffsets( i16 &x_gyro_offset, i16 &y_gyro_offset, i16 &z_gyro_offset );
 
-  // YG_OFFS_USR* register
-  i16 getYGyroOffset();
-  void setYGyroOffset(i16 offset);
-
-  // ZG_OFFS_USR* register
-  i16 getZGyroOffset();
-  void setZGyroOffset(i16 offset);
-
+  void setXGyroOffset( i16 offset );
+  void setYGyroOffset( i16 offset );
+  void setZGyroOffset( i16 offset );
+/*
   // INT_ENABLE register (DMP functions)
   bool getIntPLLReadyEnabled();
   void setIntPLLReadyEnabled(bool enabled);

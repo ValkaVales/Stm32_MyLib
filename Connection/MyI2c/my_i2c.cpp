@@ -1,12 +1,14 @@
 #include <Common/types.h>
-//#include <Common/common.h>
-//#include "Dbg/dbg.h"
+#include <Common/common.h>
+#include "Dbg/dbg.h"
 #include "my_i2c.h"
 
 
 #ifdef USE_I2C
 
 #define I2C_LCD_ADDR (0x3C << 1)
+
+const u32 MY_I2C_DELAY = HAL_MAX_DELAY;// 1000;
 
 
 MyI2c::MyI2c( I2C_HandleTypeDef * i2c_hal )
@@ -50,60 +52,68 @@ void MyI2c::fastTransmitOneWordAsArray( u16 data, u16 size )
 void MyI2c::sendLcdCommand( u8 command )
 {
   // laterTODO: use non-blocking mode - HAL_I2C_Mem_Write_IT
-  HAL_I2C_Mem_Write( i2c_hal, I2C_LCD_ADDR, 0x00, 1, &command, 1, HAL_MAX_DELAY );
+  HAL_I2C_Mem_Write( i2c_hal, I2C_LCD_ADDR, 0x00, 1, &command, 1, MY_I2C_DELAY );
 }
 
 void MyI2c::sendDataArrayToLcd( u16 data_sz, u8 data[] )
 {
-  HAL_I2C_Mem_Write( i2c_hal, I2C_LCD_ADDR, 0x40, 1, data, data_sz, HAL_MAX_DELAY );
+  HAL_I2C_Mem_Write( i2c_hal, I2C_LCD_ADDR, 0x40, 1, data, data_sz, MY_I2C_DELAY );
 }
 
 // --------------------------------------------------------------------------------- Read commands
 void MyI2c::readBytes( u8 device_address, u8 mem_address, u8 len, u8 * data )
 {
   //HAL_StatusTypeDef ret =
-  HAL_I2C_Mem_Read( i2c_hal, device_address, mem_address, 1, data, len, HAL_MAX_DELAY );
+  HAL_I2C_Mem_Read( i2c_hal, device_address, mem_address, 1, data, len, MY_I2C_DELAY );
   //logg( "MyI2c::readBytes( dev %u, mem %u,  len %u )   ret %u   data[0] %u   data[1] %u   data[2] %u   data[3] %u", device_address, mem_address, len,  ret,  data[0], data[1], data[2], data[3] );
 }
 
 void MyI2c::readWords( u8 device_address, u8 mem_address, u8 len, u16 * data )
 {
-  HAL_I2C_Mem_Read( i2c_hal, device_address, mem_address, 1, (u8*)data, 2*len, HAL_MAX_DELAY );
+  HAL_I2C_Mem_Read( i2c_hal, device_address, mem_address, 1, (u8*)data, 2*len, MY_I2C_DELAY );
 }
 
 u8 MyI2c::readByte( u8 device_address, u8 mem_address )
 {
   u8 data;
-  HAL_I2C_Mem_Read( i2c_hal, device_address, mem_address, 1, &data, 1, HAL_MAX_DELAY );
+  HAL_I2C_Mem_Read( i2c_hal, device_address, mem_address, 1, &data, 1, MY_I2C_DELAY );
   return data;
 }
 
 u16 MyI2c::readWord( u8 device_address, u8 mem_address )
 {
   u16 data;
-  HAL_I2C_Mem_Read( i2c_hal, device_address, mem_address, 1, (u8*)&data, 2, HAL_MAX_DELAY );
+  HAL_StatusTypeDef ret = HAL_I2C_Mem_Read( i2c_hal, device_address, mem_address, 1, (u8*)&data, 2, MY_I2C_DELAY );
+  logg( "HAL_I2C_Mem_Read()  ret %d", ret );
+/*
+  HAL_StatusTypeDef ret = HAL_I2C_Master_Transmit( i2c_hal, device_address, &mem_address, 1, MY_I2C_DELAY );
+  logg( "HAL_I2C_Master_Transmit()  ret %d", ret );
+
+  ret = HAL_I2C_Master_Receive( i2c_hal, device_address, (u8*)&data, 2, MY_I2C_DELAY );
+  logg( "HAL_I2C_Master_Receive()  ret %d", ret );
+*/
   return data;
 }
 
 // --------------------------------------------------------------------------------- Write commands
 void MyI2c::writeBytes( u8 device_address, u8 mem_address, u8 len, u8 * data )
 {
-  HAL_I2C_Mem_Write( i2c_hal, device_address, mem_address, 1, data, len, HAL_MAX_DELAY );
+  HAL_I2C_Mem_Write( i2c_hal, device_address, mem_address, 1, data, len, MY_I2C_DELAY );
 }
 
 void MyI2c::writeWords( u8 device_address, u8 mem_address, u8 len, u16 * data )
 {
-  HAL_I2C_Mem_Write( i2c_hal, device_address, mem_address, 1, (u8*)data, 2*len, HAL_MAX_DELAY );
+  HAL_I2C_Mem_Write( i2c_hal, device_address, mem_address, 1, (u8*)data, 2*len, MY_I2C_DELAY );
 }
 
 void MyI2c::writeByte( u8 device_address, u8 mem_address, u8 data )
 {
-  HAL_I2C_Mem_Write( i2c_hal, device_address, mem_address, 1, &data, 1, HAL_MAX_DELAY );
+  HAL_I2C_Mem_Write( i2c_hal, device_address, mem_address, 1, &data, 1, MY_I2C_DELAY );
 }
 
 void MyI2c::writeWord( u8 device_address, u8 mem_address, u16 data )
 {
-  HAL_I2C_Mem_Write( i2c_hal, device_address, mem_address, 1, (u8*)&data, 2, HAL_MAX_DELAY );
+  HAL_I2C_Mem_Write( i2c_hal, device_address, mem_address, 1, (u8*)&data, 2, MY_I2C_DELAY );
 }
 
 // --------------------------------------------------------------------------------- Bit Read commands
