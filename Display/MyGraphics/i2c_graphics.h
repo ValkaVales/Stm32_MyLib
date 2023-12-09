@@ -12,7 +12,7 @@ class I2cGraphics
 private:
   LcdAndTouch & lcd;
   MyI2c & i2c;
-  Point2D screen_size;
+  Vector2i screen_size;
 
   u16 buf_size;
   u8 * screen_buf;

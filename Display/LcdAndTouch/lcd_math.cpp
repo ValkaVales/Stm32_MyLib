@@ -4,7 +4,7 @@
 #include <math.h>
 
 
-Point2D LcdAndTouch::calcScreenSize( LcdType lcd_type, ScreenOrientation orientation )
+Vector2i LcdAndTouch::calcScreenSize( LcdType lcd_type, ScreenOrientation orientation )
 {
   i16 w;
   i16 h;
@@ -35,10 +35,10 @@ Point2D LcdAndTouch::calcScreenSize( LcdType lcd_type, ScreenOrientation orienta
   {
   case ScreenOrientation::PORTRAIT:
   case ScreenOrientation::PORTRAIT_2:
-    return Point2D( h, w );
+    return Vector2i( h, w );
   case ScreenOrientation::LANDSCAPE:
   case ScreenOrientation::LANDSCAPE_2:
-    return Point2D( w, h );
+    return Vector2i( w, h );
   default:
     logErr( "Unknown orientation" );
     return g_zero_point;
@@ -122,10 +122,10 @@ void LcdAndTouch::calcXyShifts()
 }
 
 #ifdef USE_TOUCH
-Point2D LcdAndTouch::clipTouchCoordinate(
-    Point2D coord,
-    Point2D p1,
-    Point2D p2
+Vector2i LcdAndTouch::clipTouchCoordinate(
+    Vector2i coord,
+    Vector2i p1,
+    Vector2i p2
     )
 {
   if ( coord.x < p1.x ) coord.x = p1.x; else
@@ -137,12 +137,12 @@ Point2D LcdAndTouch::clipTouchCoordinate(
   return coord;
 }
 
-Point2D LcdAndTouch::projectScalar(
+Vector2i LcdAndTouch::projectScalar(
     u16 x,
     u16 y
     )
 {
-  Point2D coord( x, y );
+  Vector2i coord( x, y );
   i32 x_scaled = x;
   i32 y_scaled = y;
 
@@ -184,20 +184,20 @@ Point2D LcdAndTouch::projectScalar(
   }
 
   coord = clipTouchCoordinate(
-      Point2D( x_scaled, y_scaled ),
-      Point2D( 0U, 0U ),
-      Point2D( screen_size.width, screen_size.height )
+      Vector2i( x_scaled, y_scaled ),
+      Vector2i( 0U, 0U ),
+      Vector2i( screen_size.width, screen_size.height )
       );
 
   return coord;
 }
 
-Point2D LcdAndTouch::projectThreePoints(
+Vector2i LcdAndTouch::projectThreePoints(
     u16 x,
     u16 y
     )
 {
-  Point2D coord(
+  Vector2i coord(
     __FROUND(
         u16,
         touch_3point.alpha_x * x +
@@ -212,11 +212,11 @@ Point2D LcdAndTouch::projectThreePoints(
         )
     );
 
-  Point2D rotate;
+  Vector2i rotate;
 
   coord = clipTouchCoordinate(
       rotate,
-      Point2D( 0U, 0U ),
+      Vector2i( 0U, 0U ),
       touch_3point.scale
       );
 
@@ -246,12 +246,12 @@ Point2D LcdAndTouch::projectThreePoints(
   return coord;
 }
 
-Point2D LcdAndTouch::projectTouchCoordinate(
+Vector2i LcdAndTouch::projectTouchCoordinate(
     u16 x,
     u16 y
     )
 {
-  Point2D coord( x, y );
+  Vector2i coord( x, y );
 
   switch ( touch_calibration )
   {
@@ -278,8 +278,8 @@ void LcdAndTouch::calibrateByTwoPoints(
     )
 {
   touch_calibration = TouchCalibrationType::SCALAR;
-  touch_scalar.p1 = Point2D( x1, y1 );
-  touch_scalar.p2 = Point2D( x2, y2 );
+  touch_scalar.p1 = Vector2i( x1, y1 );
+  touch_scalar.p2 = Vector2i( x2, y2 );
 }
 
 void LcdAndTouch::calibrateByThreePoints(
@@ -294,7 +294,7 @@ void LcdAndTouch::calibrateByThreePoints(
 {
   touch_calibration = TouchCalibrationType::THREE_POINTS;
 
-  touch_3point.scale = Point2D( scale_width, scale_height );
+  touch_3point.scale = Vector2i( scale_width, scale_height );
 
   i32 delta =
       ( (touch_a_x - touch_c_x) * (touch_b_y - touch_c_y) )

@@ -3,7 +3,7 @@
 #include "Common/types.h"
 
 
-struct Point2D
+struct Vector2i
 {
   union
   {
@@ -16,9 +16,9 @@ struct Point2D
     i16 height;
   };
 
-  Point2D();
-  Point2D( i16 x, i16 y );
+  Vector2i();
+  Vector2i( i16 x, i16 y );
 };
 
-extern Point2D g_zero_point;
+extern Vector2i g_zero_point;
 

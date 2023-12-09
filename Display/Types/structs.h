@@ -10,13 +10,13 @@
 
 struct ScalarCalibrator
 {
-  Point2D p1;
-  Point2D p2;
+  Vector2i p1;
+  Vector2i p2;
 };
 
 struct ThreePointCalibrator
 {
-  Point2D scale;
+  Vector2i scale;
   i32 delta_x; // i16??
   i32 delta_y; // i16??
   float   alpha_x;

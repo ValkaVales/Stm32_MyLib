@@ -12,7 +12,7 @@ class MyGraphics
 private:
   LcdAndTouch & lcd;
   MySpi & spi;
-  Point2D screen_size;
+  Vector2i screen_size;
 
   u16 buf_height_for_spi;
   u16 spi_buf_size;

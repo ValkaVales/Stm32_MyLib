@@ -42,10 +42,10 @@ private:
   LcdType lcd_type;
 
   ScreenOrientation orientation;
-  Point2D screen_size;
+  Vector2i screen_size;
 
 #ifdef USE_TOUCH
-  Point2D               touch_coordinate;
+  Vector2i               touch_coordinate;
   TouchCalibrationType  touch_calibration;
   ScalarCalibrator      touch_scalar;
   ThreePointCalibrator  touch_3point;
@@ -107,7 +107,7 @@ public:
 
   ~LcdAndTouch();
 
-  Point2D const & getScreenSize() const { return screen_size; }
+  Vector2i const & getScreenSize() const { return screen_size; }
 
   void setOrientation( ScreenOrientation new_orientation );
 
@@ -194,7 +194,7 @@ private:
   void commandWithData( u16 command, u16 data );
 #endif
 
-  static Point2D  calcScreenSize( LcdType lcd_type, ScreenOrientation orientation );
+  static Vector2i  calcScreenSize( LcdType lcd_type, ScreenOrientation orientation );
   static u8       screenRotation( LcdType lcd_type, ScreenOrientation orientation );
 
   ScanDirection scanDirectionFromCurOrientation();
@@ -206,23 +206,23 @@ private:
 #endif // USE_16BIT_PARALLEL_DISPLAY
 
 #ifdef USE_TOUCH
-  static Point2D clipTouchCoordinate(
-      Point2D coord,
-      Point2D p1,
-      Point2D p2
+  static Vector2i clipTouchCoordinate(
+      Vector2i coord,
+      Vector2i p1,
+      Vector2i p2
       );
 
-  Point2D projectTouchCoordinate(
+  Vector2i projectTouchCoordinate(
       u16 x,
       u16 y
       );
 
-  Point2D projectScalar(
+  Vector2i projectScalar(
       u16 x,
       u16 y
       );
 
-  Point2D projectThreePoints(
+  Vector2i projectThreePoints(
       u16 x,
       u16 y
       );

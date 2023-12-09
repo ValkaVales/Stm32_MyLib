@@ -11,7 +11,7 @@ class FsmcGraphics
 {
 private:
   LcdAndTouch & lcd;
-  Point2D screen_size;
+  Vector2i screen_size;
 
 #ifdef USE_SCREEN_BUFFERING
   u16 buf_size;

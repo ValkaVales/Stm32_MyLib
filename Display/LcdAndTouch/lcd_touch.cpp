@@ -147,7 +147,7 @@ TouchPressed LcdAndTouch::calcTouchCoordinate(
 
   //logg( s, "            x %u   y %u   num_samples %u\r\n", x_avg, y_avg, num_samples );
 
-  Point2D coord = projectTouchCoordinate( x_avg, y_avg );
+  Vector2i coord = projectTouchCoordinate( x_avg, y_avg );
 
   *x = coord.x;
   *y = coord.y;
