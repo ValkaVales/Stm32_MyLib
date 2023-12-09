@@ -1,4 +1,4 @@
-#include "point2d.h"
+#include "vector2i.h"
 
 
 Vector2i::Vector2i()

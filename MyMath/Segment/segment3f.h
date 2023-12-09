@@ -1,6 +1,6 @@
 #pragma once
 
-#include "fpoint3d.h"
+#include "../Vector/vector3f.h"
 
 
 class Segment3F

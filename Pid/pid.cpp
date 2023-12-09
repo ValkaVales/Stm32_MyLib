@@ -2,6 +2,7 @@
 #include "Common/common.h"
 #include <memory.h>
 
+/*
 const PidType COEFF = 1;//30;
 
 
@@ -78,7 +79,7 @@ PidType Pid::curDerivative() const
 
   return (COEFF * diff) / COUNT_2; // TODO:  << POWER_OF_TWO
 }
-
+*/
 /*
 void Pid::setTunings( PidType Kp, PidType Ki, PidType Kd )
 {
@@ -87,3 +88,41 @@ void Pid::setTunings( PidType Kp, PidType Ki, PidType Kd )
   kd = Kd;
 }
 */
+
+
+PidController::PidController( float param_p, float param_d, float param_i )
+  : param_p ( param_p )
+  , param_d ( param_d )
+  , param_i ( param_i )
+
+  , integral_error  ( 0.0 )
+  , prev_error      ( 0.0 )
+
+  , first ( true )
+{
+}
+
+PidController::~PidController()
+{
+}
+
+float PidController::calc1( float cur_error )
+{
+  float diff_error = cur_error - prev_error;
+  if ( first )
+  {
+    first = false;
+    diff_error = 0.0;
+  }
+
+  prev_error = cur_error;
+
+  integral_error += cur_error;
+
+  return
+    - param_p * cur_error
+    - param_d * diff_error
+    - param_i * integral_error
+    ;
+}
+

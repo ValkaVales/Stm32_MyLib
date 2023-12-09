@@ -1,0 +1,63 @@
+#pragma once
+
+#include "MyMath/Vector/vector3f.h"
+
+
+class Quaternion
+{
+private:
+  float s;
+  Vector3f v;
+
+public:
+  Quaternion();
+  Quaternion( float s, Vector3f const & v );
+  ~Quaternion();
+
+  Quaternion getConjugate () const;
+  Quaternion getInverse   () const;
+
+  float length   () const;
+  float lengthSqr() const;
+
+  inline float getS() const { return s; }
+  inline Vector3f getV() const { return v; }
+
+  void setIdentity();
+  void normalize();
+
+  float cosPhiBetween( Quaternion const & q ) const;
+  bool isEqual( Quaternion const& q, float epsilon = EPSILON ) const;
+
+  // rotation
+  Vector3f rotateVector3       ( Vector3f const& v ) const; // v can be any vector (even not normalized)
+  Vector3f rotateInverseVector3( Vector3f const& v ) const;
+
+  // operators
+  Quaternion & operator += ( Quaternion const & q );
+  Quaternion & operator -= ( Quaternion const & q );
+  Quaternion & operator *= ( float d );
+  Quaternion & operator /= ( float d );
+
+  // unary operator
+  Quaternion operator - () const;
+
+  // binary operators
+  Quaternion operator + ( Quaternion const & q ) const;
+  Quaternion operator - ( Quaternion const & q ) const;
+  Quaternion operator * ( float d ) const;
+  Quaternion operator / ( float d ) const;
+
+  //
+  float     dotProduct   ( Quaternion const & q ) const;
+  Quaternion crossProduct ( Quaternion const & q ) const;
+
+  // Euler angles
+  //Vector3f toEulerAngles();
+  float roll();
+  float pitch();
+  float yaw();
+
+private:
+  void normalizeSqr();
+};

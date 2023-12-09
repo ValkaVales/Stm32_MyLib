@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Common/types.h"
-
+/*
 typedef i32 PidType;
 
 
@@ -32,5 +32,25 @@ public:
 private:
   PidType curIntegral() const;
   PidType curDerivative() const;
+};
+*/
+
+class PidController
+{
+private:
+  float param_p;
+  float param_d;
+  float param_i;
+
+  float integral_error;
+  float prev_error;
+
+  bool first;
+
+public:
+  PidController( float param_p, float param_d, float param_i );
+  ~PidController();
+
+  float calc1( float cur_error );
 };
 

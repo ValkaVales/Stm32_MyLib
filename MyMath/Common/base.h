@@ -1,0 +1,132 @@
+#pragma once
+
+
+#include "consts.h"
+#include "Common/types.h"
+#include <math.h>
+
+#define DEGTORAD(x) ((x) * PI / 180.0f)
+#define RADTODEG(x) ((x) * 180.0f / PI)
+
+
+inline bool eq( double a, double b, double e = EPSILON )
+{
+  return fabs( a - b ) <= e;
+}
+
+inline bool ge( double a, double b, double e = EPSILON )
+{
+  return a >= b - e;
+}
+
+inline bool le( double a, double b, double e = EPSILON )
+{
+  return a <= b + e;
+}
+
+inline bool isGreater( double a, double b, double e = EPSILON )
+{
+  return a > b + e;
+}
+
+inline bool isLess( double a, double b, double e = EPSILON )
+{
+  return a < b - e;
+}
+
+inline bool inRange( double a, double b, double c, double e = EPSILON )
+{
+  return ge( a, b ) && le( a, c );
+}
+
+inline bool isZero( double a, double e = EPSILON )
+{
+  return fabs( a ) <= e;
+}
+
+inline bool isOne( double a, double e = EPSILON )
+{
+  return fabs( a - 1.0 ) <= e;
+}
+
+template <class T>
+inline T sqr( T x )
+{
+  return x * x;
+}
+/*
+inline bool between01( double a, double e = EPSILON )
+{
+  return a >= -e && a <= 1.0 + e;
+}
+
+inline bool between01sqr( double a, double norm_sqr, double e )
+{
+  e = sqr( e ) / norm_sqr;
+
+  if ( a < 0.0 )
+    return sqr( a ) <= e;
+
+  if ( a > 1.0 )
+    return sqr( a - 1.0 ) <= e;
+
+  return true;
+}
+
+inline bool between0A( double a, double A, double e = EPSILON )
+{
+  return inRange( a, 0, A, e );
+}
+*/
+template <class T>
+inline void updMax( T & max_val, T val )
+{
+  if ( max_val < val )
+    max_val = val;
+}
+
+template <class T>
+inline void applyMin( T & val, T min_val ) // the same as updMax
+{
+  if ( val < min_val )
+    val = min_val;
+}
+
+template <class T>
+inline void updMin( T & min_val, T val )
+{
+  if ( min_val > val )
+    min_val = val;
+}
+
+template <class T>
+inline void applyMax( T & val, T max_val ) // the same as updMin
+{
+  if ( val > max_val )
+    val = max_val;
+}
+
+template <class T>
+inline void toRange( T & val, T min_val, T max_val )
+{
+  if ( val < min_val )
+    val = min_val;
+  else
+  if ( val > max_val )
+    val = max_val;
+}
+/*
+template <class T>
+inline void getMinMax( T v1, T v2, T & min_v, T & max_v )
+{
+  if ( v1 < v2 )  { min_v = v1; max_v = v2; }
+  else            { min_v = v2; max_v = v1; }
+}
+
+template <class T>
+inline T lerp( T v, T v_min, T v_max, T out_min, T out_max )
+{
+  T ratio = (v - v_min) / (v_max - v_min);
+  return out_min + ratio * (out_max - out_min);
+}
+*/

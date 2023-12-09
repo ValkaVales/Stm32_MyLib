@@ -3,7 +3,7 @@
 
 #include "enums.h"
 #include "consts.h"
-#include "MyMath/point2d.h"
+#include "MyMath/Vector/vector2i.h"
 
 #include "../Font/my_font.h"
 
