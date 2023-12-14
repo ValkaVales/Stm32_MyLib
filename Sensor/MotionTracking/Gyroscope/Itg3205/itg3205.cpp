@@ -199,7 +199,7 @@ bool Itg3205::isRawDataReady()
   return (res & INTSTATUS_RAW_DATA_RDY);
 }
 
-void Itg3205::readTemp( float &temperature )
+void Itg3205::readTemperature( float &temperature )
 {
   u8 buf[2];
   i2c.readBytes( dev_address, TEMP_OUT, 2, buf );
@@ -214,18 +214,28 @@ void Itg3205::readGyroRaw( i16 &gx, i16 &gy, i16 &gz )
   u8 buf[6];
 
   i2c.readBytes( dev_address, GYRO_XOUT, 6, buf );
-  //i2c.readBytes( dev_address, GYRO_XOUT, 2, buf + 0 );
-  //i2c.readBytes( dev_address, GYRO_YOUT, 2, buf + 2 );
-  //i2c.readBytes( dev_address, GYRO_ZOUT, 2, buf + 4 );
 
   gx = ((i16)buf[0] << 8) + (i16)buf[1];
   gy = ((i16)buf[2] << 8) + (i16)buf[3];
   gz = ((i16)buf[4] << 8) + (i16)buf[5];
 }
 
+void Itg3205::readGyroRawAndTemperature( i16 &gx, i16 &gy, i16 &gz, i16 &temperature )
+{
+  u8 buf[8];
+
+  i2c.readBytes( dev_address, TEMP_OUT, 8, buf );
+
+  gx = ((i16)buf[2] << 8) + (i16)buf[3];
+  gy = ((i16)buf[4] << 8) + (i16)buf[5];
+  gz = ((i16)buf[6] << 8) + (i16)buf[7];
+
+  temperature = ((i16)buf[0] << 8) + (i16)buf[1];
+}
+
 void Itg3205::readGyroRaw( i16 * data )
 {
-  readGyroRaw( data[0], data[1], data[2] );
+  i2c.readBytes( dev_address, GYRO_XOUT, 6, (u8*)data );
 }
 
 void Itg3205::setRevPolarity( bool x_polarity, bool y_polarity, bool z_polarity )
@@ -280,6 +290,15 @@ void Itg3205::readGyroRawCal( i16 &gx, i16 &gy, i16 &gz )
   gz += offsets[2];
 }
 
+void Itg3205::readGyroRawCalAndTemperature( i16 &gx, i16 &gy, i16 &gz, i16 & temperature )
+{
+  readGyroRawAndTemperature( gx, gy, gz, temperature );
+
+  gx += offsets[0];
+  gy += offsets[1];
+  gz += offsets[2];
+}
+
 void Itg3205::readGyroRawCal( i16 * data )
 {
   readGyroRawCal( data[0], data[1], data[2] );
@@ -298,6 +317,18 @@ void Itg3205::readGyro( float &gx, float &gy, float &gz )
 void Itg3205::readGyro( float * data )
 {
   readGyro( data[0], data[1], data[2] );
+}
+
+void Itg3205::readGyroAndTemperature( float &gx, float &gy, float &gz, float &temperature )
+{
+  i16 x, y, z, temperature_i;
+  readGyroRawCalAndTemperature( x, y, z, temperature_i ); // x,y,z will contain calibrated integer values from the sensor
+
+  gx =  x / 14.375f * polarities[0] * gains[0];
+  gy =  y / 14.375f * polarities[1] * gains[1];
+  gz =  z / 14.375f * polarities[2] * gains[2];
+
+  temperature = 35 + (temperature_i + 13200) / 280.0;    // F = C*9/5 + 32
 }
 
 void Itg3205::reset()

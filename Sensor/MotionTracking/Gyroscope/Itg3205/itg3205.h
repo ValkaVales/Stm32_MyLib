@@ -59,9 +59,10 @@ public:
   bool isITGReady();
   bool isRawDataReady();
 
-  void readTemp( float &temperature );
+  void readTemperature( float &temperature );
   void readGyroRaw( i16 &gx, i16 &gy, i16 &gz );
   void readGyroRaw( i16 * data );
+  void readGyroRawAndTemperature( i16 &gx, i16 &gy, i16 &gz, i16 &temperature );
 
   void setRevPolarity( bool x_polarity, bool y_polarity, bool z_polarity );
   void setGains( float x_gain, float y_gain, float z_gain );
@@ -71,8 +72,11 @@ public:
 
   void readGyroRawCal( i16 &gx, i16 &gy, i16 &gz );
   void readGyroRawCal( i16 * data );
+  void readGyroRawCalAndTemperature( i16 &gx, i16 &gy, i16 &gz, i16 & temperature );
+
   void readGyro( float &gx, float &gy, float &gz );
   void readGyro( float * data );
+  void readGyroAndTemperature( float &gx, float &gy, float &gz, float &temperature );
 
   bool isLowPower();
   void setPowerMode( bool state );
