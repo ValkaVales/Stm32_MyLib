@@ -14,6 +14,7 @@
 #define max2(a,b) ((a) > (b) ? (a) : (b))
 
 #define B2STR(b) ((b) ? ("TRUE") : ("FALSE"))
+#define B2INT(b) ((b) ? 1 : 0)
 
 
 // convert value to little-endian (16-bit)

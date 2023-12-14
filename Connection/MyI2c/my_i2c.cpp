@@ -8,7 +8,7 @@
 
 #define I2C_LCD_ADDR (0x3C << 1)
 
-const u32 MY_I2C_DELAY = HAL_MAX_DELAY;// 1000;
+const u32 MY_I2C_DELAY = 1000;//HAL_MAX_DELAY;
 
 
 MyI2c::MyI2c( I2C_HandleTypeDef * i2c_hal )
@@ -61,16 +61,17 @@ void MyI2c::sendDataArrayToLcd( u16 data_sz, u8 data[] )
 }
 
 // --------------------------------------------------------------------------------- Read commands
-void MyI2c::readBytes( u8 device_address, u8 mem_address, u8 len, u8 * data )
+bool MyI2c::readBytes( u8 device_address, u8 mem_address, u8 len, u8 * data )
 {
-  //HAL_StatusTypeDef ret =
-  HAL_I2C_Mem_Read( i2c_hal, device_address, mem_address, 1, data, len, MY_I2C_DELAY );
+  HAL_StatusTypeDef ret = HAL_I2C_Mem_Read( i2c_hal, device_address, mem_address, 1, data, len, MY_I2C_DELAY );
   //logg( "MyI2c::readBytes( dev %u, mem %u,  len %u )   ret %u   data[0] %u   data[1] %u   data[2] %u   data[3] %u", device_address, mem_address, len,  ret,  data[0], data[1], data[2], data[3] );
+  return ret == HAL_OK;
 }
 
-void MyI2c::readWords( u8 device_address, u8 mem_address, u8 len, u16 * data )
+bool MyI2c::readWords( u8 device_address, u8 mem_address, u8 len, u16 * data )
 {
-  HAL_I2C_Mem_Read( i2c_hal, device_address, mem_address, 1, (u8*)data, 2*len, MY_I2C_DELAY );
+  HAL_StatusTypeDef ret = HAL_I2C_Mem_Read( i2c_hal, device_address, mem_address, 1, (u8*)data, 2*len, MY_I2C_DELAY );
+  return ret == HAL_OK;
 }
 
 u8 MyI2c::readByte( u8 device_address, u8 mem_address )

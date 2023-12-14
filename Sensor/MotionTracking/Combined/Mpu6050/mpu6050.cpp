@@ -5,6 +5,8 @@
 #include "Dbg/dbg.h"
 
 
+#ifdef USE_MPU6050
+
 Mpu6050::Mpu6050( I2C_HandleTypeDef * i2c_hal )
   : i2c ( i2c_hal )
 {
@@ -3389,3 +3391,6 @@ void Mpu6050::setDMPConfig2( u8 config )
   i2c.writeByte( device_address, MPU6050_RA_DMP_CFG_2, config );
 }
 */
+
+#endif
+

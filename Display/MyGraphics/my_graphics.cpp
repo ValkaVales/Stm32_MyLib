@@ -863,9 +863,21 @@ MyFontStruct const * MyGraphics::fontStructFromFont( MyFont font )
 {
   switch ( font )
   {
+#ifdef USE_FONT_6X8
+  case MyFont::FONT_6_8  : return &font_7x10;
+#endif
+#ifdef USE_FONT_7x10
   case MyFont::FONT_7_10 : return &font_7x10;
+#endif
+#ifdef USE_FONT_11x18
   case MyFont::FONT_11_18: return &font_11x18;
+#endif
+#ifdef USE_FONT_16x24
+  case MyFont::FONT_16_24: return &font_16x24;
+#endif
+#ifdef USE_FONT_16x26
   case MyFont::FONT_16_26: return &font_16x26;
+#endif
   default:
     logErr( "Unknown font" );
     return NULL;

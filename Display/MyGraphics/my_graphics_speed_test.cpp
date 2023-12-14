@@ -404,7 +404,9 @@ void MyGraphics::testTexts( u32 N, u16 ww, u16 hh, bool is_buffered )
   u32 t1 = HAL_GetTick();
 
   TextAttr text_attr;
-  text_attr.font      = &font_16x26;//font_11x18;
+  //text_attr.font      = &font_16x26;
+  //text_attr.font      = &font_11x18;
+  text_attr.font      = &font_7x10;
   text_attr.color     = COLOR_RED;
   text_attr.bk_color  = COLOR_BLACK;
   text_attr.origin_x  = 0;

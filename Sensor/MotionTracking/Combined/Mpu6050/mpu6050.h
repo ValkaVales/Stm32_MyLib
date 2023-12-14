@@ -3,6 +3,7 @@
 #include "Common/types.h"
 #include "Connection/MyI2c/my_i2c.h"
 
+#ifdef USE_MPU6050
 
 class Mpu6050
 {
@@ -391,3 +392,4 @@ public:
 */
 };
 
+#endif // USE_MPU6050

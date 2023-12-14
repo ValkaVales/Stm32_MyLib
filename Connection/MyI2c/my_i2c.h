@@ -28,8 +28,8 @@ public:
   void sendDataArrayToLcd( u16 data_sz, u8 data[] );
 
   // Read commands
-  void readBytes( u8 device_address, u8 mem_address, u8 len, u8 * data );
-  void readWords( u8 device_address, u8 mem_address, u8 len, u16 * data );
+  bool readBytes( u8 device_address, u8 mem_address, u8 len, u8  * data );
+  bool readWords( u8 device_address, u8 mem_address, u8 len, u16 * data );
   u8   readByte ( u8 device_address, u8 mem_address );
   u16  readWord ( u8 device_address, u8 mem_address );
 
