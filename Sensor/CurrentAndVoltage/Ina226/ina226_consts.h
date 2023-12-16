@@ -1,7 +1,8 @@
 #pragma once
 
 
-#define INA226_ADDRESS  0x80
+/*
+#define INA226_ADDRESS  0x40
 
 #define INA226_CALIB_VAL      1024
 #define INA226_CURRENTLSB     0.5f // mA/bit
@@ -78,4 +79,29 @@
 
 #define INA226_MANUF_ID_DEFAULT 0x5449
 #define INA226_DIE_ID_DEFAULT   0x2260
+*/
+
+// Registers
+#define INA226_ADDRESS          0x40
+#define INA226_CONF_REG         0x00 // Configuration Register
+#define INA226_SHUNT_REG        0x01 // Shunt Voltage Register
+#define INA226_BUS_REG          0x02 // Bus Voltage Register
+#define INA226_PWR_REG          0x03 // Power Register
+#define INA226_CURRENT_REG      0x04 // Current flowing through Shunt
+#define INA226_CAL_REG          0x05 // Calibration Register
+#define INA226_MASK_EN_REG      0x06 // Mask/Enable Register
+#define INA226_ALERT_LIMIT_REG  0x07 // Alert Limit Register
+#define INA226_MAN_ID_REG       0xFE // Contains Unique Manbufacturer Identification Number
+#define INA226_ID_REG           0xFF // Contains unique ID
+
+// parameters, bit flags
+#define INA226_RST        0x8000 //Reset
+#define INA226_AFF        0x0010 //Alert function flag
+#define INA226_CVRF       0x0008 //Conversion ready flag
+#define INA226_OVF        0x0004 //Overflow flags
+#define INA226_ALERT_POL  0x0002 //Alert pin polarity - if set then active-high
+
+//Latch enable - if set then alert flag remains until mask/enable register is read
+//if not set then flag is cleared after next conversion within limits
+#define INA226_LATCH_EN   0x0001
 
