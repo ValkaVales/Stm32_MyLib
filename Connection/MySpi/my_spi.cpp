@@ -6,13 +6,7 @@
 
 #define __SPI_MAX_DELAY__         HAL_MAX_DELAY
 
-//#define USE_SPI1
-
-#ifdef USE_SPI1
-# define MY_SPI SPI1
-#else
-# define MY_SPI spi_hal->Instance
-#endif
+#define MY_SPI spi_hal->Instance
 
 
 MySpi::MySpi(

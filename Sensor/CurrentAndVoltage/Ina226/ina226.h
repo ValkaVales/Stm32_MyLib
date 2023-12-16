@@ -101,6 +101,8 @@ public:
   u16 getAlertLimit();
 */
 private:
+  void showConfRegister();
+
   void clearConvReadyFlag();
 
   void writeWordToReg( u8 reg, u16 value );
