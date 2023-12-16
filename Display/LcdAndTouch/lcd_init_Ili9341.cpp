@@ -6,9 +6,9 @@
 
 void LcdAndTouch::init_Ili9341()
 {
-  resetSpi();
-  spi.selectLcd();
-  spi.enableSPI_ifNotEnabled();
+  //resetSpi();
+  //spi.selectLcd();
+  //spi.enableSPI_ifNotEnabled();
 
   // Software Reset
   spi.sendCommand( CMD_SOFTWARE_RESET );
@@ -87,7 +87,7 @@ void LcdAndTouch::init_Ili9341()
   }
 /*
   // Frame ratio control. Standard RGB color
-  spi.sendCommand( CMD_FRATE_RATE );
+  spi.sendCommand( CMD_FRAME_RATE );
   {
     u8 data[] = { 0x00, 0x18 };
     spi.sendDataArray( sizeof( data ), data );

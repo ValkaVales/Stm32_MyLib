@@ -6,9 +6,9 @@
 
 void LcdAndTouch::init_St7735()
 {
-  resetSpi();
-  spi.selectLcd();
-  spi.enableSPI_ifNotEnabled();
+  //resetSpi();
+  //spi.selectLcd();
+  //spi.enableSPI_ifNotEnabled();
 
   // Software Reset
   spi.sendCommand( CMD_SOFTWARE_RESET );
@@ -19,7 +19,7 @@ void LcdAndTouch::init_St7735()
   HAL_Delay( 500 ); // Do we need this command?
 
   // Frame Rate Control (In Normal mode)
-  spi.sendCommand( CMD_FRATE_RATE );
+  spi.sendCommand( CMD_FRAME_RATE );
   {
     u8 data[] = { 0x01, 0x2C, 0x2D };
     spi.sendDataArray( sizeof( data ), data );

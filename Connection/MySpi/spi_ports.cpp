@@ -90,4 +90,12 @@ void SpiPorts::backLightOn()
   HAL_GPIO_WritePin( back_light_port, back_light_pin, GPIO_PIN_SET );
 }
 
+void SpiPorts::backLightOff()
+{
+  if ( !back_light_support )
+    return;
+
+  HAL_GPIO_WritePin( back_light_port, back_light_pin, GPIO_PIN_RESET );
+}
+
 #endif // USE_SPI

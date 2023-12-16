@@ -4,13 +4,15 @@
 
 
 #define CMD_SOFTWARE_RESET          0x01
-#define CMD_PIXEL_FORMAT            0x3A
+#define CMD_PIXEL_FORMAT            0x3A  // COLMOD
 #define CMD_EXIT_SLEEP              0x11
 #define CMD_NORMAL_DISPLAY_ON       0x13
 
 #define CMD_GAMMA_ADJUSTMENT_1      0xE0  // Positive Gamma Control
 #define CMD_GAMMA_ADJUSTMENT_2      0xE1  // Negative Gamma Correction
 #define CMD_GAMMA_ADJUSTMENT_3      0xE2  // Digital Gamma Control
+
+#define CMD_COLOR_INVERSION_OFF     0x20
 #define CMD_COLOR_INVERSION_ON      0x21
 
 #ifdef USE_NT35510
@@ -42,6 +44,6 @@
 #define CMD_POWER_CONTROL_5         0XC4
 #define CMD_POWER_CONTROL_6         0XC5 // VCOM
 
-#define CMD_FRATE_RATE              0xB1
+#define CMD_FRAME_RATE              0xB1
 #define CMD_INVERSION_CONTROL       0xB4
 

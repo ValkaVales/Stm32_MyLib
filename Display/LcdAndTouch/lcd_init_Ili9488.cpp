@@ -6,11 +6,11 @@
 
 void LcdAndTouch::init_Ili9488()
 {
-  resetSpi();
-  HAL_Delay( 120 );
+  //resetSpi();
+  //HAL_Delay( 120 );
 
-  spi.selectLcd();
-  spi.enableSPI_ifNotEnabled();
+  //spi.selectLcd();
+  //spi.enableSPI_ifNotEnabled();
 
   // Software Reset
   //!!!spi.sendCommand( CMD_SOFTWARE_RESET );
@@ -82,7 +82,7 @@ void LcdAndTouch::init_Ili9488()
 
   commandWithData( CMD_PIXEL_FORMAT, 0x66 );      // Interface Pixel Format: 18 bit
   commandWithData( 0XB0, 0x80 );                  // Interface Mode Control: NOT USE SDO
-  commandWithData( CMD_FRATE_RATE, 0xA0 );        // Frame rate: 60Hz
+  commandWithData( CMD_FRAME_RATE, 0xA0 );        // Frame rate: 60Hz
   commandWithData( CMD_INVERSION_CONTROL, 0x02 ); // Display Inversion Control: 2-dot
 
   spi.sendCommand( 0XB6 ); //Display Function Control  RGB/MCU Interface Control

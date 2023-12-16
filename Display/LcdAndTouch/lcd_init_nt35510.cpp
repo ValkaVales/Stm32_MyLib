@@ -415,9 +415,9 @@ void LcdAndTouch::init_Nt35510()
 /*
 void LcdAndTouch::init_Nt35510()
 {
-  resetSpi();
-  spi.selectLcd();
-  spi.enableSPI_ifNotEnabled();
+  //resetSpi();
+  //spi.selectLcd();
+  //spi.enableSPI_ifNotEnabled();
 
   // Software Reset
   //spi.sendCommand( CMD_SOFTWARE_RESET );

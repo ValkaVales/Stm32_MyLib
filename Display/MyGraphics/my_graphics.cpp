@@ -543,16 +543,16 @@ void MyGraphics::fillCircle(
 #ifdef USE_SCREEN_BUFFERING
 void MyGraphics::fillBufferedScreen( MyColor color )
 {
-  fillRect( 0, 0, screen_size.width, max_height_for_buffered, color, true );
+  fillRectToBuf( 0, 0, screen_size.width, max_height_for_buffered, color );
 }
 #endif
 
 void MyGraphics::fillDirectScreen( MyColor color )
 {
 #ifdef USE_SCREEN_BUFFERING
-  fillRect( 0, max_height_for_buffered, screen_size.width, screen_size.height - max_height_for_buffered, color, false );
+  fillRectDirect( 0, max_height_for_buffered, screen_size.width, screen_size.height - max_height_for_buffered, color );
 #else
-  fillRect( 0, 0, screen_size.width, screen_size.height, color, false );
+  fillRectDirect( 0, 0, screen_size.width, screen_size.height, color );
 #endif
 }
 /*

@@ -1,6 +1,8 @@
 //!!#pragma once // Should be added for both C and C++
 
 
+//#define USE_UART_LOGS
+
 // -------------------------------------------------------------------- Display
 //#define USE_TOUCH
 
@@ -20,7 +22,7 @@
 // ---------------------------------------------- SPI displays
 //#define USE_ILI9341
 //#define USE_ILI9488 // Identical to USE_ILI9486
-//#define USE_ST7735
+#define USE_ST7735
 #define USE_ST7789
 
 // ---------------------------------------------- I2C displays

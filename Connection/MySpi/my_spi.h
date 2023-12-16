@@ -46,7 +46,8 @@ public:
   inline void releaseTouch() { spi_ports.releaseTouch(); }
 #endif
 
-  inline void backLightOn() { spi_ports.backLightOn(); }
+  inline void backLightOn () { spi_ports.backLightOn (); }
+  inline void backLightOff() { spi_ports.backLightOff(); }
 
   //
   void fastTransmitWord( u16 data );

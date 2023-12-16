@@ -1,9 +1,11 @@
 #include "dbg.h"
 #include <stdio.h>
 #include <string.h>
+#include "Config/the_lib_config.hpp"
 
 const u16 MAX_STR_LEN = 1024;
 
+#ifdef USE_UART_LOGS
 
 Dbg * dbg = NULL;
 
@@ -72,3 +74,20 @@ void Dbg::trace( const char * s )
   HAL_UART_Transmit( huart, (const u8 *)s, strlen(s), timeout );
 }
 
+#else // USE_UART_LOGS
+
+void initDbg( UART_HandleTypeDef * huart )
+{
+  //HAL_UART_Transmit( huart, (const uint8_t *)"AAA\r\n", 5, 1000 );
+}
+
+void logg( char const * s0, ... )
+{}
+
+void logErr( char const * s0, ... )
+{}
+
+void Dbg::trace( const char * s )
+{}
+
+#endif // USE_UART_LOGS

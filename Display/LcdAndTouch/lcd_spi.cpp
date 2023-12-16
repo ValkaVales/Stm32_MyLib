@@ -56,6 +56,13 @@ LcdAndTouch::LcdAndTouch(
 {
   errorIfCondition( NULL == spi_hal );
 
+  //HAL_Delay( 25 ); // ?
+  resetSpi();
+  //HAL_Delay( 50 ); // ?
+
+  spi.enableSPI_ifNotEnabled();
+  spi.selectLcd();
+
   // we must either NOT support the touch interface, OR we must have valid touch interface parameters
 #ifdef USE_TOUCH
   if ( (NULL == touch_irq_port)

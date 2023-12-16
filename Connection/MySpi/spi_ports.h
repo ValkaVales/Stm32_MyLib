@@ -64,6 +64,7 @@ public:
 #endif
 
   void backLightOn();
+  void backLightOff();
 
 private:
   static bool isValid( GPIO_TypeDef * port, u16 pin );
