@@ -94,7 +94,7 @@ LcdAndTouch::LcdAndTouch(
     break;
 #endif
 
-#ifdef USE_ST7789
+#if defined(USE_ST7789) || defined(USE_ST7789_V2)
   case LCD_ST7789_240x240:
   case LCD_ST7789_240x320:
     init_St7789();

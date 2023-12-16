@@ -103,6 +103,7 @@ void LcdAndTouch::calcXyShifts()
     break;
 
   case LCD_ST7789_240x240:
+#ifndef USE_ST7789_V2
     switch ( orientation )
     {
     case ScreenOrientation::PORTRAIT    : has_xy_shifts = true;  shift_y = 80;  break;
@@ -113,6 +114,7 @@ void LcdAndTouch::calcXyShifts()
       logErr( "Unknown orientation" );
       break;
     }
+#endif
     break;
 
   default:

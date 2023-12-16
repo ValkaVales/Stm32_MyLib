@@ -168,7 +168,7 @@ private:
 #ifdef USE_ST7735
   void init_St7735();
 #endif
-#ifdef USE_ST7789
+#if defined(USE_ST7789) || defined(USE_ST7789_V2)
   void init_St7789();
 #endif
 #ifdef USE_SSD_1306

@@ -9,6 +9,7 @@
 
 Mpu6050::Mpu6050( I2C_HandleTypeDef * i2c_hal )
   : i2c ( i2c_hal )
+  , device_address ( MPU6050_ADDRESS_AD0_LOW << 1 )
 {
 }
 
@@ -21,8 +22,6 @@ Mpu6050::Mpu6050( I2C_HandleTypeDef * i2c_hal )
 // the default internal clock source.
 void Mpu6050::init()
 {
-  device_address = MPU6050_ADDRESS_AD0_LOW << 1;
-
   setClockSource( MPU6050_CLOCK_PLL_XGYRO );
   setFullScaleGyroRange( MPU6050_GYRO_FS_2000 );
   setFullScaleAccelRange( MPU6050_ACCEL_FS_16 );

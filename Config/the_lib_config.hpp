@@ -1,7 +1,7 @@
 //!!#pragma once // Should be added for both C and C++
 
 
-//#define USE_UART_LOGS
+#define USE_UART_LOGS
 
 // -------------------------------------------------------------------- Display
 //#define USE_TOUCH
@@ -9,7 +9,7 @@
 //#define USE_SCREEN_BUFFERING // Screen buffering is always used for I2C display
 #define MAX_BUFFERED_HEIGHT 190  // Limited only by memory (120 kb from 128 kb for G474). Should be 35 for stm32f103c8b6
 
-#define USE_GRAPHICS_TESTS
+//#define USE_GRAPHICS_TESTS
 //#define TEST_RANDOM_IN_GRAPHICS_TESTS
 
 //#define USE_DIGITS_SUB_BUFFERING
@@ -23,7 +23,8 @@
 //#define USE_ILI9341
 //#define USE_ILI9488 // Identical to USE_ILI9486
 #define USE_ST7735
-#define USE_ST7789
+//#define USE_ST7789
+#define USE_ST7789_V2
 
 // ---------------------------------------------- I2C displays
 //#define USE_SSD_1306
@@ -35,7 +36,8 @@
 
 // ---------------------------------------------- Sensors
 //#define USE_MPU6050
-#define USE_ADXL345
+//#define USE_ADXL345
+#define USE_INA226
 
 // SPI parameters
 //#define USE_SPI_16BIT // instead of 8bit (it NOT fully implemented & tested)
@@ -70,7 +72,7 @@
 #endif
 
 // ------------------------- Connections using
-#if defined(USE_DISPLAY_I2C) || defined(USE_MPU6050) || defined(USE_ADXL345)
+#if defined(USE_DISPLAY_I2C) || defined(USE_MPU6050) || defined(USE_ADXL345) || defined(USE_INA226)
 #define USE_I2C
 #endif
 
