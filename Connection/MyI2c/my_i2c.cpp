@@ -10,7 +10,7 @@
 
 #define I2C_LCD_ADDR (0x3C << 1)
 
-const u32 MY_I2C_DELAY = 1000;//HAL_MAX_DELAY;
+const u32 MY_I2C_DELAY = 10000;//HAL_MAX_DELAY;
 
 
 MyI2c::MyI2c( I2C_HandleTypeDef * i2c_hal )

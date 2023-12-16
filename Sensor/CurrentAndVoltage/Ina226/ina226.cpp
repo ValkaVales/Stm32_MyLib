@@ -443,7 +443,7 @@ void Ina226::writeWordToReg( u8 reg, u16 value )
 
 u16 Ina226::readWordFromReg( u8 reg )
 {
-  u8 buf[2];
+  u8 buf[2] = { 0 };
   i2c.readTwoBytes( device_address, reg, buf );
 
   u16 res = (((u16)buf[0]) << 8) + (u16)buf[1];
