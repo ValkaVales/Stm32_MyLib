@@ -10,7 +10,7 @@
 
 #define I2C_LCD_ADDR (0x3C << 1)
 
-const u32 MY_I2C_DELAY = 10000;//HAL_MAX_DELAY;
+const u32 MY_I2C_DELAY = 3000;//HAL_MAX_DELAY;
 
 
 MyI2c::MyI2c( I2C_HandleTypeDef * i2c_hal )
@@ -115,9 +115,10 @@ u16 MyI2c::readWord( u8 device_address, u8 mem_address )
 
 bool MyI2c::readTwoBytes( u8 device_address, u8 mem_address, u8 * data )
 {
-  HAL_StatusTypeDef ret = HAL_I2C_Mem_Read( i2c_hal, device_address, mem_address, 1, data, 2, MY_I2C_DELAY );
-  logg( "MyI2c::readTwoBytes( dev %u, mem %u )   ret %u   data[0] %u   data[1] %u", device_address, mem_address,  ret,  data[0], data[1] );
-  return ret == HAL_OK;
+  //HAL_StatusTypeDef ret = HAL_I2C_Mem_Read( i2c_hal, device_address, mem_address, 1, data, 2, MY_I2C_DELAY );
+  ErrType ret = myMemRead( device_address, mem_address, data, 2, MY_I2C_DELAY );
+  //logg( "MyI2c::readTwoBytes( dev %u, mem %u )   ret %u   data[0] %u   data[1] %u", device_address, mem_address,  ret,  data[0], data[1] );
+  return ret == ERR_OK;
 }
 
 // --------------------------------------------------------------------------------- Write commands

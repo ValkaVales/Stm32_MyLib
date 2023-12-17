@@ -36,8 +36,8 @@
 
 // ---------------------------------------------- Sensors
 //#define USE_MPU6050
-//#define USE_ADXL345
-#define USE_INA226
+#define USE_ADXL345
+//#define USE_INA226
 
 // SPI parameters
 //#define USE_SPI_16BIT // instead of 8bit (it NOT fully implemented & tested)

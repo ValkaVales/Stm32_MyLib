@@ -447,7 +447,7 @@ u16 Ina226::readWordFromReg( u8 reg )
   i2c.readTwoBytes( device_address, reg, buf );
 
   u16 res = (((u16)buf[0]) << 8) + (u16)buf[1];
-  logg( "buf[0] %u   buf[1] %u   res %u", buf[0], buf[1], res );
+  //logg( "buf[0] %u   buf[1] %u   res %u", buf[0], buf[1], res );
 
   return res;
 
