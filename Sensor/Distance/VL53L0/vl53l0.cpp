@@ -502,7 +502,7 @@ bool getSpadInfo( u8 * count, bool * type_is_aperture)
   return true;
 }
 
-static void Vl53l0::init()
+void Vl53l0::init()
 {
   u8 byte;
   isInitialized = false;
