@@ -121,6 +121,33 @@ bool MyI2c::readTwoBytes( u8 device_address, u8 mem_address, u8 * data )
   return ret == ERR_OK;
 }
 
+TODO
+uint16_t readReg16(busDevice_t * busDev, uint8_t reg)
+{
+  uint8_t bytes[2];
+  isResponding = busReadBuf(busDev, reg, bytes, 2);
+  return ((uint16_t)bytes[0] << 8) |
+         ((uint16_t)bytes[1] << 0);
+}
+
+void writeReg16(busDevice_t * busDev, uint8_t reg, uint16_t value)
+{
+    uint8_t bytes[2];
+    bytes[0] = (value >> 8) & 0xFF;
+    bytes[1] = (value >> 0) & 0xFF;
+    isResponding = busWriteBuf(busDev, reg, bytes, 2);
+}
+
+void writeReg32(busDevice_t * busDev, uint8_t reg, uint32_t value)
+{
+    uint8_t bytes[4];
+    bytes[0] = (value >> 24) & 0xFF;
+    bytes[1] = (value >> 16) & 0xFF;
+    bytes[2] = (value >>  8) & 0xFF;
+    bytes[3] = (value >>  0) & 0xFF;
+    isResponding = busWriteBuf(busDev, reg, bytes, 4);
+}
+
 // --------------------------------------------------------------------------------- Write commands
 void MyI2c::writeBytes( u8 device_address, u8 mem_address, u8 len, u8 * data )
 {
