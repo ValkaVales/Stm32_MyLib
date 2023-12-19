@@ -1,5 +1,9 @@
 #pragma once
 
+#ifdef USE_HCSR04
+
+#include "Common/types.h"
+
 
 class HcSr04
 {
@@ -17,3 +21,4 @@ public:
   i32 getDistance();
 };
 
+#endif // USE_HCSR04

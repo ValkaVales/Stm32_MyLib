@@ -10,15 +10,6 @@
 class MyI2c
 {
 private:
-  enum ErrType
-  {
-    ERR_OK      = 0,
-    ERR_ERROR,
-    ERR_BUSY,
-    ERR_TIMEOUT
-  };
-
-private:
   I2C_HandleTypeDef * i2c_hal;
 
 public:

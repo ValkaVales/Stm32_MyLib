@@ -1,8 +1,10 @@
 #include "vl53l0.h"
 #include "vl53l0_consts.h"
+#include "Timer/cur_time.h"
 
 // Based on https://github.com/stm32duino/VL53L0X/blob/main/src/vl53l0x_class.cpp
 
+#ifdef USE_VL53L0
 
 #define SINGLE_MEASUREMENT_MODE
 #define LONG_RANGE
@@ -10,40 +12,44 @@
 
 #define setTimeout(timeout)                 {timeoutValueMs = timeout;}
 #define getTimeout()                        (timeoutValueMs)
-#define startTimeout()                      (timeoutStartMs = millis())
-#define checkTimeoutExpired()               (timeoutValueMs > 0 && ((u16)millis() - timeoutStartMs) > timeoutValueMs)
+#define startTimeout()                      (timeoutStartMs = curTick())
+#define checkTimeoutExpired()               (timeoutValueMs > 0 && ((u16)curTick() - timeoutStartMs) > timeoutValueMs)
 #define decodeVcselPeriod(reg_val)          (((reg_val) + 1) << 1)
 #define encodeVcselPeriod(period_pclks)     (((period_pclks) >> 1) - 1)
 #define calcMacroPeriod(vcsel_period_pclks) ((((u32)2304 * (vcsel_period_pclks) * 1655) + 500) / 1000)
 
 
 
-Vl53l0_RangeFinder::Vl53l0_RangeFinder()
+Vl53l0::Vl53l0()
+  : lastMeasurementCm     ( RANGEFINDER_OUT_OF_RANGE )
+  , lastMeasurementIsNew  ( false )
+  , isInitialized         ( false )
+  , isResponding          ( true )
 {
 }
 
-Vl53l0_RangeFinder::~Vl53l0_RangeFinder()
+Vl53l0::~Vl53l0()
 {
 }
 
 
 
 // Convert sequence step timeout from MCLKs to microseconds with given VCSEL period in PCLKs
-u32 timeoutMclksToMicroseconds( u32 timeout_period_mclks, u8 vcsel_period_pclks )
+u32 Vl53l0::timeoutMclksToMicroseconds( u32 timeout_period_mclks, u8 vcsel_period_pclks )
 {
   u32 macro_period_ns = calcMacroPeriod( vcsel_period_pclks );
   return ((timeout_period_mclks * macro_period_ns) + (macro_period_ns / 2)) / 1000;
 }
 
 // Convert sequence step timeout from microseconds to MCLKs with given VCSEL period in PCLKs
-u32 timeoutMicrosecondsToMclks( u32 timeout_period_us, u8 vcsel_period_pclks )
+u32 Vl53l0::timeoutMicrosecondsToMclks( u32 timeout_period_us, u8 vcsel_period_pclks )
 {
   u32 macro_period_ns = calcMacroPeriod( vcsel_period_pclks );
   return (((timeout_period_us * 1000) + (macro_period_ns / 2)) / macro_period_ns);
 }
 
 // Decode sequence step timeout in MCLKs from register value
-u32 decodeTimeout( u16 reg_val )
+u32 Vl53l0::decodeTimeout( u16 reg_val )
 {
   // format: "(LSByte * 2^MSByte) + 1"
   u32 base = reg_val & 0x00FF;
@@ -53,7 +59,7 @@ u32 decodeTimeout( u16 reg_val )
 }
 
 // Encode sequence step timeout register value from timeout in MCLKs
-u16 encodeTimeout( u32 timeout_mclks )
+u16 Vl53l0::encodeTimeout( u32 timeout_mclks )
 {
   // format: "(LSByte * 2^MSByte) + 1"
 
@@ -81,7 +87,7 @@ u16 encodeTimeout( u32 timeout_mclks )
 // because of unwanted reflections from objects other than the intended target.
 //
 // Defaults to 0.25 MCPS as initialized by the ST API and this library.
-bool setSignalRateLimit( float limit_Mcps )
+bool Vl53l0::setSignalRateLimit( float limit_Mcps )
 {
   if ( limit_Mcps < 0 || limit_Mcps > 511.99f )
     return false;
@@ -93,14 +99,14 @@ bool setSignalRateLimit( float limit_Mcps )
 }
 
 // Get the return signal rate limit check value in MCPS
-float getSignalRateLimit()
+float Vl53l0::getSignalRateLimit()
 {
   u16 k = readReg16( VL53L0X_REG_FINAL_RANGE_CONFIG_MIN_COUNT_RATE_RTN_LIMIT );
   return (float)k / (1 << 7);
 }
 
 // based on VL53L0X_perform_single_ref_calibration()
-bool performSingleRefCalibration( u8 vhv_init_byte )
+bool Vl53l0::performSingleRefCalibration( u8 vhv_init_byte )
 {
   writeReg( VL53L0X_REG_SYSRANGE_START, 0x01 | vhv_init_byte ); // VL53L0X_REG_SYSRANGE_MODE_START_STOP
 
@@ -123,7 +129,7 @@ bool performSingleRefCalibration( u8 vhv_init_byte )
 
 // Get sequence step enables
 // based on VL53L0X_GetSequenceStepEnables()
-void getSequenceStepEnables( sequenceStepEnables_t * enables )
+void Vl53l0::getSequenceStepEnables( sequenceStepEnables * enables )
 {
   u8 sequence_config = readReg( VL53L0X_REG_SYSTEM_SEQUENCE_CONFIG );
 
@@ -134,24 +140,10 @@ void getSequenceStepEnables( sequenceStepEnables_t * enables )
   enables->final_range  = (sequence_config >> 7) & 0x1;
 }
 
-// Get the VCSEL pulse period in PCLKs for the given period type.
-// based on VL53L0X_get_vcsel_pulse_period()
-u8 getVcselPulsePeriod( vcselPeriodType_e type )
-{
-  switch ( type )
-  {
-  case VcselPeriodPreRange  :    return decodeVcselPeriod( readReg( VL53L0X_REG_PRE_RANGE_CONFIG_VCSEL_PERIOD   ) );
-  case VcselPeriodFinalRange:    return decodeVcselPeriod( readReg( VL53L0X_REG_FINAL_RANGE_CONFIG_VCSEL_PERIOD ) );
-
-  default:
-      return 255;
-  }
-}
-
 // Get sequence step timeouts.
 // based on get_sequence_step_timeout(),
 // but gets all timeouts instead of just the requested one, and also stores intermediate values.
-void getSequenceStepTimeouts( sequenceStepEnables_t const * enables, sequenceStepTimeouts_t * timeouts )
+void Vl53l0::getSequenceStepTimeouts( sequenceStepEnables const * enables, sequenceStepTimeouts * timeouts )
 {
   timeouts->pre_range_vcsel_period_pclks = getVcselPulsePeriod(VcselPeriodPreRange);
 
@@ -177,10 +169,10 @@ void getSequenceStepTimeouts( sequenceStepEnables_t const * enables, sequenceSte
 // Increasing the budget by a factor of N - decreases the range measurement standard deviation by a factor of sqrt(N).
 // Defaults to about 33 milliseconds; the minimum is 20 ms.
 // based on VL53L0X_set_measurement_timing_budget_micro_seconds()
-bool setMeasurementTimingBudget( u32 budget_us )
+bool Vl53l0::setMeasurementTimingBudget( u32 budget_us )
 {
-  sequenceStepEnables_t enables;
-  sequenceStepTimeouts_t timeouts;
+  sequenceStepEnables enables;
+  sequenceStepTimeouts timeouts;
 
   const u16 StartOverhead      = 1320; // note that this is different than the value in get_
   const u16 EndOverhead        = 960;
@@ -252,10 +244,10 @@ bool setMeasurementTimingBudget( u32 budget_us )
 
 // Get the measurement timing budget in microseconds
 // based on VL53L0X_get_measurement_timing_budget_micro_seconds()
-u32 getMeasurementTimingBudget()
+u32 Vl53l0::getMeasurementTimingBudget()
 {
-  sequenceStepEnables_t enables;
-  sequenceStepTimeouts_t timeouts;
+  sequenceStepEnables enables;
+  sequenceStepTimeouts timeouts;
 
   const u16 StartOverhead     = 1910; // note that this is different than the value in set_
   const u16 EndOverhead        = 960;
@@ -291,18 +283,32 @@ u32 getMeasurementTimingBudget()
   return budget_us;
 }
 
+// Get the VCSEL pulse period in PCLKs for the given period type.
+// based on VL53L0X_get_vcsel_pulse_period()
+u8 Vl53l0::getVcselPulsePeriod( vcselPeriodType type )
+{
+  switch ( type )
+  {
+  case VcselPeriodPreRange  :    return decodeVcselPeriod( readReg( VL53L0X_REG_PRE_RANGE_CONFIG_VCSEL_PERIOD   ) );
+  case VcselPeriodFinalRange:    return decodeVcselPeriod( readReg( VL53L0X_REG_FINAL_RANGE_CONFIG_VCSEL_PERIOD ) );
+
+  default:
+      return 255;
+  }
+}
+
 // Set the VCSEL (vertical cavity surface emitting laser) pulse period for the given period type (pre-range or final range) to the given value in PCLKs.
 // Longer periods seem to increase the potential range of the sensor.
 // Valid values are (even numbers only):
 //  pre:  12 to 18 (initialized default: 14)
 //  final: 8 to 14 (initialized default: 10)
 // based on VL53L0X_set_vcsel_pulse_period()
-bool setVcselPulsePeriod( vcselPeriodType_e type, u8 period_pclks )
+bool Vl53l0::setVcselPulsePeriod( vcselPeriodType type, u8 period_pclks )
 {
   u8 vcsel_period_reg = encodeVcselPeriod( period_pclks );
 
-  sequenceStepEnables_t enables;
-  sequenceStepTimeouts_t timeouts;
+  sequenceStepEnables enables;
+  sequenceStepTimeouts timeouts;
 
   getSequenceStepEnables( &enables );
   getSequenceStepTimeouts( &enables, &timeouts );
@@ -462,7 +468,7 @@ bool setVcselPulsePeriod( vcselPeriodType_e type, u8 period_pclks )
 // Get reference SPAD (single photon avalanche diode) count and type
 // based on VL53L0X_get_info_from_device(),
 // but only gets reference SPAD count and type
-bool getSpadInfo( u8 * count, bool * type_is_aperture)
+bool Vl53l0::getSpadInfo( u8 * count, bool * type_is_aperture )
 {
   u8 tmp;
 
@@ -515,47 +521,47 @@ void Vl53l0::init()
 
   // VL53L0X_DataInit() begin
   // Switch sensor to 2.8V mode
-  byte = readReg( rangefinder->VL53L0X_REG_VHV_CONFIG_PAD_SCL_SDA__EXTSUP_HV );
-  writeReg( rangefinder->VL53L0X_REG_VHV_CONFIG_PAD_SCL_SDA__EXTSUP_HV, byte | 0x01 );
+  byte = readReg( VL53L0X_REG_VHV_CONFIG_PAD_SCL_SDA__EXTSUP_HV );
+  writeReg( VL53L0X_REG_VHV_CONFIG_PAD_SCL_SDA__EXTSUP_HV, byte | 0x01 );
 
   // Set I2C standard mode
-  writeReg( rangefinder->0x88, 0x00 );
+  writeReg( 0x88, 0x00 );
 
-  writeReg( rangefinder->0x80, 0x01 );
-  writeReg( rangefinder->0xFF, 0x01 );
-  writeReg( rangefinder->0x00, 0x00 );
-  stopVariable = readReg( rangefinder->0x91 );
-  writeReg( rangefinder->0x00, 0x01 );
-  writeReg( rangefinder->0xFF, 0x00 );
-  writeReg( rangefinder->0x80, 0x00 );
+  writeReg( 0x80, 0x01 );
+  writeReg( 0xFF, 0x01 );
+  writeReg( 0x00, 0x00 );
+  stopVariable = readReg( 0x91 );
+  writeReg( 0x00, 0x01 );
+  writeReg( 0xFF, 0x00 );
+  writeReg( 0x80, 0x00 );
 
   // disable SIGNAL_RATE_MSRC (bit 1) and SIGNAL_RATE_PRE_RANGE (bit 4) limit checks
-  byte = readReg( rangefinder->VL53L0X_REG_MSRC_CONFIG_CONTROL );
-  writeReg( rangefinder->VL53L0X_REG_MSRC_CONFIG_CONTROL, byte | 0x12 );
+  byte = readReg( VL53L0X_REG_MSRC_CONFIG_CONTROL );
+  writeReg( VL53L0X_REG_MSRC_CONFIG_CONTROL, byte | 0x12 );
 
   // set final range signal rate limit to 0.25 MCPS (million counts per second)
-  setSignalRateLimit( rangefinder->0.25 );
+  setSignalRateLimit( 0.25 );
 
-  writeReg( rangefinder->VL53L0X_REG_SYSTEM_SEQUENCE_CONFIG, 0xFF );
+  writeReg( VL53L0X_REG_SYSTEM_SEQUENCE_CONFIG, 0xFF );
 
   // VL53L0X_StaticInit() begin
 
   u8 spad_count;
   bool spad_type_is_aperture;
-  if ( !getSpadInfo( rangefinder->&spad_count, &spad_type_is_aperture ) ) // Init failed
+  if ( !getSpadInfo( &spad_count, &spad_type_is_aperture ) )// Init failed
     return;
 
   // The SPAD map (RefGoodSpadMap) is read by VL53L0X_get_info_from_device() in the API,
   // but the same data seems to be more easily readable from GLOBAL_CONFIG_SPAD_ENABLES_REF_0 through _6, so read it from there
   u8 ref_spad_map[6];
-  readMulti( rangefinder->VL53L0X_REG_GLOBAL_CONFIG_SPAD_ENABLES_REF_0, ref_spad_map, 6 );
+  readMulti( VL53L0X_REG_GLOBAL_CONFIG_SPAD_ENABLES_REF_0, ref_spad_map, 6 );
 
   // VL53L0X_set_reference_spads() begin (assume NVM values are valid)
-  writeReg( rangefinder->0xFF, 0x01 );
-  writeReg( rangefinder->VL53L0X_REG_DYNAMIC_SPAD_REF_EN_START_OFFSET, 0x00 );
-  writeReg( rangefinder->VL53L0X_REG_DYNAMIC_SPAD_NUM_REQUESTED_REF_SPAD, 0x2C );
-  writeReg( rangefinder->0xFF, 0x00 );
-  writeReg( rangefinder->VL53L0X_REG_GLOBAL_CONFIG_REF_EN_START_SELECT, 0xB4 );
+  writeReg( 0xFF, 0x01 );
+  writeReg( VL53L0X_REG_DYNAMIC_SPAD_REF_EN_START_OFFSET, 0x00 );
+  writeReg( VL53L0X_REG_DYNAMIC_SPAD_NUM_REQUESTED_REF_SPAD, 0x2C );
+  writeReg( 0xFF, 0x00 );
+  writeReg( VL53L0X_REG_GLOBAL_CONFIG_REF_EN_START_SELECT, 0xB4 );
 
   u8 first_spad_to_enable = spad_type_is_aperture ? 12 : 0; // 12 is the first aperture spad
   u8 spads_enabled = 0;
@@ -572,142 +578,142 @@ void Vl53l0::init()
       spads_enabled++;
   }
 
-  writeMulti( rangefinder->VL53L0X_REG_GLOBAL_CONFIG_SPAD_ENABLES_REF_0, ref_spad_map, 6 );
+  writeMulti( VL53L0X_REG_GLOBAL_CONFIG_SPAD_ENABLES_REF_0, ref_spad_map, 6 );
 
   // -- VL53L0X_load_tuning_settings() begin
   // DefaultTuningSettings from Vl53l0::tuning.h
 
-  writeReg( rangefinder->0xFF, 0x01 );
-  writeReg( rangefinder->0x00, 0x00 );
+  writeReg( 0xFF, 0x01 );
+  writeReg( 0x00, 0x00 );
 
-  writeReg( rangefinder->0xFF, 0x00 );
-  writeReg( rangefinder->0x09, 0x00 );
-  writeReg( rangefinder->0x10, 0x00 );
-  writeReg( rangefinder->0x11, 0x00 );
+  writeReg( 0xFF, 0x00 );
+  writeReg( 0x09, 0x00 );
+  writeReg( 0x10, 0x00 );
+  writeReg( 0x11, 0x00 );
 
-  writeReg( rangefinder->0x24, 0x01 );
-  writeReg( rangefinder->0x25, 0xFF );
-  writeReg( rangefinder->0x75, 0x00 );
+  writeReg( 0x24, 0x01 );
+  writeReg( 0x25, 0xFF );
+  writeReg( 0x75, 0x00 );
 
-  writeReg( rangefinder->0xFF, 0x01 );
-  writeReg( rangefinder->0x4E, 0x2C );
-  writeReg( rangefinder->0x48, 0x00 );
-  writeReg( rangefinder->0x30, 0x20 );
+  writeReg( 0xFF, 0x01 );
+  writeReg( 0x4E, 0x2C );
+  writeReg( 0x48, 0x00 );
+  writeReg( 0x30, 0x20 );
 
-  writeReg( rangefinder->0xFF, 0x00 );
-  writeReg( rangefinder->0x30, 0x09 );
-  writeReg( rangefinder->0x54, 0x00 );
-  writeReg( rangefinder->0x31, 0x04 );
-  writeReg( rangefinder->0x32, 0x03 );
-  writeReg( rangefinder->0x40, 0x83 );
-  writeReg( rangefinder->0x46, 0x25 );
-  writeReg( rangefinder->0x60, 0x00 );
-  writeReg( rangefinder->0x27, 0x00 );
-  writeReg( rangefinder->0x50, 0x06 );
-  writeReg( rangefinder->0x51, 0x00 );
-  writeReg( rangefinder->0x52, 0x96 );
-  writeReg( rangefinder->0x56, 0x08 );
-  writeReg( rangefinder->0x57, 0x30 );
-  writeReg( rangefinder->0x61, 0x00 );
-  writeReg( rangefinder->0x62, 0x00 );
-  writeReg( rangefinder->0x64, 0x00 );
-  writeReg( rangefinder->0x65, 0x00 );
-  writeReg( rangefinder->0x66, 0xA0 );
+  writeReg( 0xFF, 0x00 );
+  writeReg( 0x30, 0x09 );
+  writeReg( 0x54, 0x00 );
+  writeReg( 0x31, 0x04 );
+  writeReg( 0x32, 0x03 );
+  writeReg( 0x40, 0x83 );
+  writeReg( 0x46, 0x25 );
+  writeReg( 0x60, 0x00 );
+  writeReg( 0x27, 0x00 );
+  writeReg( 0x50, 0x06 );
+  writeReg( 0x51, 0x00 );
+  writeReg( 0x52, 0x96 );
+  writeReg( 0x56, 0x08 );
+  writeReg( 0x57, 0x30 );
+  writeReg( 0x61, 0x00 );
+  writeReg( 0x62, 0x00 );
+  writeReg( 0x64, 0x00 );
+  writeReg( 0x65, 0x00 );
+  writeReg( 0x66, 0xA0 );
 
-  writeReg( rangefinder->0xFF, 0x01 );
-  writeReg( rangefinder->0x22, 0x32 );
-  writeReg( rangefinder->0x47, 0x14 );
-  writeReg( rangefinder->0x49, 0xFF );
-  writeReg( rangefinder->0x4A, 0x00 );
+  writeReg( 0xFF, 0x01 );
+  writeReg( 0x22, 0x32 );
+  writeReg( 0x47, 0x14 );
+  writeReg( 0x49, 0xFF );
+  writeReg( 0x4A, 0x00 );
 
-  writeReg( rangefinder->0xFF, 0x00 );
-  writeReg( rangefinder->0x7A, 0x0A );
-  writeReg( rangefinder->0x7B, 0x00 );
-  writeReg( rangefinder->0x78, 0x21 );
+  writeReg( 0xFF, 0x00 );
+  writeReg( 0x7A, 0x0A );
+  writeReg( 0x7B, 0x00 );
+  writeReg( 0x78, 0x21 );
 
-  writeReg( rangefinder->0xFF, 0x01 );
-  writeReg( rangefinder->0x23, 0x34 );
-  writeReg( rangefinder->0x42, 0x00 );
-  writeReg( rangefinder->0x44, 0xFF );
-  writeReg( rangefinder->0x45, 0x26 );
-  writeReg( rangefinder->0x46, 0x05 );
-  writeReg( rangefinder->0x40, 0x40 );
-  writeReg( rangefinder->0x0E, 0x06 );
-  writeReg( rangefinder->0x20, 0x1A );
-  writeReg( rangefinder->0x43, 0x40 );
+  writeReg( 0xFF, 0x01 );
+  writeReg( 0x23, 0x34 );
+  writeReg( 0x42, 0x00 );
+  writeReg( 0x44, 0xFF );
+  writeReg( 0x45, 0x26 );
+  writeReg( 0x46, 0x05 );
+  writeReg( 0x40, 0x40 );
+  writeReg( 0x0E, 0x06 );
+  writeReg( 0x20, 0x1A );
+  writeReg( 0x43, 0x40 );
 
-  writeReg( rangefinder->0xFF, 0x00 );
-  writeReg( rangefinder->0x34, 0x03 );
-  writeReg( rangefinder->0x35, 0x44 );
+  writeReg( 0xFF, 0x00 );
+  writeReg( 0x34, 0x03 );
+  writeReg( 0x35, 0x44 );
 
-  writeReg( rangefinder->0xFF, 0x01 );
-  writeReg( rangefinder->0x31, 0x04 );
-  writeReg( rangefinder->0x4B, 0x09 );
-  writeReg( rangefinder->0x4C, 0x05 );
-  writeReg( rangefinder->0x4D, 0x04 );
+  writeReg( 0xFF, 0x01 );
+  writeReg( 0x31, 0x04 );
+  writeReg( 0x4B, 0x09 );
+  writeReg( 0x4C, 0x05 );
+  writeReg( 0x4D, 0x04 );
 
-  writeReg( rangefinder->0xFF, 0x00 );
-  writeReg( rangefinder->0x44, 0x00 );
-  writeReg( rangefinder->0x45, 0x20 );
-  writeReg( rangefinder->0x47, 0x08 );
-  writeReg( rangefinder->0x48, 0x28 );
-  writeReg( rangefinder->0x67, 0x00 );
-  writeReg( rangefinder->0x70, 0x04 );
-  writeReg( rangefinder->0x71, 0x01 );
-  writeReg( rangefinder->0x72, 0xFE );
-  writeReg( rangefinder->0x76, 0x00 );
-  writeReg( rangefinder->0x77, 0x00 );
+  writeReg( 0xFF, 0x00 );
+  writeReg( 0x44, 0x00 );
+  writeReg( 0x45, 0x20 );
+  writeReg( 0x47, 0x08 );
+  writeReg( 0x48, 0x28 );
+  writeReg( 0x67, 0x00 );
+  writeReg( 0x70, 0x04 );
+  writeReg( 0x71, 0x01 );
+  writeReg( 0x72, 0xFE );
+  writeReg( 0x76, 0x00 );
+  writeReg( 0x77, 0x00 );
 
-  writeReg( rangefinder->0xFF, 0x01 );
-  writeReg( rangefinder->0x0D, 0x01 );
+  writeReg( 0xFF, 0x01 );
+  writeReg( 0x0D, 0x01 );
 
-  writeReg( rangefinder->0xFF, 0x00 );
-  writeReg( rangefinder->0x80, 0x01 );
-  writeReg( rangefinder->0x01, 0xF8 );
+  writeReg( 0xFF, 0x00 );
+  writeReg( 0x80, 0x01 );
+  writeReg( 0x01, 0xF8 );
 
-  writeReg( rangefinder->0xFF, 0x01 );
-  writeReg( rangefinder->0x8E, 0x01 );
-  writeReg( rangefinder->0x00, 0x01 );
-  writeReg( rangefinder->0xFF, 0x00 );
-  writeReg( rangefinder->0x80, 0x00 );
+  writeReg( 0xFF, 0x01 );
+  writeReg( 0x8E, 0x01 );
+  writeReg( 0x00, 0x01 );
+  writeReg( 0xFF, 0x00 );
+  writeReg( 0x80, 0x00 );
 
   // -- VL53L0X_SetGpioConfig() begin
 
-  writeReg( rangefinder->VL53L0X_REG_SYSTEM_INTERRUPT_CONFIG_GPIO, 0x04 );
-  writeReg( rangefinder->VL53L0X_REG_GPIO_HV_MUX_ACTIVE_HIGH, readReg( rangefinder->VL53L0X_REG_GPIO_HV_MUX_ACTIVE_HIGH ) & ~0x10 ); // active low
-  writeReg( rangefinder->VL53L0X_REG_SYSTEM_INTERRUPT_CLEAR, 0x01 );
+  writeReg( VL53L0X_REG_SYSTEM_INTERRUPT_CONFIG_GPIO, 0x04 );
+  writeReg( VL53L0X_REG_GPIO_HV_MUX_ACTIVE_HIGH, readReg( VL53L0X_REG_GPIO_HV_MUX_ACTIVE_HIGH ) & ~0x10 );// active low
+  writeReg( VL53L0X_REG_SYSTEM_INTERRUPT_CLEAR, 0x01 );
 
-  measurementTimingBudgetUs = getMeasurementTimingBudget( rangefinder->busDev );
+  measurementTimingBudgetUs = getMeasurementTimingBudget( busDev );
 
   // "Disable MSRC and TCC by default"
   // MSRC = Minimum Signal Rate Check
   // TCC = Target CentreCheck
   // -- VL53L0X_SetSequenceStepEnable() begin
 
-  writeReg( rangefinder->VL53L0X_REG_SYSTEM_SEQUENCE_CONFIG, 0xE8 );
+  writeReg( VL53L0X_REG_SYSTEM_SEQUENCE_CONFIG, 0xE8 );
 
   // "Recalculate timing budget"
-  setMeasurementTimingBudget( rangefinder->measurementTimingBudgetUs );
+  setMeasurementTimingBudget( measurementTimingBudgetUs );
 
   // -- VL53L0X_perform_vhv_calibration() begin
-  writeReg( rangefinder->VL53L0X_REG_SYSTEM_SEQUENCE_CONFIG, 0x01 );
-  if ( !performSingleRefCalibration( rangefinder->0x40 ) )
+  writeReg( VL53L0X_REG_SYSTEM_SEQUENCE_CONFIG, 0x01 );
+  if ( !performSingleRefCalibration( 0x40 ) )
     return;
 
   // -- VL53L0X_perform_phase_calibration() begin
 
-  writeReg( rangefinder->VL53L0X_REG_SYSTEM_SEQUENCE_CONFIG, 0x02 );
-  if ( !performSingleRefCalibration( rangefinder->0x00 ) )
+  writeReg( VL53L0X_REG_SYSTEM_SEQUENCE_CONFIG, 0x02 );
+  if ( !performSingleRefCalibration( 0x00 ) )
     return;
 
   // "restore the previous Sequence Config"
-  writeReg( rangefinder->VL53L0X_REG_SYSTEM_SEQUENCE_CONFIG, 0xE8 );
+  writeReg( VL53L0X_REG_SYSTEM_SEQUENCE_CONFIG, 0xE8 );
 
   // Apply range parameters
 #ifdef LONG_RANGE
-  setSignalRateLimit( rangefinder->0.25f );
-  setVcselPulsePeriod( rangefinder->VcselPeriodPreRange, 18 );
-  setVcselPulsePeriod( rangefinder->VcselPeriodFinalRange, 14 );
+  setSignalRateLimit( 0.25f );
+  setVcselPulsePeriod( VcselPeriodPreRange, 18 );
+  setVcselPulsePeriod( VcselPeriodFinalRange, 14 );
 #endif
 
   // Set timeout
@@ -717,7 +723,7 @@ void Vl53l0::init()
   isInitialized = true;
 }
 
-void Vl53l0::Update()
+void Vl53l0::update()
 {
   if ( !isInitialized )
     return;
@@ -735,14 +741,14 @@ void Vl53l0::update_inSingleMeasurementMode()
   {
   case MEASUREMENT_START:
     // Initiate new measurement
-    writeReg( rangefinder->0x80, 0x01 );
-    writeReg( rangefinder->0xFF, 0x01 );
-    writeReg( rangefinder->0x00, 0x00 );
-    writeReg( rangefinder->0x91, stopVariable );
-    writeReg( rangefinder->0x00, 0x01 );
-    writeReg( rangefinder->0xFF, 0x00 );
-    writeReg( rangefinder->0x80, 0x00 );
-    writeReg( rangefinder->VL53L0X_REG_SYSRANGE_START, 0x01 );
+    writeReg( 0x80, 0x01 );
+    writeReg( 0xFF, 0x01 );
+    writeReg( 0x00, 0x00 );
+    writeReg( 0x91, stopVariable );
+    writeReg( 0x00, 0x01 );
+    writeReg( 0xFF, 0x00 );
+    writeReg( 0x80, 0x00 );
+    writeReg( VL53L0X_REG_SYSRANGE_START, 0x01 );
 
     startTimeout();
     measSteps = MEASUREMENT_WAIT;
@@ -750,7 +756,7 @@ void Vl53l0::update_inSingleMeasurementMode()
 
   case MEASUREMENT_WAIT:
     // Wait for data and read the measurement
-    if ( readReg( rangefinder->VL53L0X_REG_SYSRANGE_START ) & 0x01 )
+    if ( readReg( VL53L0X_REG_SYSRANGE_START ) & 0x01 )
     {
       if ( checkTimeoutExpired() )
       {
@@ -765,7 +771,7 @@ void Vl53l0::update_inSingleMeasurementMode()
     break;
 
   case MEASUREMENT_READ:
-    if ( (readReg( rangefinder->VL53L0X_REG_RESULT_INTERRUPT_STATUS ) & 0x07) == 0 )
+    if ( (readReg( VL53L0X_REG_RESULT_INTERRUPT_STATUS ) & 0x07) == 0 )
     {
       if ( checkTimeoutExpired() )
       {
@@ -775,8 +781,8 @@ void Vl53l0::update_inSingleMeasurementMode()
     } else
     {
       // assumptions: Linearity Corrective Gain is 1000 (default);
-      u16 raw = readReg16( rangefinder->VL53L0X_REG_RESULT_RANGE_STATUS + 10 );
-      writeReg( rangefinder->VL53L0X_REG_SYSTEM_INTERRUPT_CLEAR, 0x01 );
+      u16 raw = readReg16( VL53L0X_REG_RESULT_RANGE_STATUS + 10 );
+      writeReg( VL53L0X_REG_SYSTEM_INTERRUPT_CLEAR, 0x01 );
 
       lastMeasurementCm = raw / 10;
       lastMeasurementIsNew = true;
@@ -793,22 +799,22 @@ void Vl53l0::update_inContinuosMeasurementMode()
   case MEASUREMENT_START:
   {
     // Initiate new measurement
-    writeReg( rangefinder->0x80, 0x01 );
-    writeReg( rangefinder->0xFF, 0x01 );
-    writeReg( rangefinder->0x00, 0x00 );
-    writeReg( rangefinder->0x91, stopVariable );
-    writeReg( rangefinder->0x00, 0x01 );
-    writeReg( rangefinder->0xFF, 0x00 );
-    writeReg( rangefinder->0x80, 0x00 );
+    writeReg( 0x80, 0x01 );
+    writeReg( 0xFF, 0x01 );
+    writeReg( 0x00, 0x00 );
+    writeReg( 0x91, stopVariable );
+    writeReg( 0x00, 0x01 );
+    writeReg( 0xFF, 0x00 );
+    writeReg( 0x80, 0x00 );
 
     u16 osc_calibrate_val = readReg16( VL53L0X_REG_OSC_CALIBRATE_VAL );
 
     if ( osc_calibrate_val != 0 )
-      writeReg32( rangefinder->VL53L0X_REG_SYSTEM_INTERMEASUREMENT_PERIOD, 50 * osc_calibrate_val );
+      writeReg32( VL53L0X_REG_SYSTEM_INTERMEASUREMENT_PERIOD, 50 * osc_calibrate_val );
     else
-      writeReg32( rangefinder->VL53L0X_REG_SYSTEM_INTERMEASUREMENT_PERIOD, 50 );
+      writeReg32( VL53L0X_REG_SYSTEM_INTERMEASUREMENT_PERIOD, 50 );
 
-    writeReg( rangefinder->VL53L0X_REG_SYSRANGE_START, 0x02 ); // VL53L0X_REG_SYSRANGE_MODE_BACKTOBACK
+    writeReg( VL53L0X_REG_SYSRANGE_START, 0x02 );// VL53L0X_REG_SYSRANGE_MODE_BACKTOBACK
 
     startTimeout();
     measSteps = MEASUREMENT_READ;
@@ -817,7 +823,7 @@ void Vl53l0::update_inContinuosMeasurementMode()
 
   case MEASUREMENT_READ:
   default:
-    if ( (readReg( rangefinder->VL53L0X_REG_RESULT_INTERRUPT_STATUS ) & 0x07) == 0 )
+    if ( (readReg( VL53L0X_REG_RESULT_INTERRUPT_STATUS ) & 0x07) == 0 )
     {
       if ( checkTimeoutExpired() )
       {
@@ -830,8 +836,8 @@ void Vl53l0::update_inContinuosMeasurementMode()
     } else
     {
       // assumptions: Linearity Corrective Gain is 1000 (default);
-      u16 raw = readReg16( rangefinder->VL53L0X_REG_RESULT_RANGE_STATUS + 10 );
-      writeReg( rangefinder->VL53L0X_REG_SYSTEM_INTERRUPT_CLEAR, 0x01 );
+      u16 raw = readReg16( VL53L0X_REG_RESULT_RANGE_STATUS + 10 );
+      writeReg( VL53L0X_REG_SYSTEM_INTERRUPT_CLEAR, 0x01 );
 
       lastMeasurementCm = raw / 10;
 
@@ -843,7 +849,7 @@ void Vl53l0::update_inContinuosMeasurementMode()
   }
 }
 
-i32 Vl53l0::GetDistance()
+i32 Vl53l0::getDistance()
 {
   if ( !isResponding )
     return RANGEFINDER_HARDWARE_FAILURE;
@@ -861,7 +867,7 @@ i32 Vl53l0::GetDistance()
       : RANGEFINDER_OUT_OF_RANGE;
 }
 
-bool deviceDetect()
+bool Vl53l0::deviceDetect()
 {
   const u8 TRY_COUNT = 5;
 
@@ -879,28 +885,29 @@ bool deviceDetect()
   return false;
 }
 
-
+/*
 bool vl53l0xDetect()
 {
-  rangefinder->busDev = busDeviceInit( BUSTYPE_I2C, DEVHW_VL53L0X, 0, OWNER_RANGEFINDER );
-  if ( rangefinder->busDev == NULL )
+  busDev = busDeviceInit( BUSTYPE_I2C, DEVHW_VL53L0X, 0, OWNER_RANGEFINDER );
+  if ( busDev == NULL )
     return false;
 
-  if ( !deviceDetect( rangefinder->busDev ) )
+  if ( !deviceDetect( busDev ) )
   {
-    busDeviceDeInit( rangefinder->busDev );
+    busDeviceDeInit( busDev );
     return false;
   }
 
-  rangefinder->delayMs = RANGEFINDER_VL53L0X_TASK_PERIOD_MS;
-  rangefinder->maxRangeCm = VL53L0X_MAX_RANGE_CM;
-  rangefinder->detectionConeDeciDegrees = VL53L0X_DETECTION_CONE_DECIDEGREES;
-  rangefinder->detectionConeExtendedDeciDegrees = VL53L0X_DETECTION_CONE_DECIDEGREES;
+  delayMs = RANGEFINDER_VL53L0X_TASK_PERIOD_MS;
+  maxRangeCm = VL53L0X_MAX_RANGE_CM;
+  detectionConeDeciDegrees = VL53L0X_DETECTION_CONE_DECIDEGREES;
+  detectionConeExtendedDeciDegrees = VL53L0X_DETECTION_CONE_DECIDEGREES;
 
-  rangefinder->init = &Vl53l0::Init;
-  rangefinder->update = &Vl53l0::Update;
-  rangefinder->read = &Vl53l0::GetDistance;
+  init = &Vl53l0::Init;
+  update = &Vl53l0::Update;
+  read = &Vl53l0::GetDistance;
 
   return true;
 }
-
+*/
+#endif // USE_VL53L0

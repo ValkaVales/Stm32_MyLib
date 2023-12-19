@@ -1,26 +1,30 @@
 #pragma once
 
 
-typedef enum {
-  VcselPeriodPreRange,
-  VcselPeriodFinalRange
-} vcselPeriodType_e;
+enum class vcselPeriodType
+{
+  PreRange,
+  FinalRange
+};
 
-typedef enum {
-  MEASUREMENT_START,
-  MEASUREMENT_WAIT,
-  MEASUREMENT_READ,
-} measurementSteps_e;
+enum class measurementSteps
+{
+  START,
+  WAIT,
+  READ,
+};
 
-typedef struct {
+struct sequenceStepEnables
+{
   bool tcc;
   bool msrc;
   bool dss;
   bool pre_range;
   bool final_range;
-} sequenceStepEnables_t;
+};
 
-typedef struct {
+struct sequenceStepTimeouts
+{
   u16 pre_range_vcsel_period_pclks;
   u16 final_range_vcsel_period_pclks;
   u16 msrc_dss_tcc_mclks;
@@ -31,5 +35,5 @@ typedef struct {
 
   u16 pre_range_us;
   u16 final_range_us;
-} sequenceStepTimeouts_t;
+};
 

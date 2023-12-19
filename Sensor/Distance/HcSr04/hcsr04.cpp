@@ -1,5 +1,7 @@
 #include "hcsr04.h"
 
+#ifdef USE_HCSR04
+
 
 HcSr04::HcSr04()
 {
@@ -162,3 +164,4 @@ i32 HcSr04::getDistance()
   return distance;
 }
 
+#endif // USE_HCSR04

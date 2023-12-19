@@ -1,26 +1,28 @@
 #pragma once
 
 
-typedef struct {
+struct VL53L1_Version
+{
   u8    major;  // major number
   u8    minor;  // minor number
   u8    build;  // build number
 
   u32   revision; // revision number
-} VL53L1X_Version_t;
+};
 
 
 // packed reading results type
-typedef struct {
+struct VL53L1_Result
+{
   u8 Status;   // ResultStatus
 
   u16 Distance;  // ResultDistance
   u16 Ambient;   // ResultAmbient
   u16 SigPerSPAD;// ResultSignalPerSPAD
   u16 NumSPADs;  // ResultNumSPADs
-} VL53L1X_Result_t;
+};
 
-class enum DistanceMode
+enum class DistanceMode
 {
   SHORT = 1,
   LONG

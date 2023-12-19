@@ -1,6 +1,8 @@
 #include "vl53l1.h"
 
 
+#ifdef USE_VL53L1
+
 #define _I2CWrite( data, size ) \
   (busWriteBuf( 0xff, data, size ) ? 0 : -1)
 
@@ -8,11 +10,11 @@
   (busReadBuf( 0xff, data, size ) ? 0 : -1)
 
 
-Vl53l1_RangeFinder::Vl53l1_RangeFinder()
+Vl53l1::Vl53l1()
 {
 }
 
-Vl53l1_RangeFinder::~Vl53l1_RangeFinder()
+Vl53l1::~Vl53l1()
 {
 }
 
@@ -144,7 +146,7 @@ ErrType Vl53l1::readU32( u16 index, u32 *data )
   return VL53L1_ERROR_NONE;
 }
 
-// ErrType Vl53l1::getSWVersion( VL53L1X_Version_t *pVersion )
+// ErrType Vl53l1::getSWVersion( VL53L1_Version *pVersion )
 // {
 //   ErrType status = 0;
 
@@ -549,7 +551,7 @@ ErrType Vl53l1::getDistance( u16 *distance )
 //   return status;
 // }
 
-// ErrType Vl53l1::getResult( VL53L1X_Result_t *result )
+// ErrType Vl53l1::getResult( VL53L1_Result *result )
 // {
 //   ErrType status = 0;
 //   u8 tmp[17];
@@ -931,3 +933,4 @@ bool vl53l1xDetect()
   return true;
 }
 
+#endif // USE_VL53L1

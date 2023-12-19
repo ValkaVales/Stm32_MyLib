@@ -38,6 +38,8 @@
 //#define USE_MPU6050
 #define USE_ADXL345
 //#define USE_INA226
+#define USE_VL53L0
+#define USE_VL53L1
 
 // ---------------------------------------------- Radio
 #define USE_LORA
