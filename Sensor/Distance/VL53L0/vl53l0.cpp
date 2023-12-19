@@ -1,6 +1,9 @@
 #include "vl53l0.h"
 #include "vl53l0_consts.h"
 
+// Based on https://github.com/stm32duino/VL53L0X/blob/main/src/vl53l0x_class.cpp
+
+
 #define SINGLE_MEASUREMENT_MODE
 #define LONG_RANGE
 

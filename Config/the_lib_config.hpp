@@ -39,10 +39,13 @@
 #define USE_ADXL345
 //#define USE_INA226
 
-// SPI parameters
+// ---------------------------------------------- Radio
+#define USE_LORA
+
+// ---------------------------------------------- SPI parameters
 //#define USE_SPI_16BIT // instead of 8bit (it NOT fully implemented & tested)
 
-// Fonts
+// ---------------------------------------------- Fonts
 //#define USE_FONT_5X7_ONE_BYTE_PER_PIXEL
 //#define USE_FONT_6X8
 #define USE_FONT_7x10
@@ -50,7 +53,7 @@
 #define USE_FONT_16x24
 //#define USE_FONT_16x26
 
-// ------------------------- Display Auto defines
+// ---------------------------------------------- Display Auto defines
 
 #ifdef USE_SSD_1306
 #define USE_DISPLAY_I2C
@@ -71,12 +74,12 @@
 #define LCD_FSMC_BACKLIGHT_Pin              GPIO_PIN_15
 #endif
 
-// ------------------------- Connections using
+// ---------------------------------------------- Connections using
 #if defined(USE_DISPLAY_I2C) || defined(USE_MPU6050) || defined(USE_ADXL345) || defined(USE_INA226)
 #define USE_I2C
 #endif
 
-#ifdef USE_DISPLAY_SPI
+#if defined(USE_DISPLAY_SPI) || defined(USE_LORA)
 #define USE_SPI
 #endif
 
@@ -84,7 +87,7 @@
 #define USE_FSMC
 #endif
 
-// ------------------------- Specific auto-defines
+// ---------------------------------------------- Specific auto-defines
 #ifdef USE_ILI9488
 #define USE_18BIT_COLOR
 #endif

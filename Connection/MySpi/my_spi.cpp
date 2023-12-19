@@ -231,6 +231,34 @@ void MySpi::sendAndReceive(
   HAL_SPI_TransmitReceive( spi_hal, tx_data, rx_data, data_sz, __SPI_MAX_DELAY__ );
 }
 
+u8 MySpi::readByteFromReg( u8 reg )
+{
+  u8 data;
+
+  chipSelect();
+  HAL_SPI_Transmit( spi_hal,  &reg, 1, __SPI_MAX_DELAY__ );
+  HAL_SPI_Receive ( spi_hal, &data, 1, __SPI_MAX_DELAY__ );
+  chipRelease();
+
+  return data;
+}
+
+void MySpi::writeByteToReg( u8 reg, u8 data )
+{
+  chipSelect();
+  HAL_SPI_Transmit( spi_hal,  &reg, 1, __SPI_MAX_DELAY__ );
+  HAL_SPI_Transmit( spi_hal, &data, 1, __SPI_MAX_DELAY__ );
+  chipRelease();
+}
+
+void MySpi::writeBytesToReg( u8 reg, u8 *buf, u16 len )
+{
+  chipSelect();
+  HAL_SPI_Transmit( spi_hal, &reg,   1, __SPI_MAX_DELAY__ );
+  HAL_SPI_Transmit( spi_hal,  buf, len, __SPI_MAX_DELAY__ );
+  chipRelease();
+}
+
 void MySpi::sendCommandAnd2BytesOfData(
     u8 command,
     u8 data1,

@@ -16,8 +16,8 @@ private:
   GPIO_TypeDef *reset_port;
   u16           reset_pin;
 
-  GPIO_TypeDef *tft_select_port;
-  u16           tft_select_pin;
+  GPIO_TypeDef *chip_select_port;
+  u16           chip_select_pin;
 
 #ifdef USE_TOUCH
   GPIO_TypeDef *touch_select_port;
@@ -34,7 +34,7 @@ public:
   SpiPorts(
       GPIO_TypeDef * data_command_port, u16 data_command_pin,
       GPIO_TypeDef * reset_port       , u16 reset_pin,
-      GPIO_TypeDef * tft_select_port  , u16 tft_select_pin,
+      GPIO_TypeDef * chip_select_port , u16 chip_select_pin,
 #ifdef USE_TOUCH
       GPIO_TypeDef * touch_select_port, u16 touch_select_pin,
 #endif
@@ -55,8 +55,9 @@ public:
   void resetOn();
   void resetOff();
 
-  inline void selectLcd   () { HAL_GPIO_WritePin( tft_select_port, tft_select_pin, GPIO_PIN_RESET ); }
-  inline void releaseLcd  () { HAL_GPIO_WritePin( tft_select_port, tft_select_pin, GPIO_PIN_SET   ); }
+  // Chip Select
+  inline void chipSelect  () { HAL_GPIO_WritePin( chip_select_port, chip_select_pin, GPIO_PIN_RESET ); }
+  inline void chipRelease () { HAL_GPIO_WritePin( chip_select_port, chip_select_pin, GPIO_PIN_SET   ); }
 
 #ifdef USE_TOUCH
   void selectTouch ();

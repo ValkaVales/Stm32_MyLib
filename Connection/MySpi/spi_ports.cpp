@@ -7,7 +7,7 @@
 SpiPorts::SpiPorts(
     GPIO_TypeDef * data_command_port, u16 data_command_pin,
     GPIO_TypeDef * reset_port       , u16 reset_pin,
-    GPIO_TypeDef * tft_select_port  , u16 tft_select_pin,
+    GPIO_TypeDef * chip_select_port , u16 chip_select_pin,
 #ifdef USE_TOUCH
     GPIO_TypeDef * touch_select_port, u16 touch_select_pin,
 #endif
@@ -20,8 +20,8 @@ SpiPorts::SpiPorts(
   , reset_port           ( reset_port )
   , reset_pin            ( reset_pin )
 
-  , tft_select_port      ( tft_select_port )
-  , tft_select_pin       ( tft_select_pin )
+  , chip_select_port     ( chip_select_port )
+  , chip_select_pin      ( chip_select_pin )
 
 #ifdef USE_TOUCH
   , touch_select_port    ( touch_select_port )
@@ -34,7 +34,7 @@ SpiPorts::SpiPorts(
   , touch_support ( false )
 {
   errorIfCondition( (NULL == reset_port)        || !IS_GPIO_PIN(reset_pin) );
-  errorIfCondition( (NULL == tft_select_port)   || !IS_GPIO_PIN(tft_select_pin) );
+  errorIfCondition( (NULL == chip_select_port)  || !IS_GPIO_PIN(chip_select_pin) );
   errorIfCondition( (NULL == data_command_port) || !IS_GPIO_PIN(data_command_pin) );
 
   back_light_support  = isValid( back_light_port, back_light_pin );

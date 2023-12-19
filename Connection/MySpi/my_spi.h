@@ -32,15 +32,20 @@ public:
 
   void enableSPI_ifNotEnabled();
 
-  // SpiPorts delegates
+  // ------------------------------------------------------------------------------ SpiPorts delegates
   inline void setCommandMode() { spi_ports.setCommandMode(); }
   inline void setDataMode   () { spi_ports.setDataMode   (); }
 
   inline void resetOn () { spi_ports.resetOn(); }
   inline void resetOff() { spi_ports.resetOff(); }
 
-  inline void selectLcd   () { spi_ports.selectLcd(); }
-  inline void releaseLcd  () { spi_ports.releaseLcd(); }
+  // Chip Select
+  inline void chipSelect  () { spi_ports.chipSelect (); }
+  inline void chipRelease () { spi_ports.chipRelease(); }
+
+  inline void selectLcd   () { spi_ports.chipSelect (); } // the same as chipSelect()
+  inline void releaseLcd  () { spi_ports.chipRelease(); } // the same as chipRelease()
+
 #ifdef USE_TOUCH
   inline void selectTouch () { spi_ports.selectTouch(); }
   inline void releaseTouch() { spi_ports.releaseTouch(); }
@@ -49,7 +54,7 @@ public:
   inline void backLightOn () { spi_ports.backLightOn (); }
   inline void backLightOff() { spi_ports.backLightOff(); }
 
-  //
+  // ------------------------------------------------------------------------------
   void fastTransmitWord( u16 data );
 
   void fastTransmitWordsArray     ( u16 * data, u32 size );
@@ -68,6 +73,10 @@ public:
       u8 tx_data[],
       u8 rx_data[]
       );
+
+  u8    readByteFromReg ( u8 reg );
+  void  writeByteToReg  ( u8 reg, u8 data );
+  void  writeBytesToReg ( u8 reg, u8 *buf, u16 len );
 
   inline void sendDataByte( u8 data )
   {
