@@ -67,17 +67,6 @@ public:
     fastTransmitByte( command );
   }
 
-  void sendDataArray( u16 data_sz, u8 data[] );
-  void sendAndReceive(
-      u16 data_sz,
-      u8 tx_data[],
-      u8 rx_data[]
-      );
-
-  u8    readByteFromReg ( u8 reg );
-  void  writeByteToReg  ( u8 reg, u8 data );
-  void  writeBytesToReg ( u8 reg, u8 *buf, u16 len );
-
   inline void sendDataByte( u8 data )
   {
     setDataMode();
@@ -114,6 +103,21 @@ public:
       u8 data3,
       u8 data4
       );
+
+  void sendDataArray( u16 data_sz, u8 data[] );
+
+  //
+  void sendAndReceive(
+      u16 data_sz,
+      u8 tx_data[],
+      u8 rx_data[]
+      );
+
+  //
+  u8    readByteFromReg ( u8 reg );
+  void  writeByteToReg  ( u8 reg, u8 data );
+  void  writeBytesToReg ( u8 reg, u8 *buf, u16 len );
+
 
 private:
   //void slowTransmitByte   ( u8  data );
