@@ -118,9 +118,9 @@ bool MyI2c::readTwoBytes( u8 device_address, u8 mem_address, u8 * data )
   //HAL_StatusTypeDef ret = HAL_I2C_Mem_Read( i2c_hal, device_address, mem_address, 1, data, 2, MY_I2C_DELAY );
   ErrType ret = myMemRead( device_address, mem_address, data, 2, MY_I2C_DELAY );
   //logg( "MyI2c::readTwoBytes( dev %u, mem %u )   ret %u   data[0] %u   data[1] %u", device_address, mem_address,  ret,  data[0], data[1] );
-  return ret == ERR_OK;
+  return ret == ErrType::OK;
 }
-
+/*
 TODO
 uint16_t readReg16(busDevice_t * busDev, uint8_t reg)
 {
@@ -147,7 +147,7 @@ void writeReg32(busDevice_t * busDev, uint8_t reg, uint32_t value)
     bytes[3] = (value >>  0) & 0xFF;
     isResponding = busWriteBuf(busDev, reg, bytes, 4);
 }
-
+*/
 // --------------------------------------------------------------------------------- Write commands
 void MyI2c::writeBytes( u8 device_address, u8 mem_address, u8 len, u8 * data )
 {

@@ -4,7 +4,7 @@
 #include "Common/types.h"
 
 extern u32 cur_millisecond;
-extern TIM_HandleTypeDef htim2;
+extern "C" TIM_HandleTypeDef htim2;
 
 
 static inline void incCurMillisecondOnInterrupt()

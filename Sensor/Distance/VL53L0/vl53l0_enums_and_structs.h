@@ -1,20 +1,20 @@
 #pragma once
 
 
-enum class vcselPeriodType
+enum class VL53L0_VcselPeriodType
 {
   PreRange,
   FinalRange
 };
 
-enum class measurementSteps
+enum class VL53L0_MeasurementSteps
 {
   START,
   WAIT,
   READ,
 };
 
-struct sequenceStepEnables
+struct VL53L0_SequenceStepEnables
 {
   bool tcc;
   bool msrc;
@@ -23,7 +23,7 @@ struct sequenceStepEnables
   bool final_range;
 };
 
-struct sequenceStepTimeouts
+struct VL53L0_SequenceStepTimeouts
 {
   u16 pre_range_vcsel_period_pclks;
   u16 final_range_vcsel_period_pclks;

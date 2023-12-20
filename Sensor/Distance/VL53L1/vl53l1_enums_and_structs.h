@@ -1,6 +1,11 @@
 #pragma once
 
 
+//#define TASK_PERIOD_HZ(hz) (1000000 / (hz))
+//#define TASK_PERIOD_MS(ms) ((ms) * 1000)
+//#define TASK_PERIOD_US(us) (us)
+
+
 struct VL53L1_Version
 {
   u8    major;  // major number

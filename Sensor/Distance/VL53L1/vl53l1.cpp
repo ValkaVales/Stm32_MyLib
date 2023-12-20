@@ -1,13 +1,13 @@
 #include "vl53l1.h"
+#include "vl53l1_consts.h"
+#include <memory.h> // TODO: remove
 
 
 #ifdef USE_VL53L1
 
-#define _I2CWrite( data, size ) \
-  (busWriteBuf( 0xff, data, size ) ? 0 : -1)
+#define _I2CWrite( data, size )  false //(busWriteBuf( 0xff, data, size ) ? 0 : -1)
 
-#define _I2CRead( data, size ) \
-  (busReadBuf( 0xff, data, size ) ? 0 : -1)
+#define _I2CRead( data, size ) false // (busReadBuf( 0xff, data, size ) ? 0 : -1)
 
 
 Vl53l1::Vl53l1()
@@ -22,7 +22,7 @@ Vl53l1::~Vl53l1()
 ErrType Vl53l1::writeBytes( u16 index, u8 *pdata, u32 count )
 {
   if ( count > sizeof(_I2CBuffer) - 1 )
-    return VL53L1_ERROR_INVALID_PARAMS;
+    return ErrType::INVALID_PARAMS;
 
   _I2CBuffer[0] = index >> 8;
   _I2CBuffer[1] = index & 0xff;
@@ -30,9 +30,9 @@ ErrType Vl53l1::writeBytes( u16 index, u8 *pdata, u32 count )
   memcpy( &_I2CBuffer[2], pdata, count );
 
   if ( _I2CWrite( _I2CBuffer, count + 2 ) )
-    return VL53L1_ERROR_CONTROL_INTERFACE;
+    return ErrType::CONTROL_INTERFACE;
 
-  return VL53L1_ERROR_NONE;
+  return ErrType::OK;
 }
 
 // the ranging_sensor_comms.dll will take care of the page selection
@@ -42,12 +42,12 @@ ErrType Vl53l1::readBytes( u16 index, u8 *pdata, u32 count )
   _I2CBuffer[1] = index & 0xff;
 
   if ( _I2CWrite( _I2CBuffer, 2 ) )
-    return VL53L1_ERROR_CONTROL_INTERFACE;
+    return ErrType::CONTROL_INTERFACE;
 
   if ( _I2CRead( pdata, count ) )
-    return VL53L1_ERROR_CONTROL_INTERFACE;
+    return ErrType::CONTROL_INTERFACE;
 
-  return VL53L1_ERROR_NONE;
+  return ErrType::OK;
 }
 
 ErrType Vl53l1::writeByte( u16 index, u8 data )
@@ -57,9 +57,9 @@ ErrType Vl53l1::writeByte( u16 index, u8 data )
   _I2CBuffer[2] = data;
 
   if ( _I2CWrite( _I2CBuffer, 3 ) )
-    return VL53L1_ERROR_CONTROL_INTERFACE;
+    return ErrType::CONTROL_INTERFACE;
 
-  return VL53L1_ERROR_NONE;
+  return ErrType::OK;
 }
 
 ErrType Vl53l1::writeWord( u16 index, u16 data )
@@ -70,9 +70,9 @@ ErrType Vl53l1::writeWord( u16 index, u16 data )
   _I2CBuffer[3] = data & 0x00FF;
 
   if ( _I2CWrite( _I2CBuffer, 4 ) )
-    status = VL53L1_ERROR_CONTROL_INTERFACE;
+    return ErrType::CONTROL_INTERFACE;
 
-  return VL53L1_ERROR_NONE;
+  return ErrType::OK;
 }
 
 ErrType Vl53l1::writeU32( u16 index, u32 data )
@@ -85,9 +85,9 @@ ErrType Vl53l1::writeU32( u16 index, u32 data )
   _I2CBuffer[5] = (data >> 0 ) & 0xff;
 
   if ( _I2CWrite( _I2CBuffer, 6 ) )
-    return VL53L1_ERROR_CONTROL_INTERFACE;
+    return ErrType::CONTROL_INTERFACE;
 
-  return VL53L1_ERROR_NONE;
+  return ErrType::OK;
 }
 
 ErrType Vl53l1::readByte( u16 index, u8 *data )
@@ -96,21 +96,22 @@ ErrType Vl53l1::readByte( u16 index, u8 *data )
   _I2CBuffer[1] = index & 0xff;
 
   if ( _I2CWrite( _I2CBuffer, 2 ) )
-    return VL53L1_ERROR_CONTROL_INTERFACE;
+    return ErrType::CONTROL_INTERFACE;
 
   if ( _I2CRead( data, 1 ) )
-    return VL53L1_ERROR_CONTROL_INTERFACE;
+    return ErrType::CONTROL_INTERFACE;
 
-  return VL53L1_ERROR_NONE;
+  return ErrType::OK;
 }
 
 ErrType Vl53l1::updateByte( u16 index, u8 and_data, u8 or_data )
 {
+  u8 data;
   ErrType status = readByte( index, &data );
-  if ( status )
+  if ( status != ErrType::OK )
     return status;
 
-  u8 data = (data & and_data) | or_data;
+  data = (data & and_data) | or_data;
   return writeByte( index, data );
 }
 
@@ -120,14 +121,14 @@ ErrType Vl53l1::readWord( u16 index, u16 *data )
   _I2CBuffer[1] = index & 0xff;
 
   if( _I2CWrite( _I2CBuffer, 2 ) )
-    return VL53L1_ERROR_CONTROL_INTERFACE;
+    return ErrType::CONTROL_INTERFACE;
 
   if ( _I2CRead( _I2CBuffer, 2 ) )
-    return VL53L1_ERROR_CONTROL_INTERFACE;
+    return ErrType::CONTROL_INTERFACE;
 
   *data = ((u16)_I2CBuffer[0]<<8) + (u16)_I2CBuffer[1];
 
-  return VL53L1_ERROR_NONE;
+  return ErrType::OK;
 }
 
 ErrType Vl53l1::readU32( u16 index, u32 *data )
@@ -136,30 +137,30 @@ ErrType Vl53l1::readU32( u16 index, u32 *data )
   _I2CBuffer[1] = index & 0xff;
 
   if ( _I2CWrite( _I2CBuffer, 2 ) )
-    return VL53L1_ERROR_CONTROL_INTERFACE;
+    return ErrType::CONTROL_INTERFACE;
 
   if ( _I2CRead( _I2CBuffer, 4 ) )
-    return VL53L1_ERROR_CONTROL_INTERFACE;
+    return ErrType::CONTROL_INTERFACE;
 
   *data = ((u32)_I2CBuffer[0]<<24) + ((u32)_I2CBuffer[1]<<16) + ((u32)_I2CBuffer[2]<<8) + (u32)_I2CBuffer[3];
 
-  return VL53L1_ERROR_NONE;
+  return ErrType::OK;
 }
 
 // ErrType Vl53l1::getSWVersion( VL53L1_Version *pVersion )
 // {
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 
-//   pVersion->major = VL53L1X_IMPLEMENTATION_VER_MAJOR;
-//   pVersion->minor = VL53L1X_IMPLEMENTATION_VER_MINOR;
-//   pVersion->build = VL53L1X_IMPLEMENTATION_VER_SUB;
-//   pVersion->revision = VL53L1X_IMPLEMENTATION_VER_REVISION;
+//   pVersion->major = IMPLEMENTATION_VER_MAJOR;
+//   pVersion->minor = IMPLEMENTATION_VER_MINOR;
+//   pVersion->build = IMPLEMENTATION_VER_SUB;
+//   pVersion->revision = IMPLEMENTATION_VER_REVISION;
 //   return status;
 // }
 
 // ErrType Vl53l1::SetI2CAddress( u8 new_address )
 // {
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 
 //   status = writeByte( VL53L1_I2C_SLAVE__DEVICE_ADDRESS, new_address >> 1);
 //   return status;
@@ -167,7 +168,7 @@ ErrType Vl53l1::readU32( u16 index, u32 *data )
 
 ErrType Vl53l1::sensorInit()
 {
-  status = 0;
+  ErrType status = ErrType::OK;
 
   for ( u8 addr = 0x2D; addr <= 0x87; addr++ )
     status = writeByte( addr, VL51L1X_DEFAULT_CONFIGURATION[addr - 0x2D] );
@@ -197,7 +198,7 @@ ErrType Vl53l1::clearInterrupt()
 // ErrType Vl53l1::setInterruptPolarity( u8 interrupt_polarity )
 // {
 //   u8 tmp;
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 
 //   status = readByte( GPIO_HV_MUX__CTRL, &tmp);
 //   tmp = tmp & 0xEF;
@@ -208,9 +209,7 @@ ErrType Vl53l1::clearInterrupt()
 ErrType Vl53l1::getInterruptPolarity( u8 *interrupt_polarity )
 {
   u8 tmp;
-  ErrType status = 0;
-
-  status = readByte( GPIO_HV_MUX__CTRL, &tmp );
+  ErrType status = readByte( GPIO_HV_MUX__CTRL, &tmp );
   tmp = tmp & 0x10;
 
   *interrupt_polarity = !(tmp>>4);
@@ -229,33 +228,33 @@ ErrType Vl53l1::stopRanging()
 
 ErrType Vl53l1::checkForDataReady( u8 *isDataReady )
 {
-  u8 tmp;
-  u8 interrupt_polarity;
-  ErrType status = 0;
+  ErrType status = ErrType::OK;
 
-  status = VL53L1X_getInterruptPolarity( &interrupt_polarity );
+  u8 interrupt_polarity;
+  status = getInterruptPolarity( &interrupt_polarity );
+
+  u8 tmp;
   status = readByte( GPIO__TIO_HV_STATUS, &tmp );
 
-  // Read in the register to check if a new value is available
-  if ( status == 0 )
-  {
-    if ( (tmp & 1) == interrupt_polarity )
-      *isDataReady = 1;
-    else
-      *isDataReady = 0;
-  }
+  if ( status != ErrType::OK )
+    return status;
 
-  return status;
+  if ( (tmp & 1) == interrupt_polarity )
+    *isDataReady = 1;
+  else
+    *isDataReady = 0;
+
+  return ErrType::OK;
 }
 
-ErrType Vl53l1::setTimingBudgetInMs( u16 TimingBudgetInMs)
+ErrType Vl53l1::setTimingBudgetInMs( u16 TimingBudgetInMs )
 {
   u16 distance_mode;
-  ErrType status = 0;
+  ErrType status = ErrType::OK;
 
-  status = VL53L1X_getDistanceMode( &distance_mode );
+  status = getDistanceMode( &distance_mode );
   if ( distance_mode == 0 )
-    return 1;
+    return ErrType::ERROR;
 
   if ( distance_mode == 1 ) // Short DistanceMode
   {
@@ -290,7 +289,7 @@ ErrType Vl53l1::setTimingBudgetInMs( u16 TimingBudgetInMs)
       writeWord( RANGE_CONFIG__TIMEOUT_MACROP_B_HI, 0x05C1 );
       break;
     default:
-      status = 1;
+      status = ErrType::INVALID_PARAMS;
       break;
     }
   } else
@@ -322,7 +321,7 @@ ErrType Vl53l1::setTimingBudgetInMs( u16 TimingBudgetInMs)
       writeWord( RANGE_CONFIG__TIMEOUT_MACROP_B_HI, 0x04A4 );
       break;
     default:
-      status = 1;
+      status = ErrType::INVALID_PARAMS;
       break;
     }
   }
@@ -365,21 +364,19 @@ ErrType Vl53l1::getTimingBudgetInMs( u16 *pTimingBudget )
     *pTimingBudget = 500;
     break;
   default:
-    status = 1;
+    status = ErrType::INVALID_PARAMS;
     *pTimingBudget = 0;
   }
 
   return status;
 }
 
-ErrType Vl53l1::SetDistanceMode( u16 distance_mode )
+ErrType Vl53l1::setDistanceMode( u16 distance_mode )
 {
   u16 tb;
-  ErrType status = 0;
-
-  status = VL53L1X_getTimingBudgetInMs( &tb );
-  if ( status != 0 )
-    return 1;
+  ErrType status = getTimingBudgetInMs( &tb );
+  if ( status != ErrType::OK )
+    return ErrType::ERROR;
 
   switch ( distance_mode )
   {
@@ -404,11 +401,11 @@ ErrType Vl53l1::SetDistanceMode( u16 distance_mode )
     break;
 
   default:
-    status = 1;
+    status = ErrType::INVALID_PARAMS;
     break;
   }
 
-  if ( status == 0 )
+  if ( status == ErrType::OK )
     status = setTimingBudgetInMs( tb );
 
   return status;
@@ -416,9 +413,8 @@ ErrType Vl53l1::SetDistanceMode( u16 distance_mode )
 
 ErrType Vl53l1::getDistanceMode( u16 *distance_mode ) // DistanceMode
 {
-  u8 TempDM, status = 0;
-
-  status = readByte( PHASECAL_CONFIG__TIMEOUT_MACROP, &TempDM );
+  u8 TempDM;
+  ErrType status = readByte( PHASECAL_CONFIG__TIMEOUT_MACROP, &TempDM );
 
   if ( TempDM == 0x14 )
     *distance_mode = 1; // TODO
@@ -429,7 +425,7 @@ ErrType Vl53l1::getDistanceMode( u16 *distance_mode ) // DistanceMode
   return status;
 }
 
-ErrType Vl53l1::SetInterMeasurementInMs( u32 InterMeasMs )
+ErrType Vl53l1::setInterMeasurementInMs( u32 InterMeasMs )
 {
   u16 clock_pll;
   ErrType status = readWord( VL53L1_RESULT__OSC_CALIBRATE_VAL, &clock_pll );
@@ -444,21 +440,21 @@ ErrType Vl53l1::SetInterMeasurementInMs( u32 InterMeasMs )
 
 // ErrType Vl53l1::getInterMeasurementInMs( u16 *pIM)
 // {
-//   u16 clock_pll;
-//   ErrType status = 0;
 //   u32 tmp;
 
-//   status = readU32(VL53L1_SYSTEM__INTERMEASUREMENT_PERIOD, &tmp);
+//   ErrType status = readU32(VL53L1_SYSTEM__INTERMEASUREMENT_PERIOD, &tmp);
 //   *pIM = (u16)tmp;
+
+//   u16 clock_pll;
 //   status = readWord( VL53L1_RESULT__OSC_CALIBRATE_VAL, &clock_pll);
 //   clock_pll = clock_pll&0x3FF;
 //   *pIM= (u16)(*pIM/(clock_pll*1.065f));
 //   return status;
 // }
 
-// ErrType Vl53l1::BootState( u8 *state)
+// ErrType Vl53l1::bootState( u8 *state)
 // {
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 //   u8 tmp = 0;
 
 //   status = readByte(VL53L1_FIRMWARE__SYSTEM_STATUS, &tmp);
@@ -468,7 +464,7 @@ ErrType Vl53l1::SetInterMeasurementInMs( u32 InterMeasMs )
 
 // ErrType Vl53l1::getSensorId( u16 *sensorId)
 // {
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 //   u16 tmp = 0;
 
 //   status = readWord( VL53L1_IDENTIFICATION__MODEL_ID, &tmp);
@@ -478,7 +474,7 @@ ErrType Vl53l1::SetInterMeasurementInMs( u32 InterMeasMs )
 
 ErrType Vl53l1::getDistance( u16 *distance )
 {
-  ErrType status = 0;
+  ErrType status = ErrType::OK;
   u16 tmp;
 
   status = readWord( VL53L1_RESULT__FINAL_CROSSTALK_CORRECTED_RANGE_MM_SD0, &tmp );
@@ -488,7 +484,7 @@ ErrType Vl53l1::getDistance( u16 *distance )
 
 // ErrType Vl53l1::getSignalPerSpad( u16 *signalRate )
 // {
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 //   u16 SpNb=1, signal;
 
 //   status = readWord( VL53L1_RESULT__PEAK_SIGNAL_COUNT_RATE_CROSSTALK_CORRECTED_MCPS_SD0, &signal );
@@ -499,7 +495,7 @@ ErrType Vl53l1::getDistance( u16 *distance )
 
 // ErrType Vl53l1::getAmbientPerSpad( u16 *ambPerSp )
 // {
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 //   u16 AmbientRate, SpNb = 1;
 
 //   status = readWord( RESULT__AMBIENT_COUNT_RATE_MCPS_SD, &AmbientRate );
@@ -510,7 +506,7 @@ ErrType Vl53l1::getDistance( u16 *distance )
 
 // ErrType Vl53l1::getSignalRate( u16 *signal )
 // {
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 //   u16 tmp;
 
 //   status = readWord( VL53L1_RESULT__PEAK_SIGNAL_COUNT_RATE_CROSSTALK_CORRECTED_MCPS_SD0, &tmp );
@@ -520,7 +516,7 @@ ErrType Vl53l1::getDistance( u16 *distance )
 
 // ErrType Vl53l1::getSpadNb( u16 *spNb )
 // {
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 //   u16 tmp;
 
 //   status = readWord( VL53L1_RESULT__DSS_ACTUAL_EFFECTIVE_SPADS_SD0, &tmp );
@@ -530,7 +526,7 @@ ErrType Vl53l1::getDistance( u16 *distance )
 
 // ErrType Vl53l1::getAmbientRate( u16 *amb_rate )
 // {
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 //   u16 tmp;
 
 //   status = readWord( RESULT__AMBIENT_COUNT_RATE_MCPS_SD, &tmp );
@@ -540,7 +536,7 @@ ErrType Vl53l1::getDistance( u16 *distance )
 
 // ErrType Vl53l1::getRangeStatus( u8 *range_status )
 // {
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 //   u8 RgSt;
 
 //   *range_status = 255;
@@ -553,7 +549,7 @@ ErrType Vl53l1::getDistance( u16 *distance )
 
 // ErrType Vl53l1::getResult( VL53L1_Result *result )
 // {
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 //   u8 tmp[17];
 //   u8 RgSt = 255;
 
@@ -573,7 +569,7 @@ ErrType Vl53l1::getDistance( u16 *distance )
 
 // ErrType Vl53l1::SetOffset( i16 OffsetValue )
 // {
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 //   i16 tmp;
 
 //   tmp = (OffsetValue*4);
@@ -585,7 +581,7 @@ ErrType Vl53l1::getDistance( u16 *distance )
 
 // ErrType Vl53l1::getOffset( i16 *offset )
 // {
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 //   u16 tmp;
 
 //   status = readWord(ALGO__PART_TO_PART_RANGE_OFFSET_MM, &tmp );
@@ -598,7 +594,7 @@ ErrType Vl53l1::getDistance( u16 *distance )
 // ErrType Vl53l1::SetXtalk( u16 XtalkValue )
 // {
 // // XTalkValue in count per second to avoid float type
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 
 //   status = writeWord( ALGO__CROSSTALK_COMPENSATION_X_PLANE_GRADIENT_KCPS, 0x0000 );
 //   status = writeWord( ALGO__CROSSTALK_COMPENSATION_Y_PLANE_GRADIENT_KCPS, 0x0000 );
@@ -608,7 +604,7 @@ ErrType Vl53l1::getDistance( u16 *distance )
 
 // ErrType Vl53l1::getXtalk( u16 *xtalk )
 // {
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 
 //   status = readWord( ALGO__CROSSTALK_COMPENSATION_PLANE_OFFSET_KCPS, xtalk );
 //   *xtalk = (u16)((*xtalk*1000)>>9); // * 1000 to convert kcps to cps and >> 9 (7.9 format)
@@ -619,7 +615,7 @@ ErrType Vl53l1::getDistance( u16 *distance )
 //           u16 ThreshHigh, u8 Window,
 //           u8 IntOnNoTarget)
 // {
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 //   u8 tmp = 0;
 
 //   status = readByte( SYSTEM__INTERRUPT_CONFIG_GPIO, &tmp );
@@ -636,7 +632,7 @@ ErrType Vl53l1::getDistance( u16 *distance )
 
 // ErrType Vl53l1::getDistanceThresholdWindow( u16 *window )
 // {
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 //   u8 tmp;
 //   status = readByte( SYSTEM__INTERRUPT_CONFIG_GPIO, &tmp );
 //   *window = (u16)(tmp & 0x7);
@@ -645,7 +641,7 @@ ErrType Vl53l1::getDistance( u16 *distance )
 
 // ErrType Vl53l1::getDistanceThresholdLow( u16 *low )
 // {
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 //   u16 tmp;
 
 //   status = readWord( SYSTEM__THRESH_LOW, &tmp );
@@ -655,7 +651,7 @@ ErrType Vl53l1::getDistance( u16 *distance )
 
 // ErrType Vl53l1::getDistanceThresholdHigh( u16 *high )
 // {
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 //   u16 tmp;
 
 //   status = readWord( SYSTEM__THRESH_HIGH, &tmp );
@@ -665,14 +661,14 @@ ErrType Vl53l1::getDistance( u16 *distance )
 
 // ErrType Vl53l1::setROICenter( u8 ROICenter )
 // {
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 //   status = writeByte( ROI_CONFIG__USER_ROI_CENTRE_SPAD, ROICenter );
 //   return status;
 // }
 
 // ErrType Vl53l1::getROICenter( u8 *ROICenter )
 // {
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 //   u8 tmp;
 //   status = readByte( ROI_CONFIG__USER_ROI_CENTRE_SPAD, &tmp );
 //   *ROICenter = tmp;
@@ -682,7 +678,7 @@ ErrType Vl53l1::getDistance( u16 *distance )
 // ErrType Vl53l1::setROI( u16 X, u16 Y )
 // {
 //   u8 OpticalCenter;
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 
 //   status = readByte( VL53L1_ROI_CONFIG__MODE_ROI_CENTRE_SPAD, &OpticalCenter );
 //   if ( X > 16)
@@ -700,7 +696,7 @@ ErrType Vl53l1::getDistance( u16 *distance )
 
 // ErrType Vl53l1::getROI_XY( u16 *roi_x, u16 *roi_y )
 // {
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 //   u8 tmp;
 
 //   status = readByte( ROI_CONFIG__USER_ROI_REQUESTED_GLOBAL_XY_SIZE, &tmp );
@@ -711,7 +707,7 @@ ErrType Vl53l1::getDistance( u16 *distance )
 
 // ErrType Vl53l1::setSignalThreshold( u16 Signal )
 // {
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 
 //   writeWord( RANGE_CONFIG__MIN_COUNT_RATE_RTN_LIMIT_MCPS,Signal >> 3 );
 //   return status;
@@ -719,7 +715,7 @@ ErrType Vl53l1::getDistance( u16 *distance )
 
 // ErrType Vl53l1::getSignalThreshold( u16 *signal )
 // {
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 //   u16 tmp;
 
 //   status = readWord( RANGE_CONFIG__MIN_COUNT_RATE_RTN_LIMIT_MCPS, &tmp );
@@ -729,7 +725,7 @@ ErrType Vl53l1::getDistance( u16 *distance )
 
 // ErrType Vl53l1::setSigmaThreshold( u16 Sigma )
 // {
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 
 //   if(Sigma>(0xFFFF>>2)){
 //     return 1;
@@ -741,7 +737,7 @@ ErrType Vl53l1::getDistance( u16 *distance )
 
 // ErrType Vl53l1::getSigmaThreshold( u16 *sigma)
 // {
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 //   u16 tmp;
 
 //   status = readWord( RANGE_CONFIG__SIGMA_THRESH, &tmp );
@@ -752,7 +748,7 @@ ErrType Vl53l1::getDistance( u16 *distance )
 
 // ErrType Vl53l1::StartTemperatureUpdate()
 // {
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 //   u8 tmp=0;
 
 //   status = writeByte( VL53L1_VHV_CONFIG__TIMEOUT_MACROP_LOOP_BOUND, 0x81 ); // full VHV
@@ -769,24 +765,24 @@ ErrType Vl53l1::getDistance( u16 *distance )
 // }
 
 
-// int8_t VL53L1X_CalibrateOffset( u16 target_distance_in_mm, i16 *offset )
+// i8 Vl53l1::CalibrateOffset( u16 target_distance_in_mm, i16 *offset )
 // {
 //   u8 i, tmp;
 //   i16 average_distance = 0;
 //   u16 distance;
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 
 //   status = writeWord( ALGO__PART_TO_PART_RANGE_OFFSET_MM, 0x0 );
 //   status = writeWord( MM_CONFIG__INNER_OFFSET_MM, 0x0 );
 //   status = writeWord( MM_CONFIG__OUTER_OFFSET_MM, 0x0 );
 //   status = startRanging(); // Enable VL53L1X sensor
 //   for (i = 0; i < 50; i++ )
-{
+//   {
 //     tmp = 0;
 //     while (tmp == 0){
 //       status = checkForDataReady( &tmp );
 //     }
-//     status = VL53L1X_getDistance( &distance );
+//     status = getDistance( &distance );
 //     status = clearInterrupt();
 //     average_distance = average_distance + distance;
 //   }
@@ -797,7 +793,7 @@ ErrType Vl53l1::getDistance( u16 *distance )
 //   return status;
 // }
 
-// int8_t VL53L1X_CalibrateXtalk( u16 target_distance_in_mm, u16 *xtalk )
+// i8 Vl53l1::CalibrateXtalk( u16 target_distance_in_mm, u16 *xtalk )
 // {
 //   u8 i, tmp;
 //   float AverageSignalRate = 0;
@@ -805,22 +801,22 @@ ErrType Vl53l1::getDistance( u16 *distance )
 //   float AverageSpadNb = 0;
 //   u16 distance = 0, spadNum;
 //   u16 sr;
-//   ErrType status = 0;
+//   ErrType status = ErrType::OK;
 //   u32 calXtalk;
 
 //   status = writeWord( 0x0016,0 );
 //   status = startRanging();
 //   for (i = 0; i < 50; i++ )
-{
+//   {
 //     tmp = 0;
 //     while (tmp == 0){
 //       status = checkForDataReady( &tmp);
 //     }
-//     status= VL53L1X_getSignalRate( &sr);
-//     status= VL53L1X_getDistance( &distance);
+//     status= getSignalRate( &sr);
+//     status= getDistance( &distance);
 //     status = clearInterrupt();
 //     average_distance = average_distance + distance;
-//     status = VL53L1X_getSpadNb( &spadNum);
+//     status = getSpadNb( &spadNum);
 //     AverageSpadNb = AverageSpadNb + spadNum;
 //     AverageSignalRate =
 //       AverageSignalRate + sr;
@@ -836,26 +832,27 @@ ErrType Vl53l1::getDistance( u16 *distance )
 //   return status;
 // }
 
-void init()
+void Vl53l1::init()
 {
-  ErrType status = VL53L1_ERROR_NONE;
+  ErrType status = ErrType::OK;
   isInitialized = false;
 
   status = sensorInit();
 
-  if ( status == VL53L1_ERROR_NONE )
+  if ( status == ErrType::OK )
   {
     setDistanceMode( 2 ); // 1=short, 2=long
     setTimingBudgetInMs( 33 ); // in ms possible values [20, 50, 100, 200, 500]
-    setInterMeasurementInMs( RANGEFINDER_VL53L1X_TASK_PERIOD_MS ); // in ms, IM must be >= tb
+
+    setInterMeasurementInMs( TASK_PERIOD_MS ); // in ms, IM must be >= tb
 
     status = startRanging();
   }
 
-  isInitialized = (status == VL53L1_ERROR_NONE);
+  isInitialized = (status == ErrType::OK);
 }
 
-void update()
+void Vl53l1::update()
 {
   u16 Distance;
   u8 dataReady;
@@ -875,41 +872,41 @@ void update()
   clearInterrupt();
 }
 
-i32 getDistance()
+i32 Vl53l1::getDistance()
 {
   if ( !isResponding )
-    return RANGEFINDER_HARDWARE_FAILURE;
+    return HARDWARE_FAILURE;
 
   if (! isInitialized )
-    return RANGEFINDER_HARDWARE_FAILURE;
+    return HARDWARE_FAILURE;
 
   if ( !lastMeasurementIsNew )
-    return RANGEFINDER_NO_NEW_DATA;
+    return NO_NEW_DATA;
 
   lastMeasurementIsNew = false;
 
-  return (lastMeasurementCm < VL53L1X_MAX_RANGE_CM)
+  return (lastMeasurementCm < MAX_RANGE_CM)
       ? lastMeasurementCm
-      : RANGEFINDER_OUT_OF_RANGE;
+      : OUT_OF_RANGE;
 }
 
-bool deviceDetect()
+bool Vl53l1::deviceDetect()
 {
   for (int retry = 0; retry < 5; retry++ )
   {
     u8 model_id;
 
-    delay( 150 );
+    HAL_Delay( 150 );
 
-    ErrType err = readByte( busDev, 0x010F, &model_id );
-    if ( err == 0 && model_id == 0xEA )
+    ErrType err = readByte( 0x010F, &model_id );
+    if ( err == ErrType::OK && model_id == 0xEA )
       return true;
   };
 
   return false;
 }
-
-bool vl53l1xDetect()
+/*
+bool Vl53l1::detect()
 {
    = busDeviceInit( BUSTYPE_I2C, DEVHW_VL53L1X, 0, OWNER_RANGEFINDER );
   if (  == NULL )
@@ -921,10 +918,10 @@ bool vl53l1xDetect()
     return false;
   }
 
-  rangefinder->delayMs = RANGEFINDER_VL53L1X_TASK_PERIOD_MS;
-  rangefinder->maxRangeCm = VL53L1X_MAX_RANGE_CM;
-  rangefinder->detectionConeDeciDegrees = VL53L1X_DETECTION_CONE_DECIDEGREES;
-  rangefinder->detectionConeExtendedDeciDegrees = VL53L1X_DETECTION_CONE_DECIDEGREES;
+  rangefinder->delayMs = TASK_PERIOD_MS;
+  rangefinder->maxRangeCm = MAX_RANGE_CM;
+  rangefinder->detectionConeDeciDegrees = DETECTION_CONE_DECIDEGREES;
+  rangefinder->detectionConeExtendedDeciDegrees = DETECTION_CONE_DECIDEGREES;
 
   rangefinder->init = &init;
   rangefinder->update = &update;
@@ -932,5 +929,5 @@ bool vl53l1xDetect()
 
   return true;
 }
-
+*/
 #endif // USE_VL53L1

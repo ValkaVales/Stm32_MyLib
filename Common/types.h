@@ -11,11 +11,14 @@ typedef uint8_t u8;
 typedef uint16_t u16;
 typedef uint32_t u32;
 
-enum class ErrType
+enum class ErrType : u8
 {
   OK      = 0,
   ERROR,
   BUSY,
-  TIMEOUT
+  TIMEOUT,
+
+  INVALID_PARAMS,
+  CONTROL_INTERFACE // TODO?
 };
 

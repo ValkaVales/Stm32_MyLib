@@ -11,19 +11,21 @@
 class Vl53l0
 {
 private:
-  i32 lastMeasurementCm = RANGEFINDER_OUT_OF_RANGE;
-  bool lastMeasurementIsNew = false;
-  u8 stopVariable = 0;    // StopVariable field of VL53L0X_DevData_t structure in ST's API
-  bool isInitialized = false;
-  bool isResponding = true;
+  i32 lastMeasurementCm;
+  bool lastMeasurementIsNew;
+  bool isInitialized;
+  bool isResponding;
+
+  u8 stopVariable = 0;
+
   u32 measurementTimingBudgetUs;
-  u32 timeoutStartMs = 0;
-  u32 timeoutValueMs = 0;
-  measurementSteps measSteps = MEASUREMENT_START;
+  u32 timeoutStartMs;
+  u32 timeoutValueMs;
+  VL53L0_MeasurementSteps measSteps;
 
 public:
-  Vl53l0_RangeFinder();
-  ~Vl53l0_RangeFinder();
+  Vl53l0();
+  ~Vl53l0();
 
   void init();
   void update();
@@ -35,14 +37,14 @@ public:
 
   bool  performSingleRefCalibration( u8 vhv_init_byte );
 
-  void  getSequenceStepEnables  ( sequenceStepEnables * enables );
-  void  getSequenceStepTimeouts ( sequenceStepEnables const * enables, sequenceStepTimeouts * timeouts );
+  void  getSequenceStepEnables  ( VL53L0_SequenceStepEnables * enables );
+  void  getSequenceStepTimeouts ( VL53L0_SequenceStepEnables const * enables, VL53L0_SequenceStepTimeouts * timeouts );
 
   bool  setMeasurementTimingBudget( u32 budget_us );
   u32   getMeasurementTimingBudget();
 
-  u8    getVcselPulsePeriod( vcselPeriodType type );
-  bool  setVcselPulsePeriod( vcselPeriodType type, u8 period_pclks );
+  u8    getVcselPulsePeriod( VL53L0_VcselPeriodType type );
+  bool  setVcselPulsePeriod( VL53L0_VcselPeriodType type, u8 period_pclks );
 
   bool  getSpadInfo( u8 * count, bool * type_is_aperture );
 

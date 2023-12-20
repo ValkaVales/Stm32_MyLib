@@ -23,7 +23,7 @@
 #define MY_LOCK \
   do {                                  \
     if ( i2c_hal->Lock == HAL_LOCKED )  \
-     return ERR_BUSY;                   \
+     return ErrType::BUSY;                   \
     i2c_hal->Lock = HAL_LOCKED;         \
   } while ( false )
 
@@ -46,7 +46,7 @@
 #define MY_I2C i2c_hal->Instance
 
 
-MyI2c::ErrType MyI2c::myMemRead( u8 device_address, u8 mem_address, u8 * data, u16 len, u32 timeout )
+ErrType MyI2c::myMemRead( u8 device_address, u8 mem_address, u8 * data, u16 len, u32 timeout )
 {
   // Init time_start for timeout management
   u32 time_start = HAL_GetTick(); // curMillisecond();
@@ -54,11 +54,11 @@ MyI2c::ErrType MyI2c::myMemRead( u8 device_address, u8 mem_address, u8 * data, u
   //logg( "MyI2c::myMemRead( device_address %u, mem_address %u, len $u )   time_start $ul", device_address, mem_address, len, time_start );
 
   if ( i2c_hal->State != HAL_I2C_STATE_READY )
-    return ERR_BUSY;
+    return ErrType::BUSY;
 
   // Wait until BUSY flag is reset
   if ( waitOnFlagUntilTimeout( I2C_FLAG_BUSY, SET, I2C_TIMEOUT_BUSY_FLAG, time_start ) )
-    return ERR_BUSY;
+    return ErrType::BUSY;
 
   // Lock Process
   MY_LOCK;
@@ -78,7 +78,7 @@ MyI2c::ErrType MyI2c::myMemRead( u8 device_address, u8 mem_address, u8 * data, u
 
   // Send Slave Address and Memory Address
   if ( requestMemoryRead( device_address, mem_address, timeout, time_start ) )
-    return ERR_ERROR;
+    return ErrType::ERROR;
 
   // Disable all active IRQs around ADDR clearing and STOP programming
   // because the EV6_3 software sequence must complete before the current byte end of transfer
@@ -137,7 +137,7 @@ MyI2c::ErrType MyI2c::myMemRead( u8 device_address, u8 mem_address, u8 * data, u
       {
         // Wait until RXNE flag is set
         if ( waitOnRXNE_FlagUntilTimeout( timeout, time_start ) )
-          return ERR_ERROR;
+          return ErrType::ERROR;
 
         // Read data from DR
         *i2c_hal->pBuffPtr = (u8)MY_I2C->DR;
@@ -154,7 +154,7 @@ MyI2c::ErrType MyI2c::myMemRead( u8 device_address, u8 mem_address, u8 * data, u
       {
         // Wait until BTF flag is set
         if ( waitOnFlagUntilTimeout( I2C_FLAG_BTF, RESET, timeout, time_start ) )
-          return ERR_ERROR;
+          return ErrType::ERROR;
 
         // Generate Stop
         SET_BIT( MY_I2C->CR1, I2C_CR1_STOP );
@@ -183,7 +183,7 @@ MyI2c::ErrType MyI2c::myMemRead( u8 device_address, u8 mem_address, u8 * data, u
       {
         // Wait until BTF flag is set
         if ( waitOnFlagUntilTimeout( I2C_FLAG_BTF, RESET, timeout, time_start ) )
-          return ERR_ERROR;
+          return ErrType::ERROR;
 
         // Disable Acknowledge
         CLEAR_BIT( MY_I2C->CR1, I2C_CR1_ACK );
@@ -204,7 +204,7 @@ MyI2c::ErrType MyI2c::myMemRead( u8 device_address, u8 mem_address, u8 * data, u
           // Unlock Process
           MY_UNLOCK;
 
-          return ERR_ERROR;
+          return ErrType::ERROR;
         }
 
         // Generate Stop
@@ -241,7 +241,7 @@ MyI2c::ErrType MyI2c::myMemRead( u8 device_address, u8 mem_address, u8 * data, u
         // Unlock Process
         MY_UNLOCK;
 
-        return ERR_ERROR;
+        return ErrType::ERROR;
       }
 
       // Read data from DR
@@ -286,11 +286,11 @@ MyI2c::ErrType MyI2c::myMemRead( u8 device_address, u8 mem_address, u8 * data, u
   // Unlock Process
   MY_UNLOCK;
 
-  return ERR_OK;
+  return ErrType::OK;
 }
 
 
-MyI2c::ErrType MyI2c::requestMemoryRead( u8 device_address, u8 mem_address, u32 timeout, u32 time_start )
+ErrType MyI2c::requestMemoryRead( u8 device_address, u8 mem_address, u32 timeout, u32 time_start )
 {
   //logg( "MyI2c::requestMemoryRead()" );
   // Enable Acknowledge
@@ -307,7 +307,7 @@ MyI2c::ErrType MyI2c::requestMemoryRead( u8 device_address, u8 mem_address, u32 
     if ( READ_BIT( MY_I2C->CR1, I2C_CR1_START ) == I2C_CR1_START )
       i2c_hal->ErrorCode = HAL_I2C_WRONG_START;
 
-    return ERR_TIMEOUT;
+    return ErrType::TIMEOUT;
   }
 
   //logg( "   START generated" );
@@ -317,7 +317,7 @@ MyI2c::ErrType MyI2c::requestMemoryRead( u8 device_address, u8 mem_address, u32 
 
   // Wait until ADDR flag is set
   if ( waitOnMasterAddressFlagUntilTimeout( I2C_FLAG_ADDR, timeout, time_start ) )
-    return ERR_ERROR;
+    return ErrType::ERROR;
 
   // Clear ADDR flag
   __HAL_I2C_CLEAR_ADDRFLAG( i2c_hal );
@@ -330,7 +330,7 @@ MyI2c::ErrType MyI2c::requestMemoryRead( u8 device_address, u8 mem_address, u32 
     if ( i2c_hal->ErrorCode == HAL_I2C_ERROR_AF )
       SET_BIT( MY_I2C->CR1, I2C_CR1_STOP ); // Generate Stop
 
-    return ERR_ERROR;
+    return ErrType::ERROR;
   }
 
   //logg( "   TXE waited to be SET" );
@@ -344,7 +344,7 @@ MyI2c::ErrType MyI2c::requestMemoryRead( u8 device_address, u8 mem_address, u32 
     if ( i2c_hal->ErrorCode == HAL_I2C_ERROR_AF )
       SET_BIT( MY_I2C->CR1, I2C_CR1_STOP ); // Generate Stop
 
-    return ERR_ERROR;
+    return ErrType::ERROR;
   }
 
   //logg( "   memory address sent, TXE waited to be SET" );
@@ -358,7 +358,7 @@ MyI2c::ErrType MyI2c::requestMemoryRead( u8 device_address, u8 mem_address, u32 
     if ( READ_BIT( MY_I2C->CR1, I2C_CR1_START ) == I2C_CR1_START )
       i2c_hal->ErrorCode = HAL_I2C_WRONG_START;
 
-    return ERR_TIMEOUT;
+    return ErrType::TIMEOUT;
   }
 
   (void) I2C2->SR1; // !!!
@@ -370,18 +370,18 @@ MyI2c::ErrType MyI2c::requestMemoryRead( u8 device_address, u8 mem_address, u32 
 
   // Wait until ADDR flag is set
   if ( waitOnMasterAddressFlagUntilTimeout( I2C_FLAG_ADDR, timeout, time_start ) )
-    return ERR_ERROR;
+    return ErrType::ERROR;
 
   // Clear ADDR flag
   __HAL_I2C_CLEAR_ADDRFLAG( i2c_hal ); // !!!!
 
   //logg( "   slave address (for reading) sent" );
 
-  return ERR_OK;
+  return ErrType::OK;
 }
 
 
-MyI2c::ErrType MyI2c::waitUntilBTF_flagIsSet()
+ErrType MyI2c::waitUntilBTF_flagIsSet()
 {
   volatile u32 count = I2C_TIMEOUT_FLAG * (SystemCoreClock / 25U / 1000U);
 
@@ -397,14 +397,14 @@ MyI2c::ErrType MyI2c::waitUntilBTF_flagIsSet()
       i2c_hal->Mode                = HAL_I2C_MODE_NONE;
       i2c_hal->ErrorCode           |= HAL_I2C_ERROR_TIMEOUT;
 
-      return ERR_ERROR;
+      return ErrType::ERROR;
     }
   } while ( MY_GET_FLAG( I2C_FLAG_BTF ) == RESET );
 
-  return ERR_OK;
+  return ErrType::OK;
 }
 
-MyI2c::ErrType MyI2c::waitOnFlagUntilTimeout( u32 flag, FlagStatus status, u32 timeout, u32 time_start )
+ErrType MyI2c::waitOnFlagUntilTimeout( u32 flag, FlagStatus status, u32 timeout, u32 time_start )
 {
   // Wait until flag is set
   while ( true )
@@ -413,7 +413,7 @@ MyI2c::ErrType MyI2c::waitOnFlagUntilTimeout( u32 flag, FlagStatus status, u32 t
     //logg( "waitOnFlagUntilTimeout( status %u )   f %u", status, f );
 
     if ( f != status )
-      return ERR_OK;
+      return ErrType::OK;
 
     // Check for the timeout
     if ( timeout == HAL_MAX_DELAY )
@@ -433,21 +433,21 @@ MyI2c::ErrType MyI2c::waitOnFlagUntilTimeout( u32 flag, FlagStatus status, u32 t
         // Unlock Process
         MY_UNLOCK;
 
-        return ERR_ERROR;
+        return ErrType::ERROR;
       }
     }
   }
 
-  return ERR_OK;
+  return ErrType::OK;
 }
 
-MyI2c::ErrType MyI2c::waitOnTXE_flagUntilTimeout( u32 timeout, u32 time_start )
+ErrType MyI2c::waitOnTXE_flagUntilTimeout( u32 timeout, u32 time_start )
 {
   while ( MY_GET_FLAG( I2C_FLAG_TXE ) == RESET )
   {
     // Check if a NACK is detected
     if ( isAcknowledgeFailed() )
-      return ERR_ERROR;
+      return ErrType::ERROR;
 
     // Check for the timeout
     if ( timeout == HAL_MAX_DELAY )
@@ -467,18 +467,18 @@ MyI2c::ErrType MyI2c::waitOnTXE_flagUntilTimeout( u32 timeout, u32 time_start )
         // Unlock Process
         MY_UNLOCK;
 
-        return ERR_ERROR;
+        return ErrType::ERROR;
       }
     }
   }
 
-  return ERR_OK;
+  return ErrType::OK;
 }
 
-MyI2c::ErrType MyI2c::isAcknowledgeFailed()
+ErrType MyI2c::isAcknowledgeFailed()
 {
   if ( MY_GET_FLAG( I2C_FLAG_AF ) == RESET )
-    return ERR_OK;
+    return ErrType::OK;
 
   //logg( "isAcknowledgeFailed()  Acknowledge failed" );
 
@@ -493,10 +493,10 @@ MyI2c::ErrType MyI2c::isAcknowledgeFailed()
   // Unlock Process
   MY_UNLOCK;
 
-  return ERR_ERROR;
+  return ErrType::ERROR;
 }
 
-MyI2c::ErrType MyI2c::waitOnMasterAddressFlagUntilTimeout( u32 flag, u32 timeout, u32 time_start )
+ErrType MyI2c::waitOnMasterAddressFlagUntilTimeout( u32 flag, u32 timeout, u32 time_start )
 {
   while ( MY_GET_FLAG( flag ) == RESET )
   {
@@ -518,7 +518,7 @@ MyI2c::ErrType MyI2c::waitOnMasterAddressFlagUntilTimeout( u32 flag, u32 timeout
       // Unlock Process
       MY_UNLOCK;
 
-      return ERR_ERROR;
+      return ErrType::ERROR;
     }
 
     // Check for the timeout
@@ -539,15 +539,15 @@ MyI2c::ErrType MyI2c::waitOnMasterAddressFlagUntilTimeout( u32 flag, u32 timeout
         // Unlock Process
         MY_UNLOCK;
 
-        return ERR_ERROR;
+        return ErrType::ERROR;
       }
     }
   }
 
-  return ERR_OK;
+  return ErrType::OK;
 }
 
-MyI2c::ErrType MyI2c::waitOnRXNE_FlagUntilTimeout( u32 timeout, u32 time_start )
+ErrType MyI2c::waitOnRXNE_FlagUntilTimeout( u32 timeout, u32 time_start )
 {
   while ( MY_GET_FLAG( I2C_FLAG_RXNE ) == RESET )
   {
@@ -564,7 +564,7 @@ MyI2c::ErrType MyI2c::waitOnRXNE_FlagUntilTimeout( u32 timeout, u32 time_start )
       i2c_hal->Mode                = HAL_I2C_MODE_NONE;
       i2c_hal->ErrorCode           |= HAL_I2C_ERROR_NONE;
 
-      return ERR_ERROR;
+      return ErrType::ERROR;
     }
 
     // Check for the timeout
@@ -582,12 +582,12 @@ MyI2c::ErrType MyI2c::waitOnRXNE_FlagUntilTimeout( u32 timeout, u32 time_start )
         i2c_hal->Mode                = HAL_I2C_MODE_NONE;
         i2c_hal->ErrorCode           |= HAL_I2C_ERROR_TIMEOUT;
 
-        return ERR_ERROR;
+        return ErrType::ERROR;
       }
     }
   }
 
-  return ERR_OK;
+  return ErrType::OK;
 }
 
 //#endif // USE_I2C
