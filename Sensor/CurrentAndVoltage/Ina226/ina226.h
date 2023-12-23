@@ -4,7 +4,7 @@
 #include "ina226_enums.h"
 
 
-//#ifdef USE_INA226
+#ifdef USE_INA226
 
 class Ina226
 {
@@ -108,4 +108,6 @@ private:
   void writeWordToReg( u8 reg, u16 value );
   u16 readWordFromReg( u8 reg );
 };
+
+#endif // USE_INA226
 

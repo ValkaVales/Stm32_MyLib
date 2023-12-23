@@ -11,10 +11,13 @@ class MyI2c
 {
 private:
   I2C_HandleTypeDef * i2c_hal;
+  ErrType last_error;
 
 public:
   MyI2c( I2C_HandleTypeDef * i2c_hal );
   ~MyI2c();
+
+  inline ErrType lastError() const { return last_error; }
 
   //inline I2C_HandleTypeDef * getI2cHal() { return i2c_hal; }
   void waitForDMAtransmit();
@@ -28,19 +31,22 @@ public:
   void sendDataArrayToLcd( u16 data_sz, u8 data[] );
 
   // Read commands
-  bool readBytes( u8 device_address, u8 mem_address, u8 len, u8  * data );
-  bool readWords( u8 device_address, u8 mem_address, u8 len, u16 * data );
-  u8   readByte ( u8 device_address, u8 mem_address );
-  u16  readWord ( u8 device_address, u8 mem_address );
-  bool readTwoBytes( u8 device_address, u8 mem_address, u8 * data );
+  bool readBytes      ( u8 device_address, u8 mem_address, u8  * data, u8 len );
+  bool readWords      ( u8 device_address, u8 mem_address, u16 * data, u8 len );
+  bool readByte       ( u8 device_address, u8 mem_address, u8  & data );
+  bool readWord       ( u8 device_address, u8 mem_address, u16 & data );
+  bool readTwoBytes   ( u8 device_address, u8 mem_address, u8  * data );
+  u8   readByteSimple ( u8 device_address, u8 mem_address );
+  u16  readWordSimple ( u8 device_address, u8 mem_address );
 
   // Write commands
-  void writeBytes   ( u8 device_address, u8 mem_address, u8 len, u8 * data );
-  void writeWords   ( u8 device_address, u8 mem_address, u8 len, u16 * data );
-  void writeByte    ( u8 device_address, u8 mem_address, u8 data );
-  void writeWord    ( u8 device_address, u8 mem_address, u16 data );
-  void writeTwoBytes( u8 device_address, u8 mem_address, u8 * data );
-
+  bool writeBytes   ( u8 device_address, u8 mem_address, u8  * data, u8 len );
+  bool writeWords   ( u8 device_address, u8 mem_address, u16 * data, u8 len );
+  bool writeByte    ( u8 device_address, u8 mem_address, u8   data );
+  bool writeWord    ( u8 device_address, u8 mem_address, u16  data );
+  bool writeTwoBytes( u8 device_address, u8 mem_address, u8 * data );
+  bool writeU32     ( u8 device_address, u8 mem_address, u32  data );
+/*
   // Bit Read commands
   bool readBitFromByte ( u8 device_address, u8 mem_address, u8 bit_idx );
   bool readBitFromWord ( u8 device_address, u8 mem_address, u8 bit_idx );
@@ -48,26 +54,26 @@ public:
   u16  readBitsFromWord( u8 device_address, u8 mem_address, i8 start_bit_idx, u8 len );
 
   // Bit Change commands
-  void writeBitToByte ( u8 device_address, u8 mem_address, u8 bit_idx, bool value );
-  void writeBitToWord ( u8 device_address, u8 mem_address, u8 bit_idx, bool value );
-  void writeBitsToByte( u8 device_address, u8 mem_address, i8 start_bit_idx, u8 len, u8 value );
-  void writeBitsToWord( u8 device_address, u8 mem_address, i8 start_bit_idx, u8 len, u16 value );
+  bool writeBitToByte ( u8 device_address, u8 mem_address, u8 bit_idx, bool value );
+  bool writeBitToWord ( u8 device_address, u8 mem_address, u8 bit_idx, bool value );
+  bool writeBitsToByte( u8 device_address, u8 mem_address, i8 start_bit_idx, u8 len, u8 value );
+  bool writeBitsToWord( u8 device_address, u8 mem_address, i8 start_bit_idx, u8 len, u16 value );
+*/
 
 private:
   void enableI2c_ifNotEnabled();
 
-  ErrType myMemRead         ( u8 device_address, u8 mem_address, u8 * data, u16 len, u32 timeout );
-  ErrType requestMemoryRead ( u8 device_address, u8 MemAddress, u32 timeout, u32 time_start );
+  bool myMemRead        ( u8 device_address, u8 mem_address, u8 * data, u16 len, u32 timeout );
+  bool requestMemoryRead( u8 device_address, u8 MemAddress, u32 timeout, u32 time_start );
 
-  ErrType waitUntilBTF_flagIsSet      ();
-  ErrType waitOnTXE_flagUntilTimeout  ( u32 timeout, u32 time_start );
-  ErrType waitOnRXNE_FlagUntilTimeout ( u32 timeout, u32 time_start );
+  bool waitUntilBTF_flagIsSet     ();
+  bool waitOnTXE_flagUntilTimeout ( u32 timeout, u32 time_start );
+  bool waitOnRXNE_FlagUntilTimeout( u32 timeout, u32 time_start );
 
-  ErrType waitOnFlagUntilTimeout              ( u32 Flag, FlagStatus Status, u32 timeout, u32 time_start);
-  ErrType waitOnMasterAddressFlagUntilTimeout ( u32 Flag,                    u32 timeout, u32 time_start );
+  bool waitOnFlagUntilTimeout             ( u32 Flag, FlagStatus Status, u32 timeout, u32 time_start);
+  bool waitOnMasterAddressFlagUntilTimeout( u32 Flag,                    u32 timeout, u32 time_start );
 
-  ErrType isAcknowledgeFailed();
-
+  bool isAcknowledgeSucceeded();
 };
 
 #endif // USE_I2C

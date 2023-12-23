@@ -38,7 +38,8 @@ public:
 #ifdef USE_TOUCH
       GPIO_TypeDef * touch_select_port, u16 touch_select_pin,
 #endif
-      GPIO_TypeDef * back_light_port  , u16 back_light_pin
+
+      GPIO_TypeDef * back_light_port  = NULL, u16 back_light_pin = 0
       );
 
   ~SpiPorts();

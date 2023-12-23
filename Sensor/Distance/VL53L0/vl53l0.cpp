@@ -9,15 +9,6 @@
 #define SINGLE_MEASUREMENT_MODE
 #define LONG_RANGE
 
-#define writeReg16(a,b) (b)
-#define writeReg32(a,b) (b)
-#define readReg16(a) 0
-#define writeReg(a,b)
-#define readReg(a) 0
-#define readMulti(a,b,c)
-#define writeMulti(a,b,c)
-
-
 
 #define setTimeout(timeout)                 {timeoutValueMs = timeout;}
 #define getTimeout()                        (timeoutValueMs)
@@ -29,11 +20,8 @@
 
 
 
-Vl53l0::Vl53l0()
-  : lastMeasurementCm     ( OUT_OF_RANGE )
-  , lastMeasurementIsNew  ( false )
-  , isInitialized         ( false )
-  , isResponding          ( true )
+Vl53l0::Vl53l0( I2C_HandleTypeDef * i2c_hal )
+  : Vl53lx_Base ( i2c_hal, I2C_ADDRESS << 1 )
 
   , stopVariable ( 0 )
 
@@ -111,26 +99,26 @@ bool Vl53l0::setSignalRateLimit( float limit_Mcps )
 
   // Q9.7 fixed point format (9 integer bits, 7 fractional bits)
   u16 k = limit_Mcps * (1 << 7);
-  writeReg16( REG_FINAL_RANGE_CONFIG_MIN_COUNT_RATE_RTN_LIMIT, k );
+  writeWord( REG_FINAL_RANGE_CONFIG_MIN_COUNT_RATE_RTN_LIMIT, k );
   return true;
 }
 
 // Get the return signal rate limit check value in MCPS
 float Vl53l0::getSignalRateLimit()
 {
-  u16 k = readReg16( REG_FINAL_RANGE_CONFIG_MIN_COUNT_RATE_RTN_LIMIT );
+  u16 k = readWord( REG_FINAL_RANGE_CONFIG_MIN_COUNT_RATE_RTN_LIMIT );
   return (float)k / (1 << 7);
 }
 
 // based on perform_single_ref_calibration()
 bool Vl53l0::performSingleRefCalibration( u8 vhv_init_byte )
 {
-  writeReg( REG_SYSRANGE_START, 0x01 | vhv_init_byte ); // REG_SYSRANGE_MODE_START_STOP
+  writeByte( REG_SYSRANGE_START, 0x01 | vhv_init_byte ); // REG_SYSRANGE_MODE_START_STOP
 
   startTimeout();
   while ( true )
   {
-    u8 k = readReg( REG_RESULT_INTERRUPT_STATUS );
+    u8 k = readByte( REG_RESULT_INTERRUPT_STATUS );
     if ( (k & 0x07) != 0 )
       break;
 
@@ -138,8 +126,8 @@ bool Vl53l0::performSingleRefCalibration( u8 vhv_init_byte )
       return false;
   }
 
-  writeReg( REG_SYSTEM_INTERRUPT_CLEAR, 0x01 );
-  writeReg( REG_SYSRANGE_START, 0x00 );
+  writeByte( REG_SYSTEM_INTERRUPT_CLEAR, 0x01 );
+  writeByte( REG_SYSRANGE_START, 0x00 );
 
   return true;
 }
@@ -148,7 +136,7 @@ bool Vl53l0::performSingleRefCalibration( u8 vhv_init_byte )
 // based on GetSequenceStepEnables()
 void Vl53l0::getSequenceStepEnables( VL53L0_SequenceStepEnables * enables )
 {
-  u8 sequence_config = readReg( REG_SYSTEM_SEQUENCE_CONFIG );
+  u8 sequence_config = readByte( REG_SYSTEM_SEQUENCE_CONFIG );
 
   enables->tcc          = (sequence_config >> 4) & 0x1;
   enables->dss          = (sequence_config >> 3) & 0x1;
@@ -164,15 +152,15 @@ void Vl53l0::getSequenceStepTimeouts( VL53L0_SequenceStepEnables const * enables
 {
   timeouts->pre_range_vcsel_period_pclks = getVcselPulsePeriod( VL53L0_VcselPeriodType::PreRange );
 
-  timeouts->msrc_dss_tcc_mclks = readReg( REG_MSRC_CONFIG_TIMEOUT_MACROP ) + 1;
+  timeouts->msrc_dss_tcc_mclks = readByte( REG_MSRC_CONFIG_TIMEOUT_MACROP ) + 1;
   timeouts->msrc_dss_tcc_us = timeoutMclksToMicroseconds( timeouts->msrc_dss_tcc_mclks, timeouts->pre_range_vcsel_period_pclks );
 
-  timeouts->pre_range_mclks = decodeTimeout( readReg16( REG_PRE_RANGE_CONFIG_TIMEOUT_MACROP_HI ) );
+  timeouts->pre_range_mclks = decodeTimeout( readWord( REG_PRE_RANGE_CONFIG_TIMEOUT_MACROP_HI ) );
   timeouts->pre_range_us = timeoutMclksToMicroseconds( timeouts->pre_range_mclks, timeouts->pre_range_vcsel_period_pclks );
 
   timeouts->final_range_vcsel_period_pclks = getVcselPulsePeriod( VL53L0_VcselPeriodType::FinalRange );
 
-  timeouts->final_range_mclks = decodeTimeout( readReg16( REG_FINAL_RANGE_CONFIG_TIMEOUT_MACROP_HI ) );
+  timeouts->final_range_mclks = decodeTimeout( readWord( REG_FINAL_RANGE_CONFIG_TIMEOUT_MACROP_HI ) );
 
   if ( enables->pre_range )
     timeouts->final_range_mclks -= timeouts->pre_range_mclks;
@@ -249,7 +237,7 @@ bool Vl53l0::setMeasurementTimingBudget( u32 budget_us )
   if ( enables.pre_range )
     final_range_timeout_mclks += timeouts.pre_range_mclks;
 
-  writeReg16( REG_FINAL_RANGE_CONFIG_TIMEOUT_MACROP_HI, encodeTimeout( final_range_timeout_mclks ) );
+  writeWord( REG_FINAL_RANGE_CONFIG_TIMEOUT_MACROP_HI, encodeTimeout( final_range_timeout_mclks ) );
 
   // set_sequence_step_timeout() end
   // -----------------------------------------------------------
@@ -306,8 +294,8 @@ u8 Vl53l0::getVcselPulsePeriod( VL53L0_VcselPeriodType type )
 {
   switch ( type )
   {
-  case VL53L0_VcselPeriodType::PreRange  :    return decodeVcselPeriod( readReg( REG_PRE_RANGE_CONFIG_VCSEL_PERIOD   ) );
-  case VL53L0_VcselPeriodType::FinalRange:    return decodeVcselPeriod( readReg( REG_FINAL_RANGE_CONFIG_VCSEL_PERIOD ) );
+  case VL53L0_VcselPeriodType::PreRange  :    return decodeVcselPeriod( readByte( REG_PRE_RANGE_CONFIG_VCSEL_PERIOD   ) );
+  case VL53L0_VcselPeriodType::FinalRange:    return decodeVcselPeriod( readByte( REG_FINAL_RANGE_CONFIG_VCSEL_PERIOD ) );
 
   default:
       return 255;
@@ -347,20 +335,20 @@ bool Vl53l0::setVcselPulsePeriod( VL53L0_VcselPeriodType type, u8 period_pclks )
     // "Set phase check limits"
     switch ( period_pclks )
     {
-    case 12:  writeReg( REG_PRE_RANGE_CONFIG_VALID_PHASE_HIGH, 0x18 );  break;
-    case 14:  writeReg( REG_PRE_RANGE_CONFIG_VALID_PHASE_HIGH, 0x30 );  break;
-    case 16:  writeReg( REG_PRE_RANGE_CONFIG_VALID_PHASE_HIGH, 0x40 );  break;
-    case 18:  writeReg( REG_PRE_RANGE_CONFIG_VALID_PHASE_HIGH, 0x50 );  break;
+    case 12:  writeByte( REG_PRE_RANGE_CONFIG_VALID_PHASE_HIGH, 0x18 );  break;
+    case 14:  writeByte( REG_PRE_RANGE_CONFIG_VALID_PHASE_HIGH, 0x30 );  break;
+    case 16:  writeByte( REG_PRE_RANGE_CONFIG_VALID_PHASE_HIGH, 0x40 );  break;
+    case 18:  writeByte( REG_PRE_RANGE_CONFIG_VALID_PHASE_HIGH, 0x50 );  break;
 
     default:
       // invalid period
       return false;
     }
 
-    writeReg( REG_PRE_RANGE_CONFIG_VALID_PHASE_LOW, 0x08 );
+    writeByte( REG_PRE_RANGE_CONFIG_VALID_PHASE_LOW, 0x08 );
 
     // apply new VCSEL period
-    writeReg( REG_PRE_RANGE_CONFIG_VCSEL_PERIOD, vcsel_period_reg );
+    writeByte( REG_PRE_RANGE_CONFIG_VCSEL_PERIOD, vcsel_period_reg );
 
     // update timeouts
 
@@ -369,7 +357,7 @@ bool Vl53l0::setVcselPulsePeriod( VL53L0_VcselPeriodType type, u8 period_pclks )
 
     u32 new_pre_range_timeout_mclks = timeoutMicrosecondsToMclks( timeouts.pre_range_us, period_pclks );
 
-    writeReg16( REG_PRE_RANGE_CONFIG_TIMEOUT_MACROP_HI, encodeTimeout( new_pre_range_timeout_mclks ) );
+    writeWord( REG_PRE_RANGE_CONFIG_TIMEOUT_MACROP_HI, encodeTimeout( new_pre_range_timeout_mclks ) );
 
     // set_sequence_step_timeout() end
 
@@ -382,7 +370,7 @@ bool Vl53l0::setVcselPulsePeriod( VL53L0_VcselPeriodType type, u8 period_pclks )
         ? 255
         : (new_msrc_timeout_mclks - 1);
 
-    writeReg( REG_MSRC_CONFIG_TIMEOUT_MACROP, k );
+    writeByte( REG_MSRC_CONFIG_TIMEOUT_MACROP, k );
 
     // set_sequence_step_timeout() end
     break;
@@ -393,43 +381,43 @@ bool Vl53l0::setVcselPulsePeriod( VL53L0_VcselPeriodType type, u8 period_pclks )
     switch (period_pclks)
     {
     case 8:
-      writeReg( REG_FINAL_RANGE_CONFIG_VALID_PHASE_HIGH, 0x10 );
-      writeReg( REG_FINAL_RANGE_CONFIG_VALID_PHASE_LOW,  0x08 );
-      writeReg( REG_GLOBAL_CONFIG_VCSEL_WIDTH, 0x02 );
-      writeReg( REG_ALGO_PHASECAL_CONFIG_TIMEOUT, 0x0C );
-      writeReg( 0xFF, 0x01 );
-      writeReg( REG_ALGO_PHASECAL_LIM, 0x30 );
-      writeReg( 0xFF, 0x00 );
+      writeByte( REG_FINAL_RANGE_CONFIG_VALID_PHASE_HIGH, 0x10 );
+      writeByte( REG_FINAL_RANGE_CONFIG_VALID_PHASE_LOW,  0x08 );
+      writeByte( REG_GLOBAL_CONFIG_VCSEL_WIDTH, 0x02 );
+      writeByte( REG_ALGO_PHASECAL_CONFIG_TIMEOUT, 0x0C );
+      writeByte( 0xFF, 0x01 );
+      writeByte( REG_ALGO_PHASECAL_LIM, 0x30 );
+      writeByte( 0xFF, 0x00 );
       break;
 
     case 10:
-      writeReg( REG_FINAL_RANGE_CONFIG_VALID_PHASE_HIGH, 0x28 );
-      writeReg( REG_FINAL_RANGE_CONFIG_VALID_PHASE_LOW,  0x08 );
-      writeReg( REG_GLOBAL_CONFIG_VCSEL_WIDTH, 0x03 );
-      writeReg( REG_ALGO_PHASECAL_CONFIG_TIMEOUT, 0x09 );
-      writeReg( 0xFF, 0x01 );
-      writeReg( REG_ALGO_PHASECAL_LIM, 0x20 );
-      writeReg( 0xFF, 0x00 );
+      writeByte( REG_FINAL_RANGE_CONFIG_VALID_PHASE_HIGH, 0x28 );
+      writeByte( REG_FINAL_RANGE_CONFIG_VALID_PHASE_LOW,  0x08 );
+      writeByte( REG_GLOBAL_CONFIG_VCSEL_WIDTH, 0x03 );
+      writeByte( REG_ALGO_PHASECAL_CONFIG_TIMEOUT, 0x09 );
+      writeByte( 0xFF, 0x01 );
+      writeByte( REG_ALGO_PHASECAL_LIM, 0x20 );
+      writeByte( 0xFF, 0x00 );
       break;
 
     case 12:
-      writeReg( REG_FINAL_RANGE_CONFIG_VALID_PHASE_HIGH, 0x38 );
-      writeReg( REG_FINAL_RANGE_CONFIG_VALID_PHASE_LOW,  0x08 );
-      writeReg( REG_GLOBAL_CONFIG_VCSEL_WIDTH, 0x03 );
-      writeReg( REG_ALGO_PHASECAL_CONFIG_TIMEOUT, 0x08 );
-      writeReg( 0xFF, 0x01 );
-      writeReg( REG_ALGO_PHASECAL_LIM, 0x20 );
-      writeReg( 0xFF, 0x00 );
+      writeByte( REG_FINAL_RANGE_CONFIG_VALID_PHASE_HIGH, 0x38 );
+      writeByte( REG_FINAL_RANGE_CONFIG_VALID_PHASE_LOW,  0x08 );
+      writeByte( REG_GLOBAL_CONFIG_VCSEL_WIDTH, 0x03 );
+      writeByte( REG_ALGO_PHASECAL_CONFIG_TIMEOUT, 0x08 );
+      writeByte( 0xFF, 0x01 );
+      writeByte( REG_ALGO_PHASECAL_LIM, 0x20 );
+      writeByte( 0xFF, 0x00 );
       break;
 
     case 14:
-      writeReg( REG_FINAL_RANGE_CONFIG_VALID_PHASE_HIGH, 0x48 );
-      writeReg( REG_FINAL_RANGE_CONFIG_VALID_PHASE_LOW,  0x08 );
-      writeReg( REG_GLOBAL_CONFIG_VCSEL_WIDTH, 0x03 );
-      writeReg( REG_ALGO_PHASECAL_CONFIG_TIMEOUT, 0x07 );
-      writeReg( 0xFF, 0x01 );
-      writeReg( REG_ALGO_PHASECAL_LIM, 0x20 );
-      writeReg( 0xFF, 0x00 );
+      writeByte( REG_FINAL_RANGE_CONFIG_VALID_PHASE_HIGH, 0x48 );
+      writeByte( REG_FINAL_RANGE_CONFIG_VALID_PHASE_LOW,  0x08 );
+      writeByte( REG_GLOBAL_CONFIG_VCSEL_WIDTH, 0x03 );
+      writeByte( REG_ALGO_PHASECAL_CONFIG_TIMEOUT, 0x07 );
+      writeByte( 0xFF, 0x01 );
+      writeByte( REG_ALGO_PHASECAL_LIM, 0x20 );
+      writeByte( 0xFF, 0x00 );
       break;
 
     default:
@@ -438,7 +426,7 @@ bool Vl53l0::setVcselPulsePeriod( VL53L0_VcselPeriodType type, u8 period_pclks )
     }
 
     // apply new VCSEL period
-    writeReg( REG_FINAL_RANGE_CONFIG_VCSEL_PERIOD, vcsel_period_reg );
+    writeByte( REG_FINAL_RANGE_CONFIG_VCSEL_PERIOD, vcsel_period_reg );
 
     // update timeouts
 
@@ -455,7 +443,7 @@ bool Vl53l0::setVcselPulsePeriod( VL53L0_VcselPeriodType type, u8 period_pclks )
     if (enables.pre_range)
       new_final_range_timeout_mclks += timeouts.pre_range_mclks;
 
-    writeReg16( REG_FINAL_RANGE_CONFIG_TIMEOUT_MACROP_HI, encodeTimeout( new_final_range_timeout_mclks ) );
+    writeWord( REG_FINAL_RANGE_CONFIG_TIMEOUT_MACROP_HI, encodeTimeout( new_final_range_timeout_mclks ) );
     // set_sequence_step_timeout end
     break;
   }
@@ -471,11 +459,11 @@ bool Vl53l0::setVcselPulsePeriod( VL53L0_VcselPeriodType type, u8 period_pclks )
   // "Perform the phase calibration. This is needed after changing on vcsel period."
   // perform_phase_calibration() begin
 
-  u8 sequence_config = readReg( REG_SYSTEM_SEQUENCE_CONFIG );
-  writeReg( REG_SYSTEM_SEQUENCE_CONFIG, 0x02 );
+  u8 sequence_config = readByte( REG_SYSTEM_SEQUENCE_CONFIG );
+  writeByte( REG_SYSTEM_SEQUENCE_CONFIG, 0x02 );
 
   performSingleRefCalibration( 0x0 );
-  writeReg( REG_SYSTEM_SEQUENCE_CONFIG, sequence_config );
+  writeByte( REG_SYSTEM_SEQUENCE_CONFIG, sequence_config );
 
   // perform_phase_calibration() end
 
@@ -489,41 +477,41 @@ bool Vl53l0::getSpadInfo( u8 * count, bool * type_is_aperture )
 {
   u8 tmp;
 
-  writeReg( 0x80, 0x01 );
-  writeReg( 0xFF, 0x01 );
-  writeReg( 0x00, 0x00 );
+  writeByte( 0x80, 0x01 );
+  writeByte( 0xFF, 0x01 );
+  writeByte( 0x00, 0x00 );
 
-  writeReg( 0xFF, 0x06 );
-  writeReg( 0x83, readReg( 0x83 ) | 0x04 );
-  writeReg( 0xFF, 0x07 );
-  writeReg( 0x81, 0x01 );
+  writeByte( 0xFF, 0x06 );
+  writeByte( 0x83, readByte( 0x83 ) | 0x04 );
+  writeByte( 0xFF, 0x07 );
+  writeByte( 0x81, 0x01 );
 
-  writeReg( 0x80, 0x01 );
+  writeByte( 0x80, 0x01 );
 
-  writeReg( 0x94, 0x6b );
-  writeReg( 0x83, 0x00 );
+  writeByte( 0x94, 0x6b );
+  writeByte( 0x83, 0x00 );
 
   startTimeout();
-  while ( readReg( 0x83 ) == 0x00 )
+  while ( readByte( 0x83 ) == 0x00 )
   {
     if ( checkTimeoutExpired() )
       return false;
   }
 
-  writeReg( 0x83, 0x01 );
-  tmp = readReg( 0x92 );
+  writeByte( 0x83, 0x01 );
+  tmp = readByte( 0x92 );
 
   *count = tmp & 0x7f;
   *type_is_aperture = (tmp >> 7) & 0x01;
 
-  writeReg( 0x81, 0x00 );
-  writeReg( 0xFF, 0x06 );
-  writeReg( 0x83, readReg( 0x83 )  & ~0x04 );
-  writeReg( 0xFF, 0x01 );
-  writeReg( 0x00, 0x01 );
+  writeByte( 0x81, 0x00 );
+  writeByte( 0xFF, 0x06 );
+  writeByte( 0x83, readByte( 0x83 )  & ~0x04 );
+  writeByte( 0xFF, 0x01 );
+  writeByte( 0x00, 0x01 );
 
-  writeReg( 0xFF, 0x00 );
-  writeReg( 0x80, 0x00 );
+  writeByte( 0xFF, 0x00 );
+  writeByte( 0x80, 0x00 );
 
   return true;
 }
@@ -538,28 +526,28 @@ void Vl53l0::init()
 
   // DataInit() begin
   // Switch sensor to 2.8V mode
-  byte = readReg( REG_VHV_CONFIG_PAD_SCL_SDA__EXTSUP_HV );
-  writeReg( REG_VHV_CONFIG_PAD_SCL_SDA__EXTSUP_HV, byte | 0x01 );
+  byte = readByte( REG_VHV_CONFIG_PAD_SCL_SDA__EXTSUP_HV );
+  writeByte( REG_VHV_CONFIG_PAD_SCL_SDA__EXTSUP_HV, byte | 0x01 );
 
   // Set I2C standard mode
-  writeReg( 0x88, 0x00 );
+  writeByte( 0x88, 0x00 );
 
-  writeReg( 0x80, 0x01 );
-  writeReg( 0xFF, 0x01 );
-  writeReg( 0x00, 0x00 );
-  stopVariable = readReg( 0x91 );
-  writeReg( 0x00, 0x01 );
-  writeReg( 0xFF, 0x00 );
-  writeReg( 0x80, 0x00 );
+  writeByte( 0x80, 0x01 );
+  writeByte( 0xFF, 0x01 );
+  writeByte( 0x00, 0x00 );
+  stopVariable = readByte( 0x91 );
+  writeByte( 0x00, 0x01 );
+  writeByte( 0xFF, 0x00 );
+  writeByte( 0x80, 0x00 );
 
   // disable SIGNAL_RATE_MSRC (bit 1) and SIGNAL_RATE_PRE_RANGE (bit 4) limit checks
-  byte = readReg( REG_MSRC_CONFIG_CONTROL );
-  writeReg( REG_MSRC_CONFIG_CONTROL, byte | 0x12 );
+  byte = readByte( REG_MSRC_CONFIG_CONTROL );
+  writeByte( REG_MSRC_CONFIG_CONTROL, byte | 0x12 );
 
   // set final range signal rate limit to 0.25 MCPS (million counts per second)
   setSignalRateLimit( 0.25 );
 
-  writeReg( REG_SYSTEM_SEQUENCE_CONFIG, 0xFF );
+  writeByte( REG_SYSTEM_SEQUENCE_CONFIG, 0xFF );
 
   // StaticInit() begin
 
@@ -571,14 +559,14 @@ void Vl53l0::init()
   // The SPAD map (RefGoodSpadMap) is read by get_info_from_device() in the API,
   // but the same data seems to be more easily readable from GLOBAL_CONFIG_SPAD_ENABLES_REF_0 through _6, so read it from there
   u8 ref_spad_map[6];
-  readMulti( REG_GLOBAL_CONFIG_SPAD_ENABLES_REF_0, ref_spad_map, 6 );
+  readBytes( REG_GLOBAL_CONFIG_SPAD_ENABLES_REF_0, ref_spad_map, 6 );
 
   // set_reference_spads() begin (assume NVM values are valid)
-  writeReg( 0xFF, 0x01 );
-  writeReg( REG_DYNAMIC_SPAD_REF_EN_START_OFFSET, 0x00 );
-  writeReg( REG_DYNAMIC_SPAD_NUM_REQUESTED_REF_SPAD, 0x2C );
-  writeReg( 0xFF, 0x00 );
-  writeReg( REG_GLOBAL_CONFIG_REF_EN_START_SELECT, 0xB4 );
+  writeByte( 0xFF, 0x01 );
+  writeByte( REG_DYNAMIC_SPAD_REF_EN_START_OFFSET, 0x00 );
+  writeByte( REG_DYNAMIC_SPAD_NUM_REQUESTED_REF_SPAD, 0x2C );
+  writeByte( 0xFF, 0x00 );
+  writeByte( REG_GLOBAL_CONFIG_REF_EN_START_SELECT, 0xB4 );
 
   u8 first_spad_to_enable = spad_type_is_aperture ? 12 : 0; // 12 is the first aperture spad
   u8 spads_enabled = 0;
@@ -595,110 +583,110 @@ void Vl53l0::init()
       spads_enabled++;
   }
 
-  writeMulti( REG_GLOBAL_CONFIG_SPAD_ENABLES_REF_0, ref_spad_map, 6 );
+  writeBytes( REG_GLOBAL_CONFIG_SPAD_ENABLES_REF_0, ref_spad_map, 6 );
 
   // -- load_tuning_settings() begin
   // DefaultTuningSettings from Vl53l0::tuning.h
 
-  writeReg( 0xFF, 0x01 );
-  writeReg( 0x00, 0x00 );
+  writeByte( 0xFF, 0x01 );
+  writeByte( 0x00, 0x00 );
 
-  writeReg( 0xFF, 0x00 );
-  writeReg( 0x09, 0x00 );
-  writeReg( 0x10, 0x00 );
-  writeReg( 0x11, 0x00 );
+  writeByte( 0xFF, 0x00 );
+  writeByte( 0x09, 0x00 );
+  writeByte( 0x10, 0x00 );
+  writeByte( 0x11, 0x00 );
 
-  writeReg( 0x24, 0x01 );
-  writeReg( 0x25, 0xFF );
-  writeReg( 0x75, 0x00 );
+  writeByte( 0x24, 0x01 );
+  writeByte( 0x25, 0xFF );
+  writeByte( 0x75, 0x00 );
 
-  writeReg( 0xFF, 0x01 );
-  writeReg( 0x4E, 0x2C );
-  writeReg( 0x48, 0x00 );
-  writeReg( 0x30, 0x20 );
+  writeByte( 0xFF, 0x01 );
+  writeByte( 0x4E, 0x2C );
+  writeByte( 0x48, 0x00 );
+  writeByte( 0x30, 0x20 );
 
-  writeReg( 0xFF, 0x00 );
-  writeReg( 0x30, 0x09 );
-  writeReg( 0x54, 0x00 );
-  writeReg( 0x31, 0x04 );
-  writeReg( 0x32, 0x03 );
-  writeReg( 0x40, 0x83 );
-  writeReg( 0x46, 0x25 );
-  writeReg( 0x60, 0x00 );
-  writeReg( 0x27, 0x00 );
-  writeReg( 0x50, 0x06 );
-  writeReg( 0x51, 0x00 );
-  writeReg( 0x52, 0x96 );
-  writeReg( 0x56, 0x08 );
-  writeReg( 0x57, 0x30 );
-  writeReg( 0x61, 0x00 );
-  writeReg( 0x62, 0x00 );
-  writeReg( 0x64, 0x00 );
-  writeReg( 0x65, 0x00 );
-  writeReg( 0x66, 0xA0 );
+  writeByte( 0xFF, 0x00 );
+  writeByte( 0x30, 0x09 );
+  writeByte( 0x54, 0x00 );
+  writeByte( 0x31, 0x04 );
+  writeByte( 0x32, 0x03 );
+  writeByte( 0x40, 0x83 );
+  writeByte( 0x46, 0x25 );
+  writeByte( 0x60, 0x00 );
+  writeByte( 0x27, 0x00 );
+  writeByte( 0x50, 0x06 );
+  writeByte( 0x51, 0x00 );
+  writeByte( 0x52, 0x96 );
+  writeByte( 0x56, 0x08 );
+  writeByte( 0x57, 0x30 );
+  writeByte( 0x61, 0x00 );
+  writeByte( 0x62, 0x00 );
+  writeByte( 0x64, 0x00 );
+  writeByte( 0x65, 0x00 );
+  writeByte( 0x66, 0xA0 );
 
-  writeReg( 0xFF, 0x01 );
-  writeReg( 0x22, 0x32 );
-  writeReg( 0x47, 0x14 );
-  writeReg( 0x49, 0xFF );
-  writeReg( 0x4A, 0x00 );
+  writeByte( 0xFF, 0x01 );
+  writeByte( 0x22, 0x32 );
+  writeByte( 0x47, 0x14 );
+  writeByte( 0x49, 0xFF );
+  writeByte( 0x4A, 0x00 );
 
-  writeReg( 0xFF, 0x00 );
-  writeReg( 0x7A, 0x0A );
-  writeReg( 0x7B, 0x00 );
-  writeReg( 0x78, 0x21 );
+  writeByte( 0xFF, 0x00 );
+  writeByte( 0x7A, 0x0A );
+  writeByte( 0x7B, 0x00 );
+  writeByte( 0x78, 0x21 );
 
-  writeReg( 0xFF, 0x01 );
-  writeReg( 0x23, 0x34 );
-  writeReg( 0x42, 0x00 );
-  writeReg( 0x44, 0xFF );
-  writeReg( 0x45, 0x26 );
-  writeReg( 0x46, 0x05 );
-  writeReg( 0x40, 0x40 );
-  writeReg( 0x0E, 0x06 );
-  writeReg( 0x20, 0x1A );
-  writeReg( 0x43, 0x40 );
+  writeByte( 0xFF, 0x01 );
+  writeByte( 0x23, 0x34 );
+  writeByte( 0x42, 0x00 );
+  writeByte( 0x44, 0xFF );
+  writeByte( 0x45, 0x26 );
+  writeByte( 0x46, 0x05 );
+  writeByte( 0x40, 0x40 );
+  writeByte( 0x0E, 0x06 );
+  writeByte( 0x20, 0x1A );
+  writeByte( 0x43, 0x40 );
 
-  writeReg( 0xFF, 0x00 );
-  writeReg( 0x34, 0x03 );
-  writeReg( 0x35, 0x44 );
+  writeByte( 0xFF, 0x00 );
+  writeByte( 0x34, 0x03 );
+  writeByte( 0x35, 0x44 );
 
-  writeReg( 0xFF, 0x01 );
-  writeReg( 0x31, 0x04 );
-  writeReg( 0x4B, 0x09 );
-  writeReg( 0x4C, 0x05 );
-  writeReg( 0x4D, 0x04 );
+  writeByte( 0xFF, 0x01 );
+  writeByte( 0x31, 0x04 );
+  writeByte( 0x4B, 0x09 );
+  writeByte( 0x4C, 0x05 );
+  writeByte( 0x4D, 0x04 );
 
-  writeReg( 0xFF, 0x00 );
-  writeReg( 0x44, 0x00 );
-  writeReg( 0x45, 0x20 );
-  writeReg( 0x47, 0x08 );
-  writeReg( 0x48, 0x28 );
-  writeReg( 0x67, 0x00 );
-  writeReg( 0x70, 0x04 );
-  writeReg( 0x71, 0x01 );
-  writeReg( 0x72, 0xFE );
-  writeReg( 0x76, 0x00 );
-  writeReg( 0x77, 0x00 );
+  writeByte( 0xFF, 0x00 );
+  writeByte( 0x44, 0x00 );
+  writeByte( 0x45, 0x20 );
+  writeByte( 0x47, 0x08 );
+  writeByte( 0x48, 0x28 );
+  writeByte( 0x67, 0x00 );
+  writeByte( 0x70, 0x04 );
+  writeByte( 0x71, 0x01 );
+  writeByte( 0x72, 0xFE );
+  writeByte( 0x76, 0x00 );
+  writeByte( 0x77, 0x00 );
 
-  writeReg( 0xFF, 0x01 );
-  writeReg( 0x0D, 0x01 );
+  writeByte( 0xFF, 0x01 );
+  writeByte( 0x0D, 0x01 );
 
-  writeReg( 0xFF, 0x00 );
-  writeReg( 0x80, 0x01 );
-  writeReg( 0x01, 0xF8 );
+  writeByte( 0xFF, 0x00 );
+  writeByte( 0x80, 0x01 );
+  writeByte( 0x01, 0xF8 );
 
-  writeReg( 0xFF, 0x01 );
-  writeReg( 0x8E, 0x01 );
-  writeReg( 0x00, 0x01 );
-  writeReg( 0xFF, 0x00 );
-  writeReg( 0x80, 0x00 );
+  writeByte( 0xFF, 0x01 );
+  writeByte( 0x8E, 0x01 );
+  writeByte( 0x00, 0x01 );
+  writeByte( 0xFF, 0x00 );
+  writeByte( 0x80, 0x00 );
 
   // -- SetGpioConfig() begin
 
-  writeReg( REG_SYSTEM_INTERRUPT_CONFIG_GPIO, 0x04 );
-  writeReg( REG_GPIO_HV_MUX_ACTIVE_HIGH, readReg( REG_GPIO_HV_MUX_ACTIVE_HIGH ) & ~0x10 );// active low
-  writeReg( REG_SYSTEM_INTERRUPT_CLEAR, 0x01 );
+  writeByte( REG_SYSTEM_INTERRUPT_CONFIG_GPIO, 0x04 );
+  writeByte( REG_GPIO_HV_MUX_ACTIVE_HIGH, readByte( REG_GPIO_HV_MUX_ACTIVE_HIGH ) & ~0x10 );// active low
+  writeByte( REG_SYSTEM_INTERRUPT_CLEAR, 0x01 );
 
   measurementTimingBudgetUs = getMeasurementTimingBudget(  );
 
@@ -707,24 +695,24 @@ void Vl53l0::init()
   // TCC = Target CentreCheck
   // -- SetSequenceStepEnable() begin
 
-  writeReg( REG_SYSTEM_SEQUENCE_CONFIG, 0xE8 );
+  writeByte( REG_SYSTEM_SEQUENCE_CONFIG, 0xE8 );
 
   // "Recalculate timing budget"
   setMeasurementTimingBudget( measurementTimingBudgetUs );
 
   // -- perform_vhv_calibration() begin
-  writeReg( REG_SYSTEM_SEQUENCE_CONFIG, 0x01 );
+  writeByte( REG_SYSTEM_SEQUENCE_CONFIG, 0x01 );
   if ( !performSingleRefCalibration( 0x40 ) )
     return;
 
   // -- perform_phase_calibration() begin
 
-  writeReg( REG_SYSTEM_SEQUENCE_CONFIG, 0x02 );
+  writeByte( REG_SYSTEM_SEQUENCE_CONFIG, 0x02 );
   if ( !performSingleRefCalibration( 0x00 ) )
     return;
 
   // "restore the previous Sequence Config"
-  writeReg( REG_SYSTEM_SEQUENCE_CONFIG, 0xE8 );
+  writeByte( REG_SYSTEM_SEQUENCE_CONFIG, 0xE8 );
 
   // Apply range parameters
 #ifdef LONG_RANGE
@@ -758,14 +746,14 @@ void Vl53l0::update_inSingleMeasurementMode()
   {
   case VL53L0_MeasurementSteps::START:
     // Initiate new measurement
-    writeReg( 0x80, 0x01 );
-    writeReg( 0xFF, 0x01 );
-    writeReg( 0x00, 0x00 );
-    writeReg( 0x91, stopVariable );
-    writeReg( 0x00, 0x01 );
-    writeReg( 0xFF, 0x00 );
-    writeReg( 0x80, 0x00 );
-    writeReg( REG_SYSRANGE_START, 0x01 );
+    writeByte( 0x80, 0x01 );
+    writeByte( 0xFF, 0x01 );
+    writeByte( 0x00, 0x00 );
+    writeByte( 0x91, stopVariable );
+    writeByte( 0x00, 0x01 );
+    writeByte( 0xFF, 0x00 );
+    writeByte( 0x80, 0x00 );
+    writeByte( REG_SYSRANGE_START, 0x01 );
 
     startTimeout();
     measSteps = VL53L0_MeasurementSteps::WAIT;
@@ -773,7 +761,7 @@ void Vl53l0::update_inSingleMeasurementMode()
 
   case VL53L0_MeasurementSteps::WAIT:
     // Wait for data and read the measurement
-    if ( readReg( REG_SYSRANGE_START ) & 0x01 )
+    if ( readByte( REG_SYSRANGE_START ) & 0x01 )
     {
       if ( checkTimeoutExpired() )
       {
@@ -788,7 +776,7 @@ void Vl53l0::update_inSingleMeasurementMode()
     break;
 
   case VL53L0_MeasurementSteps::READ:
-    if ( (readReg( REG_RESULT_INTERRUPT_STATUS ) & 0x07) == 0 )
+    if ( (readByte( REG_RESULT_INTERRUPT_STATUS ) & 0x07) == 0 )
     {
       if ( checkTimeoutExpired() )
       {
@@ -798,8 +786,8 @@ void Vl53l0::update_inSingleMeasurementMode()
     } else
     {
       // assumptions: Linearity Corrective Gain is 1000 (default);
-      u16 raw = readReg16( REG_RESULT_RANGE_STATUS + 10 );
-      writeReg( REG_SYSTEM_INTERRUPT_CLEAR, 0x01 );
+      u16 raw = readWord( REG_RESULT_RANGE_STATUS + 10 );
+      writeByte( REG_SYSTEM_INTERRUPT_CLEAR, 0x01 );
 
       lastMeasurementCm = raw / 10;
       lastMeasurementIsNew = true;
@@ -816,22 +804,22 @@ void Vl53l0::update_inContinuosMeasurementMode()
   case VL53L0_MeasurementSteps::START:
   {
     // Initiate new measurement
-    writeReg( 0x80, 0x01 );
-    writeReg( 0xFF, 0x01 );
-    writeReg( 0x00, 0x00 );
-    writeReg( 0x91, stopVariable );
-    writeReg( 0x00, 0x01 );
-    writeReg( 0xFF, 0x00 );
-    writeReg( 0x80, 0x00 );
+    writeByte( 0x80, 0x01 );
+    writeByte( 0xFF, 0x01 );
+    writeByte( 0x00, 0x00 );
+    writeByte( 0x91, stopVariable );
+    writeByte( 0x00, 0x01 );
+    writeByte( 0xFF, 0x00 );
+    writeByte( 0x80, 0x00 );
 
-    u16 osc_calibrate_val = readReg16( REG_OSC_CALIBRATE_VAL );
+    u16 osc_calibrate_val = readWord( REG_OSC_CALIBRATE_VAL );
 
     if ( osc_calibrate_val != 0 )
-      writeReg32( REG_SYSTEM_INTERMEASUREMENT_PERIOD, 50 * osc_calibrate_val );
+      writeU32( REG_SYSTEM_INTERMEASUREMENT_PERIOD, 50 * osc_calibrate_val );
     else
-      writeReg32( REG_SYSTEM_INTERMEASUREMENT_PERIOD, 50 );
+      writeU32( REG_SYSTEM_INTERMEASUREMENT_PERIOD, 50 );
 
-    writeReg( REG_SYSRANGE_START, 0x02 );// REG_SYSRANGE_MODE_BACKTOBACK
+    writeByte( REG_SYSRANGE_START, 0x02 );// REG_SYSRANGE_MODE_BACKTOBACK
 
     startTimeout();
     measSteps = VL53L0_MeasurementSteps::READ;
@@ -840,7 +828,7 @@ void Vl53l0::update_inContinuosMeasurementMode()
 
   case VL53L0_MeasurementSteps::READ:
   default:
-    if ( (readReg( REG_RESULT_INTERRUPT_STATUS ) & 0x07) == 0 )
+    if ( (readByte( REG_RESULT_INTERRUPT_STATUS ) & 0x07) == 0 )
     {
       if ( checkTimeoutExpired() )
       {
@@ -853,8 +841,8 @@ void Vl53l0::update_inContinuosMeasurementMode()
     } else
     {
       // assumptions: Linearity Corrective Gain is 1000 (default);
-      u16 raw = readReg16( REG_RESULT_RANGE_STATUS + 10 );
-      writeReg( REG_SYSTEM_INTERRUPT_CLEAR, 0x01 );
+      u16 raw = readWord( REG_RESULT_RANGE_STATUS + 10 );
+      writeByte( REG_SYSTEM_INTERRUPT_CLEAR, 0x01 );
 
       lastMeasurementCm = raw / 10;
 
@@ -890,12 +878,10 @@ bool Vl53l0::deviceDetect()
 
   for ( u8 retry = 0; retry < TRY_COUNT; retry++ )
   {
-    u8 model_id;
-
     HAL_Delay( 150 );
 
-    bool ack = busRead( REG_IDENTIFICATION_MODEL_ID, &model_id );
-    if ( ack && model_id == 0xEE )
+    u8 model_id = readByte( REG_IDENTIFICATION_MODEL_ID );
+    if ( model_id == 0xEE )
       return true;
   }
 

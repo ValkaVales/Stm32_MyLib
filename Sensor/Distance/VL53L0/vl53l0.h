@@ -1,30 +1,26 @@
 #pragma once
 
-#include "Common/types.h"
-#include "Config/the_lib_config.hpp"
+#include "Config/the_lib_config.hpp" // second include... TODO
+#include "../Common/vl53lx_base.h"
 
 #ifdef USE_VL53L0
 
 #include "vl53l0_enums_and_structs.h"
 
 
-class Vl53l0
+class Vl53l0 : public Vl53lx_Base
 {
 private:
-  i32 lastMeasurementCm;
-  bool lastMeasurementIsNew;
-  bool isInitialized;
-  bool isResponding;
-
   u8 stopVariable = 0;
 
   u32 measurementTimingBudgetUs;
   u32 timeoutStartMs;
   u32 timeoutValueMs;
+
   VL53L0_MeasurementSteps measSteps;
 
 public:
-  Vl53l0();
+  Vl53l0( I2C_HandleTypeDef * i2c_hal );
   ~Vl53l0();
 
   void init();
@@ -60,7 +56,6 @@ private:
 
   static u32 decodeTimeout( u16 reg_val );
   static u16 encodeTimeout( u32 timeout_mclks );
-
 };
 
 #endif // USE_VL53L0

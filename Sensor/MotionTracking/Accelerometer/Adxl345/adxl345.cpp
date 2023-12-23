@@ -43,7 +43,7 @@ Adxl345::Adxl345( I2C_HandleTypeDef * i2c_hal, bool use_fifo_to_filter_data )
 
 bool Adxl345::detect()
 {
-  u8 sig = i2c.readByte( ADXL345_ADDRESS, 0x00 );
+  u8 sig = i2c.readByteSimple( ADXL345_ADDRESS, 0x00 );
   logg( "Adxl345::detect()   sig %u", sig );
   return sig == 0xE5;
 }
@@ -87,7 +87,7 @@ bool Adxl345::read( i16 * data )
       if ( i >= MAX_SAMPLES_COUNT )
         break;
 
-      if ( !i2c.readBytes( ADXL345_ADDRESS, ADXL345_DATA_OUT, 8, buf ) )
+      if ( !i2c.readBytes( ADXL345_ADDRESS, ADXL345_DATA_OUT, buf, 8 ) )
         return false;
 
       x += (u16)buf[0] + ((i16)buf[1] << 8);
@@ -105,7 +105,7 @@ bool Adxl345::read( i16 * data )
     samples_count = i;
   } else
   {
-    if ( !i2c.readBytes( ADXL345_ADDRESS, ADXL345_DATA_OUT, 6, buf ) )
+    if ( !i2c.readBytes( ADXL345_ADDRESS, ADXL345_DATA_OUT, buf, 6 ) )
       return false;
 
     data[0] = (u16)buf[0] + ((i16)buf[1] << 8);

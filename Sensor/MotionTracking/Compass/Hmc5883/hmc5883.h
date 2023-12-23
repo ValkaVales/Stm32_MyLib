@@ -1,9 +1,11 @@
 #pragma once
 
 #include "Connection/MyI2c/my_i2c.h"
+#include "Config/the_lib_config.hpp"
 
 // Magnetometer (Compass)
 
+#ifdef USE_HMC5883
 
 class Hmc5883
 {
@@ -21,3 +23,4 @@ public:
   bool read( i16 * data );
 };
 
+#endif // USE_HMC5883

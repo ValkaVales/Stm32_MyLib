@@ -75,34 +75,53 @@ void MyI2c::sendDataArrayToLcd( u16 data_sz, u8 data[] )
 }
 
 // --------------------------------------------------------------------------------- Read commands
-bool MyI2c::readBytes( u8 device_address, u8 mem_address, u8 len, u8 * data )
+bool MyI2c::readBytes( u8 device_address, u8 mem_address, u8 * data, u8 len )
 {
   HAL_StatusTypeDef ret = HAL_I2C_Mem_Read( i2c_hal, device_address, mem_address, 1, data, len, MY_I2C_DELAY );
   //logg( "MyI2c::readBytes( dev %u, mem %u,  len %u )   ret %u   data[0] %u   data[1] %u   data[2] %u   data[3] %u", device_address, mem_address, len,  ret,  data[0], data[1], data[2], data[3] );
   return ret == HAL_OK;
 }
 
-bool MyI2c::readWords( u8 device_address, u8 mem_address, u8 len, u16 * data )
+bool MyI2c::readWords( u8 device_address, u8 mem_address, u16 * data, u8 len )
 {
   HAL_StatusTypeDef ret = HAL_I2C_Mem_Read( i2c_hal, device_address, mem_address, 1, (u8*)data, 2*len, MY_I2C_DELAY );
   return ret == HAL_OK;
 }
 
-u8 MyI2c::readByte( u8 device_address, u8 mem_address )
+bool MyI2c::readByte( u8 device_address, u8 mem_address, u8 & data )
+{
+  HAL_StatusTypeDef ret = HAL_I2C_Mem_Read( i2c_hal, device_address, mem_address, 1, &data, 1, MY_I2C_DELAY );
+  return ret == HAL_OK;
+}
+
+bool MyI2c::readWord( u8 device_address, u8 mem_address, u16 & data )
+{
+  //HAL_StatusTypeDef ret = HAL_I2C_Mem_Read( i2c_hal, device_address, mem_address, 1, (u8*)&data, 2, MY_I2C_DELAY );
+  return myMemRead( device_address, mem_address, (u8*)&data, 2, MY_I2C_DELAY );
+}
+
+bool MyI2c::readTwoBytes( u8 device_address, u8 mem_address, u8 * data )
+{
+  //HAL_StatusTypeDef ret = HAL_I2C_Mem_Read( i2c_hal, device_address, mem_address, 1, data, 2, MY_I2C_DELAY );
+  return myMemRead( device_address, mem_address, data, 2, MY_I2C_DELAY );
+  //logg( "MyI2c::readTwoBytes( dev %u, mem %u )   ret %u   data[0] %u   data[1] %u", device_address, mem_address,  ret,  data[0], data[1] );
+}
+
+u8 MyI2c::readByteSimple( u8 device_address, u8 mem_address )
 {
   u8 data;
   HAL_I2C_Mem_Read( i2c_hal, device_address, mem_address, 1, &data, 1, MY_I2C_DELAY );
   return data;
 }
 
-u16 MyI2c::readWord( u8 device_address, u8 mem_address )
+u16 MyI2c::readWordSimple( u8 device_address, u8 mem_address )
 {
   u16 data;
   //HAL_StatusTypeDef ret = HAL_I2C_Mem_Read( i2c_hal, device_address, mem_address, 1, (u8*)&data, 2, MY_I2C_DELAY );
-  ErrType ret = myMemRead( device_address, mem_address, (u8*)&data, 2, MY_I2C_DELAY );
+  myMemRead( device_address, mem_address, (u8*)&data, 2, MY_I2C_DELAY );
 
-  //if ( ret != HAL_OK )
-    logg( "myMemRead( mem_address %u )  ret %d  data %u", mem_address, ret, data );
+  //logg( "myMemRead( mem_address %u )  ret %d  data %u", mem_address, ret, data );
+
 /*
   HAL_StatusTypeDef ret = HAL_I2C_Master_Transmit( i2c_hal, device_address, &mem_address, 1, MY_I2C_DELAY );
   logg( "HAL_I2C_Master_Transmit()  ret %d", ret );
@@ -113,68 +132,68 @@ u16 MyI2c::readWord( u8 device_address, u8 mem_address )
   return data;
 }
 
-bool MyI2c::readTwoBytes( u8 device_address, u8 mem_address, u8 * data )
-{
-  //HAL_StatusTypeDef ret = HAL_I2C_Mem_Read( i2c_hal, device_address, mem_address, 1, data, 2, MY_I2C_DELAY );
-  ErrType ret = myMemRead( device_address, mem_address, data, 2, MY_I2C_DELAY );
-  //logg( "MyI2c::readTwoBytes( dev %u, mem %u )   ret %u   data[0] %u   data[1] %u", device_address, mem_address,  ret,  data[0], data[1] );
-  return ret == ErrType::OK;
-}
 /*
 TODO
-uint16_t readReg16(busDevice_t * busDev, uint8_t reg)
+uint16_t readReg16(busDevice_t * busDev, u8 reg)
 {
-  uint8_t bytes[2];
+  u8 bytes[2];
   isResponding = busReadBuf(busDev, reg, bytes, 2);
   return ((uint16_t)bytes[0] << 8) |
          ((uint16_t)bytes[1] << 0);
 }
 
-void writeReg16(busDevice_t * busDev, uint8_t reg, uint16_t value)
+void writeReg16(busDevice_t * busDev, u8 reg, uint16_t value)
 {
-    uint8_t bytes[2];
-    bytes[0] = (value >> 8) & 0xFF;
-    bytes[1] = (value >> 0) & 0xFF;
+    u8 bytes[2];
+    bytes[0] = (value >> 8) & 0xff;
+    bytes[1] = (value >> 0) & 0xff;
     isResponding = busWriteBuf(busDev, reg, bytes, 2);
 }
 
-void writeReg32(busDevice_t * busDev, uint8_t reg, uint32_t value)
-{
-    uint8_t bytes[4];
-    bytes[0] = (value >> 24) & 0xFF;
-    bytes[1] = (value >> 16) & 0xFF;
-    bytes[2] = (value >>  8) & 0xFF;
-    bytes[3] = (value >>  0) & 0xFF;
-    isResponding = busWriteBuf(busDev, reg, bytes, 4);
-}
 */
 // --------------------------------------------------------------------------------- Write commands
-void MyI2c::writeBytes( u8 device_address, u8 mem_address, u8 len, u8 * data )
+bool MyI2c::writeBytes( u8 device_address, u8 mem_address, u8 * data, u8 len )
 {
-  HAL_I2C_Mem_Write( i2c_hal, device_address, mem_address, 1, data, len, MY_I2C_DELAY );
+  HAL_StatusTypeDef ret = HAL_I2C_Mem_Write( i2c_hal, device_address, mem_address, 1, data, len, MY_I2C_DELAY );
+  return ret == HAL_OK;
 }
 
-void MyI2c::writeWords( u8 device_address, u8 mem_address, u8 len, u16 * data )
+bool MyI2c::writeWords( u8 device_address, u8 mem_address, u16 * data, u8 len )
 {
-  HAL_I2C_Mem_Write( i2c_hal, device_address, mem_address, 1, (u8*)data, 2*len, MY_I2C_DELAY );
+  HAL_StatusTypeDef ret = HAL_I2C_Mem_Write( i2c_hal, device_address, mem_address, 1, (u8*)data, 2*len, MY_I2C_DELAY );
+  return ret == HAL_OK;
 }
 
-void MyI2c::writeByte( u8 device_address, u8 mem_address, u8 data )
+bool MyI2c::writeByte( u8 device_address, u8 mem_address, u8 data )
 {
-  HAL_I2C_Mem_Write( i2c_hal, device_address, mem_address, 1, &data, 1, MY_I2C_DELAY );
+  HAL_StatusTypeDef ret = HAL_I2C_Mem_Write( i2c_hal, device_address, mem_address, 1, &data, 1, MY_I2C_DELAY );
+  return ret == HAL_OK;
 }
 
-void MyI2c::writeWord( u8 device_address, u8 mem_address, u16 data )
+bool MyI2c::writeWord( u8 device_address, u8 mem_address, u16 data )
 {
-  HAL_I2C_Mem_Write( i2c_hal, device_address, mem_address, 1, (u8*)&data, 2, MY_I2C_DELAY );
+  HAL_StatusTypeDef ret = HAL_I2C_Mem_Write( i2c_hal, device_address, mem_address, 1, (u8*)&data, 2, MY_I2C_DELAY );
+  return ret == HAL_OK;
 }
 
-void MyI2c::writeTwoBytes( u8 device_address, u8 mem_address, u8 * data )
+bool MyI2c::writeTwoBytes( u8 device_address, u8 mem_address, u8 * data )
 {
   HAL_StatusTypeDef ret = HAL_I2C_Mem_Write( i2c_hal, device_address, mem_address, 1, data, 2, MY_I2C_DELAY );
-  logg( "MyI2c::writeTwoBytes( dev %u, mem %u,  data[0] %u   data[1] %u )   ret %u", device_address, mem_address,  data[0], data[1],  ret );
+  //logg( "MyI2c::writeTwoBytes( dev %u, mem %u,  data[0] %u   data[1] %u )   ret %u", device_address, mem_address,  data[0], data[1],  ret );
+  return ret == HAL_OK;
 }
 
+bool MyI2c::writeU32( u8 device_address, u8 mem_address, u32 data )
+{
+  u8 bytes[4];
+  bytes[0] = (data >> 24) & 0xff;
+  bytes[1] = (data >> 16) & 0xff;
+  bytes[2] = (data >>  8) & 0xff;
+  bytes[3] = (data >>  0) & 0xff;
+
+  return writeBytes( device_address, mem_address, bytes, 4 );
+}
+/*
 // --------------------------------------------------------------------------------- Bit Read commands
 bool MyI2c::readBitFromByte( u8 device_address, u8 mem_address, u8 bit_idx )
 {
@@ -211,7 +230,7 @@ u16 MyI2c::readBitsFromWord( u8 device_address, u8 mem_address, i8 start_bit_idx
 }
 
 // --------------------------------------------------------------------------------- Bit Change commands
-void MyI2c::writeBitToByte( u8 device_address, u8 mem_address, u8 bit_idx, bool value )
+bool MyI2c::writeBitToByte( u8 device_address, u8 mem_address, u8 bit_idx, bool value )
 {
   u8 data = readByte( device_address, mem_address );
   u8 mask = 1u << bit_idx;
@@ -227,7 +246,7 @@ void MyI2c::writeBitToByte( u8 device_address, u8 mem_address, u8 bit_idx, bool 
   writeByte( device_address, mem_address, data );
 }
 
-void MyI2c::writeBitToWord( u8 device_address, u8 mem_address, u8 bit_idx, bool value )
+bool MyI2c::writeBitToWord( u8 device_address, u8 mem_address, u8 bit_idx, bool value )
 {
   u16 data = readWord( device_address, mem_address );
   u16 mask = 1u << bit_idx;
@@ -238,7 +257,7 @@ void MyI2c::writeBitToWord( u8 device_address, u8 mem_address, u8 bit_idx, bool 
   writeWord( device_address, mem_address, data );
 }
 
-void MyI2c::writeBitsToByte( u8 device_address, u8 mem_address, i8 start_bit_idx, u8 len, u8 value )
+bool MyI2c::writeBitsToByte( u8 device_address, u8 mem_address, i8 start_bit_idx, u8 len, u8 value )
 {
   u8 data = readByte( device_address, mem_address );
   u8 mask = ((1 << len) - 1) << (start_bit_idx - len + 1);
@@ -255,7 +274,7 @@ void MyI2c::writeBitsToByte( u8 device_address, u8 mem_address, i8 start_bit_idx
   writeByte( device_address, mem_address, data );
 }
 
-void MyI2c::writeBitsToWord( u8 device_address, u8 mem_address, i8 start_bit_idx, u8 len, u16 value )
+bool MyI2c::writeBitsToWord( u8 device_address, u8 mem_address, i8 start_bit_idx, u8 len, u16 value )
 {
   u16 data = readWord( device_address, mem_address );
   u16 mask = ((1 << len) - 1) << (start_bit_idx - len + 1);
@@ -265,6 +284,6 @@ void MyI2c::writeBitsToWord( u8 device_address, u8 mem_address, i8 start_bit_idx
   data |= data;
   writeWord( device_address, mem_address, data );
 }
-
+*/
 
 #endif // USE_I2C

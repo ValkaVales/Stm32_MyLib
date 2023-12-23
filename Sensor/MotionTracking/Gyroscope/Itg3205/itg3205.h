@@ -1,7 +1,10 @@
 #pragma once
 
 #include "Connection/MyI2c/my_i2c.h"
+#include "Config/the_lib_config.hpp"
 
+
+#ifdef USE_ITG3205
 
 class Itg3205
 {
@@ -92,3 +95,4 @@ public:
   void setClockSource( u8 clock_source );
 };
 
+#endif // USE_ITG3205

@@ -9,6 +9,8 @@ static const float DEFAULT_CURRENT_DIVIDER    = 40.0f;
 static const float DEFAULT_POWER_MULTIPLIER   = 0.625f;
 
 
+#ifdef USE_INA226
+
 Ina226::Ina226( I2C_HandleTypeDef * i2c_hal )
   : i2c ( i2c_hal )
   , device_address ( INA226_ADDRESS << 1 )
@@ -321,13 +323,13 @@ void Ina226::setConfig( u16 data )
   buf[0] = data >> 8;
   buf[1] = data & 0xff;
 
-  i2c.writeBytes( device_address, INA226_CONFIG, 2, buf );
+  i2c.writeBytes( device_address, INA226_CONFIG, buf, 2 );
 }
 
 u16 Ina226::getConfig()
 {
   u8 buf[2];
-  i2c.readBytes( device_address, INA226_CONFIG, 2, buf );
+  i2c.readBytes( device_address, INA226_CONFIG, buf, 2 );
 
   return ((u16)buf[0]<<8) | buf[1];
 }
@@ -335,7 +337,7 @@ u16 Ina226::getConfig()
 u16 Ina226::getShuntVoltage()
 {
   u8 buf[2];
-  i2c.readBytes( device_address, INA226_SHUNTV, 2, buf );
+  i2c.readBytes( device_address, INA226_SHUNTV, buf, 2 );
 
   return ((u16)buf[0]<<8) | buf[1];
 }
@@ -343,7 +345,7 @@ u16 Ina226::getShuntVoltage()
 u16 Ina226::getVoltage()
 {
   u8 buf[2];
-  i2c.readBytes( device_address, INA226_BUSV, 2, buf );
+  i2c.readBytes( device_address, INA226_BUSV, buf, 2 );
 
   return ((u16)buf[0]<<8) | buf[1];
 }
@@ -354,13 +356,13 @@ void Ina226::setCalibration( u16 data )
   buf[0] = data >> 8;
   buf[1] = data & 0xff;
 
-  i2c.writeBytes( device_address, INA226_CALIB, 2, buf );
+  i2c.writeBytes( device_address, INA226_CALIB, buf, 2 );
 }
 
 u16 Ina226::getCalibration()
 {
   u8 buf[2];
-  i2c.readBytes( device_address, INA226_CALIB, 2, buf );
+  i2c.readBytes( device_address, INA226_CALIB, buf, 2 );
 
   return ((u16)buf[0]<<8) | buf[1];
 }
@@ -368,7 +370,7 @@ u16 Ina226::getCalibration()
 u16 Ina226::getPower()
 {
   u8 buf[2];
-  i2c.readBytes( device_address, INA226_POWER, 2, buf );
+  i2c.readBytes( device_address, INA226_POWER, buf, 2 );
 
   return ((u16)buf[0]<<8) | buf[1];
 }
@@ -376,7 +378,7 @@ u16 Ina226::getPower()
 u16 Ina226::getCurrent()
 {
   u8 buf[2];
-  i2c.readBytes( device_address, INA226_CURRENT, 2, buf );
+  i2c.readBytes( device_address, INA226_CURRENT, buf, 2 );
 
   return ((u16)buf[0]<<8) | buf[1];
 }
@@ -384,7 +386,7 @@ u16 Ina226::getCurrent()
 u16 Ina226::getManufactoryID()
 {
   u8 buf[2];
-  i2c.readBytes( device_address, INA226_MANUF_ID, 2, buf );
+  i2c.readBytes( device_address, INA226_MANUF_ID, buf, 2 );
 
   return ((u16)buf[0]<<8) | buf[1];
 }
@@ -392,7 +394,7 @@ u16 Ina226::getManufactoryID()
 u16 Ina226::getDieID()
 {
   u8 buf[2];
-  i2c.readBytes( device_address, INA226_DIE_ID, 2, buf );
+  i2c.readBytes( device_address, INA226_DIE_ID, buf, 2 );
 
   return ((u16)buf[0]<<8) | buf[1];
 }
@@ -402,13 +404,13 @@ void Ina226::setMaskEnable( u16 data )
   u8 buf[2];
   buf[0] = data >> 8;
   buf[1] = data & 0xff;
-  i2c.writeBytes( device_address, INA226_MASK, 2, buf );
+  i2c.writeBytes( device_address, INA226_MASK, buf, 2 );
 }
 
 u16 Ina226::getMaskEnable()
 {
   u8 buf[2];
-  i2c.readBytes( device_address, INA226_MASK, 2, buf );
+  i2c.readBytes( device_address, INA226_MASK, buf, 2 );
 
   return ((u16)buf[0]<<8) | buf[1];
 }
@@ -418,19 +420,19 @@ void Ina226::setAlertLimit( u16 data )
   u8 buf[2];
   buf[0] = data >> 8;
   buf[1] = data & 0xff;
-  i2c.writeBytes( device_address, INA226_ALERTL, 2, buf );
+  i2c.writeBytes( device_address, INA226_ALERTL, buf, 2 );
 }
 
 u16 Ina226::getAlertLimit()
 {
   u8 buf[2];
-  i2c.readBytes( device_address, INA226_ALERTL, 2, buf );
+  i2c.readBytes( device_address, INA226_ALERTL, buf, 2 );
 
   return ((u16)buf[0]<<8) | buf[1];
 }
 */
 
-void Ina226::writeWordToReg( u8 reg, u16 value )
+void Ina226::writeWordToReg( u8 reg, u16 value ) // TODO: use i2c.writeWord
 {
   u8 buf[2];
   buf[0] = value >> 8;
@@ -441,7 +443,7 @@ void Ina226::writeWordToReg( u8 reg, u16 value )
   //i2c.writeWord( device_address, reg, value );
 }
 
-u16 Ina226::readWordFromReg( u8 reg )
+u16 Ina226::readWordFromReg( u8 reg ) // TODO: use i2c.readWord
 {
   u8 buf[2] = { 0 };
   i2c.readTwoBytes( device_address, reg, buf );
@@ -459,3 +461,4 @@ u16 Ina226::readWordFromReg( u8 reg )
   //return _TO_LITTLE_ENDIAN( i2c.readWord( device_address, reg ) );
 }
 
+#endif // USE_INA226

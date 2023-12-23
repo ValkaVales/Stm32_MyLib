@@ -1825,7 +1825,7 @@ void Mpu6050::getMotion6( i16 &ax, i16 &ay, i16 &az,  i16 &gx, i16 &gy, i16 &gz,
   gy = _TO_LITTLE_ENDIAN( tmp[4] );
   gz = _TO_LITTLE_ENDIAN( tmp[5] );
 */
-  i2c.readBytes( device_address, MPU6050_RA_ACCEL_XOUT_H, 14, buffer );
+  i2c.readBytes( device_address, MPU6050_RA_ACCEL_XOUT_H, buffer, 14 );
   ax = (((i16)buffer[ 0]) << 8) | buffer[ 1]; // Big-endian -> Little endian
   ay = (((i16)buffer[ 2]) << 8) | buffer[ 3];
   az = (((i16)buffer[ 4]) << 8) | buffer[ 5];
@@ -1874,7 +1874,7 @@ void Mpu6050::getMotion6( i16 &ax, i16 &ay, i16 &az,  i16 &gx, i16 &gy, i16 &gz,
 // @see MPU6050_RA_GYRO_XOUT_H
 void Mpu6050::getAcceleration( i16 &x, i16 &y, i16 &z )
 {
-  i2c.readBytes( device_address, MPU6050_RA_ACCEL_XOUT_H, 6, buffer );
+  i2c.readBytes( device_address, MPU6050_RA_ACCEL_XOUT_H, buffer, 6 );
   x = (((i16)buffer[0]) << 8) | buffer[1];
   y = (((i16)buffer[2]) << 8) | buffer[3];
   z = (((i16)buffer[4]) << 8) | buffer[5];
@@ -1887,7 +1887,7 @@ void Mpu6050::getAcceleration( i16 &x, i16 &y, i16 &z )
 i16 Mpu6050::getAccelerationX()
 {
   // TODO: readWord
-  i2c.readBytes( device_address, MPU6050_RA_ACCEL_XOUT_H, 2, buffer );
+  i2c.readBytes( device_address, MPU6050_RA_ACCEL_XOUT_H, buffer, 2 );
   return (((i16)buffer[0]) << 8) | buffer[1];
 }
 
@@ -1898,7 +1898,7 @@ i16 Mpu6050::getAccelerationX()
 i16 Mpu6050::getAccelerationY()
 {
   // TODO: readWord
-  i2c.readBytes( device_address, MPU6050_RA_ACCEL_YOUT_H, 2, buffer );
+  i2c.readBytes( device_address, MPU6050_RA_ACCEL_YOUT_H, buffer, 2 );
   return (((i16)buffer[0]) << 8) | buffer[1];
 }
 
@@ -1909,7 +1909,7 @@ i16 Mpu6050::getAccelerationY()
 i16 Mpu6050::getAccelerationZ()
 {
   // TODO: readWord
-  i2c.readBytes( device_address, MPU6050_RA_ACCEL_ZOUT_H, 2, buffer );
+  i2c.readBytes( device_address, MPU6050_RA_ACCEL_ZOUT_H, buffer, 2 );
   return (((i16)buffer[0]) << 8) | buffer[1];
 }
 
@@ -1922,7 +1922,7 @@ i16 Mpu6050::getAccelerationZ()
 i16 Mpu6050::getTemperature()
 {
   // TODO: readWord
-  i2c.readBytes( device_address, MPU6050_RA_TEMP_OUT_H, 2, buffer );
+  i2c.readBytes( device_address, MPU6050_RA_TEMP_OUT_H, buffer, 2 );
   return (((i16)buffer[0]) << 8) | buffer[1];
 }
 
@@ -1962,7 +1962,7 @@ i16 Mpu6050::getTemperature()
 // @see MPU6050_RA_GYRO_XOUT_H
 void Mpu6050::getRotation( i16 &x, i16 &y, i16 &z )
 {
-  i2c.readBytes( device_address, MPU6050_RA_GYRO_XOUT_H, 6, buffer );
+  i2c.readBytes( device_address, MPU6050_RA_GYRO_XOUT_H, buffer, 6 );
   x = (((i16)buffer[0]) << 8) | buffer[1];
   y = (((i16)buffer[2]) << 8) | buffer[3];
   z = (((i16)buffer[4]) << 8) | buffer[5];
@@ -1975,7 +1975,7 @@ void Mpu6050::getRotation( i16 &x, i16 &y, i16 &z )
 i16 Mpu6050::getRotationX()
 {
   // TODO: readWord
-  i2c.readBytes( device_address, MPU6050_RA_GYRO_XOUT_H, 2, buffer );
+  i2c.readBytes( device_address, MPU6050_RA_GYRO_XOUT_H, buffer, 2 );
   return (((i16)buffer[0]) << 8) | buffer[1];
 }
 
@@ -1986,7 +1986,7 @@ i16 Mpu6050::getRotationX()
 i16 Mpu6050::getRotationY()
 {
   // TODO: readWord
-  i2c.readBytes( device_address, MPU6050_RA_GYRO_YOUT_H, 2, buffer );
+  i2c.readBytes( device_address, MPU6050_RA_GYRO_YOUT_H, buffer, 2 );
   return (((i16)buffer[0]) << 8) | buffer[1];
 }
 
@@ -1997,7 +1997,7 @@ i16 Mpu6050::getRotationY()
 i16 Mpu6050::getRotationZ()
 {
   // TODO: readWord
-  i2c.readBytes( device_address, MPU6050_RA_GYRO_ZOUT_H, 2, buffer );
+  i2c.readBytes( device_address, MPU6050_RA_GYRO_ZOUT_H, buffer, 2 );
   return (((i16)buffer[0]) << 8) | buffer[1];
 }
 
@@ -2090,7 +2090,7 @@ u8 Mpu6050::getExternalSensorByte(int position )
 
 u16 MPU6050_getExternalSensorWord(int position )
 {
-  i2c.readBytes( device_address, MPU6050_RA_EXT_SENS_DATA_00 + position, 2, buffer, 0 );
+  i2c.readBytes( device_address, MPU6050_RA_EXT_SENS_DATA_00 + position, buffer, 2, 0 );
   return (((u16)buffer[0]) << 8) | buffer[1];
 }
 // Read double word (4 bytes) from external sensor data registers.
@@ -2816,7 +2816,7 @@ void Mpu6050::setStandbyZGyroEnabled( bool enabled )
 
 u16 MPU6050_getFIFOCount()
 {
-  i2c.readBytes( device_address, MPU6050_RA_FIFO_COUNTH, 2, buffer, 0 );
+  i2c.readBytes( device_address, MPU6050_RA_FIFO_COUNTH, buffer, 2, 0 );
   return (((u16)buffer[0]) << 8) | buffer[1];
 }
 
@@ -2986,7 +2986,7 @@ void Mpu6050::setZFineGain( i8 gain )
 
 void Mpu6050::getAccelOffsets( i16 &x_accel_offset, i16 &y_accel_offset, i16 &z_accel_offset )
 {
-  i2c.readBytes( device_address, MPU6050_RA_XA_OFFS_H, 9, buffer );
+  i2c.readBytes( device_address, MPU6050_RA_XA_OFFS_H, buffer, 9 );
 
   x_accel_offset = (((i16)buffer[0]) << 8) | buffer[1];
   y_accel_offset = (((i16)buffer[3]) << 8) | buffer[4];
@@ -3012,7 +3012,7 @@ void Mpu6050::setZAccelOffset( i16 offset )
 
 void Mpu6050::getGyroOffsets( i16 &x_gyro_offset, i16 &y_gyro_offset, i16 &z_gyro_offset )
 {
-  i2c.readBytes( device_address, MPU6050_RA_XG_OFFS_USRH, 2, buffer );
+  i2c.readBytes( device_address, MPU6050_RA_XG_OFFS_USRH, buffer, 2 );
 
   x_gyro_offset = (((i16)buffer[0]) << 8) | buffer[1];
   y_gyro_offset = (((i16)buffer[2]) << 8) | buffer[3];
@@ -3212,7 +3212,7 @@ bool Mpu6050::writeMemoryBlock( const u8 *data, u16 dataSize, u8 bank, u8 addres
           progBuffer = ( u8 *)data + i;
       }
 
-      i2c.writeBytes(device_address, MPU6050_RA_MEM_R_W, chunkSize, progBuffer );
+      i2c.writeBytes( device_address, MPU6050_RA_MEM_R_W, progBuffer, chunkSize );
 
       // verify data if needed
       if (verify && verifyBuffer )

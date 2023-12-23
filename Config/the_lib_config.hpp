@@ -36,10 +36,12 @@
 
 // ---------------------------------------------- Sensors
 //#define USE_MPU6050
-#define USE_ADXL345
+//#define USE_ADXL345
+//#define USE_ITG3205
+//#define USE_HMC5883
 //#define USE_INA226
-#define USE_VL53L0
-#define USE_VL53L1
+//#define USE_VL53L0
+//#define USE_VL53L1
 
 // ---------------------------------------------- Radio
 #define USE_LORA
@@ -77,7 +79,7 @@
 #endif
 
 // ---------------------------------------------- Connections using
-#if defined(USE_DISPLAY_I2C) || defined(USE_MPU6050) || defined(USE_ADXL345) || defined(USE_INA226)
+#if defined(USE_DISPLAY_I2C) || defined(USE_MPU6050) || defined(USE_ADXL345) || defined(USE_INA226) || defined(USE_ITG3205) || defined(USE_VL53L0) || defined(USE_VL53L1) || defined(USE_HMC5883)
 #define USE_I2C
 #endif
 

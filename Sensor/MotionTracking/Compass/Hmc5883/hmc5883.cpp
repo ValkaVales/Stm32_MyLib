@@ -2,6 +2,7 @@
 #include "hmc5883_consts.h"
 #include "Dbg/dbg.h"
 
+#ifdef USE_HMC5883
 
 Hmc5883::Hmc5883( I2C_HandleTypeDef * i2c_hal )
   : i2c ( i2c_hal )
@@ -21,7 +22,7 @@ bool Hmc5883::detect()
   {
     HAL_Delay( 10 );
 
-    u8 sig = i2c.readByte( device_address, 0x0A );
+    u8 sig = i2c.readByteSimple( device_address, 0x0A );
     logg( "Hmc5883::detect()   sig %u", sig );
 
     if ( sig == 'H' )
@@ -49,7 +50,7 @@ bool Hmc5883::read( i16 * data )
 {
   u8 buf[6];
 
-  if ( !i2c.readBytes( device_address, HMC58X3_REG_DATA, 6, buf ) )
+  if ( !i2c.readBytes( device_address, HMC58X3_REG_DATA, buf, 6 ) )
   {
     data[0] = 0;
     data[1] = 0;
@@ -63,3 +64,4 @@ bool Hmc5883::read( i16 * data )
   return true;
 }
 
+#endif // USE_HMC5883
