@@ -2,6 +2,7 @@
 
 #include "main.h"
 #include "lora_enums.h"
+#include "Connection/MySpi/my_spi.h"
 
 
 #ifdef USE_LORA
@@ -28,7 +29,7 @@ public:
       );
   ~LoRa();
 
-  u16 init();
+  LoraStatus init();
   void reset();
 
   void setFrequency       ( LoraFrequency       frequency         );
@@ -56,9 +57,9 @@ private:
   void setTimeOutMSB_enableCodingRate();
   void setSyncWord( u8 syncword );
 
-  u8    read      ( u8 reg );
-  void  write     ( u8 reg, u8 data );
-  void  writeBytes( u8 reg, u8 *buf, u8 len );
+  u8    readByte  ( LoraRegisters reg );
+  void  writeByte ( LoraRegisters reg, u8 data );
+  void  writeBytes( LoraRegisters reg, u8 *buf, u8 len );
 };
 
 #endif // USE_LORA

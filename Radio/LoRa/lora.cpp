@@ -1,4 +1,6 @@
 #include "lora.h"
+#include "MyMath/Common/base.h"
+#include "Common/common.h"
 
 
 #ifdef USE_LORA
@@ -11,7 +13,7 @@ LoRa::LoRa(
   : spi ( spi_hal, spi_ports )
 
   , current_mode    ( LoraMode            ::SLEEP_MODE  )
-  , frequency       ( LoraFrequencies     ::FREQ_433    )
+  , frequency       ( LoraFrequency       ::FREQ_433    )
   , spreading_factor( LoraSpreadingFactor ::SF_7        )
   , bandwidth       ( LoraBandwidth       ::BW_125KHz   )
   , coding_rate     ( LoraCodingRate      ::CR_4_5      )
@@ -29,16 +31,16 @@ LoRa::~LoRa()
 LoraStatus LoRa::init()
 {
   // go to sleep mode
-  setMode( SLEEP_MODE );
+  setMode( LoraMode::SLEEP_MODE );
   HAL_Delay( 10 );
 
   // turn on
-  u8 data = read( LoraRegisters::OpMode );
+  u8 data = readByte( LoraRegisters::OpMode );
   HAL_Delay( 10 );
 
   data |= 0x80;
 
-  write( LoraRegisters::OpMode, data );
+  writeByte( LoraRegisters::OpMode, data );
   HAL_Delay( 100 );
 
   //
@@ -47,7 +49,7 @@ LoraStatus LoRa::init()
   applyOverCurrentProtection();
 
   // set LNA gain:
-  write( LoraRegisters::Lna, 0x23 );
+  writeByte( LoraRegisters::Lna, 0x23 );
 
   // enable CodingRate, and Timeout Msb:
   setTimeOutMSB_enableCodingRate();
@@ -56,29 +58,29 @@ LoraStatus LoRa::init()
   applySpreadingFactor();
 
   // set Timeout Lsb:
-  write( LoraRegisters::SymbTimeoutL, 0xff );
+  writeByte( LoraRegisters::SymbTimeoutL, 0xff );
 
   // set bandwidth, coding rate and expilicit mode:
   // 8 bit RegModemConfig --> | X | X | X | X | X | X | X | X |
   //       bits represent --> |   bandwidth   |   CR  |I/E|
   data = (((u8)bandwidth) << 4) + (((u8)coding_rate) << 1);
-  write( LoraRegisters::ModemConfig1, data );
+  writeByte( LoraRegisters::ModemConfig1, data );
 
   // set preamble
-  write( LoraRegisters::PreambleMsb, preamble >> 8 );
-  write( LoraRegisters::PreambleLsb, preamble >> 0 );
+  writeByte( LoraRegisters::PreambleMsb, preamble >> 8 );
+  writeByte( LoraRegisters::PreambleLsb, preamble >> 0 );
 
   // DIO mapping:   --> DIO: RxDone
-  data = read( LoraRegisters::DioMapping1 );
+  data = readByte( LoraRegisters::DioMapping1 );
   data |= 0x3f;
-  write( LoraRegisters::DioMapping1, data );
+  writeByte( LoraRegisters::DioMapping1, data );
 
   // goto standby mode
-  setMode( STNBY_MODE );
+  setMode( LoraMode::STNBY_MODE );
   HAL_Delay( 10 );
 
   //
-  data = read( LoraRegisters::Version );
+  data = readByte( LoraRegisters::Version );
 
   if ( data == 0x12 )
     return LoraStatus::OK;
@@ -88,29 +90,30 @@ LoraStatus LoRa::init()
 
 void LoRa::reset()
 {
-  HAL_GPIO_WritePin( reset_port, reset_pin, GPIO_PIN_RESET );
+  spi.resetOn();
   HAL_Delay( 1 ); // 10?
 
-  HAL_GPIO_WritePin( reset_port, reset_pin, GPIO_PIN_SET );
+  spi.resetOff();
   HAL_Delay( 100 );
 }
 
 void LoRa::setMode( LoraMode mode )
 {
-  u8 data = read( LoraRegisters::OpMode );
+  u8 data = readByte( LoraRegisters::OpMode );
+  u8 data1 = data & 0xF8;
 
   current_mode = mode;
 
   switch ( mode )
   {
-  case SLEEP_MODE   :   data = (read & 0xF8) | 0x00;  break;
-  case STNBY_MODE   :   data = (read & 0xF8) | 0x01;  break;
-  case TRANSMIT_MODE:   data = (read & 0xF8) | 0x03;  break;
-  case RXCONTIN_MODE:   data = (read & 0xF8) | 0x05;  break;
-  case RXSINGLE_MODE:   data = (read & 0xF8) | 0x06;  break;
+  case LoraMode::SLEEP_MODE   :   data = data1 | 0x00;  break;
+  case LoraMode::STNBY_MODE   :   data = data1 | 0x01;  break;
+  case LoraMode::TRANSMIT_MODE:   data = data1 | 0x03;  break;
+  case LoraMode::RXCONTIN_MODE:   data = data1 | 0x05;  break;
+  case LoraMode::RXSINGLE_MODE:   data = data1 | 0x06;  break;
   }
 
-  write( LoraRegisters::OpMode, data );
+  writeByte( LoraRegisters::OpMode, data );
   //HAL_Delay( 10 );
 }
 
@@ -127,17 +130,17 @@ void LoRa::applyFrequency()
 
   // write Msb
   u8 data = freq >> 16;
-  write( LoraRegisters::FrMsb, data );
+  writeByte( LoraRegisters::FrMsb, data );
   HAL_Delay( 5 );
 
   // write Mid
   data = freq >> 8;
-  write( LoraRegisters::FrMid, data );
+  writeByte( LoraRegisters::FrMid, data );
   HAL_Delay( 5 );
 
   // write Lsb
   data = freq;
-  write( LoraRegisters::FrLsb, data );
+  writeByte( LoraRegisters::FrLsb, data );
   HAL_Delay( 5 );
 }
 
@@ -149,13 +152,13 @@ void LoRa::setSpreadingFactor( LoraSpreadingFactor spreading_factor )
 
 void LoRa::applySpreadingFactor()
 {
-  u8 data = read( LoraRegisters::ModemConfig2 );
+  u8 data = readByte( LoraRegisters::ModemConfig2 );
   HAL_Delay( 10 );
 
-  u16 sf = (16)spreading_factor;
+  u16 sf = (u16)spreading_factor;
   data = (sf << 4) + (data & 0x0F);
 
-  write( LoraRegisters::ModemConfig2, data );
+  writeByte( LoraRegisters::ModemConfig2, data );
   HAL_Delay( 10 );
 }
 
@@ -167,7 +170,7 @@ void LoRa::setPowerGain( LoraPowerGain power )
 
 void LoRa::applyPowerGain()
 {
-  write( LoraRegisters::PaConfig, (u8)power );
+  writeByte( LoraRegisters::PaConfig, (u8)power );
   HAL_Delay( 10 );
 }
 
@@ -193,45 +196,45 @@ void LoRa::applyOverCurrentProtection()
 
   ocp_trim = ocp_trim + (1 << 5);
 
-  write( LoraRegisters::Ocp, ocp_trim );
+  writeByte( LoraRegisters::Ocp, ocp_trim );
   HAL_Delay( 10 );
 }
 
 void LoRa::setTimeOutMSB_enableCodingRate()
 {
-  u8 data = read( LoraRegisters::ModemConfig2 );
+  u8 data = readByte( LoraRegisters::ModemConfig2 );
 
-  data = read | 0x07;
+  data = data | 0x07;
 
-  write( LoraRegisters::ModemConfig2, data );
+  writeByte( LoraRegisters::ModemConfig2, data );
   HAL_Delay( 10 );
 }
 
 void LoRa::setSyncWord( u8 syncword )
 {
-  write( LoraRegisters::SyncWord, syncword );
+  writeByte( LoraRegisters::SyncWord, syncword );
   HAL_Delay( 10 );
 }
 
 u8 LoRa::transmit( u8* data, u8 len, u32 timeout )
 {
   LoraMode was_mode = current_mode;
-  setMode( STNBY_MODE );
+  setMode( LoraMode::STNBY_MODE );
 
-  u8 data = read( LoraRegisters::FiFoTxBaseAddr );
+  u8 byte = readByte( LoraRegisters::FiFoTxBaseAddr );
 
-  write( LoraRegisters::FiFoAddPtr, data );
-  write( LoraRegisters::PayloadLength, len );
+  writeByte( LoraRegisters::FiFoAddPtr, byte );
+  writeByte( LoraRegisters::PayloadLength, len );
 
-  writeBytes( RegFiFo, data, len );
+  writeBytes( LoraRegisters::FiFo, data, len );
 
-  setMode( TRANSMIT_MODE );
+  setMode( LoraMode::TRANSMIT_MODE );
   while ( true )
   {
-    data = read( LoraRegisters::IrqFlags );
-    if ( (data & 0x08) != 0 )
+    byte = readByte( LoraRegisters::IrqFlags );
+    if ( (byte & 0x08) != 0 )
     {
-      write( LoraRegisters::IrqFlags, 0xff );
+      writeByte( LoraRegisters::IrqFlags, 0xff );
       setMode( was_mode );
       return 1; // OK
     }
@@ -248,7 +251,7 @@ u8 LoRa::transmit( u8* data, u8 len, u32 timeout )
 
 void LoRa::startReceiving()
 {
-  setMode( RXCONTIN_MODE );
+  setMode( LoraMode::RXCONTIN_MODE );
 }
 
 u8 LoRa::receive( u8* data, u8 len )
@@ -256,54 +259,59 @@ u8 LoRa::receive( u8* data, u8 len )
   for ( u8 i = 0; i < len; ++i )
     data[i] = 0;
 
-  setMode( STNBY_MODE );
-  u8 k = read( LoraRegisters::IrqFlags );
+  setMode( LoraMode::STNBY_MODE );
+  u8 k = readByte( LoraRegisters::IrqFlags );
 
   if ( (k & 0x40) == 0 )
   {
-    setMode( RXCONTIN_MODE );
+    setMode( LoraMode::RXCONTIN_MODE );
     return 0;
   }
 
-  write( LoraRegisters::IrqFlags, 0xff );
+  writeByte( LoraRegisters::IrqFlags, 0xff );
 
-  u8 bytes_available = read( LoraRegisters::RxNbBytes );
+  u8 bytes_available = readByte( LoraRegisters::RxNbBytes );
 
-  k = read( LoraRegisters::FiFoRxCurrentAddr );
-  write( LoraRegisters::FiFoAddPtr, k );
+  k = readByte( LoraRegisters::FiFoRxCurrentAddr );
+  writeByte( LoraRegisters::FiFoAddPtr, k );
 
   u8 sz = min2( len, bytes_available );
 
-  for ( u8 i = 0; i < sz; ++i+ )
-    data[i] = read( LoraRegisters::FiFo );
+  for ( u8 i = 0; i < sz; ++i )
+    data[i] = readByte( LoraRegisters::FiFo );
 
-  setMode( RXCONTIN_MODE );
+  setMode( LoraMode::RXCONTIN_MODE );
   return sz;
 }
 
-i16 getRSSI()
+i16 LoRa::getRSSI()
 {
-  u8 data = read( LoraRegisters::PktRssiValue );
+  u8 data = readByte( LoraRegisters::PktRssiValue );
   return -164 + data;
 }
 
 
 // -------------------------------------------------------------------------------------------------
-u8 LoRa::read( u8 reg )
+u8 LoRa::readByte( LoraRegisters reg )
 {
-  u8 addr = reg & 0x7F;
+  u8 addr = (u8)reg;
+  addr &= 0x7F;
   return spi.readByteFromReg( addr );
 }
 
-void LoRa::write( u8 reg, u8 data )
+void LoRa::writeByte( LoraRegisters reg, u8 data )
 {
-  u8 addr = reg | 0x80;
-  spi.writeDataToReg( addr, data );
+  u8 addr = (u8)reg;
+  addr |= 0x80;
+
+  spi.writeByteToReg( addr, data );
 }
 
-void LoRa::writeBytes( u8 reg, u8 *buf, u8 len )
+void LoRa::writeBytes( LoraRegisters reg, u8 *buf, u8 len )
 {
-  u8 addr = reg | 0x80;
+  u8 addr = (u8)reg;
+  addr |= 0x80;
+
   spi.writeBytesToReg( addr, buf, len );
 }
 

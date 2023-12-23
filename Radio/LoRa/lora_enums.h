@@ -1,5 +1,8 @@
 #pragma once
 
+#include "Config/the_lib_config.hpp"
+#include "Common/types.h"
+
 
 #ifdef USE_LORA
 
@@ -12,12 +15,12 @@ enum class LoraMode : u8
   RXSINGLE_MODE   = 6
 };
 
-enum class LoraFrequency //: u16
+enum class LoraFrequency : u16
 {
   FREQ_433 = 433
 };
-/*
-enum LoraSpreadingFactor //  : u8
+
+enum class LoraSpreadingFactor : u8
 {
   SF_7    = 7,
   SF_8    = 8,
@@ -25,8 +28,8 @@ enum LoraSpreadingFactor //  : u8
   SF_10   = 10,
   SF_11   = 11,
   SF_12   = 12
-}
-*/
+};
+
 enum class LoraBandwidth : u8
 {
   BW_7_8KHz     = 0,
