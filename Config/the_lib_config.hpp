@@ -22,9 +22,9 @@
 // ---------------------------------------------- SPI displays
 //#define USE_ILI9341
 //#define USE_ILI9488 // Identical to USE_ILI9486
-#define USE_ST7735
+//#define USE_ST7735
 //#define USE_ST7789
-#define USE_ST7789_V2
+//#define USE_ST7789_V2
 
 // ---------------------------------------------- I2C displays
 //#define USE_SSD_1306
