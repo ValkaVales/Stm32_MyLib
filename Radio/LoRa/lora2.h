@@ -1,16 +1,22 @@
 #pragma once
 
+#include "Connection/MySpi/my_spi.h"
+
+
+#ifdef USE_LORA2
 
 class LoRa2
 {
 private:
   MySpi spi;
 
+  static LoRa2 * _instance;
+
   i16 _frequency;
   i16 _packetIndex;
   i16 _implicitHeaderMode;
 
-  void (*_onReceive)(i16);
+  void (*_onReceive)( i16 );
 
 public:
   LoRa2(
@@ -25,19 +31,19 @@ public:
   i16 beginPacket( i16 implicit_header = false );
   i16 endPacket();
 
-  i16 parsePacket(i16 size = 0);
+  i16 parsePacket( i16 size = 0 );
   i16 packetRssi();
   float packetSnr();
 
   // from Print
-  virtual size_t write(uint8_t byte);
-  virtual size_t write(const uint8_t *buffer, size_t size);
+  virtual u16 write( u8 byte );
+  virtual u16 write( u8 const *buf, u16 size );
 
   // from Stream
-  virtual i16 available();
-  virtual i16 read();
-  virtual i16 peek();
-  virtual void flush();
+  virtual i16   available();
+  virtual i16   read();
+  virtual i16   peek();
+  virtual void  flush();
 
   void onReceive(void(*callback)(i16));
 
@@ -45,13 +51,16 @@ public:
   void idle();
   void sleep();
 
-  void setTxPower(i16 level, i16 outputPin = PA_OUTPUT_PA_BOOST_PIN);
-  void setFrequency(i32 frequency);
-  void setSpreadingFactor(i16 sf);
-  void setSignalBandwidth(i32 sbw);
-  void setCodingRate4(i16 denominator);
-  void setPreambleLength(i32 length);
-  void setSyncWord(i16 sw);
+  void setTxPowerRFO    ( i16 level );
+  void setTxPowerPaBoost( i16 level );
+
+  void setFrequency       ( i32 frequency );
+  void setSpreadingFactor ( i16 spreading_factor );
+  void setSignalBandwidth ( i32 band_width );
+  void setCodingRate4     ( i16 denominator );
+  void setPreambleLength  ( i32 length );
+  void setSyncWord        ( i16 sync_word );
+
   void enableCrc();
   void disableCrc();
 
@@ -59,12 +68,11 @@ public:
   void crc() { enableCrc(); }
   void noCrc() { disableCrc(); }
 
-  byte random();
+  u8 random();
 
-  void setPins(i16 ss = LORA_DEFAULT_SS_PIN, i16 reset = LORA_DEFAULT_RESET_PIN, i16 dio0 = LORA_DEFAULT_DIO0_PIN);
-  void setSPIFrequency(uint32_t frequency);
+  //void setSPIFrequency( u32 frequency );
 
-  void dumpRegisters(Stream& out);
+  void logAllRegisters();
 
 private:
   void explicitHeaderMode();
@@ -72,10 +80,11 @@ private:
 
   void handleDio0Rise();
 
-  uint8_t readRegister(uint8_t address);
-  void writeRegister(uint8_t address, uint8_t value);
-  uint8_t singleTransfer(uint8_t address, uint8_t value);
+  u8    readByte  ( u8 address );
+  void  writeByte ( u8 address, u8 value );
+  u8    singleTransfer( u8 address, u8 value );
 
   static void onDio0Rise();
 };
 
+#endif // USE_LORA2

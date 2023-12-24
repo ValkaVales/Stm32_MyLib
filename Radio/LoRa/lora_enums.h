@@ -9,7 +9,7 @@
 enum class LoraMode : u8
 {
   SLEEP_MODE      = 0,
-  STNBY_MODE      = 1,
+  STANDBY_MODE    = 1,
   TRANSMIT_MODE   = 3,
   RXCONTIN_MODE   = 5,
   RXSINGLE_MODE   = 6

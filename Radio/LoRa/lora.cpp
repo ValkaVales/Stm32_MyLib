@@ -1,6 +1,7 @@
 #include "lora.h"
 #include "MyMath/Common/base.h"
 #include "Common/common.h"
+#include "Dbg/dbg.h"
 
 
 #ifdef USE_LORA
@@ -19,8 +20,8 @@ LoRa::LoRa(
   , coding_rate     ( LoraCodingRate      ::CR_4_5      )
   , power           ( LoraPowerGain       ::POWER_20db  )
 
-  , preamble                ( 8 )
-  , over_current_protection ( 100 )
+  , preamble                ( 8 )  // may be 10
+  , over_current_protection ( 100 ) // in mA; may be 120
 {
 }
 
@@ -30,6 +31,17 @@ LoRa::~LoRa()
 
 LoraStatus LoRa::init()
 {
+  reset();
+
+  // start SPI
+  spi.enableSPI_ifNotEnabled();
+
+  // check version
+  u8 version = readByte( LoraRegisters::Version );
+  logg( "version %u", version );
+  if ( version != 0x12 )
+    return LoraStatus::OK;
+
   // go to sleep mode
   setMode( LoraMode::SLEEP_MODE );
   HAL_Delay( 10 );
@@ -60,9 +72,9 @@ LoraStatus LoRa::init()
   // set Timeout Lsb:
   writeByte( LoraRegisters::SymbTimeoutL, 0xff );
 
-  // set bandwidth, coding rate and expilicit mode:
+  // set bandwidth, coding rate and explicit mode:
   // 8 bit RegModemConfig --> | X | X | X | X | X | X | X | X |
-  //       bits represent --> |   bandwidth   |   CR  |I/E|
+  //       bits represent --> |   BandWidth   | CodingRate|I/E|
   data = (((u8)bandwidth) << 4) + (((u8)coding_rate) << 1);
   writeByte( LoraRegisters::ModemConfig1, data );
 
@@ -76,7 +88,7 @@ LoraStatus LoRa::init()
   writeByte( LoraRegisters::DioMapping1, data );
 
   // goto standby mode
-  setMode( LoraMode::STNBY_MODE );
+  setMode( LoraMode::STANDBY_MODE );
   HAL_Delay( 10 );
 
   //
@@ -91,10 +103,10 @@ LoraStatus LoRa::init()
 void LoRa::reset()
 {
   spi.resetOn();
-  HAL_Delay( 1 ); // 10?
+  HAL_Delay( 10 );
 
   spi.resetOff();
-  HAL_Delay( 100 );
+  HAL_Delay( 100 ); // TODO: 10
 }
 
 void LoRa::setMode( LoraMode mode )
@@ -107,7 +119,7 @@ void LoRa::setMode( LoraMode mode )
   switch ( mode )
   {
   case LoraMode::SLEEP_MODE   :   data = data1 | 0x00;  break;
-  case LoraMode::STNBY_MODE   :   data = data1 | 0x01;  break;
+  case LoraMode::STANDBY_MODE :   data = data1 | 0x01;  break;
   case LoraMode::TRANSMIT_MODE:   data = data1 | 0x03;  break;
   case LoraMode::RXCONTIN_MODE:   data = data1 | 0x05;  break;
   case LoraMode::RXSINGLE_MODE:   data = data1 | 0x06;  break;
@@ -219,7 +231,7 @@ void LoRa::setSyncWord( u8 syncword )
 u8 LoRa::transmit( u8* data, u8 len, u32 timeout )
 {
   LoraMode was_mode = current_mode;
-  setMode( LoraMode::STNBY_MODE );
+  setMode( LoraMode::STANDBY_MODE );
 
   u8 byte = readByte( LoraRegisters::FiFoTxBaseAddr );
 
@@ -229,6 +241,7 @@ u8 LoRa::transmit( u8* data, u8 len, u32 timeout )
   writeBytes( LoraRegisters::FiFo, data, len );
 
   setMode( LoraMode::TRANSMIT_MODE );
+
   while ( true )
   {
     byte = readByte( LoraRegisters::IrqFlags );
@@ -259,7 +272,7 @@ u8 LoRa::receive( u8* data, u8 len )
   for ( u8 i = 0; i < len; ++i )
     data[i] = 0;
 
-  setMode( LoraMode::STNBY_MODE );
+  setMode( LoraMode::STANDBY_MODE );
   u8 k = readByte( LoraRegisters::IrqFlags );
 
   if ( (k & 0x40) == 0 )
