@@ -225,9 +225,10 @@ void LcdAndTouch::touchInterrupt()
 
 bool LcdAndTouch::isTouchPressed()
 {
-  // TODO: use Pin
-  GPIO_PinState res = HAL_GPIO_ReadPin( touch_irq_port, touch_irq_pin );
-  return (GPIO_PIN_RESET == res);
+  //GPIO_PinState res = HAL_GPIO_ReadPin( touch_irq_port, touch_irq_pin );
+  //return (GPIO_PIN_RESET == res);
+
+  return !pin_touch_irq.read();
 }
 
 #endif // USE_TOUCH

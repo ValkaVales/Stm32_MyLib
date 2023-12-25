@@ -1,4 +1,5 @@
 #include "pin.h"
+#include "Common/common.h"
 
 
 Pin::Pin( PinType type, GPIO_TypeDef * port, u16 pin, bool default_on )

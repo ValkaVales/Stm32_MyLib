@@ -32,11 +32,10 @@ public:
 
   ~SpiPorts();
 
-  inline bool hasTouch     () const { return touch_support; }
-  inline bool hasBackLight () const { return back_light_support; }
-
-  void disableTouchSupport() { touch_support = false; }
-  //void enableTouchSupport() { touch_support = true; }
+#ifdef USE_TOUCH
+  inline bool hasTouch     () const { return pin_touch.isValid(); }
+#endif
+  inline bool hasBackLight () const { return pin_back_light.isValid(); }
 
   inline void setCommandMode() { pin_data_command.write0(); }
   inline void setDataMode   () { pin_data_command.write1(); }

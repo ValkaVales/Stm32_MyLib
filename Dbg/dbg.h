@@ -26,7 +26,6 @@
     return 0; \
   }
 
-
 class Dbg
 {
 private:

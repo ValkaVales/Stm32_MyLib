@@ -14,10 +14,10 @@ SpiPorts::SpiPorts(
     GPIO_TypeDef * back_light_port  , u16 back_light_pin
     )
 
-  : pin_data_command_port ( data_command_port, data_command_pin )
-  , pin_reset             ( reset_port       , reset_pin        )
-  , pin_chip_select_port  ( chip_select_port , chip_select_pin  )
-  , pin_back_light_port   ( back_light_port  , back_light_pin   )
+  : pin_data_command( PinType::Out, data_command_port, data_command_pin )
+  , pin_reset       ( PinType::Out, reset_port       , reset_pin        )
+  , pin_chip_select ( PinType::Out, chip_select_port , chip_select_pin  )
+  , pin_back_light  ( PinType::Out, back_light_port  , back_light_pin   )
 
 #ifdef USE_TOUCH
   , pin_touch_select_port ( touch_select_port, touch_select_pin )
@@ -26,12 +26,6 @@ SpiPorts::SpiPorts(
   MyAssert( pin_reset       .isValid() );
   MyAssert( pin_chip_select .isValid() );
   //MyAssert( pin_data_command.isValid() );
-
-  back_light_support  = isValid( back_light_port, back_light_pin );
-
-#ifdef USE_TOUCH
-  touch_support       = isValid( touch_select_port, touch_select_pin );
-#endif
 }
 
 SpiPorts::~SpiPorts()

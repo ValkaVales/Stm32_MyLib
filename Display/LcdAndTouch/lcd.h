@@ -54,8 +54,7 @@ private:
   TouchReleasedFunc touch_pressed_end;
   TouchMovedFunc    touch_move;
 
-  GPIO_TypeDef *touch_irq_port;
-  u16           touch_irq_pin;
+  Pin pin_touch_irq;
 
   bool touch_normalize;
   bool touch_pressed;

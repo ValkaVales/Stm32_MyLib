@@ -32,7 +32,7 @@ public:
   inline bool read() const
   {
     MyAssertRet( type == PinType::In );
-    MyAssert( is_valid );
+    MyAssertRet( is_valid );
     //GPIO_PinState state = HAL_GPIO_ReadPin( port, pin );
     //return (state != GPIO_PIN_RESET);
 
@@ -47,7 +47,7 @@ public:
     port->BSRR = pin_shifted; //(u32)pin << 16u;
   }
 
-  inline void write1() const;
+  inline void write1() const
   {
     MyAssert( type == PinType::Out );
     MyAssert( is_valid );

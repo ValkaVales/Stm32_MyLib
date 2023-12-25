@@ -40,8 +40,7 @@ LcdAndTouch::LcdAndTouch(
   , touch_pressed_end     ( NULL )
   , touch_move            ( NULL )
 
-  , touch_irq_port        ( touch_irq_port )
-  , touch_irq_pin         ( touch_irq_pin )
+  , pin_touch_irq         ( PinType::In, touch_irq_port, touch_irq_pin )
 
   , touch_normalize       ( touch_normalize )
   , touch_pressed         ( false )
@@ -62,16 +61,6 @@ LcdAndTouch::LcdAndTouch(
 
   spi.enableSPI_ifNotEnabled();
   spi.selectLcd();
-
-  // we must either NOT support the touch interface, OR we must have valid touch interface parameters
-#ifdef USE_TOUCH
-  if ( (NULL == touch_irq_port)
-    || !IS_GPIO_PIN( touch_irq_pin )
-    )
-  {
-    spi.disableTouchSupport();
-  }
-#endif
 
   switch ( lcd_type )
   {
