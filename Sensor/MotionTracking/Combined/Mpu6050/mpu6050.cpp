@@ -93,7 +93,7 @@ bool Mpu6050::testConnection()
 // @see MPU6050_RA_SMPLRT_DIV
 u8 Mpu6050::getRate()
 {
-  return i2c.readByte( device_address, MPU6050_RA_SMPLRT_DIV );
+  return i2c.readByteSimple( device_address, MPU6050_RA_SMPLRT_DIV );
 }
 
 // Set gyroscope sample rate divider.
@@ -2950,7 +2950,7 @@ void Mpu6050::setZGyroOffsetTC( i8 offset )
 
 i8 Mpu6050::getXFineGain()
 {
-  return i2c.readByte( device_address, MPU6050_RA_X_FINE_GAIN );
+  return i2c.readByteSimple( device_address, MPU6050_RA_X_FINE_GAIN );
 }
 
 void Mpu6050::setXFineGain( i8 gain )
@@ -2962,7 +2962,7 @@ void Mpu6050::setXFineGain( i8 gain )
 
 i8 Mpu6050::getYFineGain()
 {
-  return i2c.readByte(device_address, MPU6050_RA_Y_FINE_GAIN );
+  return i2c.readByteSimple(device_address, MPU6050_RA_Y_FINE_GAIN );
 }
 
 void Mpu6050::setYFineGain( i8 gain )
@@ -2974,7 +2974,7 @@ void Mpu6050::setYFineGain( i8 gain )
 
 i8 Mpu6050::getZFineGain()
 {
-  return i2c.readByte(device_address, MPU6050_RA_Z_FINE_GAIN );
+  return i2c.readByteSimple(device_address, MPU6050_RA_Z_FINE_GAIN );
 }
 
 void Mpu6050::setZFineGain( i8 gain )

@@ -55,7 +55,7 @@ bool MyI2c::myMemRead( u8 device_address, u8 mem_address, u8 * data, u16 len, u3
   u32 time_start = HAL_GetTick(); // curMillisecond();
 
   //logg( "MyI2c::myMemRead( device_address %u, mem_address %u, len $u )   time_start $ul", device_address, mem_address, len, time_start );
-  last_error = ErrType::OK;
+  last_error = ErrType::I2C_OK;
 
   if ( i2c_hal->State != HAL_I2C_STATE_READY )
   {
@@ -325,7 +325,7 @@ bool MyI2c::myMemRead( u8 device_address, u8 mem_address, u8 * data, u16 len, u3
   // Unlock Process
   MY_UNLOCK;
 
-  //MyAssertRet( last_error == ErrType::OK );
+  //MyAssertRet( last_error == ErrType::I2C_OK );
   return true;
 }
 

@@ -13,12 +13,15 @@ typedef uint32_t u32;
 
 enum class ErrType : u8
 {
-  OK      = 0,
-  ERROR,
-  BUSY,
-  TIMEOUT,
+  I2C_OK      = 0,
+  I2C_ERROR,
+  I2C_BUSY,
+  I2C_TIMEOUT,
+  I2C_BTF_TIMEOUT,
+  I2C_ACKNOWLEDGE_FAILED,
+  I2C_STOPF_DETECTED,
 
-  INVALID_PARAMS,
-  CONTROL_INTERFACE // TODO?
+  //INVALID_PARAMS,
+  //CONTROL_INTERFACE // TODO?
 };
 

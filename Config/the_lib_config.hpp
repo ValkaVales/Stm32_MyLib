@@ -27,7 +27,7 @@
 //#define USE_ST7789_V2
 
 // ---------------------------------------------- I2C displays
-//#define USE_SSD_1306
+#define USE_SSD_1306
 
 // ---------------------------------------------- 16-bit parallel displays
 //#define USE_ILI9341_16BIT_PARALLEL
@@ -35,7 +35,7 @@
 //#define USE_NT35510
 
 // ---------------------------------------------- Sensors
-//#define USE_MPU6050
+#define USE_MPU6050
 //#define USE_ADXL345
 //#define USE_ITG3205
 //#define USE_HMC5883
@@ -44,7 +44,7 @@
 //#define USE_VL53L1
 
 // ---------------------------------------------- Radio
-#define USE_LORA
+//#define USE_LORA
 
 // ---------------------------------------------- SPI parameters
 //#define USE_SPI_16BIT // instead of 8bit (it NOT fully implemented & tested)
@@ -52,10 +52,10 @@
 // ---------------------------------------------- Fonts
 //#define USE_FONT_5X7_ONE_BYTE_PER_PIXEL
 //#define USE_FONT_5X7_ONE_BYTE_PER_PIXEL_VERSION2
-//#define USE_FONT_6X8
-#define USE_FONT_7x10
-#define USE_FONT_11x18
-#define USE_FONT_16x24
+#define USE_FONT_6X8
+//#define USE_FONT_7x10
+//#define USE_FONT_11x18
+//#define USE_FONT_16x24
 //#define USE_FONT_16x26
 
 // ---------------------------------------------- Display Auto defines

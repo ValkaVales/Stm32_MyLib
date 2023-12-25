@@ -193,25 +193,25 @@ bool MyI2c::writeU32( u8 device_address, u8 mem_address, u32 data )
 
   return writeBytes( device_address, mem_address, bytes, 4 );
 }
-/*
+
 // --------------------------------------------------------------------------------- Bit Read commands
 bool MyI2c::readBitFromByte( u8 device_address, u8 mem_address, u8 bit_idx )
 {
-  u8 data = readByte( device_address, mem_address );
+  u8 data = readByteSimple( device_address, mem_address );
   u8 bit_mask = 1u << bit_idx;
   return (data & bit_mask);
 }
 
 bool MyI2c::readBitFromWord( u8 device_address, u8 mem_address, u8 bit_idx )
 {
-  u16 data = readWord( device_address, mem_address );
+  u16 data = readWordSimple( device_address, mem_address );
   u16 bit_mask = 1u << bit_idx;
   return (data & bit_mask);
 }
 
 u8 MyI2c::readBitsFromByte( u8 device_address, u8 mem_address, i8 start_bit_idx, u8 len )
 {
-  u8 data = readByte( device_address, mem_address );
+  u8 data = readByteSimple( device_address, mem_address );
   u8 mask = ((1 << len) - 1) << (start_bit_idx - len + 1);
   data &= mask;
   data >>= (start_bit_idx - len + 1);
@@ -222,7 +222,7 @@ u8 MyI2c::readBitsFromByte( u8 device_address, u8 mem_address, i8 start_bit_idx,
 
 u16 MyI2c::readBitsFromWord( u8 device_address, u8 mem_address, i8 start_bit_idx, u8 len )
 {
-  u16 data = readWord( device_address, mem_address );
+  u16 data = readWordSimple( device_address, mem_address );
   u16 mask = ((1 << len) - 1) << (start_bit_idx - len + 1);
   data &= mask;
   data >>= (start_bit_idx - len + 1);
@@ -232,7 +232,7 @@ u16 MyI2c::readBitsFromWord( u8 device_address, u8 mem_address, i8 start_bit_idx
 // --------------------------------------------------------------------------------- Bit Change commands
 bool MyI2c::writeBitToByte( u8 device_address, u8 mem_address, u8 bit_idx, bool value )
 {
-  u8 data = readByte( device_address, mem_address );
+  u8 data = readByteSimple( device_address, mem_address );
   u8 mask = 1u << bit_idx;
 
   //u8 was_data = data;
@@ -244,22 +244,26 @@ bool MyI2c::writeBitToByte( u8 device_address, u8 mem_address, u8 bit_idx, bool 
 
   //logg( "MyI2c::writeBitToByte( dev %u, mem %u,  %u,  %s )   was_data %u   mask %u   data %d", device_address, mem_address, bit_idx, B2STR(value), was_data, mask, data );
   writeByte( device_address, mem_address, data );
+
+  return true; // TODO!
 }
 
 bool MyI2c::writeBitToWord( u8 device_address, u8 mem_address, u8 bit_idx, bool value )
 {
-  u16 data = readWord( device_address, mem_address );
+  u16 data = readWordSimple( device_address, mem_address );
   u16 mask = 1u << bit_idx;
   if ( value )
     data |= mask;
   else
     data &= ~mask;
   writeWord( device_address, mem_address, data );
+
+  return true; // TODO!
 }
 
 bool MyI2c::writeBitsToByte( u8 device_address, u8 mem_address, i8 start_bit_idx, u8 len, u8 value )
 {
-  u8 data = readByte( device_address, mem_address );
+  u8 data = readByteSimple( device_address, mem_address );
   u8 mask = ((1 << len) - 1) << (start_bit_idx - len + 1);
 
   //u8 was_data = data;
@@ -272,18 +276,21 @@ bool MyI2c::writeBitsToByte( u8 device_address, u8 mem_address, i8 start_bit_idx
   //logg( "MyI2c::writeBitsToByte( dev %u, mem %u,  %u, %u,  %u )   was_data %u   mask %u   data %d", device_address, mem_address, start_bit_idx, len, value, was_data, mask, data );
 
   writeByte( device_address, mem_address, data );
+
+  return true; // TODO!
 }
 
 bool MyI2c::writeBitsToWord( u8 device_address, u8 mem_address, i8 start_bit_idx, u8 len, u16 value )
 {
-  u16 data = readWord( device_address, mem_address );
+  u16 data = readWordSimple( device_address, mem_address );
   u16 mask = ((1 << len) - 1) << (start_bit_idx - len + 1);
   value <<= (start_bit_idx - len + 1);
   value &= mask;
   data &= ~(mask);
   data |= data;
   writeWord( device_address, mem_address, data );
+
+  return true; // TODO!
 }
-*/
 
 #endif // USE_I2C
