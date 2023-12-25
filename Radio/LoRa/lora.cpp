@@ -114,6 +114,8 @@ void LoRa::setMode( LoraMode mode )
   u8 data = readByte( LoraRegisters::OpMode );
   u8 data1 = data & 0xF8;
 
+  logg( "LoRa::setMode( mode %d )   data was: %d   data new: %d", mode, data, data1 );
+
   current_mode = mode;
 
   switch ( mode )
@@ -245,6 +247,8 @@ u8 LoRa::transmit( u8* data, u8 len, u32 timeout )
   while ( true )
   {
     byte = readByte( LoraRegisters::IrqFlags );
+    //logg( "LoRa::transmit( len %u )   byte read: %u", len, byte );
+
     if ( (byte & 0x08) != 0 )
     {
       writeByte( LoraRegisters::IrqFlags, 0xff );

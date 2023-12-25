@@ -11,7 +11,12 @@ Pin::Pin( PinType type, GPIO_TypeDef * port, u16 pin, bool default_on )
 {
   //MyAssert( IS_GPIO_PIN( pin ) );
   bool is_valid_pin = IS_GPIO_PIN( pin );
-  logg( "Pin ctor( pin %d )   is_valid_pin %s", pin, B2STR(is_valid_pin) );
+  logg( "Pin ctor( type %s, port %lu, pin %d )   is_valid_pin %s",
+      type == PinType::In ? "In" : "Out",
+      (u32)port,
+      pin,
+      B2STR(is_valid_pin)
+      );
 
   is_valid = port != NULL  &&  is_valid_pin;
 
