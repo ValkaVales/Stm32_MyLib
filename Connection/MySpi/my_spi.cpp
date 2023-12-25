@@ -68,12 +68,12 @@ void MySpi::slowTransmitWord( u16 data ) // Just for DEBUG
 }
 */
 
-#define WAIT_TXE  while ( !((MY_SPI->SR) & SPI_FLAG_TXE) ) {}
-#define WAIT_BSY  while (   (MY_SPI->SR) & SPI_FLAG_BSY  ) {}
+#define WAIT_TXE  while ( !(MY_SPI->SR & SPI_FLAG_TXE) ) {}
+#define WAIT_BSY  while (   MY_SPI->SR & SPI_FLAG_BSY  ) {}
 
 #define TRANSMIT_BYTE( data) *((__IO u8 *)&MY_SPI->DR) = data
-#define TRANSMIT_BYTE1(data) *((__IO u8 *)&MY_SPI->DR) = (u8)(data & 0xff)
-#define TRANSMIT_BYTE2(data) *((__IO u8 *)&MY_SPI->DR) = (u8)(data >> 8)
+#define TRANSMIT_BYTE1(data) *((__IO u8 *)&MY_SPI->DR) = (u8) (data)
+#define TRANSMIT_BYTE2(data) *((__IO u8 *)&MY_SPI->DR) = (u8)((data) >> 8)
 
 #define WAIT_AND_TRANSMIT_BYTE(data) \
     WAIT_TXE \
@@ -88,7 +88,7 @@ void MySpi::slowTransmitWord( u16 data ) // Just for DEBUG
 
 void MySpi::enableSPI_ifNotEnabled()
 {
-  // Check if the SPI is already enabled (TODO: move somewhere)
+  // Check if the SPI is already enabled
   if ((MY_SPI->CR1 & SPI_CR1_SPE) != SPI_CR1_SPE)
   {
     // Enable SPI peripheral

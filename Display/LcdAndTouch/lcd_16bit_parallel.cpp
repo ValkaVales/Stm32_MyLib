@@ -200,6 +200,7 @@ void LcdAndTouch::setScanDirection( ScanDirection scan_dir )
 
 void LcdAndTouch::turnBackLight( bool on )
 {
+  // TODO: use Pin
   HAL_GPIO_WritePin( LCD_FSMC_BACKLIGHT_GPIO_Port, LCD_FSMC_BACKLIGHT_Pin, on ? GPIO_PIN_RESET : GPIO_PIN_SET );
 }
 

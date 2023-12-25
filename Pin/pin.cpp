@@ -1,12 +1,19 @@
 #include "pin.h"
-#include "Dbg/dbg.h"
 
 
 Pin::Pin( PinType type, GPIO_TypeDef * port, u16 pin, bool default_on )
-  : type ( type )
-  , port ( port )
-  , pin  ( pin )
+  : type        ( type )
+  , port        ( port )
+  , pin         ( pin )
+  , pin_shifted ( ((u32)pin) << 16u )
+  , is_valid    ( false )
 {
+  //MyAssert( IS_GPIO_PIN( pin ) );
+  bool is_valid_pin = IS_GPIO_PIN( pin );
+  logg( "Pin ctor( pin %d )   is_valid_pin %s", pin, B2STR(is_valid_pin) );
+
+  is_valid = port != NULL  &&  is_valid_pin;
+
   if ( type == PinType::Out )
   {
     if ( default_on )
@@ -18,24 +25,5 @@ Pin::Pin( PinType type, GPIO_TypeDef * port, u16 pin, bool default_on )
 
 Pin::~Pin()
 {
-}
-
-bool Pin::read() const
-{
-  MyAssertRet( type == PinType::In );
-  GPIO_PinState state = HAL_GPIO_ReadPin( port, pin );
-  return (state != GPIO_PIN_RESET);
-}
-
-void Pin::write0() const
-{
-  MyAssert( type == PinType::Out );
-  HAL_GPIO_WritePin( port, pin, GPIO_PIN_RESET );
-}
-
-void Pin::write1() const
-{
-  MyAssert( type == PinType::Out );
-  HAL_GPIO_WritePin( port, pin, GPIO_PIN_SET );
 }
 

@@ -14,28 +14,18 @@ SpiPorts::SpiPorts(
     GPIO_TypeDef * back_light_port  , u16 back_light_pin
     )
 
-  : data_command_port    ( data_command_port )
-  , data_command_pin     ( data_command_pin )
-
-  , reset_port           ( reset_port )
-  , reset_pin            ( reset_pin )
-
-  , chip_select_port     ( chip_select_port )
-  , chip_select_pin      ( chip_select_pin )
+  : pin_data_command_port ( data_command_port, data_command_pin )
+  , pin_reset             ( reset_port       , reset_pin        )
+  , pin_chip_select_port  ( chip_select_port , chip_select_pin  )
+  , pin_back_light_port   ( back_light_port  , back_light_pin   )
 
 #ifdef USE_TOUCH
-  , touch_select_port    ( touch_select_port )
-  , touch_select_pin     ( touch_select_pin )
+  , pin_touch_select_port ( touch_select_port, touch_select_pin )
 #endif
-
-  , back_light_port      ( back_light_port )
-  , back_light_pin       ( back_light_pin )
-
-  , touch_support ( false )
 {
-  errorIfCondition( (NULL == reset_port)        || !IS_GPIO_PIN(reset_pin) );
-  errorIfCondition( (NULL == chip_select_port)  || !IS_GPIO_PIN(chip_select_pin) );
-  errorIfCondition( (NULL == data_command_port) || !IS_GPIO_PIN(data_command_pin) );
+  MyAssert( pin_reset       .isValid() );
+  MyAssert( pin_chip_select .isValid() );
+  //MyAssert( pin_data_command.isValid() );
 
   back_light_support  = isValid( back_light_port, back_light_pin );
 
@@ -46,56 +36,6 @@ SpiPorts::SpiPorts(
 
 SpiPorts::~SpiPorts()
 {
-}
-
-bool SpiPorts::isValid( GPIO_TypeDef * port, u16 pin )
-{
-  return (NULL != port)
-    && IS_GPIO_PIN( pin );
-}
-
-void SpiPorts::resetOn()
-{
-  HAL_GPIO_WritePin( reset_port, reset_pin, GPIO_PIN_RESET );
-}
-
-void SpiPorts::resetOff()
-{
-  HAL_GPIO_WritePin( reset_port, reset_pin, GPIO_PIN_SET );
-}
-
-#ifdef USE_TOUCH
-void SpiPorts::selectTouch()
-{
-  if ( !touch_support )
-    return;
-
-  HAL_GPIO_WritePin( touch_select_port, touch_select_pin, GPIO_PIN_RESET );
-}
-
-void SpiPorts::releaseTouch()
-{
-  if ( !touch_support )
-    return;
-
-  HAL_GPIO_WritePin( touch_select_port, touch_select_pin, GPIO_PIN_SET );
-}
-#endif // USE_TOUCH
-
-void SpiPorts::backLightOn()
-{
-  if ( !back_light_support )
-    return;
-
-  HAL_GPIO_WritePin( back_light_port, back_light_pin, GPIO_PIN_SET );
-}
-
-void SpiPorts::backLightOff()
-{
-  if ( !back_light_support )
-    return;
-
-  HAL_GPIO_WritePin( back_light_port, back_light_pin, GPIO_PIN_RESET );
 }
 
 #endif // USE_SPI

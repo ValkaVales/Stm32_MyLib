@@ -6,12 +6,10 @@
 
 #ifdef USE_LORA2
 
-LoRa2 * LoRa2::_instance = NULL;
-
-
 LoRa2::LoRa2(
     SPI_HandleTypeDef * spi_hal,
-    SpiPorts & spi_ports
+    SpiPorts & spi_ports,
+    bool use_interrupt_on_dio0
     )
 
   : spi ( spi_hal, spi_ports )
@@ -21,8 +19,10 @@ LoRa2::LoRa2(
   , _frequency          ( 0 )
   , _packetIndex        ( 0 )
   , _implicitHeaderMode ( 0 )
-  , _onReceive          ( NULL )
 {
+  // init receiver callback (on interrupt)
+  if ( use_interrupt_on_dio0 )
+    writeByte( REG_DIO_MAPPING_1, 0x00 );
 }
 
 LoRa2::~LoRa2()
@@ -33,7 +33,6 @@ LoRa2::~LoRa2()
 i16 LoRa2::begin( i32 frequency )
 {
   logg( "LoRa2::begin( frequency %dl )", frequency );
-  _instance = this;
 
   //
   spi.chipRelease();
@@ -248,20 +247,6 @@ void LoRa2::flush()
 {
 }
 
-void LoRa2::onReceive( void (*callback)(i16) )
-{
-  _onReceive = callback;
-
-  if ( callback )
-  {
-    writeByte( REG_DIO_MAPPING_1, 0x00 );
-    attachInterrupt( _dio0, LoRa2::onDio0Rise, RISING );
-  } else
-  {
-    detachInterrupt( _dio0 );
-  }
-}
-
 void LoRa2::receive( i16 size )
 {
   if ( size > 0 )
@@ -434,33 +419,32 @@ void LoRa2::implicitHeaderMode()
   writeByte( REG_MODEM_CONFIG_1, byte | 0x01 );
 }
 
-void LoRa2::handleDio0Rise()
+i16 LoRa2::onDio0Rise()
 {
   i16 irq_flags = readByte( REG_IRQ_FLAGS );
 
   // clear IRQ's
   writeByte( REG_IRQ_FLAGS, irq_flags );
 
-  if ( (irq_flags & IRQ_PAYLOAD_CRC_ERROR_MASK) == 0 )
-  {
-    // received a packet
-    _packetIndex = 0;
+  if ( (irq_flags & IRQ_PAYLOAD_CRC_ERROR_MASK) != 0 )
+    return; // some error
 
-    // read packet length
-    i16 packet_len = _implicitHeaderMode
-        ? readByte( REG_PAYLOAD_LENGTH )
-        : readByte( REG_RX_NB_BYTES    );
+  // received a packet
+  _packetIndex = 0;
 
-    // set FIFO address to current RX address
-    u8 byte = readByte( REG_FIFO_RX_CURRENT_ADDR );
-    writeByte( REG_FIFO_ADDR_PTR, byte );
+  // read packet length
+  i16 packet_len = _implicitHeaderMode
+      ? readByte( REG_PAYLOAD_LENGTH )
+      : readByte( REG_RX_NB_BYTES    );
 
-    if ( _onReceive )
-      _onReceive( packet_len );
+  // set FIFO address to current RX address
+  u8 byte = readByte( REG_FIFO_RX_CURRENT_ADDR );
+  writeByte( REG_FIFO_ADDR_PTR, byte );
 
-    // reset FIFO address
-    writeByte( REG_FIFO_ADDR_PTR, 0 );
-  }
+  // reset FIFO address
+  writeByte( REG_FIFO_ADDR_PTR, 0 );
+
+  return packet_len;
 }
 
 u8 LoRa2::readByte( u8 address )
@@ -502,10 +486,5 @@ u8 LoRa2::singleTransfer( u8 address, u8 value )
   return response;
 }
 */
-
-void LoRa2::onDio0Rise()
-{
-  _instance->handleDio0Rise();
-}
 
 #endif // USE_LORA2

@@ -1034,6 +1034,26 @@ void MyGraphics::fillQuarterOfCircle(
   }
 }
 
+/* TODO:
+void setScrollArea( u16 topFixedArea, u16 bottomFixedArea )
+{
+  ILI9488_SendCommand(0x33); // Vertical scroll definition
+  ILI9488_SendData(topFixedArea >> 8);
+  ILI9488_SendData(topFixedArea);
+  ILI9488_SendData((height - topFixedArea - bottomFixedArea) >> 8);
+  ILI9488_SendData(height - topFixedArea - bottomFixedArea);
+  ILI9488_SendData(bottomFixedArea >> 8);
+  ILI9488_SendData(bottomFixedArea);
+}
+
+void scroll( u16 pixels )
+{
+  ILI9488_SendCommand(0x37); // Vertical scrolling start address
+  ILI9488_SendData(pixels >> 8);
+  ILI9488_SendData(pixels);
+}
+*/
+
 #ifdef USE_SCREEN_BUFFERING
 void MyGraphics::calcMaxBufferedHeight()
 {
