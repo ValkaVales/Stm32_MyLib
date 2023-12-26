@@ -17,7 +17,8 @@ enum class LoraMode : u8
 
 enum class LoraFrequency : u16
 {
-  FREQ_433 = 433
+  FREQ_433 = 433,
+  FREQ_434 = 434
 };
 
 enum class LoraSpreadingFactor : u8

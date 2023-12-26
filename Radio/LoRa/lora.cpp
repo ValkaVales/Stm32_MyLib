@@ -29,8 +29,26 @@ LoRa::~LoRa()
 {
 }
 
-LoraStatus LoRa::init()
+LoraStatus LoRa::init(
+      LoraFrequency       frequency
+    , LoraSpreadingFactor spreading_factor
+    , LoraBandwidth       bandwidth
+    , LoraCodingRate      coding_rate
+    , LoraPowerGain       power
+
+    , u16                 preamble
+    , u8                  over_current_protection
+    )
 {
+  this->frequency        = frequency       ;
+  this->spreading_factor = spreading_factor;
+  this->bandwidth        = bandwidth       ;
+  this->coding_rate      = coding_rate     ;
+  this->power            = power           ;
+
+  this->preamble                = preamble;
+  this->over_current_protection = over_current_protection;
+
   reset();
 
   // start SPI
@@ -40,7 +58,7 @@ LoraStatus LoRa::init()
   u8 version = readByte( LoraRegisters::Version );
   logg( "version %u", version );
   if ( version != 0x12 )
-    return LoraStatus::OK;
+    return LoraStatus::NOT_FOUND;
 
   // go to sleep mode
   setMode( LoraMode::SLEEP_MODE );
@@ -73,10 +91,7 @@ LoraStatus LoRa::init()
   writeByte( LoraRegisters::SymbTimeoutL, 0xff );
 
   // set bandwidth, coding rate and explicit mode:
-  // 8 bit RegModemConfig --> | X | X | X | X | X | X | X | X |
-  //       bits represent --> |   BandWidth   | CodingRate|I/E|
-  data = (((u8)bandwidth) << 4) + (((u8)coding_rate) << 1);
-  writeByte( LoraRegisters::ModemConfig1, data );
+  applyBandWidthAndCodingRate();
 
   // set preamble
   writeByte( LoraRegisters::PreambleMsb, preamble >> 8 );
@@ -174,6 +189,27 @@ void LoRa::applySpreadingFactor()
 
   writeByte( LoraRegisters::ModemConfig2, data );
   HAL_Delay( 10 );
+}
+
+void LoRa::setBandWidth( LoraBandwidth bandwidth )
+{
+  this->bandwidth = bandwidth;
+  applyBandWidthAndCodingRate();
+}
+
+void LoRa::applyBandWidthAndCodingRate()
+{
+  // set bandwidth, coding rate and explicit mode:
+  // 8 bit RegModemConfig --> | X | X | X | X | X | X | X | X |
+  //       bits represent --> |   BandWidth   | CodingRate|I/E|    // LSB - Implicit/Explicit
+  u8 data = (((u8)bandwidth) << 4) + (((u8)coding_rate) << 1);
+  writeByte( LoraRegisters::ModemConfig1, data );
+}
+
+void LoRa::setCodingRate( LoraCodingRate coding_rate )
+{
+  this->coding_rate = coding_rate;
+  applyBandWidthAndCodingRate();
 }
 
 void LoRa::setPowerGain( LoraPowerGain power )

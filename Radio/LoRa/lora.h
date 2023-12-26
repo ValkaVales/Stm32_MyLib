@@ -29,11 +29,21 @@ public:
       );
   ~LoRa();
 
-  LoraStatus init();
+  LoraStatus init(
+      LoraFrequency       frequency
+    , LoraSpreadingFactor spreading_factor
+    , LoraBandwidth       bandwidth
+    , LoraCodingRate      coding_rate
+    , LoraPowerGain       power
+    , u16                 preamble
+    , u8                  over_current_protection
+    );
   void reset();
 
   void setFrequency       ( LoraFrequency       frequency         );
   void setSpreadingFactor ( LoraSpreadingFactor spreading_factor  );
+  void setBandWidth       ( LoraBandwidth       bandwidth         );
+  void setCodingRate      ( LoraCodingRate      coding_rate       );
   void setPowerGain       ( LoraPowerGain       power             );
 
   void setOverCurrentProtection( u8 over_current_protection );
@@ -53,6 +63,7 @@ private:
   void applyPowerGain();
   void applyOverCurrentProtection();
   void applySpreadingFactor();
+  void applyBandWidthAndCodingRate();
 
   void setTimeOutMSB_enableCodingRate();
   void setSyncWord( u8 syncword );
