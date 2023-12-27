@@ -26,13 +26,11 @@ public:
   Vl53l1( I2C_HandleTypeDef * i2c_hal );
   ~Vl53l1();
 
-private:
   bool deviceDetect();
   i32 getDistance();
 
   void init();
   void update();
-  ErrType sensorInit();
 
   ErrType clearInterrupt();
 
@@ -56,6 +54,9 @@ private:
   // ErrType getSpadNb( u16 *spNb );
 
 private:
+  ErrType sensorInit();
+
+  //
   ErrType writeBytes( u16 index, u8 *data, u32 count );
   ErrType writeByte ( u16 index, u8 data );
   ErrType writeWord ( u16 index, u16 data );

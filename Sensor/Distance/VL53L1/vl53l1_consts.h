@@ -4,6 +4,8 @@
 #include "Sensor/Distance/Common/common_distance_consts.h"
 
 
+#define I2C_DEVICE_ADDRESS  0x29
+
 #define VL53L1X_MAX_RANGE_CM                  (300)
 #define VL53L1X_DETECTION_CONE_DECIDEGREES    (270)
 #define VL53L1X_TIMING_BUDGET                 (33)

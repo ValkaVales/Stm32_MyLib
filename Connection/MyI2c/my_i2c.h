@@ -59,6 +59,10 @@ public:
   bool writeBitsToByte( u8 device_address, u8 mem_address, i8 start_bit_idx, u8 len, u8 value );
   bool writeBitsToWord( u8 device_address, u8 mem_address, i8 start_bit_idx, u8 len, u16 value );
 
+  // Direct commands, without mem_address
+  bool writeBytes( u8 device_address, u8 * data, u8 len );
+  bool readBytes ( u8 device_address, u8 * data, u8 len );
+
 
 private:
   void enableI2c_ifNotEnabled();

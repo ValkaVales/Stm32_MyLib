@@ -155,6 +155,7 @@ void writeReg16(busDevice_t * busDev, u8 reg, uint16_t value)
 bool MyI2c::writeBytes( u8 device_address, u8 mem_address, u8 * data, u8 len )
 {
   HAL_StatusTypeDef ret = HAL_I2C_Mem_Write( i2c_hal, device_address, mem_address, 1, data, len, MY_I2C_DELAY );
+  //logg( "MyI2c::writeBytes( device_address %u, mem_address %u, len %u )   ret %d", device_address, mem_address, len, ret );
   return ret == HAL_OK;
 }
 
@@ -291,6 +292,21 @@ bool MyI2c::writeBitsToWord( u8 device_address, u8 mem_address, i8 start_bit_idx
   writeWord( device_address, mem_address, data );
 
   return true; // TODO!
+}
+
+// --------------------------------------------------------------------------------- Direct commands, without mem_address
+bool MyI2c::writeBytes( u8 device_address, u8 * data, u8 len )
+{
+  HAL_StatusTypeDef ret = HAL_I2C_Master_Transmit( i2c_hal, device_address, data, len, MY_I2C_DELAY );
+  //logg( "MyI2c::writeBytes( device_address %u, len %u )   ret %d", device_address, len, ret );
+  return ret == HAL_OK;
+}
+
+bool MyI2c::readBytes( u8 device_address, u8 * data, u8 len )
+{
+  HAL_StatusTypeDef ret = HAL_I2C_Master_Receive( i2c_hal, device_address, data, len, MY_I2C_DELAY );
+  //logg( "MyI2c::readBytes( device_address %u, len %u )   ret %d", device_address, len, ret );
+  return ret == HAL_OK;
 }
 
 #endif // USE_I2C
