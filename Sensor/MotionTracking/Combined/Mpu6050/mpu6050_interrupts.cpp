@@ -2,7 +2,7 @@
 #include "mpu6050_consts.h"
 
 
-
+/*
 // ================================================================================================== INT_PIN_CFG register
 
 // Get interrupt logic level mode.
@@ -373,4 +373,4 @@ bool Mpu6050::getIntDataReadyStatus()
   i2c.readBitFromByte( device_address, MPU6050_RA_INT_STATUS, MPU6050_INTERRUPT_DATA_RDY_BIT, buffer, 0 );
   return buffer[0];
 }
-
+*/

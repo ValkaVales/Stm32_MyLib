@@ -1,7 +1,7 @@
 #include "mpu6050.h"
 #include "mpu6050_consts.h"
 
-
+/*
 // ==================================================================================================
 // ======== UNDOCUMENTED/DMP REGISTERS/METHODS ========
 
@@ -299,4 +299,4 @@ bool Mpu6050::writeProgDMPConfigurationSet( const u8 *data, u16 dataSize )
 {
   return writeDMPConfigurationSet(data, dataSize, true );
 }
-
+*/

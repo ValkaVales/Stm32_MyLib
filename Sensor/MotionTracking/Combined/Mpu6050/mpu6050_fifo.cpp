@@ -228,11 +228,12 @@ void Mpu6050::resetFIFO()
 
 u16 Mpu6050::getFIFOCount()
 {
+  // TODO: use readWord
   i2c.readBytes( device_address, MPU6050_RA_FIFO_COUNTH, buffer, 2, 0 );
   return (((u16)buffer[0]) << 8) | buffer[1];
 }
 
-
+/*
 // ================================================================================================== FIFO_R_W register
 
 // Get byte from FIFO MPU6050_buffer.
@@ -277,5 +278,5 @@ void Mpu6050::setFIFOByte( u8 data )
 {
   i2c.writeByte( device_address, MPU6050_RA_FIFO_R_W, data );
 }
-
+*/
 

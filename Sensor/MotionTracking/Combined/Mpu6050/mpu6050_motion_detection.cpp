@@ -1,7 +1,7 @@
 #include "mpu6050.h"
 #include "mpu6050_consts.h"
 
-
+/*
 // ================================================================================================== MOT_DETECT_STATUS register
 
 // Get full motion detection status register content (all bits).
@@ -365,4 +365,4 @@ void Mpu6050::setFreefallDetectionDuration( u8 duration )
 {
   i2c.writeByte( device_address, MPU6050_RA_FF_DUR, duration );
 }
-
+*/

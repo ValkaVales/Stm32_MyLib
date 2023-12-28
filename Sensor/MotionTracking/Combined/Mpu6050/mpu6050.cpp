@@ -39,7 +39,9 @@ void Mpu6050::logAll()
   u8 rate = getRate();
   u8 gyro_range = getFullScaleGyroRange();
   u8 accel_range = getFullScaleAccelRange();
-  logg( "rate %u   gyro_range %u   accel_range %u", rate, gyro_range, accel_range );
+  u8 external_frame_sync = getExternalFrameSync();
+  u8 otp_bank_valid = getOTPBankValid();
+  logg( "rate %u   gyro_range %u   accel_range %u   external_frame_sync %u   otp_bank_valid %u", rate, gyro_range, accel_range, external_frame_sync, otp_bank_valid );
 
 
   u8 clock_speed = getMasterClockSpeed();
@@ -49,13 +51,15 @@ void Mpu6050::logAll()
   logg( "clock_speed %u   dmp %s   high_pass_filter_mode %u   wait_for_external_sensor %s", clock_speed, B2STR(dmp), high_pass_filter_mode, B2STR(wait_for_external_sensor) );
 
 
+  bool fifo_enabled = getFIFOEnabled();
   bool temp_fifo = getTempFIFOEnabled();
   bool xgyro_fifo = getXGyroFIFOEnabled();
   bool ygyro_fifo = getYGyroFIFOEnabled();
   bool zgyro_fifo = getZGyroFIFOEnabled();
   bool accel_fifo = getAccelFIFOEnabled();
 
-  logg( "temp_fifo %s   xgyro_fifo %s   ygyro_fifo %s   zgyro_fifo %s   accel_fifo %s", B2STR(temp_fifo), B2STR(xgyro_fifo), B2STR(ygyro_fifo), B2STR(zgyro_fifo), B2STR(accel_fifo) );
+  logg( "fifo_enabled %s   temp_fifo %s   xgyro_fifo %s   ygyro_fifo %s   zgyro_fifo %s   accel_fifo %s",
+      B2STR(fifo_enabled), B2STR(temp_fifo), B2STR(xgyro_fifo), B2STR(ygyro_fifo), B2STR(zgyro_fifo), B2STR(accel_fifo) );
 
   // log all offsets
   i8 x_gyro_offset_tc = getXGyroOffsetTC();
@@ -134,16 +138,14 @@ void Mpu6050::setRate( u8 rate )
 
 
 // Get external FSYNC configuration.
-// Configures the external Frame Synchronization (FSYNC) pin sampling. An
-// external signal connected to the FSYNC pin can be sampled by configuring
-// EXT_SYNC_SET. Signal changes to the FSYNC pin are latched so that short
-// strobes may be captured. The latched FSYNC signal will be sampled at the
-// Sampling Rate, as defined in register 25. After sampling, the latch will
-// reset to the current FSYNC signal state.
+// Configures the external Frame Synchronization (FSYNC) pin sampling.
+// An external signal connected to the FSYNC pin can be sampled by configuring EXT_SYNC_SET.
+// Signal changes to the FSYNC pin are latched so that short strobes may be captured.
+// The latched FSYNC signal will be sampled at the Sampling Rate, as defined in register 25.
+// After sampling, the latch will reset to the current FSYNC signal state.
 //
-// The sampled value will be reported in place of the least significant bit in
-// a sensor data register determined by the value of EXT_SYNC_SET according to
-// the following table.
+// The sampled value will be reported in place of the least significant bit in a sensor data register determined by the value of EXT_SYNC_SET
+// according to the following table.
 //
 // <pre>
 // EXT_SYNC_SET | FSYNC Bit Location
@@ -414,10 +416,8 @@ void Mpu6050::setMasterClockSpeed( u8 speed )
   i2c.writeBitsToByte( device_address, MPU6050_RA_I2C_MST_CTRL, MPU6050_I2C_MST_CLK_BIT, MPU6050_I2C_MST_CLK_LENGTH, speed );
 }
 
+
 /*
-
-
-
 // ================================================================================================== INT_PIN_CFG register
 
 // Get I2C bypass enabled status.
@@ -472,6 +472,7 @@ void Mpu6050::setClockOutputEnabled( bool enabled )
   i2c.writeBitToByte( device_address, MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_CLKOUT_EN_BIT, enabled );
 }
 */
+
 
 // ================================================================================================== ACCEL_*OUT_* registers
 
@@ -729,59 +730,7 @@ void Mpu6050::resetTemperaturePath()
 }
 
 
-// ================================================================================================== MOT_DETECT_CTRL register
-
-// Get accelerometer power-on delay.
-// The accelerometer data path provides samples to the sensor registers, Motion detection, Zero Motion detection, and Free Fall detection modules.
-// The signal path contains filters which must be flushed on wake-up with new samples before the detection modules begin operations.
-// The default wake-up delay, of 4ms can be lengthened by up to 3ms.
-// This additional delay is specified in ACCEL_ON_DELAY in units of 1 LSB = 1 ms.
-// The user may select any value above zero unless instructed otherwise by InvenSense.
-// Please refer to Section 8 of the MPU-6000/MPU-6050 Product Specification document for further information regarding the detection modules.
-// @return Current accelerometer power-on delay
-// @see MPU6050_RA_MOT_DETECT_CTRL
-// @see MPU6050_DETECT_ACCEL_ON_DELAY_BIT
-u8 Mpu6050::getAccelerometerPowerOnDelay()
-{
-  return i2c.readBitsFromByte( device_address, MPU6050_RA_MOT_DETECT_CTRL, MPU6050_DETECT_ACCEL_ON_DELAY_BIT, MPU6050_DETECT_ACCEL_ON_DELAY_LENGTH );
-}
-
-// Set accelerometer power-on delay.
-// @param delay New accelerometer power-on delay (0-3)
-// @see getAccelerometerPowerOnDelay()
-// @see MPU6050_RA_MOT_DETECT_CTRL
-// @see MPU6050_DETECT_ACCEL_ON_DELAY_BIT
-void Mpu6050::setAccelerometerPowerOnDelay( u8 delay )
-{
-  i2c.writeBitsToByte( device_address, MPU6050_RA_MOT_DETECT_CTRL, MPU6050_DETECT_ACCEL_ON_DELAY_BIT, MPU6050_DETECT_ACCEL_ON_DELAY_LENGTH, delay );
-}
-
-
 // ================================================================================================== USER_CTRL register
-
-// Get I2C Master Mode enabled status.
-// When this mode is enabled, the MPU-60X0 acts as the I2C Master to the external sensor slave devices on the auxiliary I2C bus.
-// When this bit is cleared to 0, the auxiliary I2C bus lines (AUX_DA and AUX_CL) are logically driven by the primary I2C bus (SDA and SCL).
-// This is a precondition to enabling Bypass Mode.
-// For further information regarding Bypass Mode, please refer to Register 55.
-// @return Current I2C Master Mode enabled status
-// @see MPU6050_RA_USER_CTRL
-// @see MPU6050_USERCTRL_I2C_MST_EN_BIT
-bool Mpu6050::getI2CMasterModeEnabled()
-{
-  i2c.readBitFromByte( device_address, MPU6050_RA_USER_CTRL, MPU6050_USERCTRL_I2C_MST_EN_BIT, buffer, 0 );
-  return buffer[0];
-}
-
-// Set I2C Master Mode enabled status.
-// @param enabled New I2C Master Mode enabled status
-// @see getI2CMasterModeEnabled()
-// @see MPU6050_RA_USER_CTRL
-// @see MPU6050_USERCTRL_I2C_MST_EN_BIT
-void Mpu6050::setI2CMasterModeEnabled( bool enabled )
-{
-  i2c.writeBitToByte( device_address, MPU6050_RA_USER_CTRL, MPU6050_USERCTRL_I2C_MST_EN_BIT, enabled );
-}
 
 // Switch from I2C to SPI mode (MPU-6000 only)
 // If this is set, the primary SPI interface will be enabled in place of the
@@ -800,12 +749,12 @@ void Mpu6050::resetI2CMaster()
 {
   i2c.writeBitToByte( device_address, MPU6050_RA_USER_CTRL, MPU6050_USERCTRL_I2C_MST_RESET_BIT, true );
 }
+*/
 
 // Reset all sensor registers and signal paths.
-// When set to 1, this bit resets the signal paths for all sensors (gyroscopes,
-// accelerometers, and temperature sensor). This operation will also clear the
-// sensor registers. This bit automatically clears to 0 after the reset has been
-// triggered.
+// When set to 1, this bit resets the signal paths for all sensors (gyroscopes, accelerometers, and temperature sensor).
+// This operation will also clear the sensor registers.
+// This bit automatically clears to 0 after the reset has been triggered.
 //
 // When resetting only the signal path (and not the sensor registers), please
 // use Register 104, SIGNAL_PATH_RESET.
@@ -816,7 +765,7 @@ void Mpu6050::resetSensors()
 {
   i2c.writeBitToByte( device_address, MPU6050_RA_USER_CTRL, MPU6050_USERCTRL_SIG_COND_RESET_BIT, true );
 }
-*/
+
 
 // ================================================================================================== PWR_MGMT_1 register
 
@@ -830,12 +779,10 @@ void Mpu6050::reset()
 }
 
 // Get sleep mode status.
-// Setting the SLEEP bit in the register puts the device into very low power
-// sleep mode. In this mode, only the serial interface and internal registers
-// remain active, allowing for a very low standby current. Clearing this bit
-// puts the device back into normal mode. To save power, the individual standby
-// selections for each of the gyros should be used if any gyro axis is not used
-// by the application.
+// Setting the SLEEP bit in the register puts the device into very low power sleep mode.
+// In this mode, only the serial interface and internal registers remain active, allowing for a very low standby current.
+// Clearing this bit puts the device back into normal mode.
+// To save power, the individual standby selections for each of the gyros should be used if any gyro axis is not used by the application.
 // @return Current sleep mode enabled status
 // @see MPU6050_RA_PWR_MGMT_1
 // @see MPU6050_PWR1_SLEEP_BIT
@@ -855,28 +802,6 @@ void Mpu6050::setSleepEnabled( bool enabled )
 }
 
 /*
-// Get wake cycle enabled status.
-// When this bit is set to 1 and SLEEP is disabled,
-// the MPU-60X0 will cycle between sleep mode and waking up to take a single sample of data from active sensors at a rate determined by LP_WAKE_CTRL (register 108).
-// @return Current sleep mode enabled status
-// @see MPU6050_RA_PWR_MGMT_1
-// @see MPU6050_PWR1_CYCLE_BIT
-bool Mpu6050::getWakeCycleEnabled()
-{
-  i2c.readBitFromByte( device_address, MPU6050_RA_PWR_MGMT_1, MPU6050_PWR1_CYCLE_BIT, buffer, 0 );
-  return buffer[0];
-}
-
-// Set wake cycle enabled status.
-// @param enabled New sleep mode enabled status
-// @see getWakeCycleEnabled()
-// @see MPU6050_RA_PWR_MGMT_1
-// @see MPU6050_PWR1_CYCLE_BIT
-void Mpu6050::setWakeCycleEnabled( bool enabled )
-{
-  i2c.writeBitToByte( device_address, MPU6050_RA_PWR_MGMT_1, MPU6050_PWR1_CYCLE_BIT, enabled );
-}
-
 // Get temperature sensor enabled status.
 // Control the usage of the internal temperature sensor.
 //
@@ -952,170 +877,6 @@ void Mpu6050::setClockSource( u8 source )
 }
 
 
-/*
-// ================================================================================================== PWR_MGMT_2 register
-
-// Get wake frequency in Accel-Only Low Power Mode.
-// The MPU-60X0 can be put into Accelerometer Only Low Power Mode by setting
-// PWRSEL to 1 in the Power Management 1 register (Register 107). In this mode,
-// the device will power off all devices except for the primary I2C interface,
-// waking only the accelerometer at fixed intervals to take a single
-// measurement. The frequency of wake-ups can be configured with LP_WAKE_CTRL
-// as shown below:
-//
-// <pre>
-// LP_WAKE_CTRL | Wake-up Frequency
-// -------------+------------------
-// 0            | 1.25 Hz
-// 1            | 2.5 Hz
-// 2            | 5 Hz
-// 3            | 10 Hz
-// <pre>
-//
-// For further information regarding the MPU-60X0's power modes, please refer to
-// Register 107.
-//
-// @return Current wake frequency
-// @see MPU6050_RA_PWR_MGMT_2
-u8 Mpu6050::getWakeFrequency()
-{
-  return i2c.readBitsFromByte( device_address, MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_LP_WAKE_CTRL_BIT, MPU6050_PWR2_LP_WAKE_CTRL_LENGTH );
-}
-
-// Set wake frequency in Accel-Only Low Power Mode.
-// @param frequency New wake frequency
-// @see MPU6050_RA_PWR_MGMT_2
-void Mpu6050::setWakeFrequency( u8 frequency )
-{
-  i2c.writeBitsToByte( device_address, MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_LP_WAKE_CTRL_BIT, MPU6050_PWR2_LP_WAKE_CTRL_LENGTH, frequency );
-}
-
-// Get X-axis accelerometer standby enabled status.
-// If enabled, the X-axis will not gather or report data (or use power).
-// @return Current X-axis standby enabled status
-// @see MPU6050_RA_PWR_MGMT_2
-// @see MPU6050_PWR2_STBY_XA_BIT
-bool Mpu6050::getStandbyXAccelEnabled()
-{
-  i2c.readBitFromByte( device_address, MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_XA_BIT, buffer, 0 );
-  return buffer[0];
-}
-
-// Set X-axis accelerometer standby enabled status.
-// @param New X-axis standby enabled status
-// @see getStandbyXAccelEnabled()
-// @see MPU6050_RA_PWR_MGMT_2
-// @see MPU6050_PWR2_STBY_XA_BIT
-void Mpu6050::setStandbyXAccelEnabled( bool enabled )
-{
-  i2c.writeBitToByte( device_address, MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_XA_BIT, enabled );
-}
-
-// Get Y-axis accelerometer standby enabled status.
-// If enabled, the Y-axis will not gather or report data (or use power).
-// @return Current Y-axis standby enabled status
-// @see MPU6050_RA_PWR_MGMT_2
-// @see MPU6050_PWR2_STBY_YA_BIT
-bool Mpu6050::getStandbyYAccelEnabled()
-{
-  i2c.readBitFromByte( device_address, MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_YA_BIT, buffer, 0 );
-  return buffer[0];
-}
-
-// Set Y-axis accelerometer standby enabled status.
-// @param New Y-axis standby enabled status
-// @see getStandbyYAccelEnabled()
-// @see MPU6050_RA_PWR_MGMT_2
-// @see MPU6050_PWR2_STBY_YA_BIT
-void Mpu6050::setStandbyYAccelEnabled( bool enabled )
-{
-  i2c.writeBitToByte( device_address, MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_YA_BIT, enabled );
-}
-
-// Get Z-axis accelerometer standby enabled status.
-// If enabled, the Z-axis will not gather or report data (or use power).
-// @return Current Z-axis standby enabled status
-// @see MPU6050_RA_PWR_MGMT_2
-// @see MPU6050_PWR2_STBY_ZA_BIT
-bool Mpu6050::getStandbyZAccelEnabled()
-{
-  i2c.readBitFromByte( device_address, MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_ZA_BIT, buffer, 0 );
-  return buffer[0];
-}
-
-// Set Z-axis accelerometer standby enabled status.
-// @param New Z-axis standby enabled status
-// @see getStandbyZAccelEnabled()
-// @see MPU6050_RA_PWR_MGMT_2
-// @see MPU6050_PWR2_STBY_ZA_BIT
-void Mpu6050::setStandbyZAccelEnabled( bool enabled )
-{
-  i2c.writeBitToByte( device_address, MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_ZA_BIT, enabled );
-}
-
-// Get X-axis gyroscope standby enabled status.
-// If enabled, the X-axis will not gather or report data (or use power).
-// @return Current X-axis standby enabled status
-// @see MPU6050_RA_PWR_MGMT_2
-// @see MPU6050_PWR2_STBY_XG_BIT
-bool Mpu6050::getStandbyXGyroEnabled()
-{
-  i2c.readBitFromByte( device_address, MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_XG_BIT, buffer, 0 );
-  return buffer[0];
-}
-
-// Set X-axis gyroscope standby enabled status.
-// @param New X-axis standby enabled status
-// @see getStandbyXGyroEnabled()
-// @see MPU6050_RA_PWR_MGMT_2
-// @see MPU6050_PWR2_STBY_XG_BIT
-void Mpu6050::setStandbyXGyroEnabled( bool enabled )
-{
-  i2c.writeBitToByte( device_address, MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_XG_BIT, enabled );
-}
-
-// Get Y-axis gyroscope standby enabled status.
-// If enabled, the Y-axis will not gather or report data (or use power).
-// @return Current Y-axis standby enabled status
-// @see MPU6050_RA_PWR_MGMT_2
-// @see MPU6050_PWR2_STBY_YG_BIT
-bool Mpu6050::getStandbyYGyroEnabled()
-{
-  i2c.readBitFromByte( device_address, MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_YG_BIT, buffer, 0 );
-  return buffer[0];
-}
-
-// Set Y-axis gyroscope standby enabled status.
-// @param New Y-axis standby enabled status
-// @see getStandbyYGyroEnabled()
-// @see MPU6050_RA_PWR_MGMT_2
-// @see MPU6050_PWR2_STBY_YG_BIT
-void Mpu6050::setStandbyYGyroEnabled( bool enabled )
-{
-  i2c.writeBitToByte( device_address, MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_YG_BIT, enabled );
-}
-
-// Get Z-axis gyroscope standby enabled status.
-// If enabled, the Z-axis will not gather or report data (or use power).
-// @return Current Z-axis standby enabled status
-// @see MPU6050_RA_PWR_MGMT_2
-// @see MPU6050_PWR2_STBY_ZG_BIT
-bool Mpu6050::getStandbyZGyroEnabled()
-{
-  i2c.readBitFromByte( device_address, MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_ZG_BIT, buffer, 0 );
-  return buffer[0];
-}
-
-// Set Z-axis gyroscope standby enabled status.
-// @param New Z-axis standby enabled status
-// @see getStandbyZGyroEnabled()
-// @see MPU6050_RA_PWR_MGMT_2
-// @see MPU6050_PWR2_STBY_ZG_BIT
-void Mpu6050::setStandbyZGyroEnabled( bool enabled )
-{
-  i2c.writeBitToByte( device_address, MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_ZG_BIT, enabled );
-}
-*/
 
 
 // ================================================================================================== WHO_AM_I register

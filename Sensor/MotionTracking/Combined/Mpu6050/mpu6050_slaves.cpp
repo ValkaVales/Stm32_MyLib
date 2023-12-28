@@ -2,6 +2,33 @@
 #include "mpu6050_consts.h"
 
 
+/*
+// ================================================================================================== USER_CTRL register
+
+// Get I2C Master Mode enabled status.
+// When this mode is enabled, the MPU-60X0 acts as the I2C Master to the external sensor slave devices on the auxiliary I2C bus.
+// When this bit is cleared to 0, the auxiliary I2C bus lines (AUX_DA and AUX_CL) are logically driven by the primary I2C bus (SDA and SCL).
+// This is a precondition to enabling Bypass Mode.
+// For further information regarding Bypass Mode, please refer to Register 55.
+// @return Current I2C Master Mode enabled status
+// @see MPU6050_RA_USER_CTRL
+// @see MPU6050_USERCTRL_I2C_MST_EN_BIT
+bool Mpu6050::getI2CMasterModeEnabled()
+{
+  i2c.readBitFromByte( device_address, MPU6050_RA_USER_CTRL, MPU6050_USERCTRL_I2C_MST_EN_BIT, buffer, 0 );
+  return buffer[0];
+}
+
+// Set I2C Master Mode enabled status.
+// @param enabled New I2C Master Mode enabled status
+// @see getI2CMasterModeEnabled()
+// @see MPU6050_RA_USER_CTRL
+// @see MPU6050_USERCTRL_I2C_MST_EN_BIT
+void Mpu6050::setI2CMasterModeEnabled( bool enabled )
+{
+  i2c.writeBitToByte( device_address, MPU6050_RA_USER_CTRL, MPU6050_USERCTRL_I2C_MST_EN_BIT, enabled );
+}
+
 
 // ================================================================================================== I2C_MST_CTRL register
 
@@ -742,4 +769,4 @@ void Mpu6050::setSlaveDelayEnabled( u8 num, bool enabled )
 {
   i2c.writeBitToByte( device_address, MPU6050_RA_I2C_MST_DELAY_CTRL, num, enabled );
 }
-
+*/

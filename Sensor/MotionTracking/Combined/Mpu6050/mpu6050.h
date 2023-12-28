@@ -254,17 +254,18 @@ public:
   void setFreefallDetectionCounterDecrement(u8 decrement);
   u8 getMotionDetectionCounterDecrement();
   void setMotionDetectionCounterDecrement(u8 decrement);
-
+*/
   // USER_CTRL register
   bool getFIFOEnabled();
   void setFIFOEnabled( bool enabled );
+/*
   bool getI2CMasterModeEnabled();
   void setI2CMasterModeEnabled( bool enabled );
   void switchSPIEnabled( bool enabled );
   void resetFIFO();
   void resetI2CMaster();
-  void resetSensors();
 */
+  void resetSensors();
 
   // PWR_MGMT_1 register
   void reset();
@@ -307,16 +308,14 @@ public:
 
   // WHO_AM_I register
   u8 getDeviceID();
-
-/*
-  void setDeviceID(u8 id);
+  //void setDeviceID(u8 id);
 
   // ======== UNDOCUMENTED/DMP REGISTERS/METHODS ========
 
   // XG_OFFS_TC register
   u8 getOTPBankValid();
   void setOTPBankValid( bool enabled );
-*/
+
   i8 getXGyroOffsetTC();
   void setXGyroOffsetTC( i8 offset );
 
