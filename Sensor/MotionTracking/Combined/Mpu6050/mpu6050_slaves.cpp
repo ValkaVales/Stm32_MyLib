@@ -60,7 +60,7 @@ void Mpu6050::setMultiMasterEnabled( bool enabled )
 {
   i2c.writeBitToByte( device_address, MPU6050_RA_I2C_MST_CTRL, MPU6050_MULT_MST_EN_BIT, enabled );
 }
-
+*/
 
 // Get wait-for-external-sensor-data enabled value.
 // When the WAIT_FOR_ES bit is set to 1, the Data Ready interrupt will be
@@ -86,6 +86,7 @@ void Mpu6050::setWaitForExternalSensorEnabled( bool enabled )
   i2c.writeBitToByte( device_address, MPU6050_RA_I2C_MST_CTRL, MPU6050_WAIT_FOR_ES_BIT, enabled );
 }
 
+/*
 // Get slave read/write transition enabled value.
 // The I2C_MST_P_NSR bit configures the I2C Master's transition from one slave
 // read to the next slave read. If the bit equals 0, there will be a restart

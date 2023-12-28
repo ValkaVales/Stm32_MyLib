@@ -192,8 +192,7 @@ void Mpu6050::setSlave3FIFOEnabled( bool enabled )
 // @see MPU6050_USERCTRL_FIFO_EN_BIT
 bool Mpu6050::getFIFOEnabled()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_USER_CTRL, MPU6050_USERCTRL_FIFO_EN_BIT, buffer, 0 );
-  return buffer[0];
+  return i2c.readBitFromByte( device_address, MPU6050_RA_USER_CTRL, MPU6050_USERCTRL_FIFO_EN_BIT );
 }
 
 // Set FIFO enabled status.
@@ -206,6 +205,7 @@ void Mpu6050::setFIFOEnabled( bool enabled )
   i2c.writeBitToByte( device_address, MPU6050_RA_USER_CTRL, MPU6050_USERCTRL_FIFO_EN_BIT, enabled );
 }
 
+/*
 // Reset the FIFO.
 // This bit resets the FIFO MPU6050_buffer when set to 1 while FIFO_EN equals 0. This
 // bit automatically clears to 0 after the reset has been triggered.
@@ -233,7 +233,7 @@ u16 Mpu6050::getFIFOCount()
   return (((u16)buffer[0]) << 8) | buffer[1];
 }
 
-/*
+
 // ================================================================================================== FIFO_R_W register
 
 // Get byte from FIFO MPU6050_buffer.
