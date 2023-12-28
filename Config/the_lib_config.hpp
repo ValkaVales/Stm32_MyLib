@@ -35,7 +35,7 @@
 //#define USE_NT35510
 
 // ---------------------------------------------- Sensors
-//!!!#define USE_MPU6050
+#define USE_MPU6050
 //#define USE_ADXL345
 //#define USE_ITG3205
 //#define USE_HMC5883
@@ -44,7 +44,7 @@
 #define USE_VL53L1
 
 // ---------------------------------------------- Radio
-//!!!#define USE_LORA
+#define USE_LORA
 
 // ---------------------------------------------- SPI parameters
 //#define USE_SPI_16BIT // instead of 8bit (it NOT fully implemented & tested)

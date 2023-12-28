@@ -37,17 +37,17 @@ public:
 /*
   // ACCEL_CONFIG register
   bool getAccelXSelfTest();
-  void setAccelXSelfTest(bool enabled);
+  void setAccelXSelfTest( bool enabled );
   bool getAccelYSelfTest();
-  void setAccelYSelfTest(bool enabled);
+  void setAccelYSelfTest( bool enabled );
   bool getAccelZSelfTest();
-  void setAccelZSelfTest(bool enabled);
-  u8 getFullScaleAccelRange();
+  void setAccelZSelfTest( bool enabled );
 */
-  void setFullScaleAccelRange( u8 range );
+  u8    getFullScaleAccelRange();
+  void  setFullScaleAccelRange( u8 range );
 
-  u8 getDHPFMode();
-  void setDHPFMode(u8 mode);
+  u8    getDigitalHighPassFilterMode();
+  void  setDigitalHighPassFilterMode( u8 bandwidth );
 /*
   // FF_THR register
   u8 getFreefallDetectionThreshold();
@@ -72,37 +72,49 @@ public:
   // ZRMOT_DUR register
   u8 getZeroMotionDetectionDuration();
   void setZeroMotionDetectionDuration(u8 duration);
-
+*/
   // FIFO_EN register
   bool getTempFIFOEnabled();
-  void setTempFIFOEnabled(bool enabled);
-  bool getXGyroFIFOEnabled();
-  void setXGyroFIFOEnabled(bool enabled);
-  bool getYGyroFIFOEnabled();
-  void setYGyroFIFOEnabled(bool enabled);
-  bool getZGyroFIFOEnabled();
-  void setZGyroFIFOEnabled(bool enabled);
-  bool getAccelFIFOEnabled();
-  void setAccelFIFOEnabled(bool enabled);
-  bool getSlave2FIFOEnabled();
-  void setSlave2FIFOEnabled(bool enabled);
-  bool getSlave1FIFOEnabled();
-  void setSlave1FIFOEnabled(bool enabled);
-  bool getSlave0FIFOEnabled();
-  void setSlave0FIFOEnabled(bool enabled);
+  void setTempFIFOEnabled( bool enabled );
 
+  bool getXGyroFIFOEnabled();
+  void setXGyroFIFOEnabled( bool enabled );
+
+  bool getYGyroFIFOEnabled();
+  void setYGyroFIFOEnabled( bool enabled );
+
+  bool getZGyroFIFOEnabled();
+  void setZGyroFIFOEnabled( bool enabled );
+
+  bool getAccelFIFOEnabled();
+  void setAccelFIFOEnabled( bool enabled );
+
+  bool getSlave2FIFOEnabled();
+  void setSlave2FIFOEnabled( bool enabled );
+
+  bool getSlave1FIFOEnabled();
+  void setSlave1FIFOEnabled( bool enabled );
+
+  bool getSlave0FIFOEnabled();
+  void setSlave0FIFOEnabled( bool enabled );
+
+  bool getSlave3FIFOEnabled();
+  void setSlave3FIFOEnabled( bool enabled );
+/*
   // I2C_MST_CTRL register
   bool getMultiMasterEnabled();
-  void setMultiMasterEnabled(bool enabled);
+  void setMultiMasterEnabled( bool enabled );
+*/
   bool getWaitForExternalSensorEnabled();
-  void setWaitForExternalSensorEnabled(bool enabled);
-  bool getSlave3FIFOEnabled();
-  void setSlave3FIFOEnabled(bool enabled);
+  void setWaitForExternalSensorEnabled( bool enabled );
+/*
   bool getSlaveReadWriteTransitionEnabled();
-  void setSlaveReadWriteTransitionEnabled(bool enabled);
+  void setSlaveReadWriteTransitionEnabled( bool enabled );
+*/
   u8 getMasterClockSpeed();
   void setMasterClockSpeed(u8 speed);
 
+/*
   // I2C_SLV* registers (Slave 0-3)
   u8 getSlaveAddress(u8 num);
   void setSlaveAddress(u8 num, u8 address);
@@ -126,9 +138,9 @@ public:
   void setSlave4Register(u8 reg);
   void setSlave4OutputByte(u8 data);
   bool getSlave4Enabled();
-  void setSlave4Enabled(bool enabled);
+  void setSlave4Enabled( bool enabled );
   bool getSlave4InterruptEnabled();
-  void setSlave4InterruptEnabled(bool enabled);
+  void setSlave4InterruptEnabled( bool enabled );
   bool getSlave4WriteMode();
   void setSlave4WriteMode(bool mode);
   u8 getSlave4MasterDelay();
@@ -157,27 +169,27 @@ public:
   bool getFSyncInterruptLevel();
   void setFSyncInterruptLevel(bool level);
   bool getFSyncInterruptEnabled();
-  void setFSyncInterruptEnabled(bool enabled);
+  void setFSyncInterruptEnabled( bool enabled );
   bool getI2CBypassEnabled();
-  void setI2CBypassEnabled(bool enabled);
+  void setI2CBypassEnabled( bool enabled );
   bool getClockOutputEnabled();
-  void setClockOutputEnabled(bool enabled);
+  void setClockOutputEnabled( bool enabled );
 
   // INT_ENABLE register
   u8 getIntEnabled();
   void setIntEnabled(u8 enabled);
   bool getIntFreefallEnabled();
-  void setIntFreefallEnabled(bool enabled);
+  void setIntFreefallEnabled( bool enabled );
   bool getIntMotionEnabled();
-  void setIntMotionEnabled(bool enabled);
+  void setIntMotionEnabled( bool enabled );
   bool getIntZeroMotionEnabled();
-  void setIntZeroMotionEnabled(bool enabled);
+  void setIntZeroMotionEnabled( bool enabled );
   bool getIntFIFOBufferOverflowEnabled();
-  void setIntFIFOBufferOverflowEnabled(bool enabled);
+  void setIntFIFOBufferOverflowEnabled( bool enabled );
   bool getIntI2CMasterEnabled();
-  void setIntI2CMasterEnabled(bool enabled);
+  void setIntI2CMasterEnabled( bool enabled );
   bool getIntDataReadyEnabled();
-  void setIntDataReadyEnabled(bool enabled);
+  void setIntDataReadyEnabled( bool enabled );
 
   // INT_STATUS register
   u8 getIntStatus();
@@ -207,9 +219,9 @@ public:
   i16 getRotationZ();
 /*
   // EXT_SENS_DATA_* registers
-  u8 getExternalSensorByte(int position);
-  u16 getExternalSensorWord(int position);
-  u32 getExternalSensorDWord(int position);
+  u8  getExternalSensorByte( u8 position );
+  u16 getExternalSensorWord( u8 position );
+  u32 getExternalSensorU32 ( u8 position );
 
   // MOT_DETECT_STATUS register
   u8 getMotionStatus();
@@ -226,7 +238,7 @@ public:
 
   // I2C_MST_DELAY_CTRL register
   bool getExternalShadowDelayEnabled();
-  void setExternalShadowDelayEnabled(bool enabled);
+  void setExternalShadowDelayEnabled( bool enabled );
   bool getSlaveDelayEnabled(u8 num);
   void setSlaveDelayEnabled(u8 num, bool enabled);
 
@@ -245,45 +257,44 @@ public:
 
   // USER_CTRL register
   bool getFIFOEnabled();
-  void setFIFOEnabled(bool enabled);
+  void setFIFOEnabled( bool enabled );
   bool getI2CMasterModeEnabled();
-  void setI2CMasterModeEnabled(bool enabled);
-  void switchSPIEnabled(bool enabled);
+  void setI2CMasterModeEnabled( bool enabled );
+  void switchSPIEnabled( bool enabled );
   void resetFIFO();
   void resetI2CMaster();
   void resetSensors();
+*/
 
   // PWR_MGMT_1 register
   void reset();
   bool getSleepEnabled();
-*/
-
   void setSleepEnabled( bool enabled );
 
 /*
   bool getWakeCycleEnabled();
-  void setWakeCycleEnabled(bool enabled);
+  void setWakeCycleEnabled( bool enabled );
   bool getTempSensorEnabled();
-  void setTempSensorEnabled(bool enabled);
-  u8 getClockSource();
+  void setTempSensorEnabled( bool enabled );
 */
+  u8 getClockSource();
   void setClockSource(u8 source);
 /*
   // PWR_MGMT_2 register
   u8 getWakeFrequency();
   void setWakeFrequency(u8 frequency);
   bool getStandbyXAccelEnabled();
-  void setStandbyXAccelEnabled(bool enabled);
+  void setStandbyXAccelEnabled( bool enabled );
   bool getStandbyYAccelEnabled();
-  void setStandbyYAccelEnabled(bool enabled);
+  void setStandbyYAccelEnabled( bool enabled );
   bool getStandbyZAccelEnabled();
-  void setStandbyZAccelEnabled(bool enabled);
+  void setStandbyZAccelEnabled( bool enabled );
   bool getStandbyXGyroEnabled();
-  void setStandbyXGyroEnabled(bool enabled);
+  void setStandbyXGyroEnabled( bool enabled );
   bool getStandbyYGyroEnabled();
-  void setStandbyYGyroEnabled(bool enabled);
+  void setStandbyYGyroEnabled( bool enabled );
   bool getStandbyZGyroEnabled();
-  void setStandbyZGyroEnabled(bool enabled);
+  void setStandbyZGyroEnabled( bool enabled );
 
   // FIFO_COUNT_* registers
   u16 getFIFOCount();
@@ -304,7 +315,7 @@ public:
 
   // XG_OFFS_TC register
   u8 getOTPBankValid();
-  void setOTPBankValid(bool enabled);
+  void setOTPBankValid( bool enabled );
 */
   i8 getXGyroOffsetTC();
   void setXGyroOffsetTC( i8 offset );
@@ -345,9 +356,9 @@ public:
 /*
   // INT_ENABLE register (DMP functions)
   bool getIntPLLReadyEnabled();
-  void setIntPLLReadyEnabled(bool enabled);
+  void setIntPLLReadyEnabled( bool enabled );
   bool getIntDMPEnabled();
-  void setIntDMPEnabled(bool enabled);
+  void setIntDMPEnabled( bool enabled );
 
   // DMP_INT_STATUS
   bool getDMPInt5Status();
@@ -360,12 +371,12 @@ public:
   // INT_STATUS register (DMP functions)
   bool getIntPLLReadyStatus();
   bool getIntDMPStatus();
-
+*/
   // USER_CTRL register (DMP functions)
   bool getDMPEnabled();
-  void setDMPEnabled(bool enabled);
+  void setDMPEnabled( bool enabled );
   void resetDMP();
-
+/*
   // BANK_SEL register
   void setMemoryBank(u8 bank, bool prefetchEnabled, bool userBank);
 
@@ -390,6 +401,9 @@ public:
   u8 getDMPConfig2();
   void setDMPConfig2(u8 config);
 */
+
+private:
+  void logAll();
 };
 
 #endif // USE_MPU6050
