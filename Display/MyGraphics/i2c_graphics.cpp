@@ -104,7 +104,7 @@ void I2cGraphics::horizLine(
 {
   if ( x0 > x1 )
   {
-    i16 tmp = x0;
+    register i16 tmp = x0;
     x0 = x1;
     x1 = tmp;
   }
@@ -129,7 +129,7 @@ void I2cGraphics::vertLine(
 {
   if ( y0 > y1 )
   {
-    i16 tmp = y0;
+    register i16 tmp = y0;
     y0 = y1;
     y1 = tmp;
   }
@@ -146,7 +146,7 @@ void I2cGraphics::vertDottedLine(
 {
   if ( y0 > y1 )
   {
-    i16 tmp = y0;
+    register i16 tmp = y0;
     y0 = y1;
     y1 = tmp;
   }
@@ -330,10 +330,9 @@ void I2cGraphics::fillRect(
         for ( j = y1; j < y2; ++j )
           screen_buf[xyToIdx(i, j << 3)] = 0x00;
       }
-
     }
   } else
-  {
+  { // y2 == y1
     if ( color )
       FILLRECT_DRAW_PART2( drawPixel_NoCheck )
     else
