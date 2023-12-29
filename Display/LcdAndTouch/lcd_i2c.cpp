@@ -53,6 +53,8 @@ LcdAndTouch::LcdAndTouch(
   default:
     logErr( "LcdAndTouch(I2C)  Unknown lcd_type" );
   }
+
+  logg( "Lcd %u initialized", lcd_type );
 }
 
 

@@ -105,7 +105,7 @@ void UiText::redraw( bool force_redraw_bk )
 #ifdef USE_DISPLAY_SPI
   rightest_x = gr.printInRect( x0, y0, w, h, color, bk_color, str, font, isBuffered(), scale, force_redraw_bk ? NULL : was_str );
 #elif defined(USE_DISPLAY_I2C)
-  rightest_x = gr.printInRect( x0, y0, w, h, color, bk_color, str, font, false, force_redraw_bk ? NULL : was_str ); // TODO: use 'fast' parameter, if needed!
+  rightest_x = gr.printInRect( x0, y0, w, h, color, bk_color, str, font, true, force_redraw_bk ? NULL : was_str ); // TODO: use 'fast' parameter, if needed!
 #endif
   underlineSymbol( symbol_underlined );
 

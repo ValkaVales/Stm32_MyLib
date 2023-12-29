@@ -27,10 +27,8 @@ UiGraphWithMemory::UiGraphWithMemory(
     MyColor bk_color,
     MyColor border_color
 #elif defined(USE_DISPLAY_I2C)
-    I2cColor color1,
-    I2cColor color2,
-    I2cColor bk_color,
-    I2cColor border_color
+    I2cColor color,
+    I2cColor bk_color
 #endif
     )
   : gr ( gr )
@@ -45,13 +43,19 @@ UiGraphWithMemory::UiGraphWithMemory(
   , limit2_min ( limit2_min )
   , limit2_max ( limit2_max )
 
-  , color1 ( color1 )
-  , color2 ( color2 )
-  , bk_color ( bk_color )
-  , border_color ( border_color )
+#ifdef USE_DISPLAY_SPI
+  , color1      ( color1 )
+  , color2      ( color2 )
+  , bk_color    ( bk_color )
+  , border_color( border_color )
+#elif defined(USE_DISPLAY_I2C)
+  , color     ( color )
+  , bk_color  ( bk_color )
+#endif
 
 #ifndef SHIFTING_GRAPH
   , cur_idx ( 0 )
+  //, last_x  ( x0 )
 #endif
 
   , arr ( NULL )
@@ -89,7 +93,7 @@ void UiGraphWithMemory::redrawEntireGraph( bool force_redraw_bk )
     gr.hollowRect( x0, y0, w, h, border_color, true );
 }
 */
-void UiGraphWithMemory::addValueAndDraw( i16 value1, i16 value2 )
+u8 UiGraphWithMemory::addValueAndDraw( i16 value1, i16 value2 )
 {
 #ifdef SHIFTING_GRAPH
   for ( u16 i = 1; i < w; ++i )
@@ -100,7 +104,7 @@ void UiGraphWithMemory::addValueAndDraw( i16 value1, i16 value2 )
   drawGraph();
 #else
   arr[cur_idx] = value1;
-  drawOneValue( cur_idx, value1, value2 );
+  u8 last_x = drawOneValue( cur_idx, value1, value2 );
 
   if ( ++cur_idx >= w )
     cur_idx = 0;
@@ -110,6 +114,8 @@ void UiGraphWithMemory::addValueAndDraw( i16 value1, i16 value2 )
 
   //if ( moment_arr )
   //  drawMomentGraph( moment_arr, moment_count );
+
+  return last_x;
 }
 /*
 void UiGraphWithMemory::drawGraph()
@@ -122,31 +128,36 @@ void UiGraphWithMemory::drawGraph()
   }
 }
 */
-void UiGraphWithMemory::drawOneValue( i16 x, i16 value1, i16 value2 )
+u8 UiGraphWithMemory::drawOneValue( i16 x, i16 value1, i16 value2 )
 {
   i16 k1 = interpolate( value1, limit1_min, limit1_max, h, 0 );
   i16 k2 = interpolate( value2, limit2_min, limit2_max, h, 0 );
 
-  i16 y1       = y0 + k1 - 1;
-  i16 y2       = y0 + k2 - 1;
-  i16 y_bottom = y0 + h  - 1;
+  i16 y1        = y0 + k1 - 1;
+  i16 y2        = y0 + k2 - 1;
+  i16 y_bottom  = y0 + h  - 1;
+
+  u8 last_x = (u8)(x0 + x);
 
 #ifdef USE_DISPLAY_SPI
-  gr.vertLine( x0 + x, y0, y1      , bk_color, true );
-  gr.vertLine( x0 + x, y1, y_bottom, color1  , true );
 
-  gr.drawPixel( x0 + x, y2, color2, true );
+  gr.vertLine( last_x, y0, y1      , bk_color, true );
+  gr.vertLine( last_x, y1, y_bottom, color1  , true );
+
+  gr.drawPixel( last_x, y2, color2, true );
 #elif defined(USE_DISPLAY_I2C)
-  gr.vertLine( x0 + x, y0, y1      , bk_color );
-  gr.vertLine( x0 + x, y1, y_bottom, color1   );
+  gr.vertLine( last_x, y0, y_bottom, bk_color );
 
-  gr.drawPixel( x0 + x, y2, color2 );
+  gr.drawPixel( last_x, y1, color );
+  gr.drawPixel( last_x, y2, color );
 #endif
 
 #ifdef USE_SCREEN_BUFFERING
   if ( x < w - 1 )
     gr.vertDottedBufferedLine( x0 + x + 1, y0, y_bottom, COLOR_ALMOSTWHITE );
 #endif
+
+  return last_x;
 }
 /*
 void UiGraphWithMemory::drawMomentGraph( u16 const * moment_arr, u16 moment_count )

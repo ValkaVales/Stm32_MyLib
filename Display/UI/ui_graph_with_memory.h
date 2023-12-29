@@ -30,14 +30,13 @@ private:
   MyColor bk_color;
   MyColor border_color;
 #elif defined(USE_DISPLAY_I2C)
-  I2cColor color1;
-  I2cColor color2;
+  I2cColor color;
   I2cColor bk_color;
-  I2cColor border_color;
 #endif
 
 #ifndef SHIFTING_GRAPH
   u16 cur_idx;
+  //u8  last_x;
 #endif
 
   i16 * arr;
@@ -66,23 +65,21 @@ public:
       MyColor bk_color,
       MyColor border_color
 #elif defined(USE_DISPLAY_I2C)
-      I2cColor color1,
-      I2cColor color2,
-      I2cColor bk_color,
-      I2cColor border_color
+      I2cColor color,
+      I2cColor bk_color
 #endif
       );
   ~UiGraphWithMemory();
 
   //void redrawEntireGraph( bool force_redraw_bk );
 
-  void addValueAndDraw( i16 value1, i16 value2 );
+  u8 addValueAndDraw( i16 value1, i16 value2 ); // returns last x
 
 private:
   void drawBk();
 
   //void drawGraph();
-  void drawOneValue( i16 x, i16 value1, i16 value2 );
+  u8 drawOneValue( i16 x, i16 value1, i16 value2 );
 
   //void drawMomentGraph( u16 const * moment_arr, u16 moment_count );
 };

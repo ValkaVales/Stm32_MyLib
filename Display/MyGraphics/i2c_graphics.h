@@ -26,6 +26,7 @@ public:
   ~I2cGraphics();
 
   void flushBufferUsingDMA();
+  void flushVertLine( u8 x );
   void waitForPreviousDMA();
 
   void drawPixel(

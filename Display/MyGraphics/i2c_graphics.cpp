@@ -58,6 +58,26 @@ void I2cGraphics::flushBufferUsingDMA()
 #endif
 }
 
+void I2cGraphics::flushVertLine( u8 x ) // maybeTODO: use DMA too
+{
+  i16 hh = screen_size.height / 8;
+  i16 shift = x;
+  u8 xl = x & 0x0f;
+  u8 xh = x >> 4;
+  //i16 shift = x_shift * 8;
+
+  for( i16 i = 0; i < hh; ++i )
+  {
+    i2c.sendLcdCommand( 0xB0 + i ); // Set the current RAM page address.
+    i2c.sendLcdCommand( 0x00 + xl );
+    i2c.sendLcdCommand( 0x10 + xh );
+
+    i2c.sendDataArrayToLcd( 1, ((u8*)screen_buf) + shift );
+
+    shift += screen_size.width;
+  }
+}
+
 void I2cGraphics::waitForPreviousDMA()
 {
   i2c.waitForDMAtransmit();

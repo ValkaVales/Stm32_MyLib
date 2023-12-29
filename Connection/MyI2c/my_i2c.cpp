@@ -66,7 +66,9 @@ void MyI2c::fastTransmitOneWordAsArray( u16 data, u16 size )
 void MyI2c::sendLcdCommand( u8 command )
 {
   // laterTODO: use non-blocking mode - HAL_I2C_Mem_Write_IT
+  //HAL_StatusTypeDef ret =
   HAL_I2C_Mem_Write( i2c_hal, I2C_LCD_ADDR, 0x00, 1, &command, 1, MY_I2C_DELAY );
+  //logg( "MyI2c::sendLcdCommand( command %u )   ret %u", command, ret );
 }
 
 void MyI2c::sendDataArrayToLcd( u16 data_sz, u8 data[] )
