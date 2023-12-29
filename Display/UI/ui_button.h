@@ -7,13 +7,18 @@
 class UiButton
 {
 private:
+#ifdef USE_DISPLAY_SPI
   MyGraphics & gr;
+  MyColor color;
+#elif defined(USE_DISPLAY_I2C)
+  I2cGraphics & gr;
+  I2cColor color;
+#endif
 
   i16 x0;
   i16 y0;
   i16 w;
   i16 h;
-  MyColor color;
   char const * s;
 
   MyFont font;
@@ -24,12 +29,20 @@ private:
 
 public:
   UiButton(
+#ifdef USE_DISPLAY_SPI
       MyGraphics & gr,
+#elif defined(USE_DISPLAY_I2C)
+      I2cGraphics & gr,
+#endif
       i16 x,
       i16 y,
       i16 w,
       i16 h,
+#ifdef USE_DISPLAY_SPI
       MyColor color,
+#elif defined(USE_DISPLAY_I2C)
+      I2cColor color,
+#endif
       char const * s,
       MyFont font,
       bool show = false,

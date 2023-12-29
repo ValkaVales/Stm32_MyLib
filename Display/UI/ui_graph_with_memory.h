@@ -7,7 +7,11 @@
 class UiGraphWithMemory
 {
 private:
+#ifdef USE_DISPLAY_SPI
   MyGraphics & gr;
+#elif defined(USE_DISPLAY_I2C)
+  I2cGraphics & gr;
+#endif
 
   i16 x0;
   i16 y0;
@@ -20,10 +24,17 @@ private:
   i16 limit2_min;
   i16 limit2_max;
 
-  u16 color1;
-  u16 color2;
-  u16 bk_color;
-  u16 border_color;
+#ifdef USE_DISPLAY_SPI
+  MyColor color1;
+  MyColor color2;
+  MyColor bk_color;
+  MyColor border_color;
+#elif defined(USE_DISPLAY_I2C)
+  I2cColor color1;
+  I2cColor color2;
+  I2cColor bk_color;
+  I2cColor border_color;
+#endif
 
 #ifndef SHIFTING_GRAPH
   u16 cur_idx;
@@ -33,7 +44,11 @@ private:
 
 public:
   UiGraphWithMemory(
+#ifdef USE_DISPLAY_SPI
       MyGraphics & gr,
+#elif defined(USE_DISPLAY_I2C)
+      I2cGraphics & gr,
+#endif
       i16 x,
       i16 y,
       i16 w,
@@ -45,10 +60,17 @@ public:
       i16 limit2_min,
       i16 limit2_max,
 
-      u16 color1,
-      u16 color2,
-      u16 bk_color,
-      u16 border_color
+#ifdef USE_DISPLAY_SPI
+      MyColor color1,
+      MyColor color2,
+      MyColor bk_color,
+      MyColor border_color
+#elif defined(USE_DISPLAY_I2C)
+      I2cColor color1,
+      I2cColor color2,
+      I2cColor bk_color,
+      I2cColor border_color
+#endif
       );
   ~UiGraphWithMemory();
 

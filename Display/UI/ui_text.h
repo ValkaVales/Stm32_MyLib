@@ -6,15 +6,22 @@
 class UiText
 {
 private:
+#ifdef USE_DISPLAY_SPI
   MyGraphics & gr;
+  MyColor color;
+  MyColor bk_color;
+  MyColor border_color;
+#elif defined(USE_DISPLAY_I2C)
+  I2cGraphics & gr;
+  I2cColor color;
+  I2cColor bk_color;
+  I2cColor border_color;
+#endif
 
   i16 x0;
   i16 y0;
   i16 w;
   i16 h;
-  MyColor color;
-  MyColor bk_color;
-  MyColor border_color;
 
   MyFont font;
   u8 scale;
@@ -31,14 +38,24 @@ private:
 
 public:
   UiText(
+#ifdef USE_DISPLAY_SPI
       MyGraphics & gr,
+#elif defined(USE_DISPLAY_I2C)
+      I2cGraphics & gr,
+#endif
       i16 x,
       i16 y,
       i16 w,
       i16 h,
+#ifdef USE_DISPLAY_SPI
       MyColor color,
       MyColor bk_color,
       MyColor border_color,
+#elif defined(USE_DISPLAY_I2C)
+      I2cColor color,
+      I2cColor bk_color,
+      I2cColor border_color,
+#endif
       char const * s,
       MyFont font,
 

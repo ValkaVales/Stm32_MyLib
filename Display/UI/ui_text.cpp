@@ -4,14 +4,24 @@
 
 
 UiText::UiText(
+#ifdef USE_DISPLAY_SPI
     MyGraphics & gr,
+#elif defined(USE_DISPLAY_I2C)
+    I2cGraphics & gr,
+#endif
     i16 x,
     i16 y,
     i16 w,
     i16 h,
+#ifdef USE_DISPLAY_SPI
     MyColor color,
     MyColor bk_color,
     MyColor border_color,
+#elif defined(USE_DISPLAY_I2C)
+    I2cColor color,
+    I2cColor bk_color,
+    I2cColor border_color,
+#endif
     char const * s,
     MyFont font,
     u8 scale,
@@ -19,20 +29,20 @@ UiText::UiText(
     u8 max_len,
     GrFlags flags
   )
-  : gr ( gr )
-  , x0 ( x )
-  , y0 ( y )
-  , w ( w )
-  , h ( h )
+  : gr          ( gr )
+  , color       ( color )
+  , bk_color    ( bk_color )
+  , border_color( border_color )
 
-  , color ( color )
-  , bk_color ( bk_color )
-  , border_color ( border_color )
+  , x0  ( x )
+  , y0  ( y )
+  , w   ( w )
+  , h   ( h )
 
-  , font ( font )
+  , font  ( font )
   , scale ( scale )
 
-  , rightest_x ( 0 )
+  , rightest_x        ( 0 )
   , symbol_underlined ( -1 )
 
   , str     ( (char*)s )
@@ -69,10 +79,17 @@ UiText::~UiText()
 
 void UiText::drawBk()
 {
+#ifdef USE_DISPLAY_SPI
   gr.fillRect( x0, y0, w, h, bk_color, isBuffered() );
 
   if ( border_color != bk_color )
     gr.hollowRect ( x0, y0, w, h, border_color, isBuffered() );
+#elif defined(USE_DISPLAY_I2C)
+  gr.fillRect( x0, y0, w, h, bk_color );
+
+  if ( border_color != bk_color )
+    gr.hollowRect ( x0, y0, w, h, border_color );
+#endif
 }
 
 void UiText::redraw( bool force_redraw_bk )
@@ -85,7 +102,11 @@ void UiText::redraw( bool force_redraw_bk )
 
   //logg( "UiText::redraw( str '%s' )  was_str '%s'", str, was_str ? was_str : "NULL" );
 
+#ifdef USE_DISPLAY_SPI
   rightest_x = gr.printInRect( x0, y0, w, h, color, bk_color, str, font, isBuffered(), scale, force_redraw_bk ? NULL : was_str );
+#elif defined(USE_DISPLAY_I2C)
+  rightest_x = gr.printInRect( x0, y0, w, h, color, bk_color, str, font, false, force_redraw_bk ? NULL : was_str ); // TODO: use 'fast' parameter, if needed!
+#endif
   underlineSymbol( symbol_underlined );
 
   if ( was_str )
@@ -120,7 +141,12 @@ void UiText::underlineSymbol( i8 symbol_idx, i8 decimal_point_idx )
   if ( symbol_underlined < 0  &&  symbol_idx < 0 )
     return;
 
-  MyFontStruct const * fs = MyGraphics::fontStructFromFont( font );
+  MyFontStruct const * fs =
+#ifdef USE_DISPLAY_SPI
+      MyGraphics::fontStructFromFont( font );
+#elif defined(USE_DISPLAY_I2C)
+      I2cGraphics::fontStructFromFont( font );
+#endif
 
   if ( decimal_point_idx > 0  &&  symbol_idx >= decimal_point_idx )
     symbol_idx ++;
@@ -137,9 +163,16 @@ void UiText::underlineSymbol( i8 symbol_idx, i8 decimal_point_idx )
 
   i16 y = y0 + (h + 3 * scale + h0) / 2;
 
+#ifdef USE_DISPLAY_SPI
   gr.horizLine( x0, x0 + w, y, bk_color, isBuffered() );
 
   if ( symbol_idx >= 0 )
     gr.horizLine( x1, x2, y, color, isBuffered() );
+#elif defined(USE_DISPLAY_I2C)
+  gr.horizLine( x0, x0 + w, y, bk_color );
+
+  if ( symbol_idx >= 0 )
+    gr.horizLine( x1, x2, y, color );
+#endif
 }
 

@@ -6,7 +6,17 @@
 class UiGraphMomentary
 {
 private:
+#ifdef USE_DISPLAY_SPI
   MyGraphics & gr;
+  MyColor color;
+  MyColor bk_color;
+  MyColor border_color;
+#elif defined(USE_DISPLAY_I2C)
+  I2cGraphics & gr;
+  I2cColor color;
+  I2cColor bk_color;
+  I2cColor border_color;
+#endif
 
   i16 x0;
   i16 y0;
@@ -17,13 +27,13 @@ private:
   i16 limit1;
   i16 red_line_y;
 
-  u16 color;
-  u16 bk_color;
-  u16 border_color;
-
 public:
   UiGraphMomentary(
+#ifdef USE_DISPLAY_SPI
       MyGraphics & gr,
+#elif defined(USE_DISPLAY_I2C)
+      I2cGraphics & gr,
+#endif
       i16 x,
       i16 y,
       i16 w,
@@ -33,9 +43,15 @@ public:
       i16 limit1,
       i16 red_line_y,
 
-      u16 color,
-      u16 bk_color,
-      u16 border_color
+#ifdef USE_DISPLAY_SPI
+      MyColor color,
+      MyColor bk_color,
+      MyColor border_color
+#elif defined(USE_DISPLAY_I2C)
+      I2cColor color,
+      I2cColor bk_color,
+      I2cColor border_color
+#endif
       );
   ~UiGraphMomentary();
 

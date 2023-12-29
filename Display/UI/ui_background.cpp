@@ -1,7 +1,16 @@
 #include "ui_background.h"
 
 
-UiBackground::UiBackground( MyGraphics & gr, MyColor color, bool show )
+UiBackground::UiBackground(
+#ifdef USE_DISPLAY_SPI
+    MyGraphics & gr,
+    MyColor color,
+#elif defined(USE_DISPLAY_I2C)
+    I2cGraphics & gr,
+    I2cColor color,
+#endif
+    bool show
+    )
   : gr ( gr )
   , color ( color )
 {
@@ -15,12 +24,20 @@ UiBackground::~UiBackground()
 
 void UiBackground::redraw()
 {
+#ifdef USE_DISPLAY_SPI
 #ifdef USE_SCREEN_BUFFERING
   gr.fillBufferedScreen( color );
+#endif
+#elif defined(USE_DISPLAY_I2C)
+  gr.fillScreen( color );
 #endif
 }
 
 void UiBackground::redrawDirect()
 {
+#ifdef USE_DISPLAY_SPI
   gr.fillDirectScreen( color );
+#elif defined(USE_DISPLAY_I2C)
+  gr.fillScreen( color );
+#endif
 }

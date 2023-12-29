@@ -5,7 +5,11 @@
 
 
 UiGraphWithMemory::UiGraphWithMemory(
+#ifdef USE_DISPLAY_SPI
     MyGraphics & gr,
+#elif defined(USE_DISPLAY_I2C)
+    I2cGraphics & gr,
+#endif
     i16 x,
     i16 y,
     i16 w,
@@ -17,10 +21,17 @@ UiGraphWithMemory::UiGraphWithMemory(
     i16 limit2_min,
     i16 limit2_max,
 
-    u16 color1,
-    u16 color2,
-    u16 bk_color,
-    u16 border_color
+#ifdef USE_DISPLAY_SPI
+    MyColor color1,
+    MyColor color2,
+    MyColor bk_color,
+    MyColor border_color
+#elif defined(USE_DISPLAY_I2C)
+    I2cColor color1,
+    I2cColor color2,
+    I2cColor bk_color,
+    I2cColor border_color
+#endif
     )
   : gr ( gr )
   , x0 ( x )
@@ -60,7 +71,11 @@ UiGraphWithMemory::~UiGraphWithMemory()
 
 void UiGraphWithMemory::drawBk()
 {
+#ifdef USE_DISPLAY_SPI
   gr.fillRect( x0, y0, w, h, bk_color, true );
+#elif defined(USE_DISPLAY_I2C)
+  gr.fillRect( x0, y0, w, h, bk_color );
+#endif
 }
 /*
 void UiGraphWithMemory::redrawEntireGraph( bool force_redraw_bk )
@@ -116,10 +131,17 @@ void UiGraphWithMemory::drawOneValue( i16 x, i16 value1, i16 value2 )
   i16 y2       = y0 + k2 - 1;
   i16 y_bottom = y0 + h  - 1;
 
+#ifdef USE_DISPLAY_SPI
   gr.vertLine( x0 + x, y0, y1      , bk_color, true );
   gr.vertLine( x0 + x, y1, y_bottom, color1  , true );
 
   gr.drawPixel( x0 + x, y2, color2, true );
+#elif defined(USE_DISPLAY_I2C)
+  gr.vertLine( x0 + x, y0, y1      , bk_color );
+  gr.vertLine( x0 + x, y1, y_bottom, color1   );
+
+  gr.drawPixel( x0 + x, y2, color2 );
+#endif
 
 #ifdef USE_SCREEN_BUFFERING
   if ( x < w - 1 )
