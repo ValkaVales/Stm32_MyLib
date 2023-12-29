@@ -61,4 +61,6 @@ void LcdAndTouch::init_Ssd1306( int height, bool mirror_vert, bool mirror_horiz,
   i2c.sendLcdCommand( 0xAF ); // Turn display on
 }
 
+//void LcdAndTouch::scroll_Ssd1306( int height, bool mirror_vert, bool mirror_horiz, bool inverse_colors )
+
 #endif // SSD_1306

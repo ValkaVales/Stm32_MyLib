@@ -1,6 +1,9 @@
 #include "mpu6050.h"
 #include "mpu6050_consts.h"
 
+
+#ifdef USE_MPU6050
+
 /*
 // ================================================================================================== MOT_DETECT_STATUS register
 
@@ -366,3 +369,5 @@ void Mpu6050::setFreefallDetectionDuration( u8 duration )
   i2c.writeByte( device_address, MPU6050_RA_FF_DUR, duration );
 }
 */
+
+#endif // USE_MPU6050

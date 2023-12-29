@@ -1,0 +1,144 @@
+#include "ui_graph_with_memory.h"
+#include "Common/common.h"
+#include "Dbg/dbg.h"
+#include <memory.h>
+
+
+UiGraphWithMemory::UiGraphWithMemory(
+    MyGraphics & gr,
+    i16 x,
+    i16 y,
+    i16 w,
+    i16 h,
+
+    i16 limit1_min,
+    i16 limit1_max,
+
+    i16 limit2_min,
+    i16 limit2_max,
+
+    u16 color1,
+    u16 color2,
+    u16 bk_color,
+    u16 border_color
+    )
+  : gr ( gr )
+  , x0 ( x )
+  , y0 ( y )
+  , w ( w )
+  , h ( h )
+
+  , limit1_min ( limit1_min )
+  , limit1_max ( limit1_max )
+
+  , limit2_min ( limit2_min )
+  , limit2_max ( limit2_max )
+
+  , color1 ( color1 )
+  , color2 ( color2 )
+  , bk_color ( bk_color )
+  , border_color ( border_color )
+
+#ifndef SHIFTING_GRAPH
+  , cur_idx ( 0 )
+#endif
+
+  , arr ( NULL )
+{
+  MyAssert( limit1_min != limit1_max );
+  MyAssert( limit2_min != limit2_max );
+  MyAssert( w > 1 );
+
+  arr = new i16[w];
+  memset( arr, 0, w * sizeof(i16) );
+}
+
+UiGraphWithMemory::~UiGraphWithMemory()
+{
+  delete [] arr;
+}
+
+void UiGraphWithMemory::drawBk()
+{
+  gr.fillRect( x0, y0, w, h, bk_color, true );
+}
+/*
+void UiGraphWithMemory::redrawEntireGraph( bool force_redraw_bk )
+{
+  if ( force_redraw_bk )
+    drawBk();
+
+  drawGraph();
+
+  if ( border_color != bk_color )
+    gr.hollowRect( x0, y0, w, h, border_color, true );
+}
+*/
+void UiGraphWithMemory::addValueAndDraw( i16 value1, i16 value2 )
+{
+#ifdef SHIFTING_GRAPH
+  for ( u16 i = 1; i < w; ++i )
+    arr[i - 1] = arr[i];
+
+  arr[ARR_SIZE - 1] = value1;
+
+  drawGraph();
+#else
+  arr[cur_idx] = value1;
+  drawOneValue( cur_idx, value1, value2 );
+
+  if ( ++cur_idx >= w )
+    cur_idx = 0;
+#endif
+
+  //drawAxis();
+
+  //if ( moment_arr )
+  //  drawMomentGraph( moment_arr, moment_count );
+}
+/*
+void UiGraphWithMemory::drawGraph()
+{
+  i16 const * p = arr;
+  for ( u16 i = 0; i < w; ++i )
+  {
+    i16 value = *p++;
+    drawOneValue( (i16)i, value, 0 );
+  }
+}
+*/
+void UiGraphWithMemory::drawOneValue( i16 x, i16 value1, i16 value2 )
+{
+  i16 k1 = interpolate( value1, limit1_min, limit1_max, h, 0 );
+  i16 k2 = interpolate( value2, limit2_min, limit2_max, h, 0 );
+
+  i16 y1       = y0 + k1 - 1;
+  i16 y2       = y0 + k2 - 1;
+  i16 y_bottom = y0 + h  - 1;
+
+  gr.vertLine( x0 + x, y0, y1      , bk_color, true );
+  gr.vertLine( x0 + x, y1, y_bottom, color1  , true );
+
+  gr.drawPixel( x0 + x, y2, color2, true );
+
+#ifdef USE_SCREEN_BUFFERING
+  if ( x < w - 1 )
+    gr.vertDottedBufferedLine( x0 + x + 1, y0, y_bottom, COLOR_ALMOSTWHITE );
+#endif
+}
+/*
+void UiGraphWithMemory::drawMomentGraph( u16 const * moment_arr, u16 moment_count )
+{
+  u16 const * p = moment_arr;
+  for ( u16 i = 0; i < moment_count; ++i )
+  {
+    i16 k = *p++;
+    i16 k1 = interpolate( k, 0, 4095, h, 0 );
+
+    i16 x = x0 + i;// (i * w) / ARR_SIZE;
+    i16 y = y0 + k1;
+
+    gr.putPixel( x, y, 0xffffff );
+  }
+}
+*/

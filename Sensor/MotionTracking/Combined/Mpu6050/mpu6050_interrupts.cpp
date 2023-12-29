@@ -2,6 +2,8 @@
 #include "mpu6050_consts.h"
 
 
+#ifdef USE_MPU6050
+
 /*
 // ================================================================================================== INT_PIN_CFG register
 
@@ -374,3 +376,5 @@ bool Mpu6050::getIntDataReadyStatus()
   return buffer[0];
 }
 */
+
+#endif // USE_MPU6050

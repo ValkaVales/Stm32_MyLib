@@ -1,17 +1,25 @@
 #include "mpu6050.h"
 #include "mpu6050_consts.h"
 
+
+#ifdef USE_MPU6050
+
 /*
 // ==================================================================================================
 // ======== UNDOCUMENTED/DMP REGISTERS/METHODS ========
 
 // ================================================================================================== BANK_SEL register
 
-void Mpu6050::setMemoryBank( u8 bank, bool prefetchEnabled, bool userBank )
+void Mpu6050::setMemoryBank( u8 bank, bool prefetch_enabled, bool user_bank )
 {
   bank &= 0x1F;
-  if (userBank) bank |= 0x20;
-  if (prefetchEnabled) bank |= 0x40;
+
+  if ( user_bank )
+    bank |= 0x20;
+
+  if ( prefetch_enabled )
+    bank |= 0x40;
+
   i2c.writeByte( device_address, MPU6050_RA_BANK_SEL, bank );
 }
 
@@ -26,7 +34,7 @@ void Mpu6050::setMemoryStartAddress( u8 address )
 
 u8 Mpu6050::readMemoryByte()
 {
-  return i2c.readByteSimple(device_address, MPU6050_RA_MEM_R_W );
+  return i2c.readByteSimple( device_address, MPU6050_RA_MEM_R_W );
 }
 
 void Mpu6050::writeMemoryByte( u8 data )
@@ -34,37 +42,35 @@ void Mpu6050::writeMemoryByte( u8 data )
   i2c.writeByte( device_address, MPU6050_RA_MEM_R_W, data );
 }
 
-void Mpu6050::readMemoryBlock( u8 *data, u16 dataSize, u8 bank, u8 address )
+void Mpu6050::readMemoryBlock( u8 *data, u16 data_sz, u8 bank, u8 address )
 {
   setMemoryBank( bank, false, false );
   setMemoryStartAddress( address );
 
-  u8 chunkSize;
-
-  for ( u16 i = 0; i < dataSize; )
+  for ( u16 i = 0; i < data_sz; )
   {
     // determine correct chunk size according to bank position and data size
-    chunkSize = MPU6050_DMP_MEMORY_CHUNK_SIZE;
+    u8 chunk_sz = MPU6050_DMP_MEMORY_CHUNK_SIZE;
 
     // make sure we don't go past the data size
-    if ( i + chunkSize > dataSize )
-      chunkSize = dataSize - i;
+    if ( i + chunk_sz > data_sz )
+      chunk_sz = data_sz - i;
 
     // make sure this chunk doesn't go past the bank boundary (256 bytes)
-    if ( chunkSize > 256 - address )
-      chunkSize = 256 - address;
+    if ( chunk_sz > 256 - address )
+      chunk_sz = 256 - address;
 
     // read the chunk of data as specified
-    i2c.readBytes( device_address, MPU6050_RA_MEM_R_W, chunkSize, data + i, 0 );
+    i2c.readBytes( device_address, MPU6050_RA_MEM_R_W, chunk_sz, data + i, 0 );
 
-    // increase byte index by [chunkSize]
-    i += chunkSize;
+    // increase byte index by [chunk_sz]
+    i += chunk_sz;
 
     // u8 automatically wraps to 0 at 256
-    address += chunkSize;
+    address += chunk_sz;
 
     // if we aren't done, update bank (if necessary) and address
-    if (i < dataSize )
+    if ( i < data_sz )
     {
       if ( address == 0 )
         bank++;
@@ -75,56 +81,55 @@ void Mpu6050::readMemoryBlock( u8 *data, u16 dataSize, u8 bank, u8 address )
   }
 }
 
-bool Mpu6050::writeMemoryBlock( const u8 *data, u16 dataSize, u8 bank, u8 address, bool verify, bool useProgMem )
+bool Mpu6050::writeMemoryBlock( u8 const *data, u16 data_sz, u8 bank, u8 address, bool verify, bool use_prog_mem )
 {
   setMemoryBank( bank, false, false );
   setMemoryStartAddress( address );
 
-  u8 chunkSize;
-  u8 *verifyBuffer;
-  u8 *progBuffer;
+  u8 *verify_buf;
+  u8 *prog_buf;
 
   if ( verify )
-    verifyBuffer = (u8*)malloc( MPU6050_DMP_MEMORY_CHUNK_SIZE );
+    verify_buf = (u8*)malloc( MPU6050_DMP_MEMORY_CHUNK_SIZE );
 
-  if ( useProgMem )
-    progBuffer = (u8*)malloc( MPU6050_DMP_MEMORY_CHUNK_SIZE );
+  if ( use_prog_mem )
+    prog_buf = (u8*)malloc( MPU6050_DMP_MEMORY_CHUNK_SIZE );
 
-  for ( u16 i = 0; i < dataSize; )
+  for ( u16 i = 0; i < data_sz; )
   {
     // determine correct chunk size according to bank position and data size
-    chunkSize = MPU6050_DMP_MEMORY_CHUNK_SIZE;
+    u8 chunk_sz = MPU6050_DMP_MEMORY_CHUNK_SIZE;
 
     // make sure we don't go past the data size
-    if ( i + chunkSize > dataSize )
-      chunkSize = dataSize - i;
+    if ( i + chunk_sz > data_sz )
+      chunk_sz = data_sz - i;
 
     // make sure this chunk doesn't go past the bank boundary (256 bytes)
-    if ( chunkSize > 256 - address )
-      chunkSize = 256 - address;
+    if ( chunk_sz > 256 - address )
+      chunk_sz = 256 - address;
 
-    if ( useProgMem )
+    if ( use_prog_mem )
     {
       // write the chunk of data as specified
-      for ( u8 j = 0; j < chunkSize; j++ )
-        progBuffer[j] = pgm_read_byte(data + i + j );
+      for ( u8 j = 0; j < chunk_sz; j++ )
+        prog_buf[j] = pgm_read_byte( data + i + j );
     } else
     {
       // write the chunk of data as specified
-      progBuffer = (u8*)data + i;
+      prog_buf = (u8*)data + i;
     }
 
-    i2c.writeBytes( device_address, MPU6050_RA_MEM_R_W, progBuffer, chunkSize );
+    i2c.writeBytes( device_address, MPU6050_RA_MEM_R_W, prog_buf, chunk_sz );
 
     // verify data if needed
-    if ( verify && verifyBuffer )
+    if ( verify && verify_buf )
     {
       setMemoryBank( bank, false, false );
       setMemoryStartAddress( address );
 
-      i2c.readBytes( device_address, MPU6050_RA_MEM_R_W, chunkSize, verifyBuffer, 0 );
+      i2c.readBytes( device_address, MPU6050_RA_MEM_R_W, chunk_sz, verify_buf, 0 );
 
-      if ( memcmp( progBuffer, verifyBuffer, chunkSize ) != 0 )
+      if ( memcmp( prog_buf, verify_buf, chunk_sz ) != 0 )
       {
 #if 0
         Serial.print( "Block write verification error, bank " );
@@ -133,46 +138,46 @@ bool Mpu6050::writeMemoryBlock( const u8 *data, u16 dataSize, u8 bank, u8 addres
         Serial.print( address, DEC );
         Serial.print( "!\nExpected:" );
 
-        for ( u8 j = 0; j < chunkSize; j++ )
+        for ( u8 j = 0; j < chunk_sz; j++ )
         {
           Serial.print( " 0x" );
-          if ( progBuffer[j] < 16 )
+          if ( prog_buf[j] < 16 )
             Serial.print( "0" );
 
-          Serial.print( progBuffer[j], HEX );
+          Serial.print( prog_buf[j], HEX );
         }
 
         Serial.print( "\nReceived:" );
 
-        for ( u8 j = 0; j < chunkSize; j++ )
+        for ( u8 j = 0; j < chunk_sz; j++ )
         {
           Serial.print( " 0x" );
-          if ( verifyBuffer[i + j] < 16 )
+          if ( verify_buf[i + j] < 16 )
             Serial.print( "0" );
 
-          Serial.print( verifyBuffer[i + j], HEX );
+          Serial.print( verify_buf[i + j], HEX );
         }
 
         Serial.print( "\n" );
 #endif
 
-        free( verifyBuffer );
+        free( verify_buf );
 
-        if ( useProgMem )
-          free( progBuffer );
+        if ( use_prog_mem )
+          free( prog_buf );
 
         return false; // some error
       }
     }
 
-    // increase byte index by [chunkSize]
-    i += chunkSize;
+    // increase byte index by [chunk_sz]
+    i += chunk_sz;
 
     // u8 automatically wraps to 0 at 256
-    address += chunkSize;
+    address += chunk_sz;
 
     // if we aren't done, update bank (if necessary) and address
-    if ( i < dataSize )
+    if ( i < data_sz )
     {
       if ( address == 0 )
         bank++;
@@ -183,35 +188,35 @@ bool Mpu6050::writeMemoryBlock( const u8 *data, u16 dataSize, u8 bank, u8 addres
   }
 
   if ( verify )
-    free( verifyBuffer );
+    free( verify_buf );
 
-  if ( useProgMem )
-    free( progBuffer );
+  if ( use_prog_mem )
+    free( prog_buf );
 
   return true;
 }
 
-bool Mpu6050::writeProgMemoryBlock( const u8 *data, u16 dataSize, u8 bank, u8 address, bool verify )
+bool Mpu6050::writeProgMemoryBlock( u8 const *data, u16 data_sz, u8 bank, u8 address, bool verify )
 {
-  return writeMemoryBlock(data, dataSize, bank, address, verify, true );
+  return writeMemoryBlock(data, data_sz, bank, address, verify, true );
 }
 
-bool Mpu6050::writeDMPConfigurationSet( const u8 *data, u16 dataSize, bool useProgMem )
+bool Mpu6050::writeDMPConfigurationSet( const u8 *data, u16 data_sz, bool use_prog_mem )
 {
-  u8 * progBuffer = NULL
+  u8 * prog_buf = NULL
   u8 success;
   u8 special;
 
-  if ( useProgMem )
-    progBuffer = (u8*)malloc( 8 ); // assume 8-byte blocks, realloc later if necessary
+  if ( use_prog_mem )
+    prog_buf = (u8*)malloc( 8 ); // assume 8-byte blocks, realloc later if necessary
 
   // config set data is a long string of blocks with the following structure:
   // [bank] [offset] [length] [byte[0], byte[1], ..., byte[length]]
   u8 bank, offset, length;
 
-  for ( u16 i = 0; i < dataSize; )
+  for ( u16 i = 0; i < data_sz; )
   {
-    if ( useProgMem )
+    if ( use_prog_mem )
     {
       bank   = pgm_read_byte( data + i++ );
       offset = pgm_read_byte( data + i++ );
@@ -235,24 +240,24 @@ bool Mpu6050::writeDMPConfigurationSet( const u8 *data, u16 dataSize, bool usePr
       Serial.print( ", length=" );
       Serial.println( length );
 #endif
-      if ( useProgMem )
+      if ( use_prog_mem )
       {
-        if ( sizeof( progBuffer ) < length )
-          progBuffer = (u8*)realloc( progBuffer, length );
+        if ( sizeof( prog_buf ) < length )
+          prog_buf = (u8*)realloc( prog_buf, length );
 
         for ( u16 j = 0; j < length; j++ )
-          progBuffer[j] = pgm_read_byte( data + i + j );
+          prog_buf[j] = pgm_read_byte( data + i + j );
       } else
-        progBuffer = (u8*)data + i;
+        prog_buf = (u8*)data + i;
 
-      success = writeMemoryBlock( progBuffer, length, bank, offset, true, false );
+      success = writeMemoryBlock( prog_buf, length, bank, offset, true, false );
       i += length;
     } else
     {
       // special instruction
       // NOTE: this kind of behavior (what and when to do certain things) is totally undocumented.
       // This code is in here based on observed behavior only, and exactly why (or even whether) it has to be here is anybody's guess for now.
-      if ( useProgMem )
+      if ( use_prog_mem )
         special = pgm_read_byte( data + i++ );
       else
         special = data[i++];
@@ -282,21 +287,23 @@ bool Mpu6050::writeDMPConfigurationSet( const u8 *data, u16 dataSize, bool usePr
 
     if ( !success )
     {
-      if ( useProgMem )
-        free( progBuffer );
+      if ( use_prog_mem )
+        free( prog_buf );
 
       return false; // some error
     }
   }
 
-  if ( useProgMem )
-    free( progBuffer );
+  if ( use_prog_mem )
+    free( prog_buf );
 
   return true;
 }
 
-bool Mpu6050::writeProgDMPConfigurationSet( const u8 *data, u16 dataSize )
+bool Mpu6050::writeProgDMPConfigurationSet( const u8 *data, u16 data_sz )
 {
-  return writeDMPConfigurationSet(data, dataSize, true );
+  return writeDMPConfigurationSet(data, data_sz, true );
 }
 */
+
+#endif // USE_MPU6050

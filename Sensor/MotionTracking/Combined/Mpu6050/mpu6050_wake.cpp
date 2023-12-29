@@ -2,6 +2,8 @@
 #include "mpu6050_consts.h"
 
 
+#ifdef USE_MPU6050
+
 /*
 // ================================================================================================== MOT_DETECT_CTRL register
 
@@ -221,3 +223,4 @@ void Mpu6050::setStandbyZGyroEnabled( bool enabled )
 }
 */
 
+#endif // USE_MPU6050

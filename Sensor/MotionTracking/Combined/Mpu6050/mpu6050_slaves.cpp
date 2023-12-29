@@ -2,6 +2,8 @@
 #include "mpu6050_consts.h"
 
 
+#ifdef USE_MPU6050
+
 /*
 // ================================================================================================== USER_CTRL register
 
@@ -771,3 +773,5 @@ void Mpu6050::setSlaveDelayEnabled( u8 num, bool enabled )
   i2c.writeBitToByte( device_address, MPU6050_RA_I2C_MST_DELAY_CTRL, num, enabled );
 }
 */
+
+#endif // USE_MPU6050

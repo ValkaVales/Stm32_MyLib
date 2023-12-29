@@ -11,7 +11,7 @@ private:
   MyI2c i2c;
 
   u8 device_address;
-  u8 buffer[14];
+  u8 buffer[22];
 
 public:
   Mpu6050( I2C_HandleTypeDef * i2c_hal );
@@ -377,28 +377,28 @@ public:
   void resetDMP();
 /*
   // BANK_SEL register
-  void setMemoryBank(u8 bank, bool prefetchEnabled, bool userBank);
+  void setMemoryBank( u8 bank, bool prefetch_enabled, bool user_bank );
 
   // MEM_START_ADDR register
-  void setMemoryStartAddress(u8 address);
+  void setMemoryStartAddress( u8 address );
 
   // MEM_R_W register
   u8 readMemoryByte();
-  void writeMemoryByte(u8 data);
-  void readMemoryBlock(u8 *data, u16 dataSize, u8 bank, u8 address);
-  bool writeMemoryBlock(const u8 *data, u16 dataSize, u8 bank, u8 address, bool verify, bool useProgMem);
-  bool writeProgMemoryBlock(const u8 *data, u16 dataSize, u8 bank, u8 address, bool verify);
+  void writeMemoryByte( u8 data );
+  void readMemoryBlock( u8 *data, u16 data_sz, u8 bank, u8 address );
+  bool writeMemoryBlock( u8 const *data, u16 data_sz, u8 bank, u8 address, bool verify, bool use_prog_mem );
+  bool writeProgMemoryBlock( u8 const *data, u16 data_sz, u8 bank, u8 address, bool verify );
 
-  bool writeDMPConfigurationSet(const u8 *data, u16 dataSize, bool useProgMem);
-  bool writeProgDMPConfigurationSet(const u8 *data, u16 dataSize);
+  bool writeDMPConfigurationSet( u8 const *data, u16 data_sz, bool use_prog_mem );
+  bool writeProgDMPConfigurationSet( u8 const *data, u16 data_sz );
 
   // DMP_CFG_1 register
   u8 getDMPConfig1();
-  void setDMPConfig1(u8 config);
+  void setDMPConfig1( u8 config );
 
   // DMP_CFG_2 register
   u8 getDMPConfig2();
-  void setDMPConfig2(u8 config);
+  void setDMPConfig2( u8 config );
 */
 
 private:

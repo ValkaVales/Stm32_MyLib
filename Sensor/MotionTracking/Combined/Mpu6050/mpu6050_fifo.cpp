@@ -2,6 +2,7 @@
 #include "mpu6050_consts.h"
 
 
+#ifdef USE_MPU6050
 
 // ================================================================================================== FIFO_EN register
 
@@ -280,3 +281,4 @@ void Mpu6050::setFIFOByte( u8 data )
 }
 */
 
+#endif // USE_MPU6050

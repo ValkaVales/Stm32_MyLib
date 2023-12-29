@@ -2,6 +2,8 @@
 #include "mpu6050_consts.h"
 
 
+#ifdef USE_MPU6050
+
 // ==================================================================================================
 // ======== UNDOCUMENTED/DMP REGISTERS/METHODS ========
 
@@ -235,6 +237,7 @@ u8 Mpu6050::getDMPConfig1()
   i2c.readByte(device_address, MPU6050_RA_DMP_CFG_1, buffer, 0 );
   return buffer[0];
 }
+
 void Mpu6050::setDMPConfig1( u8 config )
 {
   i2c.writeByte( device_address, MPU6050_RA_DMP_CFG_1, config );
@@ -247,8 +250,11 @@ u8 Mpu6050::getDMPConfig2()
   i2c.readByte(device_address, MPU6050_RA_DMP_CFG_2, buffer, 0 );
   return buffer[0];
 }
+
 void Mpu6050::setDMPConfig2( u8 config )
 {
   i2c.writeByte( device_address, MPU6050_RA_DMP_CFG_2, config );
 }
 */
+
+#endif // USE_MPU6050

@@ -493,8 +493,31 @@ void Mpu6050::setClockOutputEnabled( bool enabled )
 // @see MPU6050_RA_ACCEL_XOUT_H
 void Mpu6050::getMotion9( i16 &ax, i16 &ay, i16 &az,  i16 &gx, i16 &gy, i16 &gz,  i16 &mx, i16 &my, i16 &mz,  i16 &tm )
 {
-  getMotion6( ax, ay, az,  gx, gy, gz,  tm );
-  // TODO: magnetometer integration
+  //getMotion6( ax, ay, az,  gx, gy, gz,  tm );
+
+  i2c.readBytes( device_address, MPU6050_RA_ACCEL_XOUT_H, buffer, 22 );
+
+  // accelerometer
+  ax = (((i16)buffer[ 0]) << 8) | buffer[ 1]; // Big-endian -> Little endian
+  ay = (((i16)buffer[ 2]) << 8) | buffer[ 3];
+  az = (((i16)buffer[ 4]) << 8) | buffer[ 5];
+
+  // temperature
+  tm = (((i16)buffer[ 6]) << 8) | buffer[ 7];
+
+  // gyroscope
+  gx = (((i16)buffer[ 8]) << 8) | buffer[ 9];
+  gy = (((i16)buffer[10]) << 8) | buffer[11];
+  gz = (((i16)buffer[12]) << 8) | buffer[13];
+
+  //buffer[14] is register 0x02 (ST1) of AK8975. Contains DRDY in BIT0
+
+  // magnetometer
+  mx = (((i16)buffer[16]) << 8) | buffer[15]; // equals register 0x03 (HXL) and 0x04 (HXH) of AK8975
+  my = (((i16)buffer[18]) << 8) | buffer[17]; // equals register 0x05 (HYL) and 0x06 (HYH) of AK8975
+  mz = (((i16)buffer[20]) << 8) | buffer[19]; // equals register 0x07 (HZL) and 0x08 (HZH) of AK8975
+
+  //buffer[21] is register 0x09 (ST2) of AK8975. Contains Data Error (DERR) in BIT2 and Sensor Overflow (HOFL) in BIT3
 }
 
 // Get raw 6-axis motion sensor readings (accel/gyro).
@@ -907,5 +930,6 @@ void Mpu6050::setDeviceID( u8 id )
 */
 
 
-#endif
+#endif // USE_MPU6050
+
 

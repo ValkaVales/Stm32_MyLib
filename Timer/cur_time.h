@@ -7,10 +7,8 @@ extern u32 cur_millisecond;
 extern "C" TIM_HandleTypeDef htim2;
 
 
-static inline void incCurMillisecondOnInterrupt()
-{
-  ++cur_millisecond;
-}
+//static inline void incCurMillisecondOnInterrupt()
+extern "C" void incCurMillisecondOnInterrupt();
 
 static inline volatile u32 curTick()
 {
