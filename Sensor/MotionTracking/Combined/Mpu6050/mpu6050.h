@@ -11,7 +11,11 @@ private:
   MyI2c i2c;
 
   u8 device_address;
-  u8 buffer[22];
+  u8 buffer[14];// [22];  // uncomment when magnetometer external sensor is implemented (for getMotion9)
+
+  i16 gx_calibration_addon;
+  i16 gy_calibration_addon;
+  i16 gz_calibration_addon;
 
 public:
   Mpu6050( I2C_HandleTypeDef * i2c_hal );
@@ -19,6 +23,7 @@ public:
   // note: DMP code memory blocks defined at end of header file
   void init();
   bool testConnection();
+  void calibrateGyro( i16 iterations_count );
 
   // SMPLRT_DIV register
   u8 getRate();
@@ -201,7 +206,7 @@ public:
   bool getIntDataReadyStatus();
 */
   // ACCEL_*OUT_* registers
-  void getMotion9( i16 &ax, i16 &ay, i16 &az,  i16 &gx, i16 &gy, i16 &gz,  i16 &mx, i16 &my, i16 &mz,  i16 &tm );
+  //void getMotion9( i16 &ax, i16 &ay, i16 &az,  i16 &gx, i16 &gy, i16 &gz,  i16 &mx, i16 &my, i16 &mz,  i16 &tm );
   void getMotion6( i16 &ax, i16 &ay, i16 &az,  i16 &gx, i16 &gy, i16 &gz,  i16 &tm );
   void getAcceleration( i16 &x, i16 &y, i16 &z );
 

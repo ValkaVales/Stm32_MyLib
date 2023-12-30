@@ -10,6 +10,10 @@
 Mpu6050::Mpu6050( I2C_HandleTypeDef * i2c_hal )
   : i2c ( i2c_hal )
   , device_address ( MPU6050_ADDRESS_AD0_LOW << 1 )
+
+  , gx_calibration_addon ( 0 )
+  , gy_calibration_addon ( 0 )
+  , gz_calibration_addon ( 0 )
 {
 }
 
@@ -31,6 +35,32 @@ void Mpu6050::init()
   logAll();
   //setDLPFMode( 0 );
 
+}
+
+void Mpu6050::calibrateGyro( i16 iterations_count )
+{
+  i32 gxs = 0;
+  i32 gys = 0;
+  i32 gzs = 0;
+
+  for ( i16 i = 0; i < iterations_count; ++i )
+  {
+    i16 gx;
+    i16 gy;
+    i16 gz;
+
+    getRotation( gx, gy, gz );
+
+    gxs += gx;
+    gys += gy;
+    gzs += gz;
+  }
+
+  gx_calibration_addon = gxs / iterations_count;
+  gy_calibration_addon = gys / iterations_count;
+  gz_calibration_addon = gzs / iterations_count;
+
+  logg( "Mpu6050::calibrateGyro()   calibration addons: %d, %d, %d", gx_calibration_addon, gy_calibration_addon, gz_calibration_addon );
 }
 
 void Mpu6050::logAll()
@@ -475,7 +505,7 @@ void Mpu6050::setClockOutputEnabled( bool enabled )
 
 
 // ================================================================================================== ACCEL_*OUT_* registers
-
+/*
 // Get raw 9-axis motion sensor readings (accel/gyro/compass).
 // FUNCTION NOT FULLY IMPLEMENTED YET.
 // @param ax 16-bit signed integer container for accelerometer X-axis value
@@ -519,7 +549,7 @@ void Mpu6050::getMotion9( i16 &ax, i16 &ay, i16 &az,  i16 &gx, i16 &gy, i16 &gz,
 
   //buffer[21] is register 0x09 (ST2) of AK8975. Contains Data Error (DERR) in BIT2 and Sensor Overflow (HOFL) in BIT3
 }
-
+*/
 // Get raw 6-axis motion sensor readings (accel/gyro).
 // Retrieves all currently available motion sensor values.
 // @param ax 16-bit signed integer container for accelerometer X-axis value
@@ -553,6 +583,10 @@ void Mpu6050::getMotion6( i16 &ax, i16 &ay, i16 &az,  i16 &gx, i16 &gy, i16 &gz,
   gx = (((i16)buffer[ 8]) << 8) | buffer[ 9];
   gy = (((i16)buffer[10]) << 8) | buffer[11];
   gz = (((i16)buffer[12]) << 8) | buffer[13];
+
+  gx -= gx_calibration_addon;
+  gy -= gy_calibration_addon;
+  gz -= gz_calibration_addon;
 }
 
 // Get 3-axis accelerometer readings.

@@ -129,7 +129,7 @@ void LoRa::setMode( LoraMode mode )
   u8 data = readByte( LoraRegisters::OpMode );
   u8 data1 = data & 0xF8;
 
-  logg( "LoRa::setMode( mode %d )   data was: %d   data new: %d", mode, data, data1 );
+  //logg( "LoRa::setMode( mode %d )   data was: %d   data new: %d", mode, data, data1 );
 
   current_mode = mode;
 
