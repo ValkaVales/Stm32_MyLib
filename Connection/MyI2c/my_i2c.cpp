@@ -274,13 +274,12 @@ bool MyI2c::writeBitsToByte( u8 device_address, u8 mem_address, i8 start_bit_idx
   value <<= (start_bit_idx - len + 1);
   value &= mask;
   data &= ~(mask);
-  data |= data;
+  data |= value;
 
-  //logg( "MyI2c::writeBitsToByte( dev %u, mem %u,  %u, %u,  %u )   was_data %u   mask %u   data %d", device_address, mem_address, start_bit_idx, len, value, was_data, mask, data );
+  bool res = writeByte( device_address, mem_address, data );
 
-  writeByte( device_address, mem_address, data );
-
-  return true; // TODO!
+  //logg( "MyI2c::writeBitsToByte( dev %u, mem %u,  %u, %u,  value %u )   was_data %u   mask %u   data %d    res %s", device_address, mem_address, start_bit_idx, len, value, was_data, mask, data, B2STR(res) );
+  return res;
 }
 
 bool MyI2c::writeBitsToWord( u8 device_address, u8 mem_address, i8 start_bit_idx, u8 len, u16 value )
@@ -290,7 +289,7 @@ bool MyI2c::writeBitsToWord( u8 device_address, u8 mem_address, i8 start_bit_idx
   value <<= (start_bit_idx - len + 1);
   value &= mask;
   data &= ~(mask);
-  data |= data;
+  data |= value;
   writeWord( device_address, mem_address, data );
 
   return true; // TODO!

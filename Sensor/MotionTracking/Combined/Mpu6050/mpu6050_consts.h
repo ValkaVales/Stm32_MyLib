@@ -126,8 +126,8 @@
 
 #define MPU6050_CFG_EXT_SYNC_SET_BIT    5
 #define MPU6050_CFG_EXT_SYNC_SET_LENGTH 3
-#define MPU6050_CFG_DLPF_CFG_BIT    2
-#define MPU6050_CFG_DLPF_CFG_LENGTH 3
+#define MPU6050_CFG_DLPF_CFG_BIT        2
+#define MPU6050_CFG_DLPF_CFG_LENGTH     3
 
 #define MPU6050_EXT_SYNC_DISABLED       0x0
 #define MPU6050_EXT_SYNC_TEMP_OUT_L     0x1
@@ -138,6 +138,7 @@
 #define MPU6050_EXT_SYNC_ACCEL_YOUT_L   0x6
 #define MPU6050_EXT_SYNC_ACCEL_ZOUT_L   0x7
 
+// Digital Low Pass Filter modes
 #define MPU6050_DLPF_BW_256         0x00
 #define MPU6050_DLPF_BW_188         0x01
 #define MPU6050_DLPF_BW_98          0x02
@@ -146,6 +147,7 @@
 #define MPU6050_DLPF_BW_10          0x05
 #define MPU6050_DLPF_BW_5           0x06
 
+//
 #define MPU6050_GCONFIG_FS_SEL_BIT      4
 #define MPU6050_GCONFIG_FS_SEL_LENGTH   2
 
@@ -167,6 +169,7 @@
 #define MPU6050_ACCEL_FS_8          0x02
 #define MPU6050_ACCEL_FS_16         0x03
 
+// Digital High Pass Filter modes
 #define MPU6050_DHPF_RESET          0x00
 #define MPU6050_DHPF_5              0x01
 #define MPU6050_DHPF_2P5            0x02
@@ -174,6 +177,7 @@
 #define MPU6050_DHPF_0P63           0x04
 #define MPU6050_DHPF_HOLD           0x07
 
+//
 #define MPU6050_TEMP_FIFO_EN_BIT    7
 #define MPU6050_XG_FIFO_EN_BIT      6
 #define MPU6050_YG_FIFO_EN_BIT      5

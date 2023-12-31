@@ -13,28 +13,45 @@ private:
   u8 device_address;
   u8 buffer[14];// [22];  // uncomment when magnetometer external sensor is implemented (for getMotion9)
 
+  bool is_valid;
+
+  i16 ax_calibration_addon;
+  i16 ay_calibration_addon;
+  i16 az_calibration_addon;
+
   i16 gx_calibration_addon;
   i16 gy_calibration_addon;
   i16 gz_calibration_addon;
 
 public:
-  Mpu6050( I2C_HandleTypeDef * i2c_hal );
+  Mpu6050(
+      I2C_HandleTypeDef * i2c_hal,
+
+      i16 ax_calibration_addon,
+      i16 ay_calibration_addon,
+      i16 az_calibration_addon,
+
+      i16 gx_calibration_addon,
+      i16 gy_calibration_addon,
+      i16 gz_calibration_addon
+      );
 
   // note: DMP code memory blocks defined at end of header file
   void init();
   bool testConnection();
-  void calibrateGyro( i16 iterations_count );
+  bool isValid() const { return is_valid; }
+  void calibrateGyroAndAccel( i16 iterations_count );
 
   // SMPLRT_DIV register
   u8 getRate();
   void setRate( u8 rate );
 
   // CONFIG register
-  u8 getExternalFrameSync();
+  u8   getExternalFrameSync();
   void setExternalFrameSync( u8 sync );
 
-  u8 getDLPFMode();
-  void setDLPFMode(u8 bandwidth);
+  u8   getDigitalLowPassFilterMode();
+  void setDigitalLowPassFilterMode( u8 mode );
 
   // GYRO_CONFIG register
   u8 getFullScaleGyroRange();
@@ -48,11 +65,11 @@ public:
   bool getAccelZSelfTest();
   void setAccelZSelfTest( bool enabled );
 */
-  u8    getFullScaleAccelRange();
-  void  setFullScaleAccelRange( u8 range );
+  u8   getFullScaleAccelRange();
+  void setFullScaleAccelRange( u8 range );
 
-  u8    getDigitalHighPassFilterMode();
-  void  setDigitalHighPassFilterMode( u8 bandwidth );
+  u8   getDigitalHighPassFilterMode();
+  void setDigitalHighPassFilterMode( u8 mode );
 /*
   // FF_THR register
   u8 getFreefallDetectionThreshold();
@@ -208,7 +225,7 @@ public:
   // ACCEL_*OUT_* registers
   //void getMotion9( i16 &ax, i16 &ay, i16 &az,  i16 &gx, i16 &gy, i16 &gz,  i16 &mx, i16 &my, i16 &mz,  i16 &tm );
   void getMotion6( i16 &ax, i16 &ay, i16 &az,  i16 &gx, i16 &gy, i16 &gz,  i16 &tm );
-  void getAcceleration( i16 &x, i16 &y, i16 &z );
+  void getAcceleration( i16 &ax, i16 &ay, i16 &az );
 
   i16 getAccelerationX();
   i16 getAccelerationY();
@@ -218,10 +235,10 @@ public:
   i16 getTemperature();
 
   // GYRO_*OUT_* registers
-  void getRotation( i16 &x, i16 &y, i16 &z );
-  i16 getRotationX();
-  i16 getRotationY();
-  i16 getRotationZ();
+  void getRotationSpeed( i16 &gx, i16 &gy, i16 &gz );
+  i16 getRotationSpeedX();
+  i16 getRotationSpeedY();
+  i16 getRotationSpeedZ();
 /*
   // EXT_SENS_DATA_* registers
   u8  getExternalSensorByte( u8 position );

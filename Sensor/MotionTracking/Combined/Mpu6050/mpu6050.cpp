@@ -7,13 +7,28 @@
 
 #ifdef USE_MPU6050
 
-Mpu6050::Mpu6050( I2C_HandleTypeDef * i2c_hal )
+Mpu6050::Mpu6050(
+    I2C_HandleTypeDef * i2c_hal,
+
+    i16 ax_calibration_addon,
+    i16 ay_calibration_addon,
+    i16 az_calibration_addon,
+
+    i16 gx_calibration_addon,
+    i16 gy_calibration_addon,
+    i16 gz_calibration_addon
+    )
   : i2c ( i2c_hal )
   , device_address ( MPU6050_ADDRESS_AD0_LOW << 1 )
+  , is_valid ( false )
 
-  , gx_calibration_addon ( 0 )
-  , gy_calibration_addon ( 0 )
-  , gz_calibration_addon ( 0 )
+  , ax_calibration_addon ( ax_calibration_addon )
+  , ay_calibration_addon ( ay_calibration_addon )
+  , az_calibration_addon ( az_calibration_addon )
+
+  , gx_calibration_addon ( gx_calibration_addon )
+  , gy_calibration_addon ( gy_calibration_addon )
+  , gz_calibration_addon ( gz_calibration_addon )
 {
 }
 
@@ -26,6 +41,11 @@ Mpu6050::Mpu6050( I2C_HandleTypeDef * i2c_hal )
 // the default internal clock source.
 void Mpu6050::init()
 {
+  if ( !is_valid )
+    return;
+
+  logAll();
+
   setClockSource( MPU6050_CLOCK_PLL_XGYRO );
   setFullScaleGyroRange( MPU6050_GYRO_FS_1000 );
   setFullScaleAccelRange( MPU6050_ACCEL_FS_8 );
@@ -33,38 +53,76 @@ void Mpu6050::init()
   setSleepEnabled( false );
 
   logAll();
-  //setDLPFMode( 0 );
 
+  //setDigitalLowPassFilterMode( MPU6050_DLPF_BW_188 );
+  setDigitalLowPassFilterMode( MPU6050_DLPF_BW_256 );
 }
 
-void Mpu6050::calibrateGyro( i16 iterations_count )
+void Mpu6050::calibrateGyroAndAccel( i16 iterations_count )
 {
+  gx_calibration_addon = 0;
+  gy_calibration_addon = 0;
+  gz_calibration_addon = 0;
+
+  ax_calibration_addon = 0;
+  ay_calibration_addon = 0;
+  az_calibration_addon = 0;
+
   i32 gxs = 0;
   i32 gys = 0;
   i32 gzs = 0;
 
+  i32 axs = 0;
+  i32 ays = 0;
+  i32 azs = 0;
+
+  u8 dlpf = getDigitalLowPassFilterMode();
+  setDigitalLowPassFilterMode( MPU6050_DLPF_BW_5 );
+
   for ( i16 i = 0; i < iterations_count; ++i )
   {
+    i16 ax;
+    i16 ay;
+    i16 az;
+
     i16 gx;
     i16 gy;
     i16 gz;
 
-    getRotation( gx, gy, gz );
+    i16 tm;
+
+    getMotion6( ax, ay, az,  gx, gy, gz,  tm );
+    //getRotation( gx, gy, gz );
 
     gxs += gx;
     gys += gy;
     gzs += gz;
+
+    axs += ax;
+    ays += ay;
+    azs += az;
   }
 
   gx_calibration_addon = gxs / iterations_count;
   gy_calibration_addon = gys / iterations_count;
   gz_calibration_addon = gzs / iterations_count;
 
-  logg( "Mpu6050::calibrateGyro()   calibration addons: %d, %d, %d", gx_calibration_addon, gy_calibration_addon, gz_calibration_addon );
+  ax_calibration_addon = axs / iterations_count;
+  ay_calibration_addon = ays / iterations_count;
+  az_calibration_addon = azs / iterations_count;
+
+  const int ACCEL_ADDON = 4096;
+
+  logg( "Mpu6050::calibrateGyroAndAccel()   gyro calibration addons: %d, %d, %d   acell calibration addons: %d, %d, %d",
+      gx_calibration_addon, gy_calibration_addon, gz_calibration_addon,  (ax_calibration_addon - ACCEL_ADDON), (ay_calibration_addon - ACCEL_ADDON), (az_calibration_addon - ACCEL_ADDON) );
+
+  setDigitalLowPassFilterMode( dlpf );
 }
 
 void Mpu6050::logAll()
 {
+  logg( "\r\n----------------------------------------------------------------------------------- Mpu6050::logAll()" );
+
   // log all
   u8 rate = getRate();
   u8 gyro_range = getFullScaleGyroRange();
@@ -76,9 +134,10 @@ void Mpu6050::logAll()
 
   u8 clock_speed = getMasterClockSpeed();
   bool dmp = getDMPEnabled();
-  u8 high_pass_filter_mode = getDigitalHighPassFilterMode();
+  u8 high_pass_filter_mode  = getDigitalHighPassFilterMode();
+  u8 low_pass_filter_mode   = getDigitalLowPassFilterMode();
   bool wait_for_external_sensor = getWaitForExternalSensorEnabled();
-  logg( "clock_speed %u   dmp %s   high_pass_filter_mode %u   wait_for_external_sensor %s", clock_speed, B2STR(dmp), high_pass_filter_mode, B2STR(wait_for_external_sensor) );
+  logg( "clock_speed %u   dmp %s   high_pass_filter_mode %u   low_pass_filter_mode %u   wait_for_external_sensor %s", clock_speed, B2STR(dmp), high_pass_filter_mode, low_pass_filter_mode, B2STR(wait_for_external_sensor) );
 
 
   bool fifo_enabled = getFIFOEnabled();
@@ -129,7 +188,20 @@ void Mpu6050::logAll()
 // @return True if connection is valid, false otherwise
 bool Mpu6050::testConnection()
 {
-  return getDeviceID() == 0x34;
+  is_valid = false;
+
+  const u8 TRY_COUNT = 8;
+  for ( u8 i = 0; i < TRY_COUNT; ++i )
+  {
+    u8 byte = getDeviceID();
+    if ( byte == 0x34 )
+    {
+      is_valid = true;
+      return true;
+    }
+  }
+
+  return false;
 }
 
 // ================================================================================================== SMPLRT_DIV register
@@ -141,8 +213,8 @@ bool Mpu6050::testConnection()
 //
 // Sample Rate = Gyroscope Output Rate / (1 + SMPLRT_DIV)
 //
-// where Gyroscope Output Rate = 8kHz when the DLPF is disabled (DLPF_CFG = 0 or
-// 7), and 1kHz when the DLPF is enabled (see Register 26).
+// where Gyroscope Output Rate = 8kHz when the DigitalLowPassFilter is disabled (DLPF_CFG = 0 or
+// 7), and 1kHz when the DigitalLowPassFilter is enabled (see Register 26).
 //
 // Note: The accelerometer output rate is 1kHz. This means that for a Sample Rate greater than 1kHz,
 // the same accelerometer sample may be output to the FIFO, DMP, and sensor registers more than once.
@@ -206,7 +278,7 @@ void Mpu6050::setExternalFrameSync( u8 sync )
 }
 
 
-// Set digital low-pass filter configuration.
+// Get digital low-pass filter configuration.
 // The DLPF_CFG parameter sets the digital low pass filter configuration.
 // It also determines the internal sampling rate used by the device as shown in the table below.
 //
@@ -231,7 +303,12 @@ void Mpu6050::setExternalFrameSync( u8 sync )
 // @see MPU6050_RA_CONFIG
 // @see MPU6050_CFG_DLPF_CFG_BIT
 // @see MPU6050_CFG_DLPF_CFG_LENGTH
-void Mpu6050::setDLPFMode( u8 mode )
+u8 Mpu6050::getDigitalLowPassFilterMode()
+{
+  return i2c.readBitsFromByte( device_address, MPU6050_RA_CONFIG, MPU6050_CFG_DLPF_CFG_BIT, MPU6050_CFG_DLPF_CFG_LENGTH );
+}
+
+void Mpu6050::setDigitalLowPassFilterMode( u8 mode )
 {
   i2c.writeBitsToByte( device_address, MPU6050_RA_CONFIG, MPU6050_CFG_DLPF_CFG_BIT, MPU6050_CFG_DLPF_CFG_LENGTH, mode );
 }
@@ -387,7 +464,7 @@ void Mpu6050::setFullScaleAccelRange( u8 range )
 // </pre>
 //
 // @return Current high-pass filter configuration
-// @see MPU6050_DigitalHighPassFilter_RESET
+// @see MPU6050_DHPF_RESET
 // @see MPU6050_RA_ACCEL_CONFIG
 u8 Mpu6050::getDigitalHighPassFilterMode()
 {
@@ -397,11 +474,11 @@ u8 Mpu6050::getDigitalHighPassFilterMode()
 // Set the high-pass filter configuration.
 // @param bandwidth New high-pass filter configuration
 // @see setDigitalHighPassFilterMode()
-// @see MPU6050_DigitalHighPassFilter_RESET
+// @see MPU6050_DHPF_RESET
 // @see MPU6050_RA_ACCEL_CONFIG
-void Mpu6050::setDigitalHighPassFilterMode( u8 bandwidth )
+void Mpu6050::setDigitalHighPassFilterMode( u8 mode )
 {
-  i2c.writeBitsToByte( device_address, MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_ACCEL_HPF_BIT, MPU6050_ACONFIG_ACCEL_HPF_LENGTH, bandwidth );
+  i2c.writeBitsToByte( device_address, MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_ACCEL_HPF_BIT, MPU6050_ACONFIG_ACCEL_HPF_LENGTH, mode );
 }
 
 
@@ -563,6 +640,9 @@ void Mpu6050::getMotion9( i16 &ax, i16 &ay, i16 &az,  i16 &gx, i16 &gy, i16 &gz,
 // @see MPU6050_RA_ACCEL_XOUT_H
 void Mpu6050::getMotion6( i16 &ax, i16 &ay, i16 &az,  i16 &gx, i16 &gy, i16 &gz,  i16 &tm )
 {
+  if ( !is_valid )
+    return;
+
 /*  i2c.readWords( device_address, MPU6050_RA_ACCEL_XOUT_H, 7, (u16*)buffer );
   u16 * tmp = (i16*)buffer;
   ax = _TO_LITTLE_ENDIAN( tmp[0] );
@@ -583,6 +663,10 @@ void Mpu6050::getMotion6( i16 &ax, i16 &ay, i16 &az,  i16 &gx, i16 &gy, i16 &gz,
   gx = (((i16)buffer[ 8]) << 8) | buffer[ 9];
   gy = (((i16)buffer[10]) << 8) | buffer[11];
   gz = (((i16)buffer[12]) << 8) | buffer[13];
+
+  ax -= ax_calibration_addon;
+  ay -= ay_calibration_addon;
+  az -= az_calibration_addon;
 
   gx -= gx_calibration_addon;
   gy -= gy_calibration_addon;
@@ -624,12 +708,16 @@ void Mpu6050::getMotion6( i16 &ax, i16 &ay, i16 &az,  i16 &gx, i16 &gy, i16 &gz,
 // @param y 16-bit signed integer container for Y-axis acceleration
 // @param z 16-bit signed integer container for Z-axis acceleration
 // @see MPU6050_RA_GYRO_XOUT_H
-void Mpu6050::getAcceleration( i16 &x, i16 &y, i16 &z )
+void Mpu6050::getAcceleration( i16 &ax, i16 &ay, i16 &az )
 {
   i2c.readBytes( device_address, MPU6050_RA_ACCEL_XOUT_H, buffer, 6 );
-  x = (((i16)buffer[0]) << 8) | buffer[1];
-  y = (((i16)buffer[2]) << 8) | buffer[3];
-  z = (((i16)buffer[4]) << 8) | buffer[5];
+  ax = (((i16)buffer[0]) << 8) | buffer[1];
+  ay = (((i16)buffer[2]) << 8) | buffer[3];
+  az = (((i16)buffer[4]) << 8) | buffer[5];
+
+  ax -= ax_calibration_addon;
+  ay -= ay_calibration_addon;
+  az -= az_calibration_addon;
 }
 
 // Get X-axis accelerometer reading.
@@ -640,7 +728,7 @@ i16 Mpu6050::getAccelerationX()
 {
   // TODO: readWord
   i2c.readBytes( device_address, MPU6050_RA_ACCEL_XOUT_H, buffer, 2 );
-  return (((i16)buffer[0]) << 8) | buffer[1];
+  return (((i16)buffer[0]) << 8) | buffer[1]; // - ax_calibration_addon
 }
 
 // Get Y-axis accelerometer reading.
@@ -651,7 +739,7 @@ i16 Mpu6050::getAccelerationY()
 {
   // TODO: readWord
   i2c.readBytes( device_address, MPU6050_RA_ACCEL_YOUT_H, buffer, 2 );
-  return (((i16)buffer[0]) << 8) | buffer[1];
+  return (((i16)buffer[0]) << 8) | buffer[1]; // - ay_calibration_addon
 }
 
 // Get Z-axis accelerometer reading.
@@ -662,7 +750,7 @@ i16 Mpu6050::getAccelerationZ()
 {
   // TODO: readWord
   i2c.readBytes( device_address, MPU6050_RA_ACCEL_ZOUT_H, buffer, 2 );
-  return (((i16)buffer[0]) << 8) | buffer[1];
+  return (((i16)buffer[0]) << 8) | buffer[1]; // - az_calibration_addon
 }
 
 // ================================================================================================== TEMP_OUT_* registers
@@ -712,45 +800,49 @@ i16 Mpu6050::getTemperature()
 // @param z 16-bit signed integer container for Z-axis rotation
 // @see getMotion6()
 // @see MPU6050_RA_GYRO_XOUT_H
-void Mpu6050::getRotation( i16 &x, i16 &y, i16 &z )
+void Mpu6050::getRotationSpeed( i16 &gx, i16 &gy, i16 &gz )
 {
   i2c.readBytes( device_address, MPU6050_RA_GYRO_XOUT_H, buffer, 6 );
-  x = (((i16)buffer[0]) << 8) | buffer[1];
-  y = (((i16)buffer[2]) << 8) | buffer[3];
-  z = (((i16)buffer[4]) << 8) | buffer[5];
+  gx = (((i16)buffer[0]) << 8) | buffer[1];
+  gy = (((i16)buffer[2]) << 8) | buffer[3];
+  gz = (((i16)buffer[4]) << 8) | buffer[5];
+
+  gx -= gx_calibration_addon;
+  gy -= gy_calibration_addon;
+  gz -= gz_calibration_addon;
 }
 
 // Get X-axis gyroscope reading.
 // @return X-axis rotation measurement in 16-bit 2's complement format
 // @see getMotion6()
 // @see MPU6050_RA_GYRO_XOUT_H
-i16 Mpu6050::getRotationX()
+i16 Mpu6050::getRotationSpeedX()
 {
   // TODO: readWord
   i2c.readBytes( device_address, MPU6050_RA_GYRO_XOUT_H, buffer, 2 );
-  return (((i16)buffer[0]) << 8) | buffer[1];
+  return (((i16)buffer[0]) << 8) | buffer[1]; // - gx_calibration_addon
 }
 
 // Get Y-axis gyroscope reading.
 // @return Y-axis rotation measurement in 16-bit 2's complement format
 // @see getMotion6()
 // @see MPU6050_RA_GYRO_YOUT_H
-i16 Mpu6050::getRotationY()
+i16 Mpu6050::getRotationSpeedY()
 {
   // TODO: readWord
   i2c.readBytes( device_address, MPU6050_RA_GYRO_YOUT_H, buffer, 2 );
-  return (((i16)buffer[0]) << 8) | buffer[1];
+  return (((i16)buffer[0]) << 8) | buffer[1]; // - gy_calibration_addon
 }
 
 // Get Z-axis gyroscope reading.
 // @return Z-axis rotation measurement in 16-bit 2's complement format
 // @see getMotion6()
 // @see MPU6050_RA_GYRO_ZOUT_H
-i16 Mpu6050::getRotationZ()
+i16 Mpu6050::getRotationSpeedZ()
 {
   // TODO: readWord
   i2c.readBytes( device_address, MPU6050_RA_GYRO_ZOUT_H, buffer, 2 );
-  return (((i16)buffer[0]) << 8) | buffer[1];
+  return (((i16)buffer[0]) << 8) | buffer[1]; // - gz_calibration_addon
 }
 
 /*

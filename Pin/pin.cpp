@@ -20,7 +20,7 @@ Pin::Pin( PinType type, GPIO_TypeDef * port, u16 pin, bool default_on )
 
   is_valid = port != NULL  &&  is_valid_pin;
 
-  if ( type == PinType::Out )
+  if ( is_valid && type == PinType::Out )
   {
     if ( default_on )
       write1();
