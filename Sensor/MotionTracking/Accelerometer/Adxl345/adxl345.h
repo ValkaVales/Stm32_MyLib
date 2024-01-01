@@ -8,6 +8,8 @@
 class Adxl345
 {
 private:
+  u8 device_address;
+
   bool use_fifo_to_filter_data; // This does not work for some reason, always set to false
   u8 samples_count;
 

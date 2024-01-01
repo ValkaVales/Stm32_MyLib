@@ -13,7 +13,7 @@
 
 Vl53l1::Vl53l1( I2C_HandleTypeDef * i2c_hal )
   : i2c ( i2c_hal )
-  , device_address ( I2C_DEVICE_ADDRESS << 1 )
+  , device_address ( VL53L1_I2C_DEVICE_ADDRESS << 1 )
 
   , lastMeasurementCm     ( OUT_OF_RANGE )
   , lastMeasurementIsNew  ( false )

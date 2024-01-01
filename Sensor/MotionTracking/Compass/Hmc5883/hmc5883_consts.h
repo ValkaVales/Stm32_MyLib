@@ -58,7 +58,8 @@
  *              1  |  1   |  Sleep Mode
  */
 
-#define HMC5883_MAG_I2C_ADDRESS     0x1E
+#define HMC5883_MAG_I2C_ADDRESS      0x1E
+#define HMC5883_MAG_I2C_ADDRESS2     0x0D
 
 //#define MAG_DATA_REGISTER       0x03
 //#define MAG_DATA_REGISTER_SPI   (0x03 | 0x40)

@@ -3,6 +3,9 @@
 #include "Config/the_lib_config.hpp"
 
 
+#define SSD1306_I2C_ADDRESS   0x3C
+
+
 #define CMD_SOFTWARE_RESET          0x01
 #define CMD_PIXEL_FORMAT            0x3A  // COLMOD
 #define CMD_EXIT_SLEEP              0x11

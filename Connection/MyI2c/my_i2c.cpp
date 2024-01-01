@@ -2,13 +2,14 @@
 #include <Common/common.h>
 #include "Dbg/dbg.h"
 #include "my_i2c.h"
+#include "Display/LcdAndTouch/lcd_common_commands.h" // just for the I2C address
 
 
 #ifdef USE_I2C
 
 #define MY_I2C i2c_hal->Instance
 
-#define I2C_LCD_ADDR (0x3C << 1)
+#define I2C_LCD_ADDR  (SSD1306_I2C_ADDRESS << 1)
 
 const u32 MY_I2C_DELAY = 3000;//HAL_MAX_DELAY;
 
@@ -32,7 +33,6 @@ void MyI2c::enableI2c_ifNotEnabled()
     MY_I2C->CR1 |= I2C_CR1_PE;
   }
 }
-
 
 void MyI2c::waitForDMAtransmit()
 {
@@ -112,7 +112,9 @@ bool MyI2c::readTwoBytes( u8 device_address, u8 mem_address, u8 * data )
 u8 MyI2c::readByteSimple( u8 device_address, u8 mem_address )
 {
   u8 data;
-  HAL_I2C_Mem_Read( i2c_hal, device_address, mem_address, 1, &data, 1, MY_I2C_DELAY );
+  HAL_StatusTypeDef ret = HAL_I2C_Mem_Read( i2c_hal, device_address, mem_address, 1, &data, 1, MY_I2C_DELAY );
+  if ( ret != HAL_OK )
+    logg( "MyI2c::readByteSimple( device_address %u, mem_address %u )   ret %d", device_address, mem_address, ret );
   return data;
 }
 
@@ -170,6 +172,8 @@ bool MyI2c::writeWords( u8 device_address, u8 mem_address, u16 * data, u8 len )
 bool MyI2c::writeByte( u8 device_address, u8 mem_address, u8 data )
 {
   HAL_StatusTypeDef ret = HAL_I2C_Mem_Write( i2c_hal, device_address, mem_address, 1, &data, 1, MY_I2C_DELAY );
+  if ( ret != HAL_OK )
+    logg( "MyI2c::writeByte()   ret %d", ret );
   return ret == HAL_OK;
 }
 
@@ -238,17 +242,19 @@ bool MyI2c::writeBitToByte( u8 device_address, u8 mem_address, u8 bit_idx, bool 
   u8 data = readByteSimple( device_address, mem_address );
   u8 mask = 1u << bit_idx;
 
-  //u8 was_data = data;
+  u8 was_data = data;
 
   if ( value )
     data |= mask;
   else
     data &= ~mask;
 
-  //logg( "MyI2c::writeBitToByte( dev %u, mem %u,  %u,  %s )   was_data %u   mask %u   data %d", device_address, mem_address, bit_idx, B2STR(value), was_data, mask, data );
-  writeByte( device_address, mem_address, data );
+  bool res = writeByte( device_address, mem_address, data );
 
-  return true; // TODO!
+  if ( !res )
+    logg( "MyI2c::writeBitToByte( dev %u, mem %u,  %u,  %s )   was_data %u   mask %u   data %d   res %s", device_address, mem_address, bit_idx, B2STR(value), was_data, mask, data, B2STR(res) );
+
+  return res;
 }
 
 bool MyI2c::writeBitToWord( u8 device_address, u8 mem_address, u8 bit_idx, bool value )

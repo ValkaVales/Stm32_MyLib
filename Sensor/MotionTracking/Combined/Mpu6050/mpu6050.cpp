@@ -51,11 +51,13 @@ void Mpu6050::init()
   setFullScaleAccelRange( MPU6050_ACCEL_FS_8 );
 
   setSleepEnabled( false );
+  HAL_Delay( 100 );
 
   logAll();
 
   //setDigitalLowPassFilterMode( MPU6050_DLPF_BW_188 );
   setDigitalLowPassFilterMode( MPU6050_DLPF_BW_256 );
+  HAL_Delay( 10 );
 }
 
 void Mpu6050::calibrateGyroAndAccel( i16 iterations_count )
@@ -190,15 +192,22 @@ bool Mpu6050::testConnection()
 {
   is_valid = false;
 
-  const u8 TRY_COUNT = 8;
+  const u8 TRY_COUNT = 10;
+  const u8 TRY_IDX_WHEN_RESET = 5;
+
   for ( u8 i = 0; i < TRY_COUNT; ++i )
   {
     u8 byte = getDeviceID();
+    logg( "Mpu6050::testConnection()   byte %u", byte );
+
     if ( byte == 0x34 )
     {
       is_valid = true;
       return true;
     }
+
+    if ( i == TRY_IDX_WHEN_RESET )
+      reset();
   }
 
   return false;
@@ -924,6 +933,7 @@ void Mpu6050::resetSensors()
 // @see MPU6050_PWR1_DEVICE_RESET_BIT
 void Mpu6050::reset()
 {
+  logg( "Mpu6050::reset()" );
   i2c.writeBitToByte( device_address, MPU6050_RA_PWR_MGMT_1, MPU6050_PWR1_DEVICE_RESET_BIT, true );
 }
 

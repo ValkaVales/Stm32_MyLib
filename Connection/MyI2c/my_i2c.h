@@ -17,6 +17,8 @@ public:
   MyI2c( I2C_HandleTypeDef * i2c_hal );
   ~MyI2c();
 
+  void scanAllAdresses();
+
   inline ErrType lastError() const { return last_error; }
 
   //inline I2C_HandleTypeDef * getI2cHal() { return i2c_hal; }
