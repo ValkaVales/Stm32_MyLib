@@ -1,12 +1,12 @@
 #pragma once
 
 
-#ifdef USE_ADXL345
-
-// ADXL345, Alternative address mode 0x53
 #define ADXL345_I2C_ADDRESS     0x53
 #define ADXL345_I2C_ADDRESS_2   0x1D
 
+#ifdef USE_ADXL345
+
+// ADXL345, Alternative address mode 0x53
 // Registers
 #define ADXL345_BW_RATE     0x2C
 #define ADXL345_POWER_CTL   0x2D

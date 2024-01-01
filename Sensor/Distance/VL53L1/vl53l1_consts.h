@@ -6,6 +6,8 @@
 
 #define VL53L1_I2C_DEVICE_ADDRESS  0x29
 
+#ifdef USE_VL53L1
+
 #define VL53L1X_MAX_RANGE_CM                  (300)
 #define VL53L1X_DETECTION_CONE_DECIDEGREES    (270)
 #define VL53L1X_TIMING_BUDGET                 (33)
@@ -220,4 +222,6 @@ typedef i8 VL53L1X_ERROR;
 #define ERROR_PLATFORM_SPECIFIC_START       ((VL53L1X_ERROR) - 60)
   /*!< Tells the starting code for platform */
 /** @} define_Error_group */
+
+#endif // USE_VL53L1
 

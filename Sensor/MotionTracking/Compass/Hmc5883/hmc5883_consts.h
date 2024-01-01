@@ -59,7 +59,9 @@
  */
 
 #define HMC5883_MAG_I2C_ADDRESS      0x1E
-#define HMC5883_MAG_I2C_ADDRESS2     0x0D
+//#define HMC5883_MAG_I2C_ADDRESS2     0x0D
+
+#ifdef USE_HMC5883
 
 //#define MAG_DATA_REGISTER       0x03
 //#define MAG_DATA_REGISTER_SPI   (0x03 | 0x40)
@@ -88,4 +90,6 @@
 
 //#define HMC_POS_BIAS 1
 //#define HMC_NEG_BIAS 2
+
+#endif // USE_HMC5883
 

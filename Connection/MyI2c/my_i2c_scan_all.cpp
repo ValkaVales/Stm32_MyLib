@@ -32,7 +32,7 @@ void MyI2c::scanAllAdresses()
       case MPU6050_ADDRESS_AD0_HIGH   : s = "Mpu6050_high"  ; break;
       case VL53L1_I2C_DEVICE_ADDRESS  : s = "Vl53L1"        ; break;
       case HMC5883_MAG_I2C_ADDRESS    : s = "Hmc5883"       ; break;
-      case HMC5883_MAG_I2C_ADDRESS2   : s = "Hmc5883_2"     ; break;
+      //case HMC5883_MAG_I2C_ADDRESS2   : s = "Hmc5883_2"     ; break;
       case ADXL345_I2C_ADDRESS        : s = "ADXL345"       ; break;
       case ADXL345_I2C_ADDRESS_2      : s = "ADXL345_2"     ; break;
       case SSD1306_I2C_ADDRESS        : s = "Ssd1306 LCD"   ; break;

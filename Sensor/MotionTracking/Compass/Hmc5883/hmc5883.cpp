@@ -16,8 +16,8 @@ Hmc5883::~Hmc5883()
 
 bool Hmc5883::detect()
 {
-  const u8 TRY_COUNT = 10;
-  const u8 DEV_ADDR_CHANGE_TRY_IDX = 5;
+  const u8 TRY_COUNT = 8;
+  //const u8 DEV_ADDR_CHANGE_TRY_IDX = 5;
 
   for ( u8 i = 0; i < TRY_COUNT; i++ )
   {
@@ -29,8 +29,8 @@ bool Hmc5883::detect()
     if ( sig == 'H' )
       return true;
 
-    if ( i == DEV_ADDR_CHANGE_TRY_IDX )
-      device_address = HMC5883_MAG_I2C_ADDRESS2 << 1;
+    //if ( i == DEV_ADDR_CHANGE_TRY_IDX )
+    //  device_address = HMC5883_MAG_I2C_ADDRESS2 << 1;
   }
 
   return false;
