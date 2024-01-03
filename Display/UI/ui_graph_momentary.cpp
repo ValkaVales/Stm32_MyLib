@@ -2,6 +2,7 @@
 #include "Common/common.h"
 #include "Dbg/dbg.h"
 
+#if defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)
 
 UiGraphMomentary::UiGraphMomentary(
 #ifdef USE_DISPLAY_SPI
@@ -111,3 +112,4 @@ void UiGraphMomentary::draw( i16 * arr, i16 cnt, i16 cur_arr_idx )
   drawBorder();
 }
 
+#endif // defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)

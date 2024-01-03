@@ -34,6 +34,7 @@ void MyI2c::enableI2c_ifNotEnabled()
   {
     // Enable I2C peripheral
     MY_I2C->CR1 |= I2C_CR1_PE;
+    HAL_Delay( 100 );
   }
 }
 

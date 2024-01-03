@@ -3,6 +3,7 @@
 #include "Dbg/dbg.h"
 #include <memory.h>
 
+#if defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)
 
 UiGraphWithMemory::UiGraphWithMemory(
 #ifdef USE_DISPLAY_SPI
@@ -175,3 +176,5 @@ void UiGraphWithMemory::drawMomentGraph( u16 const * moment_arr, u16 moment_coun
   }
 }
 */
+
+#endif // defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)

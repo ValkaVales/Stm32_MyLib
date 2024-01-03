@@ -1,5 +1,7 @@
 #include "ui_background.h"
 
+#if defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)
+
 
 UiBackground::UiBackground(
 #ifdef USE_DISPLAY_SPI
@@ -41,3 +43,5 @@ void UiBackground::redrawDirect()
   gr.fillScreen( color );
 #endif
 }
+
+#endif // defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)

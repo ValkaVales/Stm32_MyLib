@@ -2,6 +2,8 @@
 
 #include "graphics_include.h"
 
+#if defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)
+
 //#define SHIFTING_GRAPH
 
 class UiGraphWithMemory
@@ -84,3 +86,4 @@ private:
   //void drawMomentGraph( u16 const * moment_arr, u16 moment_count );
 };
 
+#endif // defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)

@@ -2,6 +2,7 @@
 
 #include "graphics_include.h"
 
+#if defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)
 
 class UiBackground
 {
@@ -31,3 +32,4 @@ public:
   void redrawDirect();
 };
 
+#endif // defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)

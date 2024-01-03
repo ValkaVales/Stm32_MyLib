@@ -2,6 +2,7 @@
 
 #include "graphics_include.h"
 
+#if defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)
 
 class UiText
 {
@@ -82,3 +83,4 @@ private:
   inline bool isBuffered() const { return (flags & GRF_BUFFERED); }
 };
 
+#endif // defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)

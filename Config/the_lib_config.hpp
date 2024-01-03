@@ -27,7 +27,7 @@
 //#define USE_ST7789_V2
 
 // ---------------------------------------------- I2C displays
-#define USE_SSD_1306
+//#define USE_SSD_1306
 
 // ---------------------------------------------- 16-bit parallel displays
 //#define USE_ILI9341_16BIT_PARALLEL

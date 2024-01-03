@@ -12,6 +12,7 @@ const I2cColor TEXT_COLOR            = 1;
 const I2cColor TEXT_PRESSED_COLOR    = 1;
 #endif
 
+#if defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)
 
 UiButton::UiButton(
 #ifdef USE_DISPLAY_SPI
@@ -151,3 +152,4 @@ bool UiButton::isIn( i16 x, i16 y ) const
      &&  y >= y0  &&  y <= y0 + h;
 }
 
+#endif // defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)

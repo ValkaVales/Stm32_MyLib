@@ -3,6 +3,7 @@
 #include "graphics_include.h"
 #include "Display/Types/enums.h"
 
+#if defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)
 
 class UiButton
 {
@@ -68,3 +69,4 @@ private:
   inline bool isBuffered() const { return (flags & GRF_BUFFERED); }
 };
 
+#endif // defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)

@@ -2,6 +2,7 @@
 #include "Dbg/dbg.h"
 #include <string.h>
 
+#if defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)
 
 UiText::UiText(
 #ifdef USE_DISPLAY_SPI
@@ -176,3 +177,4 @@ void UiText::underlineSymbol( i8 symbol_idx, i8 decimal_point_idx )
 #endif
 }
 
+#endif // defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)
