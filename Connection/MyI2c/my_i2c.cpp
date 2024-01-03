@@ -8,8 +8,11 @@
 #ifdef USE_I2C
 
 #define MY_I2C i2c_hal->Instance
-
 #define I2C_LCD_ADDR  (SSD1306_I2C_ADDRESS << 1)
+
+//#define DEBUG_MY_I2C
+//#define DEBUG_WRITE_BITS_TO_BYTE
+
 
 const u32 MY_I2C_DELAY = 3000;//HAL_MAX_DELAY;
 
@@ -112,9 +115,15 @@ bool MyI2c::readTwoBytes( u8 device_address, u8 mem_address, u8 * data )
 u8 MyI2c::readByteSimple( u8 device_address, u8 mem_address )
 {
   u8 data;
-  HAL_StatusTypeDef ret = HAL_I2C_Mem_Read( i2c_hal, device_address, mem_address, 1, &data, 1, MY_I2C_DELAY );
-  if ( ret != HAL_OK )
-    logg( "MyI2c::readByteSimple( device_address %u, mem_address %u )   ret %d", device_address, mem_address, ret );
+#ifdef DEBUG_MY_I2C
+  HAL_StatusTypeDef ret =
+#endif
+  HAL_I2C_Mem_Read( i2c_hal, device_address, mem_address, 1, &data, 1, MY_I2C_DELAY );
+
+#ifdef DEBUG_MY_I2C
+  //if ( ret != HAL_OK )
+  //  logg( "MyI2c::readByteSimple( device_address %u, mem_address %u )   ret %d", device_address, mem_address, ret );
+#endif
   return data;
 }
 
@@ -172,8 +181,8 @@ bool MyI2c::writeWords( u8 device_address, u8 mem_address, u16 * data, u8 len )
 bool MyI2c::writeByte( u8 device_address, u8 mem_address, u8 data )
 {
   HAL_StatusTypeDef ret = HAL_I2C_Mem_Write( i2c_hal, device_address, mem_address, 1, &data, 1, MY_I2C_DELAY );
-  if ( ret != HAL_OK )
-    logg( "MyI2c::writeByte()   ret %d", ret );
+  //if ( ret != HAL_OK )
+  //  logg( "MyI2c::writeByte()   ret %d", ret );
   return ret == HAL_OK;
 }
 
@@ -242,7 +251,9 @@ bool MyI2c::writeBitToByte( u8 device_address, u8 mem_address, u8 bit_idx, bool 
   u8 data = readByteSimple( device_address, mem_address );
   u8 mask = 1u << bit_idx;
 
+#ifdef DEBUG_WRITE_BITS_TO_BYTE
   u8 was_data = data;
+#endif
 
   if ( value )
     data |= mask;
@@ -251,8 +262,10 @@ bool MyI2c::writeBitToByte( u8 device_address, u8 mem_address, u8 bit_idx, bool 
 
   bool res = writeByte( device_address, mem_address, data );
 
-  if ( !res )
+#ifdef DEBUG_WRITE_BITS_TO_BYTE
+  //if ( !res )
     logg( "MyI2c::writeBitToByte( dev %u, mem %u,  %u,  %s )   was_data %u   mask %u   data %d   res %s", device_address, mem_address, bit_idx, B2STR(value), was_data, mask, data, B2STR(res) );
+#endif
 
   return res;
 }
@@ -275,7 +288,9 @@ bool MyI2c::writeBitsToByte( u8 device_address, u8 mem_address, i8 start_bit_idx
   u8 data = readByteSimple( device_address, mem_address );
   u8 mask = ((1 << len) - 1) << (start_bit_idx - len + 1);
 
-  //u8 was_data = data;
+#ifdef DEBUG_WRITE_BITS_TO_BYTE
+  u8 was_data = data;
+#endif
 
   value <<= (start_bit_idx - len + 1);
   value &= mask;
@@ -284,7 +299,13 @@ bool MyI2c::writeBitsToByte( u8 device_address, u8 mem_address, i8 start_bit_idx
 
   bool res = writeByte( device_address, mem_address, data );
 
-  //logg( "MyI2c::writeBitsToByte( dev %u, mem %u,  %u, %u,  value %u )   was_data %u   mask %u   data %d    res %s", device_address, mem_address, start_bit_idx, len, value, was_data, mask, data, B2STR(res) );
+#ifdef DEBUG_WRITE_BITS_TO_BYTE
+  u8 data2 = readByteSimple( device_address, mem_address );
+
+  logg( "MyI2c::writeBitsToByte( dev %x, mem %x,  bits: %u, %u,  value %u )   was_data %u   mask %u   data %d   new_data %d    res %s",
+      device_address, mem_address, start_bit_idx, len, value, was_data, mask, data, data2, B2STR(res) );
+#endif
+
   return res;
 }
 

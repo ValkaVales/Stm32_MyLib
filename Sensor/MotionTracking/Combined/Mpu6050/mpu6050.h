@@ -263,12 +263,13 @@ public:
   void setExternalShadowDelayEnabled( bool enabled );
   bool getSlaveDelayEnabled(u8 num);
   void setSlaveDelayEnabled(u8 num, bool enabled);
-
+*/
   // SIGNAL_PATH_RESET register
+  void resetAllSignalPath();
   void resetGyroscopePath();
   void resetAccelerometerPath();
   void resetTemperaturePath();
-
+/*
   // MOT_DETECT_CTRL register
   u8 getAccelerometerPowerOnDelay();
   void setAccelerometerPowerOnDelay(u8 delay);
@@ -424,7 +425,9 @@ public:
 */
 
 private:
-  void logAll();
+  void setMyDefaults_PWR_MGMT_1();
+
+  void logAll( char const * title );
 };
 
 #endif // USE_MPU6050

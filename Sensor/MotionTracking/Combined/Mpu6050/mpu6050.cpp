@@ -44,20 +44,27 @@ void Mpu6050::init()
   if ( !is_valid )
     return;
 
-  logAll();
+  //logAll( "before reset" );
 
-  setClockSource( MPU6050_CLOCK_PLL_XGYRO );
+  reset();
+  resetAllSignalPath();
+
+  //logAll( "after reset" );
+
+  setMyDefaults_PWR_MGMT_1(); // disable sleep, set clock source ZGYRO
+
+  //setClockSource( MPU6050_CLOCK_PLL_XGYRO );
   setFullScaleGyroRange( MPU6050_GYRO_FS_1000 );
   setFullScaleAccelRange( MPU6050_ACCEL_FS_8 );
 
-  setSleepEnabled( false );
-  HAL_Delay( 100 );
+  //setSleepEnabled( false );
+  //HAL_Delay( 100 );
 
-  logAll();
+  logAll( "after tuning" );
 
   //setDigitalLowPassFilterMode( MPU6050_DLPF_BW_188 );
   setDigitalLowPassFilterMode( MPU6050_DLPF_BW_256 );
-  HAL_Delay( 10 );
+  //HAL_Delay( 10 );
 }
 
 void Mpu6050::calibrateGyroAndAccel( i16 iterations_count )
@@ -78,8 +85,10 @@ void Mpu6050::calibrateGyroAndAccel( i16 iterations_count )
   i32 ays = 0;
   i32 azs = 0;
 
-  u8 dlpf = getDigitalLowPassFilterMode();
-  setDigitalLowPassFilterMode( MPU6050_DLPF_BW_5 );
+  //u8 dlpf = getDigitalLowPassFilterMode();
+  //!!setDigitalLowPassFilterMode( MPU6050_DLPF_BW_5 );
+
+  const i16 ACCEL_ADDON = 4096;
 
   for ( i16 i = 0; i < iterations_count; ++i )
   {
@@ -102,7 +111,7 @@ void Mpu6050::calibrateGyroAndAccel( i16 iterations_count )
 
     axs += ax;
     ays += ay;
-    azs += az;
+    azs += (az - ACCEL_ADDON);
   }
 
   gx_calibration_addon = gxs / iterations_count;
@@ -113,17 +122,17 @@ void Mpu6050::calibrateGyroAndAccel( i16 iterations_count )
   ay_calibration_addon = ays / iterations_count;
   az_calibration_addon = azs / iterations_count;
 
-  const int ACCEL_ADDON = 4096;
+  logg( "Mpu6050::calibrateGyroAndAccel()   gyro calibration addons: %d, %d, %d   acell calibration addons: %d, %d, %d   (%d, %d, %d)",
+      gx_calibration_addon, gy_calibration_addon, gz_calibration_addon,
+      ax_calibration_addon, ay_calibration_addon, az_calibration_addon,
+      (ax_calibration_addon - ACCEL_ADDON), (ay_calibration_addon - ACCEL_ADDON), (az_calibration_addon - ACCEL_ADDON) );
 
-  logg( "Mpu6050::calibrateGyroAndAccel()   gyro calibration addons: %d, %d, %d   acell calibration addons: %d, %d, %d",
-      gx_calibration_addon, gy_calibration_addon, gz_calibration_addon,  (ax_calibration_addon - ACCEL_ADDON), (ay_calibration_addon - ACCEL_ADDON), (az_calibration_addon - ACCEL_ADDON) );
-
-  setDigitalLowPassFilterMode( dlpf );
+  //!!setDigitalLowPassFilterMode( dlpf );
 }
 
-void Mpu6050::logAll()
+void Mpu6050::logAll( char const * title )
 {
-  logg( "\r\n----------------------------------------------------------------------------------- Mpu6050::logAll()" );
+  logg( "\r\n----------------------------------------------------------------------------------- Mpu6050::logAll( %s )", title );
 
   // log all
   u8 rate = getRate();
@@ -355,7 +364,10 @@ u8 Mpu6050::getFullScaleGyroRange()
 // @see MPU6050_GCONFIG_FS_SEL_LENGTH
 void Mpu6050::setFullScaleGyroRange( u8 range )
 {
-  i2c.writeBitsToByte( device_address, MPU6050_RA_GYRO_CONFIG, MPU6050_GCONFIG_FS_SEL_BIT, MPU6050_GCONFIG_FS_SEL_LENGTH, range );
+  //i2c.writeBitsToByte( device_address, MPU6050_RA_GYRO_CONFIG, MPU6050_GCONFIG_FS_SEL_BIT, MPU6050_GCONFIG_FS_SEL_LENGTH, range );
+  i2c.writeByte( device_address, MPU6050_RA_GYRO_CONFIG, range << 3 );
+  u8 byte = i2c.readByteSimple( device_address, MPU6050_RA_GYRO_CONFIG );
+  logg( "setFullScaleGyroRange( range %u )   byte %u", range, byte );
 }
 
 /*
@@ -439,7 +451,10 @@ u8 Mpu6050::getFullScaleAccelRange()
 // @see getFullScaleAccelRange()
 void Mpu6050::setFullScaleAccelRange( u8 range )
 {
-  i2c.writeBitsToByte( device_address, MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_AFS_SEL_BIT, MPU6050_ACONFIG_AFS_SEL_LENGTH, range );
+  //i2c.writeBitsToByte( device_address, MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_AFS_SEL_BIT, MPU6050_ACONFIG_AFS_SEL_LENGTH, range );
+  i2c.writeByte( device_address, MPU6050_RA_ACCEL_CONFIG, range << 3 );
+  u8 byte = i2c.readByteSimple( device_address, MPU6050_RA_ACCEL_CONFIG );
+  logg( "setFullScaleAccelRange( range %u )   byte %u", range, byte );
 }
 
 
@@ -854,9 +869,15 @@ i16 Mpu6050::getRotationSpeedZ()
   return (((i16)buffer[0]) << 8) | buffer[1]; // - gz_calibration_addon
 }
 
-/*
+
 
 // ================================================================================================== SIGNAL_PATH_RESET register
+
+void Mpu6050::resetAllSignalPath()
+{
+  i2c.writeByte( device_address, MPU6050_RA_SIGNAL_PATH_RESET, 0x07 );
+  HAL_Delay( 100 );
+}
 
 // Reset gyroscope signal path.
 // The reset will revert the signal path analog to digital converters and filters to their power up configurations.
@@ -887,7 +908,7 @@ void Mpu6050::resetTemperaturePath()
   i2c.writeBitToByte( device_address, MPU6050_RA_SIGNAL_PATH_RESET, MPU6050_PATHRESET_TEMP_RESET_BIT, true );
 }
 
-
+/*
 // ================================================================================================== USER_CTRL register
 
 // Switch from I2C to SPI mode (MPU-6000 only)
@@ -935,6 +956,14 @@ void Mpu6050::reset()
 {
   logg( "Mpu6050::reset()" );
   i2c.writeBitToByte( device_address, MPU6050_RA_PWR_MGMT_1, MPU6050_PWR1_DEVICE_RESET_BIT, true );
+  HAL_Delay( 100 );
+}
+
+void Mpu6050::setMyDefaults_PWR_MGMT_1()
+{
+  //logg( "Mpu6050::setMyDefaults_PWR_MGMT_1()" );
+  i2c.writeByte( device_address, MPU6050_RA_PWR_MGMT_1, MPU6050_CLOCK_PLL_ZGYRO );
+  HAL_Delay( 10 );
 }
 
 // Get sleep mode status.
