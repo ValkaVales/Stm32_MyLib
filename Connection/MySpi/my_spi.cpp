@@ -17,7 +17,9 @@ MySpi::MySpi(
   : spi_hal   ( spi_hal )
   , spi_ports ( spi_ports )
 {
+#ifdef DEBUG
   bool is_8bit_mode = spi_hal->Init.DataSize == SPI_DATASIZE_8BIT;
+#endif
 
 #ifdef USE_SPI_16BIT
   MyAssert( !is_8bit_mode );
