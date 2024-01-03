@@ -44,8 +44,8 @@
 #define USE_VL53L1
 
 // ---------------------------------------------- Radio
-//#define USE_LORA
-#define FORSE_SPI
+#define USE_LORA
+//#define FORSE_SPI
 
 // ---------------------------------------------- SPI parameters
 //#define USE_SPI_16BIT // instead of 8bit (it NOT fully implemented & tested)

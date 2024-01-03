@@ -603,6 +603,8 @@ void Mpu6050::setClockOutputEnabled( bool enabled )
 void Mpu6050::getMotion9( i16 &ax, i16 &ay, i16 &az,  i16 &gx, i16 &gy, i16 &gz,  i16 &mx, i16 &my, i16 &mz,  i16 &tm )
 {
   //getMotion6( ax, ay, az,  gx, gy, gz,  tm );
+  if ( !is_valid )
+    return;
 
   i2c.readBytes( device_address, MPU6050_RA_ACCEL_XOUT_H, buffer, 22 );
 
@@ -720,6 +722,9 @@ void Mpu6050::getMotion6( i16 &ax, i16 &ay, i16 &az,  i16 &gx, i16 &gy, i16 &gz,
 // @see MPU6050_RA_GYRO_XOUT_H
 void Mpu6050::getAcceleration( i16 &ax, i16 &ay, i16 &az )
 {
+  if ( !is_valid )
+    return;
+
   i2c.readBytes( device_address, MPU6050_RA_ACCEL_XOUT_H, buffer, 6 );
   ax = (((i16)buffer[0]) << 8) | buffer[1];
   ay = (((i16)buffer[2]) << 8) | buffer[3];
@@ -812,6 +817,9 @@ i16 Mpu6050::getTemperature()
 // @see MPU6050_RA_GYRO_XOUT_H
 void Mpu6050::getRotationSpeed( i16 &gx, i16 &gy, i16 &gz )
 {
+  if ( !is_valid )
+    return;
+
   i2c.readBytes( device_address, MPU6050_RA_GYRO_XOUT_H, buffer, 6 );
   gx = (((i16)buffer[0]) << 8) | buffer[1];
   gy = (((i16)buffer[2]) << 8) | buffer[3];
