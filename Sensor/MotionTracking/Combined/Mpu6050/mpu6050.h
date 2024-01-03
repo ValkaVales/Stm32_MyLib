@@ -11,7 +11,7 @@ class Mpu6050
 {
 private:
   MyI2c i2c;
-  Hmc5883 & slave_compass;
+  Hmc5883 * slave_compass;
 
   u8 device_address;
   u8 buffer[22];
@@ -29,7 +29,7 @@ private:
 public:
   Mpu6050(
       I2C_HandleTypeDef * i2c_hal,
-      Hmc5883 & slave_compass,
+      Hmc5883 * slave_compass,
 
       i16 ax_calibration_addon,
       i16 ay_calibration_addon,

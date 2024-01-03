@@ -41,13 +41,13 @@ bool Hmc5883::init()
   logg( "Hmc5883::init()" );
 
   i2c.writeByte( device_address, HMC58X3_R_CONFA, HMC_CONFA_8_SAMPLES | HMC_CONFA_DOR_15HZ | HMC_CONFA_NORMAL );   // Configuration Register A  -- 0 11 100 00  num samples: 8 ; output rate: 75Hz ; normal measurement mode
-  HAL_Delay( 5 );
+  HAL_Delay( 10 );
 
   i2c.writeByte( device_address, HMC58X3_R_CONFB, HMC_CONFB_GAIN_1_3GA );   // Configuration Register B  -- 001 00000    configuration gain 1.3Ga
-  HAL_Delay( 5 );
+  HAL_Delay( 10 );
 
   i2c.writeByte( device_address, HMC58X3_R_MODE, HMC_MODE_CONTINOUS );    // Mode register             -- 000000 00    continuous Conversion Mode
-  HAL_Delay( 100 );
+  HAL_Delay( 10 );
 
   return true;
 }

@@ -9,7 +9,7 @@
 
 Mpu6050::Mpu6050(
     I2C_HandleTypeDef * i2c_hal,
-    Hmc5883 & slave_compass,
+    Hmc5883 * slave_compass,
 
     i16 ax_calibration_addon,
     i16 ay_calibration_addon,
@@ -54,7 +54,6 @@ void Mpu6050::init()
 
   //logAll( "after reset" );
 
-  initSlaveCompass();
   setMyDefaults_PWR_MGMT_1(); // disable sleep, set clock source ZGYRO
 
   //setClockSource( MPU6050_CLOCK_PLL_XGYRO );
@@ -69,6 +68,8 @@ void Mpu6050::init()
   //setDigitalLowPassFilterMode( MPU6050_DLPF_BW_188 );
   setDigitalLowPassFilterMode( MPU6050_DLPF_BW_256 );
   //HAL_Delay( 10 );
+
+  initSlaveCompass();
 }
 
 void Mpu6050::calibrateGyroAndAccel( i16 iterations_count )

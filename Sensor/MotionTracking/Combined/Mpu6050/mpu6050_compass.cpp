@@ -11,17 +11,24 @@ void Mpu6050::initSlaveCompass()
 {
   logg( "Mpu6050::initSlaveCompass()" );
 
+  if ( !slave_compass )
+    return;
+
   setI2CMasterModeEnabled( false );
   setI2CBypassEnabled( true );
 
-  bool b = slave_compass.detect();
+  HAL_Delay( 10 );
+
+  bool b = slave_compass->detect();
   logg( "slave_compass.detect()  b %s", B2STR(b) );
 
-  slave_compass.init();
+  slave_compass->init();
 
   setI2CBypassEnabled( false );
   setI2CMasterModeEnabled( true );
   resetI2CMaster();
+
+  HAL_Delay( 10 );
 
   setMasterClockSpeed( MPU6050_CLOCK_DIV_400 ); // 400 kHz
   setMyDefaults_PWR_MGMT_1();
