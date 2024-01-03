@@ -9,6 +9,7 @@
 
 Mpu6050::Mpu6050(
     I2C_HandleTypeDef * i2c_hal,
+    Hmc5883 & slave_compass,
 
     i16 ax_calibration_addon,
     i16 ay_calibration_addon,
@@ -19,6 +20,8 @@ Mpu6050::Mpu6050(
     i16 gz_calibration_addon
     )
   : i2c ( i2c_hal )
+  , slave_compass ( slave_compass )
+
   , device_address ( MPU6050_ADDRESS_AD0_LOW << 1 )
   , is_valid ( false )
 
@@ -51,6 +54,7 @@ void Mpu6050::init()
 
   //logAll( "after reset" );
 
+  initSlaveCompass();
   setMyDefaults_PWR_MGMT_1(); // disable sleep, set clock source ZGYRO
 
   //setClockSource( MPU6050_CLOCK_PLL_XGYRO );
@@ -551,33 +555,6 @@ void Mpu6050::setMasterClockSpeed( u8 speed )
 /*
 // ================================================================================================== INT_PIN_CFG register
 
-// Get I2C bypass enabled status.
-// When this bit is equal to 1 and I2C_MST_EN (Register 106 bit[5]) is equal to 0,
-// the host application processor will be able to directly access the auxiliary I2C bus of the MPU-60X0.
-// When this bit is equal to 0, the host application processor will not be able to directly access the auxiliary I2C bus of the MPU-60X0
-// regardless of the state of I2C_MST_EN (Register 106 bit[5]).
-// @return Current I2C bypass enabled status
-// @see MPU6050_RA_INT_PIN_CFG
-// @see MPU6050_INTCFG_I2C_BYPASS_EN_BIT
-bool Mpu6050::getI2CBypassEnabled()
-{
-  i2c.readBitFromByte( device_address, MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_I2C_BYPASS_EN_BIT, buffer, 0 );
-  return buffer[0];
-}
-
-// Set I2C bypass enabled status.
-// When this bit is equal to 1 and I2C_MST_EN (Register 106 bit[5]) is equal to 0,
-// the host application processor will be able to directly access the auxiliary I2C bus of the MPU-60X0.
-// When this bit is equal to 0, the host application processor will not be able to directly access the auxiliary I2C bus of the MPU-60X0
-// regardless of the state of I2C_MST_EN (Register 106 bit[5]).
-// @param enabled New I2C bypass enabled status
-// @see MPU6050_RA_INT_PIN_CFG
-// @see MPU6050_INTCFG_I2C_BYPASS_EN_BIT
-void Mpu6050::setI2CBypassEnabled( bool enabled )
-{
-  i2c.writeBitToByte( device_address, MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_I2C_BYPASS_EN_BIT, enabled );
-}
-
 // Get reference clock output enabled status.
 // When this bit is equal to 1, a reference clock output is provided at the CLKOUT pin.
 // When this bit is equal to 0, the clock output is disabled.
@@ -606,7 +583,7 @@ void Mpu6050::setClockOutputEnabled( bool enabled )
 
 
 // ================================================================================================== ACCEL_*OUT_* registers
-/*
+
 // Get raw 9-axis motion sensor readings (accel/gyro/compass).
 // FUNCTION NOT FULLY IMPLEMENTED YET.
 // @param ax 16-bit signed integer container for accelerometer X-axis value
@@ -649,8 +626,16 @@ void Mpu6050::getMotion9( i16 &ax, i16 &ay, i16 &az,  i16 &gx, i16 &gy, i16 &gz,
   mz = (((i16)buffer[20]) << 8) | buffer[19]; // equals register 0x07 (HZL) and 0x08 (HZH) of AK8975
 
   //buffer[21] is register 0x09 (ST2) of AK8975. Contains Data Error (DERR) in BIT2 and Sensor Overflow (HOFL) in BIT3
+
+  ax -= ax_calibration_addon;
+  ay -= ay_calibration_addon;
+  az -= az_calibration_addon;
+
+  gx -= gx_calibration_addon;
+  gy -= gy_calibration_addon;
+  gz -= gz_calibration_addon;
 }
-*/
+
 // Get raw 6-axis motion sensor readings (accel/gyro).
 // Retrieves all currently available motion sensor values.
 // @param ax 16-bit signed integer container for accelerometer X-axis value
@@ -917,16 +902,6 @@ void Mpu6050::resetTemperaturePath()
 void Mpu6050::switchSPIEnabled( bool enabled )
 {
   i2c.writeBitToByte( device_address, MPU6050_RA_USER_CTRL, MPU6050_USERCTRL_I2C_IF_DIS_BIT, enabled );
-}
-
-// Reset the I2C Master.
-// This bit resets the I2C Master when set to 1 while I2C_MST_EN equals 0.
-// This bit automatically clears to 0 after the reset has been triggered.
-// @see MPU6050_RA_USER_CTRL
-// @see MPU6050_USERCTRL_I2C_MST_RESET_BIT
-void Mpu6050::resetI2CMaster()
-{
-  i2c.writeBitToByte( device_address, MPU6050_RA_USER_CTRL, MPU6050_USERCTRL_I2C_MST_RESET_BIT, true );
 }
 */
 

@@ -2,6 +2,8 @@
 
 #include "Common/types.h"
 #include "Connection/MyI2c/my_i2c.h"
+#include "Sensor/MotionTracking/Compass/Hmc5883/hmc5883.h"
+
 
 #ifdef USE_MPU6050
 
@@ -9,9 +11,10 @@ class Mpu6050
 {
 private:
   MyI2c i2c;
+  Hmc5883 & slave_compass;
 
   u8 device_address;
-  u8 buffer[14];// [22];  // uncomment when magnetometer external sensor is implemented (for getMotion9)
+  u8 buffer[22];
 
   bool is_valid;
 
@@ -26,6 +29,7 @@ private:
 public:
   Mpu6050(
       I2C_HandleTypeDef * i2c_hal,
+      Hmc5883 & slave_compass,
 
       i16 ax_calibration_addon,
       i16 ay_calibration_addon,
@@ -136,37 +140,39 @@ public:
   u8 getMasterClockSpeed();
   void setMasterClockSpeed(u8 speed);
 
-/*
-  // I2C_SLV* registers (Slave 0-3)
-  u8 getSlaveAddress(u8 num);
-  void setSlaveAddress(u8 num, u8 address);
-  u8 getSlaveRegister(u8 num);
-  void setSlaveRegister(u8 num, u8 reg);
-  bool getSlaveEnabled(u8 num);
-  void setSlaveEnabled(u8 num, bool enabled);
-  bool getSlaveWordByteSwap(u8 num);
-  void setSlaveWordByteSwap(u8 num, bool enabled);
-  bool getSlaveWriteMode(u8 num);
-  void setSlaveWriteMode(u8 num, bool mode);
-  bool getSlaveWordGroupOffset(u8 num);
-  void setSlaveWordGroupOffset(u8 num, bool enabled);
-  u8 getSlaveDataLength(u8 num);
-  void setSlaveDataLength(u8 num, u8 length);
 
+  // I2C_SLV* registers (Slave 0-3)
+  u8    getSlaveAddress ( u8 slave_idx );
+  void  setSlaveAddress ( u8 slave_idx, u8 address );
+  u8    getSlaveRegister( u8 slave_idx );
+  void  setSlaveRegister( u8 slave_idx, u8 reg );
+  bool  getSlaveEnabled ( u8 slave_idx );
+  void  setSlaveEnabled ( u8 slave_idx, bool enabled );
+/*
+  bool getSlaveWordByteSwap( u8 slave_idx );
+  void setSlaveWordByteSwap( u8 slave_idx, bool enabled );
+  bool getSlaveWriteMode( u8 slave_idx );
+  void setSlaveWriteMode( u8 slave_idx, bool mode );
+  bool getSlaveWordGroupOffset( u8 slave_idx );
+  void setSlaveWordGroupOffset( u8 slave_idx, bool enabled );
+*/
+  u8 getSlaveDataLength( u8 slave_idx );
+  void setSlaveDataLength( u8 slave_idx, u8 length );
+/*
   // I2C_SLV* registers (Slave 4)
   u8 getSlave4Address();
-  void setSlave4Address(u8 address);
+  void setSlave4Address( u8 address );
   u8 getSlave4Register();
-  void setSlave4Register(u8 reg);
-  void setSlave4OutputByte(u8 data);
+  void setSlave4Register( u8 reg );
+  void setSlave4OutputByte( u8 data );
   bool getSlave4Enabled();
   void setSlave4Enabled( bool enabled );
   bool getSlave4InterruptEnabled();
   void setSlave4InterruptEnabled( bool enabled );
   bool getSlave4WriteMode();
-  void setSlave4WriteMode(bool mode);
+  void setSlave4WriteMode( bool mode );
   u8 getSlave4MasterDelay();
-  void setSlave4MasterDelay(u8 delay);
+  void setSlave4MasterDelay( u8 delay );
   u8 getSlate4InputByte();
 
   // I2C_MST_STATUS register
@@ -181,19 +187,21 @@ public:
 
   // INT_PIN_CFG register
   bool getInterruptMode();
-  void setInterruptMode(bool mode);
+  void setInterruptMode( bool mode );
   bool getInterruptDrive();
-  void setInterruptDrive(bool drive);
+  void setInterruptDrive( bool drive );
   bool getInterruptLatch();
-  void setInterruptLatch(bool latch);
+  void setInterruptLatch( bool latch );
   bool getInterruptLatchClear();
-  void setInterruptLatchClear(bool clear);
+  void setInterruptLatchClear( bool clear );
   bool getFSyncInterruptLevel();
-  void setFSyncInterruptLevel(bool level);
+  void setFSyncInterruptLevel( bool level );
   bool getFSyncInterruptEnabled();
   void setFSyncInterruptEnabled( bool enabled );
+*/
   bool getI2CBypassEnabled();
   void setI2CBypassEnabled( bool enabled );
+/*
   bool getClockOutputEnabled();
   void setClockOutputEnabled( bool enabled );
 
@@ -223,7 +231,7 @@ public:
   bool getIntDataReadyStatus();
 */
   // ACCEL_*OUT_* registers
-  //void getMotion9( i16 &ax, i16 &ay, i16 &az,  i16 &gx, i16 &gy, i16 &gz,  i16 &mx, i16 &my, i16 &mz,  i16 &tm );
+  void getMotion9( i16 &ax, i16 &ay, i16 &az,  i16 &gx, i16 &gy, i16 &gz,  i16 &mx, i16 &my, i16 &mz,  i16 &tm );
   void getMotion6( i16 &ax, i16 &ay, i16 &az,  i16 &gx, i16 &gy, i16 &gz,  i16 &tm );
   void getAcceleration( i16 &ax, i16 &ay, i16 &az );
 
@@ -256,13 +264,13 @@ public:
   bool getZeroMotionDetected();
 
   // I2C_SLV*_DO register
-  void setSlaveOutputByte(u8 num, u8 data);
+  void setSlaveOutputByte( u8 slave_idx, u8 data);
 
   // I2C_MST_DELAY_CTRL register
   bool getExternalShadowDelayEnabled();
   void setExternalShadowDelayEnabled( bool enabled );
-  bool getSlaveDelayEnabled(u8 num);
-  void setSlaveDelayEnabled(u8 num, bool enabled);
+  bool getSlaveDelayEnabled( u8 slave_idx );
+  void setSlaveDelayEnabled( u8 slave_idx, bool enabled );
 */
   // SIGNAL_PATH_RESET register
   void resetAllSignalPath();
@@ -281,13 +289,14 @@ public:
   // USER_CTRL register
   bool getFIFOEnabled();
   void setFIFOEnabled( bool enabled );
-/*
+
   bool getI2CMasterModeEnabled();
   void setI2CMasterModeEnabled( bool enabled );
+/*
   void switchSPIEnabled( bool enabled );
   void resetFIFO();
-  void resetI2CMaster();
 */
+  void resetI2CMaster();
   void resetSensors();
 
   // PWR_MGMT_1 register
@@ -302,11 +311,11 @@ public:
   void setTempSensorEnabled( bool enabled );
 */
   u8 getClockSource();
-  void setClockSource(u8 source);
+  void setClockSource( u8 source );
 /*
   // PWR_MGMT_2 register
   u8 getWakeFrequency();
-  void setWakeFrequency(u8 frequency);
+  void setWakeFrequency( u8 frequency );
   bool getStandbyXAccelEnabled();
   void setStandbyXAccelEnabled( bool enabled );
   bool getStandbyYAccelEnabled();
@@ -325,8 +334,8 @@ public:
 
   // FIFO_R_W register
   u8 getFIFOByte();
-  void setFIFOByte(u8 data);
-  void getFIFOBytes(u8 *data, u8 length);
+  void setFIFOByte ( u8  data );
+  void getFIFOBytes( u8 *data, u8 length );
 */
 
   // WHO_AM_I register
@@ -426,6 +435,8 @@ public:
 
 private:
   void setMyDefaults_PWR_MGMT_1();
+
+  void initSlaveCompass();
 
   void logAll( char const * title );
 };

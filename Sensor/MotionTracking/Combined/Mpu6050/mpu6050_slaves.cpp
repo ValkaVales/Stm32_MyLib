@@ -4,7 +4,7 @@
 
 #ifdef USE_MPU6050
 
-/*
+
 // ================================================================================================== USER_CTRL register
 
 // Get I2C Master Mode enabled status.
@@ -17,8 +17,7 @@
 // @see MPU6050_USERCTRL_I2C_MST_EN_BIT
 bool Mpu6050::getI2CMasterModeEnabled()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_USER_CTRL, MPU6050_USERCTRL_I2C_MST_EN_BIT, buffer, 0 );
-  return buffer[0];
+  return i2c.readBitFromByte( device_address, MPU6050_RA_USER_CTRL, MPU6050_USERCTRL_I2C_MST_EN_BIT );
 }
 
 // Set I2C Master Mode enabled status.
@@ -31,7 +30,46 @@ void Mpu6050::setI2CMasterModeEnabled( bool enabled )
   i2c.writeBitToByte( device_address, MPU6050_RA_USER_CTRL, MPU6050_USERCTRL_I2C_MST_EN_BIT, enabled );
 }
 
+// Reset the I2C Master.
+// This bit resets the I2C Master when set to 1 while I2C_MST_EN equals 0.
+// This bit automatically clears to 0 after the reset has been triggered.
+// @see MPU6050_RA_USER_CTRL
+// @see MPU6050_USERCTRL_I2C_MST_RESET_BIT
+void Mpu6050::resetI2CMaster()
+{
+  i2c.writeBitToByte( device_address, MPU6050_RA_USER_CTRL, MPU6050_USERCTRL_I2C_MST_RESET_BIT, true );
+}
 
+// ================================================================================================== INT_PIN_CFG register
+
+// Get I2C bypass enabled status.
+// When this bit is equal to 1 and I2C_MST_EN (Register 106 bit[5]) is equal to 0,
+// the host application processor will be able to directly access the auxiliary I2C bus of the MPU-60X0.
+// When this bit is equal to 0, the host application processor will not be able to directly access the auxiliary I2C bus of the MPU-60X0
+// regardless of the state of I2C_MST_EN (Register 106 bit[5]).
+// @return Current I2C bypass enabled status
+// @see MPU6050_RA_INT_PIN_CFG
+// @see MPU6050_INTCFG_I2C_BYPASS_EN_BIT
+bool Mpu6050::getI2CBypassEnabled()
+{
+  return i2c.readBitFromByte( device_address, MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_I2C_BYPASS_EN_BIT );
+}
+
+// Set I2C bypass enabled status.
+// When this bit is equal to 1 and I2C_MST_EN (Register 106 bit[5]) is equal to 0,
+// the host application processor will be able to directly access the auxiliary I2C bus of the MPU-60X0.
+// When this bit is equal to 0, the host application processor will not be able to directly access the auxiliary I2C bus of the MPU-60X0
+// regardless of the state of I2C_MST_EN (Register 106 bit[5]).
+// @param enabled New I2C bypass enabled status
+// @see MPU6050_RA_INT_PIN_CFG
+// @see MPU6050_INTCFG_I2C_BYPASS_EN_BIT
+void Mpu6050::setI2CBypassEnabled( bool enabled )
+{
+  i2c.writeBitToByte( device_address, MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_I2C_BYPASS_EN_BIT, enabled );
+}
+
+
+/*
 // ================================================================================================== I2C_MST_CTRL register
 
 // Get multi-master enabled value.
@@ -50,8 +88,7 @@ void Mpu6050::setI2CMasterModeEnabled( bool enabled )
 // @see MPU6050_RA_I2C_MST_CTRL
 bool Mpu6050::getMultiMasterEnabled()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_I2C_MST_CTRL, MPU6050_MULT_MST_EN_BIT, buffer, 0 );
-  return buffer[0];
+  return i2c.readBitFromByte( device_address, MPU6050_RA_I2C_MST_CTRL, MPU6050_MULT_MST_EN_BIT );
 }
 
 // Set multi-master enabled value.
@@ -100,8 +137,7 @@ void Mpu6050::setWaitForExternalSensorEnabled( bool enabled )
 // @see MPU6050_RA_I2C_MST_CTRL
 bool Mpu6050::getSlaveReadWriteTransitionEnabled()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_I2C_MST_CTRL, MPU6050_I2C_MST_P_NSR_BIT, buffer, 0 );
-  return buffer[0];
+  return i2c.readBitFromByte( device_address, MPU6050_RA_I2C_MST_CTRL, MPU6050_I2C_MST_P_NSR_BIT );
 }
 
 // Set slave read/write transition enabled value.
@@ -120,13 +156,15 @@ void Mpu6050::setSlaveReadWriteTransitionEnabled( bool enabled )
 // This register holds the output data written into Slave when Slave is set to
 // write mode. For further information regarding Slave control, please
 // refer to Registers 37 to 39 and immediately following.
-// @param num Slave number (0-3)
+// @param slave_idx Slave number (0-3)
 // @param data Byte to write
 // @see MPU6050_RA_I2C_SLV0_DO
-void Mpu6050::setSlaveOutputByte( u8 num, u8 data )
+void Mpu6050::setSlaveOutputByte( u8 slave_idx, u8 data )
 {
-  if (num > 3) return;
-  i2c.writeByte( device_address, MPU6050_RA_I2C_SLV0_DO + num, data );
+  if ( slave_idx > 3 )
+    return;
+
+  i2c.writeByte( device_address, MPU6050_RA_I2C_SLV0_DO + slave_idx, data );
 }
 
 
@@ -207,8 +245,7 @@ void Mpu6050::setSlaveOutputByte( u8 num, u8 data )
 // @return Byte read from register
 u8 Mpu6050::getExternalSensorByte( u8 position )
 {
-  i2c.readByte(device_address, MPU6050_RA_EXT_SENS_DATA_00 + position, buffer, 0 );
-  return buffer[0];
+  return i2c.readByteSimple( device_address, MPU6050_RA_EXT_SENS_DATA_00 + position );
 }
 
 // Read word (2 bytes) from external sensor data registers.
@@ -217,7 +254,7 @@ u8 Mpu6050::getExternalSensorByte( u8 position )
 // @see getExternalSensorByte()
 u16 MPU6050_getExternalSensorWord( u8 position )
 {
-  i2c.readBytes( device_address, MPU6050_RA_EXT_SENS_DATA_00 + position, buffer, 2, 0 );
+  i2c.readBytes( device_address, MPU6050_RA_EXT_SENS_DATA_00 + position, buffer, 2, 0 ); // TODO: uses readWordSimple
   return (((u16)buffer[0]) << 8) | buffer[1];
 }
 
@@ -227,10 +264,10 @@ u16 MPU6050_getExternalSensorWord( u8 position )
 // @see getExternalSensorByte()
 u32 MPU6050_getExternalSensorU32( u8 position )
 {
-  i2c.readBytes( device_address, MPU6050_RA_EXT_SENS_DATA_00 + position, 4, buffer, 0 );
-  return (((u32)buffer[0]) << 24) | (((u32)buffer[1]) << 16) | (((u16)buffer[2]) << 8) | buffer[3];
+  i2c.readBytes( device_address, MPU6050_RA_EXT_SENS_DATA_00 + position, 4 );
+  return (((u32)buffer[0]) << 24) | (((u32)buffer[1]) << 16) | (((u16)buffer[2]) << 8) | buffer[3]; // TODO: uses readU32Simple
 }
-
+*/
 
 // ================================================================================================== I2C_SLV* registers (Slave 0-3)
 
@@ -271,25 +308,28 @@ u32 MPU6050_getExternalSensorU32( u8 position )
 // Sample Rate or at the reduced rate is determined by the Delay Enable bits in
 // Register 103.
 //
-// @param num Slave number (0-3)
+// @param slave_idx Slave number (0-3)
 // @return Current address for specified slave
 // @see MPU6050_RA_I2C_SLV0_ADDR
-u8 Mpu6050::getSlaveAddress( u8 num )
+u8 Mpu6050::getSlaveAddress( u8 slave_idx )
 {
-  if (num > 3) return 0;
-  i2c.readByte(device_address, MPU6050_RA_I2C_SLV0_ADDR + num*3, buffer, 0 );
-  return buffer[0];
+  if ( slave_idx > 3 )
+    return 0;
+
+  return i2c.readByteSimple( device_address, MPU6050_RA_I2C_SLV0_ADDR + slave_idx * 3 );
 }
 
 // Set the I2C address of the specified slave (0-3).
-// @param num Slave number (0-3)
+// @param slave_idx Slave number (0-3)
 // @param address New address for specified slave
 // @see getSlaveAddress()
 // @see MPU6050_RA_I2C_SLV0_ADDR
-void Mpu6050::setSlaveAddress( u8 num, u8 address )
+void Mpu6050::setSlaveAddress( u8 slave_idx, u8 address )
 {
-  if (num > 3) return;
-  i2c.writeByte( device_address, MPU6050_RA_I2C_SLV0_ADDR + num*3, address );
+  if ( slave_idx > 3 )
+    return;
+
+  i2c.writeByte( device_address, MPU6050_RA_I2C_SLV0_ADDR + slave_idx * 3, address );
 }
 
 // Get the active internal register for the specified slave (0-3).
@@ -299,51 +339,58 @@ void Mpu6050::setSlaveAddress( u8 num, u8 address )
 // The MPU-6050 supports a total of five slaves, but Slave 4 has unique
 // characteristics, and so it has its own functions.
 //
-// @param num Slave number (0-3)
+// @param slave_idx Slave number (0-3)
 // @return Current active register for specified slave
 // @see MPU6050_RA_I2C_SLV0_REG
-u8 Mpu6050::getSlaveRegister( u8 num )
+u8 Mpu6050::getSlaveRegister( u8 slave_idx )
 {
-  if (num > 3) return 0;
-  i2c.readByte(device_address, MPU6050_RA_I2C_SLV0_REG + num*3, buffer, 0 );
-  return buffer[0];
+  if ( slave_idx > 3 )
+    return 0;
+
+  return i2c.readByteSimple( device_address, MPU6050_RA_I2C_SLV0_REG + slave_idx * 3 );
 }
 
 // Set the active internal register for the specified slave (0-3).
-// @param num Slave number (0-3)
+// @param slave_idx Slave number (0-3)
 // @param reg New active register for specified slave
 // @see getSlaveRegister()
 // @see MPU6050_RA_I2C_SLV0_REG
-void Mpu6050::setSlaveRegister( u8 num, u8 reg )
+void Mpu6050::setSlaveRegister( u8 slave_idx, u8 reg )
 {
-  if (num > 3) return;
-  i2c.writeByte( device_address, MPU6050_RA_I2C_SLV0_REG + num*3, reg );
+  if ( slave_idx > 3 )
+    return;
+
+  i2c.writeByte( device_address, MPU6050_RA_I2C_SLV0_REG + slave_idx * 3, reg );
 }
 
 // Get the enabled value for the specified slave (0-3).
 // When set to 1, this bit enables Slave 0 for data transfer operations. When
 // cleared to 0, this bit disables Slave 0 from data transfer operations.
-// @param num Slave number (0-3)
+// @param slave_idx Slave number (0-3)
 // @return Current enabled value for specified slave
 // @see MPU6050_RA_I2C_SLV0_CTRL
-bool Mpu6050::getSlaveEnabled( u8 num )
+bool Mpu6050::getSlaveEnabled( u8 slave_idx )
 {
-  if (num > 3) return 0;
-  i2c.readBitFromByte( device_address, MPU6050_RA_I2C_SLV0_CTRL + num*3, MPU6050_I2C_SLV_EN_BIT, buffer, 0 );
-  return buffer[0];
+  if ( slave_idx > 3 )
+    return 0;
+
+  return i2c.readBitFromByte( device_address, MPU6050_RA_I2C_SLV0_CTRL + slave_idx * 3, MPU6050_I2C_SLV_EN_BIT );
 }
 
 // Set the enabled value for the specified slave (0-3).
-// @param num Slave number (0-3)
+// @param slave_idx Slave number (0-3)
 // @param enabled New enabled value for specified slave
 // @see getSlaveEnabled()
 // @see MPU6050_RA_I2C_SLV0_CTRL
-void Mpu6050::setSlaveEnabled( u8 num, bool enabled )
+void Mpu6050::setSlaveEnabled( u8 slave_idx, bool enabled )
 {
-  if (num > 3) return;
-  i2c.writeBitToByte( device_address, MPU6050_RA_I2C_SLV0_CTRL + num*3, MPU6050_I2C_SLV_EN_BIT, enabled );
+  if ( slave_idx > 3 )
+    return;
+
+  i2c.writeBitToByte( device_address, MPU6050_RA_I2C_SLV0_CTRL + slave_idx * 3, MPU6050_I2C_SLV_EN_BIT, enabled );
 }
 
+/*
 // Get word pair byte-swapping enabled for the specified slave (0-3).
 // When set to 1, this bit enables byte swapping. When byte swapping is enabled,
 // the high and low bytes of a word pair are swapped. Please refer to
@@ -351,25 +398,28 @@ void Mpu6050::setSlaveEnabled( u8 num, bool enabled )
 // bytes transferred to and from Slave 0 will be written to EXT_SENS_DATA
 // registers in the order they were transferred.
 //
-// @param num Slave number (0-3)
+// @param slave_idx Slave number (0-3)
 // @return Current word pair byte-swapping enabled value for specified slave
 // @see MPU6050_RA_I2C_SLV0_CTRL
-bool Mpu6050::getSlaveWordByteSwap( u8 num )
+bool Mpu6050::getSlaveWordByteSwap( u8 slave_idx )
 {
-  if (num > 3) return 0;
-  i2c.readBitFromByte( device_address, MPU6050_RA_I2C_SLV0_CTRL + num*3, MPU6050_I2C_SLV_BYTE_SW_BIT, buffer, 0 );
-  return buffer[0];
+  if ( slave_idx > 3 )
+    return 0;
+
+  return i2c.readBitFromByte( device_address, MPU6050_RA_I2C_SLV0_CTRL + slave_idx * 3, MPU6050_I2C_SLV_BYTE_SW_BIT );
 }
 
 // Set word pair byte-swapping enabled for the specified slave (0-3).
-// @param num Slave number (0-3)
+// @param slave_idx Slave number (0-3)
 // @param enabled New word pair byte-swapping enabled value for specified slave
 // @see getSlaveWordByteSwap()
 // @see MPU6050_RA_I2C_SLV0_CTRL
-void Mpu6050::setSlaveWordByteSwap( u8 num, bool enabled )
+void Mpu6050::setSlaveWordByteSwap( u8 slave_idx, bool enabled )
 {
-  if (num > 3) return;
-  i2c.writeBitToByte( device_address, MPU6050_RA_I2C_SLV0_CTRL + num*3, MPU6050_I2C_SLV_BYTE_SW_BIT, enabled );
+  if ( slave_idx > 3 )
+    return;
+
+  i2c.writeBitToByte( device_address, MPU6050_RA_I2C_SLV0_CTRL + slave_idx * 3, MPU6050_I2C_SLV_BYTE_SW_BIT, enabled );
 }
 
 // Get write mode for the specified slave (0-3).
@@ -378,25 +428,28 @@ void Mpu6050::setSlaveWordByteSwap( u8 num, bool enabled )
 // data. This should equal 0 when specifying the register address within the
 // Slave device to/from which the ensuing data transaction will take place.
 //
-// @param num Slave number (0-3)
+// @param slave_idx Slave number (0-3)
 // @return Current write mode for specified slave (0 = register address + data, 1 = data only)
 // @see MPU6050_RA_I2C_SLV0_CTRL
-bool Mpu6050::getSlaveWriteMode( u8 num )
+bool Mpu6050::getSlaveWriteMode( u8 slave_idx )
 {
-  if (num > 3) return 0;
-  i2c.readBitFromByte( device_address, MPU6050_RA_I2C_SLV0_CTRL + num*3, MPU6050_I2C_SLV_REG_DIS_BIT, buffer, 0 );
-  return buffer[0];
+  if ( slave_idx > 3 )
+    return 0;
+
+  return i2c.readBitFromByte( device_address, MPU6050_RA_I2C_SLV0_CTRL + slave_idx * 3, MPU6050_I2C_SLV_REG_DIS_BIT );
 }
 
 // Set write mode for the specified slave (0-3).
-// @param num Slave number (0-3)
+// @param slave_idx Slave number (0-3)
 // @param mode New write mode for specified slave (0 = register address + data, 1 = data only)
 // @see getSlaveWriteMode()
 // @see MPU6050_RA_I2C_SLV0_CTRL
-void Mpu6050::setSlaveWriteMode( u8 num, bool mode )
+void Mpu6050::setSlaveWriteMode( u8 slave_idx, bool mode )
 {
-  if (num > 3) return;
-  i2c.writeBitToByte( device_address, MPU6050_RA_I2C_SLV0_CTRL + num*3, MPU6050_I2C_SLV_REG_DIS_BIT, mode );
+  if ( slave_idx > 3 )
+    return;
+
+  i2c.writeBitToByte( device_address, MPU6050_RA_I2C_SLV0_CTRL + slave_idx * 3, MPU6050_I2C_SLV_REG_DIS_BIT, mode );
 }
 
 // Get word pair grouping order offset for the specified slave (0-3).
@@ -406,50 +459,59 @@ void Mpu6050::setSlaveWriteMode( u8 num, bool mode )
 // from register addresses are paired 1 and 2, 3 and 4, etc. (odd, then even
 // register addresses) are paired to form a word.
 //
-// @param num Slave number (0-3)
+// @param slave_idx Slave number (0-3)
 // @return Current word pair grouping order offset for specified slave
 // @see MPU6050_RA_I2C_SLV0_CTRL
-bool Mpu6050::getSlaveWordGroupOffset( u8 num )
+bool Mpu6050::getSlaveWordGroupOffset( u8 slave_idx )
 {
-  if (num > 3) return 0;
-  i2c.readBitFromByte( device_address, MPU6050_RA_I2C_SLV0_CTRL + num*3, MPU6050_I2C_SLV_GRP_BIT, buffer, 0 );
-  return buffer[0];
+  if ( slave_idx > 3 )
+    return 0;
+
+  return i2c.readBitFromByte( device_address, MPU6050_RA_I2C_SLV0_CTRL + slave_idx * 3, MPU6050_I2C_SLV_GRP_BIT );
 }
 
 // Set word pair grouping order offset for the specified slave (0-3).
-// @param num Slave number (0-3)
+// @param slave_idx Slave number (0-3)
 // @param enabled New word pair grouping order offset for specified slave
 // @see getSlaveWordGroupOffset()
 // @see MPU6050_RA_I2C_SLV0_CTRL
-void Mpu6050::setSlaveWordGroupOffset( u8 num, bool enabled )
+void Mpu6050::setSlaveWordGroupOffset( u8 slave_idx, bool enabled )
 {
-  if (num > 3) return;
-  i2c.writeBitToByte( device_address, MPU6050_RA_I2C_SLV0_CTRL + num*3, MPU6050_I2C_SLV_GRP_BIT, enabled );
+  if ( slave_idx > 3 )
+    return;
+
+  i2c.writeBitToByte( device_address, MPU6050_RA_I2C_SLV0_CTRL + slave_idx * 3, MPU6050_I2C_SLV_GRP_BIT, enabled );
 }
+*/
 
 // Get number of bytes to read for the specified slave (0-3).
 // Specifies the number of bytes transferred to and from Slave 0. Clearing this
 // bit to 0 is equivalent to disabling the register by writing 0 to I2C_SLV0_EN.
-// @param num Slave number (0-3)
+// @param slave_idx Slave number (0-3)
 // @return Number of bytes to read for specified slave
 // @see MPU6050_RA_I2C_SLV0_CTRL
-u8 Mpu6050::getSlaveDataLength( u8 num )
+u8 Mpu6050::getSlaveDataLength( u8 slave_idx )
 {
-  if (num > 3) return 0;
-  return i2c.readBitsFromByte( device_address, MPU6050_RA_I2C_SLV0_CTRL + num*3, MPU6050_I2C_SLV_LEN_BIT, MPU6050_I2C_SLV_LEN_LENGTH );
+  if ( slave_idx > 3 )
+    return 0;
+
+  return i2c.readBitsFromByte( device_address, MPU6050_RA_I2C_SLV0_CTRL + slave_idx * 3, MPU6050_I2C_SLV_LEN_BIT, MPU6050_I2C_SLV_LEN_LENGTH );
 }
 
 // Set number of bytes to read for the specified slave (0-3).
-// @param num Slave number (0-3)
+// @param slave_idx Slave number (0-3)
 // @param length Number of bytes to read for specified slave
 // @see getSlaveDataLength()
 // @see MPU6050_RA_I2C_SLV0_CTRL
-void Mpu6050::setSlaveDataLength( u8 num, u8 length )
+void Mpu6050::setSlaveDataLength( u8 slave_idx, u8 length )
 {
-  if (num > 3) return;
-  i2c.writeBitsToByte( device_address, MPU6050_RA_I2C_SLV0_CTRL + num*3, MPU6050_I2C_SLV_LEN_BIT, MPU6050_I2C_SLV_LEN_LENGTH, length );
+  if ( slave_idx > 3 )
+    return;
+
+  i2c.writeBitsToByte( device_address, MPU6050_RA_I2C_SLV0_CTRL + slave_idx * 3, MPU6050_I2C_SLV_LEN_BIT, MPU6050_I2C_SLV_LEN_LENGTH, length );
 }
 
+/*
 // ================================================================================================== I2C_SLV* registers (Slave 4)
 
 // Get the I2C address of Slave 4.
@@ -462,8 +524,7 @@ void Mpu6050::setSlaveDataLength( u8 num, u8 length )
 // @see MPU6050_RA_I2C_SLV4_ADDR
 u8 Mpu6050::getSlave4Address()
 {
-  i2c.readByte(device_address, MPU6050_RA_I2C_SLV4_ADDR, buffer, 0 );
-  return buffer[0];
+  return i2c.readByteSimple( device_address, MPU6050_RA_I2C_SLV4_ADDR );
 }
 
 // Set the I2C address of Slave 4.
@@ -483,8 +544,7 @@ void Mpu6050::setSlave4Address( u8 address )
 // @see MPU6050_RA_I2C_SLV4_REG
 u8 Mpu6050::getSlave4Register()
 {
-  i2c.readByte(device_address, MPU6050_RA_I2C_SLV4_REG, buffer, 0 );
-  return buffer[0];
+  return i2c.readByteSimple( device_address, MPU6050_RA_I2C_SLV4_REG );
 }
 
 // Set the active internal register for Slave 4.
@@ -513,8 +573,7 @@ void Mpu6050::setSlave4OutputByte( u8 data )
 // @see MPU6050_RA_I2C_SLV4_CTRL
 bool Mpu6050::getSlave4Enabled()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_I2C_SLV4_CTRL, MPU6050_I2C_SLV4_EN_BIT, buffer, 0 );
-  return buffer[0];
+  return i2c.readBitFromByte( device_address, MPU6050_RA_I2C_SLV4_CTRL, MPU6050_I2C_SLV4_EN_BIT );
 }
 
 // Set the enabled value for Slave 4.
@@ -536,8 +595,7 @@ void Mpu6050::setSlave4Enabled( bool enabled )
 // @see MPU6050_RA_I2C_SLV4_CTRL
 bool Mpu6050::getSlave4InterruptEnabled()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_I2C_SLV4_CTRL, MPU6050_I2C_SLV4_INT_EN_BIT, buffer, 0 );
-  return buffer[0];
+  return i2c.readBitFromByte( device_address, MPU6050_RA_I2C_SLV4_CTRL, MPU6050_I2C_SLV4_INT_EN_BIT );
 }
 
 // Set the enabled value for Slave 4 transaction interrupts.
@@ -559,8 +617,7 @@ void Mpu6050::setSlave4InterruptEnabled( bool enabled )
 // @see MPU6050_RA_I2C_SLV4_CTRL
 bool Mpu6050::getSlave4WriteMode()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_I2C_SLV4_CTRL, MPU6050_I2C_SLV4_REG_DIS_BIT, buffer, 0 );
-  return buffer[0];
+  return i2c.readBitFromByte( device_address, MPU6050_RA_I2C_SLV4_CTRL, MPU6050_I2C_SLV4_REG_DIS_BIT );
 }
 
 // Set write mode for the Slave 4.
@@ -607,8 +664,7 @@ void Mpu6050::setSlave4MasterDelay( u8 delay )
 // @see MPU6050_RA_I2C_SLV4_DI
 u8 Mpu6050::getSlate4InputByte()
 {
-  i2c.readByte(device_address, MPU6050_RA_I2C_SLV4_DI, buffer, 0 );
-  return buffer[0];
+  return i2c.readByteSimple( device_address, MPU6050_RA_I2C_SLV4_DI );
 }
 
 
@@ -624,8 +680,7 @@ u8 Mpu6050::getSlate4InputByte()
 // @see MPU6050_RA_I2C_MST_STATUS
 bool Mpu6050::getPassthroughStatus()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_I2C_MST_STATUS, MPU6050_MST_PASS_THROUGH_BIT, buffer, 0 );
-  return buffer[0];
+  return i2c.readBitFromByte( device_address, MPU6050_RA_I2C_MST_STATUS, MPU6050_MST_PASS_THROUGH_BIT );
 }
 
 // Get Slave 4 transaction done status.
@@ -637,8 +692,7 @@ bool Mpu6050::getPassthroughStatus()
 // @see MPU6050_RA_I2C_MST_STATUS
 bool Mpu6050::getSlave4IsDone()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_I2C_MST_STATUS, MPU6050_MST_I2C_SLV4_DONE_BIT, buffer, 0 );
-  return buffer[0];
+  return i2c.readBitFromByte( device_address, MPU6050_RA_I2C_MST_STATUS, MPU6050_MST_I2C_SLV4_DONE_BIT );
 }
 
 // Get master arbitration lost status.
@@ -649,8 +703,7 @@ bool Mpu6050::getSlave4IsDone()
 // @see MPU6050_RA_I2C_MST_STATUS
 bool Mpu6050::getLostArbitration()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_I2C_MST_STATUS, MPU6050_MST_I2C_LOST_ARB_BIT, buffer, 0 );
-  return buffer[0];
+  return i2c.readBitFromByte( device_address, MPU6050_RA_I2C_MST_STATUS, MPU6050_MST_I2C_LOST_ARB_BIT );
 }
 
 // Get Slave 4 NACK status.
@@ -661,8 +714,7 @@ bool Mpu6050::getLostArbitration()
 // @see MPU6050_RA_I2C_MST_STATUS
 bool Mpu6050::getSlave4Nack()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_I2C_MST_STATUS, MPU6050_MST_I2C_SLV4_NACK_BIT, buffer, 0 );
-  return buffer[0];
+  return i2c.readBitFromByte( device_address, MPU6050_RA_I2C_MST_STATUS, MPU6050_MST_I2C_SLV4_NACK_BIT );
 }
 
 // Get Slave 3 NACK status.
@@ -673,8 +725,7 @@ bool Mpu6050::getSlave4Nack()
 // @see MPU6050_RA_I2C_MST_STATUS
 bool Mpu6050::getSlave3Nack()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_I2C_MST_STATUS, MPU6050_MST_I2C_SLV3_NACK_BIT, buffer, 0 );
-  return buffer[0];
+  return i2c.readBitFromByte( device_address, MPU6050_RA_I2C_MST_STATUS, MPU6050_MST_I2C_SLV3_NACK_BIT );
 }
 
 // Get Slave 2 NACK status.
@@ -685,8 +736,7 @@ bool Mpu6050::getSlave3Nack()
 // @see MPU6050_RA_I2C_MST_STATUS
 bool Mpu6050::getSlave2Nack()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_I2C_MST_STATUS, MPU6050_MST_I2C_SLV2_NACK_BIT, buffer, 0 );
-  return buffer[0];
+  return i2c.readBitFromByte( device_address, MPU6050_RA_I2C_MST_STATUS, MPU6050_MST_I2C_SLV2_NACK_BIT );
 }
 
 // Get Slave 1 NACK status.
@@ -697,8 +747,7 @@ bool Mpu6050::getSlave2Nack()
 // @see MPU6050_RA_I2C_MST_STATUS
 bool Mpu6050::getSlave1Nack()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_I2C_MST_STATUS, MPU6050_MST_I2C_SLV1_NACK_BIT, buffer, 0 );
-  return buffer[0];
+  return i2c.readBitFromByte( device_address, MPU6050_RA_I2C_MST_STATUS, MPU6050_MST_I2C_SLV1_NACK_BIT );
 }
 
 // Get Slave 0 NACK status.
@@ -709,8 +758,7 @@ bool Mpu6050::getSlave1Nack()
 // @see MPU6050_RA_I2C_MST_STATUS
 bool Mpu6050::getSlave0Nack()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_I2C_MST_STATUS, MPU6050_MST_I2C_SLV0_NACK_BIT, buffer, 0 );
-  return buffer[0];
+  return i2c.readBitFromByte( device_address, MPU6050_RA_I2C_MST_STATUS, MPU6050_MST_I2C_SLV0_NACK_BIT );
 }
 
 
@@ -724,8 +772,7 @@ bool Mpu6050::getSlave0Nack()
 // @see MPU6050_DELAYCTRL_DELAY_ES_SHADOW_BIT
 bool Mpu6050::getExternalShadowDelayEnabled()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_I2C_MST_DELAY_CTRL, MPU6050_DELAYCTRL_DELAY_ES_SHADOW_BIT, buffer, 0 );
-  return buffer[0];
+  return i2c.readBitFromByte( device_address, MPU6050_RA_I2C_MST_DELAY_CTRL, MPU6050_DELAYCTRL_DELAY_ES_SHADOW_BIT );
 }
 
 // Set external data shadow delay enabled status.
@@ -751,26 +798,27 @@ void Mpu6050::setExternalShadowDelayEnabled( bool enabled )
 // For further information regarding I2C_MST_DLY, please refer to register 52.
 // For further information regarding the Sample Rate, please refer to register 25.
 //
-// @param num Slave number (0-4)
+// @param slave_idx Slave number (0-4)
 // @return Current slave delay enabled status.
 // @see MPU6050_RA_I2C_MST_DELAY_CTRL
 // @see MPU6050_DELAYCTRL_I2C_SLV0_DLY_EN_BIT
-bool Mpu6050::getSlaveDelayEnabled( u8 num )
+bool Mpu6050::getSlaveDelayEnabled( u8 slave_idx )
 {
   // MPU6050_DELAYCTRL_I2C_SLV4_DLY_EN_BIT is 4, SLV3 is 3, etc.
-  if (num > 4) return 0;
-  i2c.readBitFromByte( device_address, MPU6050_RA_I2C_MST_DELAY_CTRL, num, buffer, 0 );
-  return buffer[0];
+  if ( slave_idx > 4 )
+    return 0;
+
+  return i2c.readBitFromByte( device_address, MPU6050_RA_I2C_MST_DELAY_CTRL, slave_idx );
 }
 
 // Set slave delay enabled status.
-// @param num Slave number (0-4)
+// @param slave_idx Slave number (0-4)
 // @param enabled New slave delay enabled status.
 // @see MPU6050_RA_I2C_MST_DELAY_CTRL
 // @see MPU6050_DELAYCTRL_I2C_SLV0_DLY_EN_BIT
-void Mpu6050::setSlaveDelayEnabled( u8 num, bool enabled )
+void Mpu6050::setSlaveDelayEnabled( u8 slave_idx, bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_I2C_MST_DELAY_CTRL, num, enabled );
+  i2c.writeBitToByte( device_address, MPU6050_RA_I2C_MST_DELAY_CTRL, slave_idx, enabled );
 }
 */
 
