@@ -10,6 +10,8 @@
 #include "Display/LcdAndTouch/lcd_common_commands.h"
 
 
+#ifdef USE_I2C
+
 void MyI2c::scanAllAdresses()
 {
   const u8 MIN_ADDR = 1;
@@ -45,5 +47,4 @@ void MyI2c::scanAllAdresses()
   logg( "----------------------------------------------\r\n" );
 }
 
-
-
+#endif // USE_I2C

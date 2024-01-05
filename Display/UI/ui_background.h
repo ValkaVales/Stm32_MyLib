@@ -8,7 +8,7 @@ class UiBackground
 {
 private:
 #ifdef USE_DISPLAY_SPI
-  MyGraphics & gr,
+  MyGraphics & gr;
   MyColor color;
 #elif defined(USE_DISPLAY_I2C)
   I2cGraphics & gr;
