@@ -1,5 +1,6 @@
 #include "my_spi.h"
 #include "Dbg/dbg.h"
+#include "Timer/cur_time.h"
 
 
 #ifdef USE_SPI
@@ -71,7 +72,7 @@ void MySpi::slowTransmitWord( u16 data ) // Just for DEBUG
 */
 
 #define WAIT_TXE  while ( !(MY_SPI->SR & SPI_FLAG_TXE) ) {}
-#define WAIT_BSY  while (   MY_SPI->SR & SPI_FLAG_BSY  ) {}
+#define WAIT_BSY  while (   MY_SPI->SR & SPI_FLAG_BSY  ) {}  //delayMicro( 1 );
 
 #define TRANSMIT_BYTE( data) *((__IO u8 *)&MY_SPI->DR) = data
 #define TRANSMIT_BYTE1(data) *((__IO u8 *)&MY_SPI->DR) = (u8) (data)
