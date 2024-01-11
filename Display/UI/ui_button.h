@@ -46,8 +46,8 @@ public:
 #endif
       char const * s,
       MyFont font,
-      bool show = false,
-      GrFlags flags = GRF_BUFFERED
+      GrFlags flags = GRF_BUFFERED,
+      bool show = false
       );
   ~UiButton();
 

@@ -25,10 +25,11 @@ UiText::UiText(
 #endif
     char const * s,
     MyFont font,
-    u8 scale,
-    bool show,
     u8 max_len,
-    GrFlags flags
+    GrFlags flags,
+
+    bool show,
+    u8 scale
   )
   : gr          ( gr )
   , color       ( color )
@@ -114,9 +115,9 @@ void UiText::redraw( bool force_redraw_bk )
     strcpy( was_str, str );
 }
 
-void UiText::updateText( char const * s )
+void UiText::setText( char const * s )
 {
-  //logg( "updateText( %s )  [%s]", s, (name?name:NULL) );
+  //logg( "setText( %s )  [%s]", s, (name?name:NULL) );
 
   if ( max_len )
     strcpy( str, s );

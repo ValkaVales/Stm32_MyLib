@@ -60,10 +60,10 @@ public:
       char const * s,
       MyFont font,
 
-      u8 scale = 1,
-      bool show = false,
       u8 max_len = 0,
-      GrFlags flags = GRF_BUFFERED
+      GrFlags flags = GRF_BUFFERED,
+      bool show = false,
+      u8 scale = 1
       );
   ~UiText();
 
@@ -71,8 +71,7 @@ public:
 
   inline char * getStr() { return str; }
 
-  inline void updateText () { redraw(); }
-  void updateText ( char const * s );
+  void setText    ( char const * s );
   void setColor   ( MyColor color );
   void setBkColor ( MyColor color );
 

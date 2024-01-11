@@ -31,8 +31,8 @@ UiButton::UiButton(
 #endif
     char const * s,
     MyFont font,
-    bool show,
-    GrFlags flags
+    GrFlags flags,
+    bool show
     )
 
   : gr ( gr )
