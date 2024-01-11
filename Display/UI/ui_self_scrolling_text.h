@@ -33,10 +33,17 @@ private:
   GrFlags flags;
 
   vector<string> lines;
+  string prev_line_behind_cur_line;
+
   u8 max_lines_count;
+  u8 cur_line_idx_on_screen;
+
+  u8 max_str_len;
   u8 font_height;
 
-  bool redraw_bk;
+  u8 delimiter_width;
+
+  //bool redraw_bk;
 
 public:
   UiSelfScrollingText(
@@ -68,12 +75,17 @@ public:
 
   ~UiSelfScrollingText();
 
+  void setDelimiterWidth( u8 delimiter_width ) { this->delimiter_width = delimiter_width; }
+
   void redraw( bool force_redraw_bk = false );
 
-  void addTextLine( char const * s );
+  void addTextLine( char const * s, bool should_redraw );
 
 private:
   void drawBk();
+  void drawOneLine( int y, char const * s, char const * prev_s = NULL );
+  void drawCurLineDelimiter( int y );
+
   inline bool isBuffered() const { return (flags & GRF_BUFFERED); }
 };
 

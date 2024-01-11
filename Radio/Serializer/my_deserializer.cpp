@@ -1,11 +1,32 @@
 #include "my_deserializer.h"
 #include "Dbg/dbg.h"
+#include <string.h>
+
+
+#define CheckValid(condition) \
+  if ( !(condition) ) \
+  { \
+    logErr( "%s:%d  (%s)   %s  (cur_pos %u  buf_sz %u)", __FILE__, __LINE__, __func__, #condition, cur_pos, buf_sz ); \
+    is_valid = false; \
+    return; \
+  }
+
+#define CheckValidRet(condition) \
+  if ( !(condition) ) \
+  { \
+    logErr( "%s:%d  (%s)   %s  (cur_pos %u  buf_sz %u)", __FILE__, __LINE__, __func__, #condition, cur_pos, buf_sz ); \
+    is_valid = false; \
+    return 0; \
+  }
 
 
 MyDeserializer::MyDeserializer( u8 const * const buf, u16 buf_sz )
-  : buf     ( buf )
+  : buf0    ( buf )
+  , buf     ( buf )
   , buf_sz  ( buf_sz )
   , cur_pos ( 0u )
+
+  , is_valid ( true )
 {
 }
 
@@ -13,10 +34,32 @@ MyDeserializer::~MyDeserializer()
 {
 }
 
+bool MyDeserializer::checkCommand( const char * command )
+{
+  logg( "MyDeserializer::checkCommand( %s )", command );
+
+  buf = buf0;
+  cur_pos = 0u;
+
+  const char * s = strstr( (char const *)buf, command );
+  if ( !s )
+  {
+    logg( "   NOT found" );
+    return false;
+  }
+
+  u16 command_len = strlen( command ) + 1; // with trailing zero
+
+  cur_pos = (s - (const char*)buf0) + command_len;
+  buf = (const u8 *)s + command_len;
+
+  logg( "   FOUND:  command_len %u   cur_pos %u", command_len, cur_pos );
+  return true;
+}
 
 u8 MyDeserializer::deserializeU8()
 {
-  MyAssertRet( cur_pos + 1 <= buf_sz );
+  CheckValidRet( cur_pos + 1 <= buf_sz );
 
   u8 data = *buf++;
   cur_pos++;
@@ -25,7 +68,7 @@ u8 MyDeserializer::deserializeU8()
 
 bool MyDeserializer::deserializeBool()
 {
-  MyAssertRet( cur_pos + 1 <= buf_sz );
+  CheckValidRet( cur_pos + 1 <= buf_sz );
 
   u8 data = *buf++;
   cur_pos++;
@@ -34,7 +77,7 @@ bool MyDeserializer::deserializeBool()
 
 u16 MyDeserializer::deserializeU16()
 {
-  MyAssertRet( cur_pos + 2 <= buf_sz );
+  CheckValidRet( cur_pos + 2 <= buf_sz );
 
   u16 data = *((u16*)buf);
 
@@ -46,9 +89,13 @@ u16 MyDeserializer::deserializeU16()
 
 float MyDeserializer::deserializeFloat()
 {
-  MyAssertRet( cur_pos + sizeof( float ) <= buf_sz );
+  logg( "MyDeserializer::deserializeFloat()   cur_pos %u   buf_sz %u   sizeof(float) %u", cur_pos, buf_sz, sizeof( float ) );
 
-  u16 data = *((float*)buf);
+  CheckValidRet( cur_pos + sizeof( float ) <= buf_sz );
+
+  float data = *((float*)buf);
+
+  logg( "    data %f", data );
 
   buf     += sizeof( float );
   cur_pos += sizeof( float );
@@ -79,10 +126,11 @@ void MyDeserializer::deserializeVectorU8( vector<u8> & data )
 {
   data.clear();
 
-  MyAssert( cur_pos + 2 <= buf_sz );
+  CheckValid( cur_pos + 2 <= buf_sz );
   u16 sz = deserializeU16();
+  logg( "MyDeserializer::deserializeVectorU8()  sz %u", sz );
 
-  MyAssert( cur_pos + sz <= buf_sz );
+  CheckValid( cur_pos + sz <= buf_sz );
 
   while ( sz-- )
   {

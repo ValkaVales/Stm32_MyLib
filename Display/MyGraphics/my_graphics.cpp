@@ -831,22 +831,40 @@ i16 MyGraphics::printInRect(
   attr.color    = color;
 
   u16 len = strlen( s );
+
+  u8 w0 = attr.font->width  * scale;
+  u8 h0 = attr.font->height * scale;
+  u16 str_width = len * w0;
+
+  u16 strange_const = 3*scale; // TODO: what is 3??
+  attr.origin_x = x + (w + strange_const - str_width) / 2;
+  attr.origin_y = y + (h + strange_const -        h0) / 2;
+
   if ( was_str )
   {
     u16 was_len = strlen( was_str );
     if ( was_len != len )
+    {
+      // fill extra background, if needed
+      if ( was_len > len )
+      {
+        u16 was_x  = x + (w + strange_const - was_len * w0) / 2;
+        u16 mini_w = attr.origin_x - was_x;
+
+        logg( "MyGraphics::printInRect( x %u, y %u, w %u, h %u )   len %u   was_len %u   str_width %u    attr.origin_x %u   was_x %u   mini_w %u", x, y, w, h,  len, was_len, str_width,  attr.origin_x, was_x, mini_w );
+
+        fillRect( was_x                    , y, mini_w, h0, bk_color, is_buffered );
+        fillRect( attr.origin_x + str_width, y, mini_w, h0, bk_color, is_buffered );
+      }
+
+      //
       was_str = NULL;
+    }
   }
-
-  u8 w0 = attr.font->width  * scale;
-  u8 h0 = attr.font->height * scale;
-
-  attr.origin_x = x + (w + 3*scale - len * w0) / 2; // TODO: what is 3??
-  attr.origin_y = y + (h + 3*scale -       h0) / 2;
 
   drawString( attr, s, is_buffered, scale, was_str );
 
-  return attr.origin_x + len * w0;
+  return attr.origin_x + str_width;
 }
 
 // ------------------------------------------------------- private functions --

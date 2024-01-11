@@ -9,13 +9,23 @@ using namespace std;
 class MyDeserializer
 {
 private:
+  u8 const * buf0;
   u8 const * buf;
   u16 buf_sz;
   u16 cur_pos;
 
+  bool is_valid;
+
 public:
   MyDeserializer( u8 const * const buf, u16 buf_sz );
   ~MyDeserializer();
+
+  inline bool isValid() const { return is_valid; }
+
+  inline u16 size     () const { return buf_sz; }
+  inline u16 available() const { return buf_sz - cur_pos; }
+
+  bool checkCommand( const char * command );
 
   u8     deserializeU8   ();
   bool   deserializeBool ();
