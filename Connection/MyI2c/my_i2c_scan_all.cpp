@@ -12,7 +12,7 @@
 
 #ifdef USE_I2C
 
-void MyI2c::scanAllAdresses()
+void MyI2c::scanAllAdresses( vector<u8> & addresses )
 {
   const u8 MIN_ADDR = 1;
   const u8 MAX_ADDR = 127;
@@ -40,6 +40,7 @@ void MyI2c::scanAllAdresses()
       case SSD1306_I2C_ADDRESS        : s = "Ssd1306 LCD"   ; break;
       }
 
+      addresses.push_back( i );
       logg( "   i %u (0x%x)   addr %u (0x%x)   byte %u   res %s   Device: %s", i, i, addr, addr, byte, B2STR(res), s );
     }
   }

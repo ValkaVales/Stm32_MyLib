@@ -9,7 +9,7 @@
 //#define USE_SCREEN_BUFFERING // Screen buffering is always used for I2C display
 #define MAX_BUFFERED_HEIGHT 190  // Limited only by memory (120 kb from 128 kb for G474). Should be 35 for stm32f103c8b6
 
-#define USE_GRAPHICS_TESTS
+//#define USE_GRAPHICS_TESTS
 //#define TEST_RANDOM_IN_GRAPHICS_TESTS
 
 //#define USE_DIGITS_SUB_BUFFERING
@@ -24,10 +24,10 @@
 //#define USE_ILI9488 // Identical to USE_ILI9486
 //#define USE_ST7735
 //#define USE_ST7789
-#define USE_ST7789_V2
+//#define USE_ST7789_V2
 
 // ---------------------------------------------- I2C displays
-//#define USE_SSD_1306
+#define USE_SSD_1306
 
 // ---------------------------------------------- 16-bit parallel displays
 //#define USE_ILI9341_16BIT_PARALLEL
@@ -35,16 +35,16 @@
 //#define USE_NT35510
 
 // ---------------------------------------------- Sensors
-//#define USE_MPU6050
+#define USE_MPU6050
 //#define USE_ADXL345
 //#define USE_ITG3205
-//#define USE_HMC5883
+#define USE_HMC5883
 //#define USE_INA226
 //#define USE_VL53L0
-//#define USE_VL53L1
+#define USE_VL53L1
 
 // ---------------------------------------------- Radio
-//#define USE_LORA
+#define USE_LORA
 //#define FORSE_SPI
 
 // ---------------------------------------------- SPI parameters
@@ -53,8 +53,8 @@
 // ---------------------------------------------- Fonts
 //#define USE_FONT_5X7_ONE_BYTE_PER_PIXEL
 //#define USE_FONT_5X7_ONE_BYTE_PER_PIXEL_VERSION2
-//#define USE_FONT_6X8
-#define USE_FONT_7x10
+#define USE_FONT_6X8
+//#define USE_FONT_7x10
 //#define USE_FONT_11x18
 //#define USE_FONT_16x24
 //#define USE_FONT_16x26
@@ -64,7 +64,7 @@
 #ifdef USE_SSD_1306
 #define USE_DISPLAY_I2C
 #define USE_FAST_I2C_FONT_6X8
-//#define USE_DISPLAY_I2C_DMA // it's faster, if really neeeded. Btw, this can be even faster, if DMA is in circular mode (not normal mode) (TODO).
+//#define USE_DISPLAY_I2C_DMA // it's faster, if really needed. Btw, this can be even faster, if DMA is in circular mode (not normal mode) (TODO).
 #elif defined(USE_ILI9341) || defined(USE_ILI9488) || defined(USE_ST7735) || defined(USE_ST7789) || defined(USE_ST7789_V2)
 #define USE_DISPLAY_SPI
 #endif

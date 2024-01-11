@@ -3,6 +3,9 @@
 #include "main.h"
 #include "Config/the_lib_config.hpp"
 #include "Common/types.h"
+#include <vector>
+
+using namespace std;
 
 
 #ifdef USE_I2C
@@ -17,7 +20,7 @@ public:
   MyI2c( I2C_HandleTypeDef * i2c_hal );
   ~MyI2c();
 
-  void scanAllAdresses();
+  void scanAllAdresses( vector<u8> & addresses );
 
   inline ErrType lastError() const { return last_error; }
 

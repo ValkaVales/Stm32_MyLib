@@ -13,6 +13,8 @@ LoRa::LoRa(
 
   : spi ( spi_hal, spi_ports )
 
+  , is_valid ( false )
+
   , current_mode    ( LoraMode            ::SLEEP_MODE  )
   , frequency       ( LoraFrequency       ::FREQ_433    )
   , spreading_factor( LoraSpreadingFactor ::SF_7        )
@@ -55,10 +57,12 @@ LoraStatus LoRa::init(
   spi.enableSPI_ifNotEnabled();
 
   // check version
-  u8 version = readByte( LoraRegisters::Version );
-  logg( "version %u", version );
-  if ( version != 0x12 )
-    return LoraStatus::NOT_FOUND;
+  //u8 version = readByte( LoraRegisters::Version );
+  //logg( "version %u", version );
+  //if ( version != 0x12 )
+  //  return LoraStatus::NOT_FOUND;
+
+  is_valid = true;
 
   // go to sleep mode
   setMode( LoraMode::SLEEP_MODE );
@@ -109,9 +113,15 @@ LoraStatus LoRa::init(
   //
   data = readByte( LoraRegisters::Version );
 
-  if ( data == 0x12 )
-    return LoraStatus::OK;
+  logg( "version %u", data );
 
+  if ( data == 0x12 )
+  {
+    is_valid = true;
+    return LoraStatus::OK;
+  }
+
+  is_valid = false;
   return LoraStatus::NOT_FOUND;
 }
 
@@ -268,6 +278,9 @@ void LoRa::setSyncWord( u8 syncword )
 
 u8 LoRa::transmit( u8* data, u8 len, u32 timeout )
 {
+  if ( !is_valid )
+    return 0;
+
   LoraMode was_mode = current_mode;
   setMode( LoraMode::STANDBY_MODE );
 
@@ -311,6 +324,9 @@ u8 LoRa::receive( u8* data, u8 len )
 {
   for ( u8 i = 0; i < len; ++i )
     data[i] = 0;
+
+  if ( !is_valid )
+    return 0;
 
   setMode( LoraMode::STANDBY_MODE );
   u8 k = readByte( LoraRegisters::IrqFlags );

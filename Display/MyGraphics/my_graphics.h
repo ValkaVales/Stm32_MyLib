@@ -180,16 +180,13 @@ public:
       fillDirectScreen( color );
   }
 
-  /*void drawBitmapDirect(
+  void drawBitmapDirect(
       i16 x,
       i16 y,
       u16 w,
       u16 h,
-      MyColor color,
-      MyColor bk_color,
       u8 * bmp // 1-byte for each point
       );
-  */
 
   inline void drawChar( TextAttr attr, char ch, u8 scale, bool is_buffered )
   {

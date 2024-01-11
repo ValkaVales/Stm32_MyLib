@@ -555,31 +555,25 @@ void MyGraphics::fillDirectScreen( MyColor color )
   fillRectDirect( 0, 0, screen_size.width, screen_size.height, color );
 #endif
 }
-/*
+
 void MyGraphics::drawBitmapDirect(
     i16 x,
     i16 y,
     u16 w,
     u16 h,
-    MyColor color,
-    MyColor bk_color,
     u8 * bmp
     )
 {
   if ( NULL == bmp )
     return;
 
-  i16  _x = x, _y = y;
-  u16 _w = w, _h = h;
+  i16 _x = x;
+  i16 _y = y;
+  u16 _w = w;
+  u16 _h = h;
 
   if ( !clipRect( _x, _y, _w, _h, false ) )
     return;
-
-  i16 byteWidth = (w + 7) / 8;
-  u8 byte = 0;
-
-  u16 fg_le = _TO_LITTLE_ENDIAN( color );
-  u16 bg_le = _TO_LITTLE_ENDIAN( bk_color );
 
   // select target region
   spi.selectLcd();
@@ -587,30 +581,28 @@ void MyGraphics::drawBitmapDirect(
 
   spi.setDataMode();
 
-  for ( i16 j = 0; j < h; ++j, ++y )
+  spi.sendDataArray( w * h * 2, bmp );
+/*
+  u8 * pp = bmp;
+  for ( i16 j = 0; j < h; ++j )
   {
-    u16 * pp = screen_buf + ((j&1) * w); // TODO: another buffer
-
+    //u16 * pp = screen_buf + ((j&1) * w); // TODO: another buffer
+    spi.sendDataArray( w * 2, pp );
+    pp += w * 2;
+*/
+/*
     for ( i16 i = 0; i < w; ++i )
-    {
-      if ( i & 7 )
-        byte <<= 1;
-      else
-        byte = bmp[j * byteWidth + i / 8];
-
-      pp[i] = ( byte & 0x80 )
-        ? fg_le
-        : bg_le;
-    }
-
-    spi.waitForDMAtransmit();
-    spi.fastTransmitWordsArray( w * 2, pp );
-  }
+#ifdef USE_18BIT_COLOR
+      send18bitPixelDirect( color );
+#else
+      spi.fastTransmitWord( color );
+#endif
+*/
+//  }
 
   spi.releaseLcd();
-  spi.waitForDMAtransmit();
 }
-*/
+
 
 #ifdef USE_DIGITS_SUB_BUFFERING
 void MyGraphics::cacheCharToBuf( TextAttr attr, char ch, u16 * buf, u8 w, u8 h )
@@ -864,7 +856,7 @@ MyFontStruct const * MyGraphics::fontStructFromFont( MyFont font )
   switch ( font )
   {
 #ifdef USE_FONT_6X8
-  case MyFont::FONT_6_8  : return &font_7x10;
+  case MyFont::FONT_6_8  : return &font_6x8;
 #endif
 #ifdef USE_FONT_7x10
   case MyFont::FONT_7_10 : return &font_7x10;

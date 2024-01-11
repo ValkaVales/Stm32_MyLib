@@ -12,6 +12,8 @@ class LoRa
 private:
   MySpi spi;
 
+  bool is_valid;
+
   LoraMode            current_mode;
   LoraFrequency       frequency;
   LoraSpreadingFactor spreading_factor;

@@ -5,6 +5,7 @@
 
 #ifdef USE_SPI
 
+//#define MY_SPI_DEBUG
 #define __SPI_MAX_DELAY__         HAL_MAX_DELAY
 
 #define MY_SPI spi_hal->Instance
@@ -73,6 +74,8 @@ void MySpi::slowTransmitWord( u16 data ) // Just for DEBUG
 
 #define WAIT_TXE  while ( !(MY_SPI->SR & SPI_FLAG_TXE) ) {}
 #define WAIT_BSY  while (   MY_SPI->SR & SPI_FLAG_BSY  ) {}  //delayMicro( 1 );
+//#define WAIT_BSY  while ( !(MY_SPI->SR & SPI_SR_TXE)   ) {}  // This is slightly faster than waiting for BSY. It works on ST7789 display. TODO: check on other SPI devices.
+
 
 #define TRANSMIT_BYTE( data) *((__IO u8 *)&MY_SPI->DR) = data
 #define TRANSMIT_BYTE1(data) *((__IO u8 *)&MY_SPI->DR) = (u8) (data)
@@ -274,10 +277,22 @@ u8 MySpi::readByteFromReg( u8 reg )
   u8 data;
 
   chipSelect();
+
+#ifdef MY_SPI_DEBUG
+  HAL_StatusTypeDef res1 =
+#endif
   HAL_SPI_Transmit( spi_hal,  &reg, 1, __SPI_MAX_DELAY__ );
+
+#ifdef MY_SPI_DEBUG
+  HAL_StatusTypeDef res2 =
+#endif
   HAL_SPI_Receive ( spi_hal, &data, 1, __SPI_MAX_DELAY__ );
+
   chipRelease();
 
+#ifdef MY_SPI_DEBUG
+  logg( "MySpi::readByteFromReg( reg %x )   res1 %d  res2 %d   data %d", reg, res1, res2, data );
+#endif
   return data;
 }
 
