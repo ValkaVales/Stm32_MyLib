@@ -41,6 +41,7 @@ private:
   u8 max_str_len;
   u8 font_height;
 
+  u16 prev_delimiter_y;
   u8 delimiter_width;
 
   //bool redraw_bk;
@@ -79,7 +80,7 @@ public:
 
   void redraw( bool force_redraw_bk = false );
 
-  void addTextLine( char const * s, bool should_redraw );
+  void addTextLine( char const * s, bool should_redraw = true );
 
 private:
   void drawBk();

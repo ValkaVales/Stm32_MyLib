@@ -43,8 +43,8 @@ struct TextAttr
   MyFontStruct const * font;
   MyColor color;
   MyColor bk_color;
-  u16 origin_x;
-  u16 origin_y;
+  i16 origin_x;
+  i16 origin_y;
 };
 
 

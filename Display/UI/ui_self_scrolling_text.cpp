@@ -48,7 +48,8 @@ UiSelfScrollingText::UiSelfScrollingText(
   , max_str_len ( 0 )
   , font_height ( 1 )
 
-  , delimiter_width ( DELIMITER_WIDTH )
+  , prev_delimiter_y  ( 0 )
+  , delimiter_width   ( DELIMITER_WIDTH )
 
   //, redraw_bk ( true )
 {
@@ -68,17 +69,10 @@ UiSelfScrollingText::~UiSelfScrollingText()
 
 void UiSelfScrollingText::drawBk()
 {
-#ifdef USE_DISPLAY_SPI
   gr.fillRect( x0, y0, w, h, bk_color, isBuffered() );
 
   if ( border_color != bk_color )
     gr.hollowRect ( x0, y0, w, h, border_color, isBuffered() );
-#elif defined(USE_DISPLAY_I2C)
-  gr.fillRect( x0, y0, w, h, bk_color );
-
-  if ( border_color != bk_color )
-    gr.hollowRect ( x0, y0, w, h, border_color );
-#endif
 }
 
 void UiSelfScrollingText::drawOneLine( int y, char const * s, char const * prev_s )
@@ -86,20 +80,21 @@ void UiSelfScrollingText::drawOneLine( int y, char const * s, char const * prev_
 #ifdef USE_DISPLAY_SPI
   gr.printInRect( x0, y, w, font_height, color, bk_color, s, font, isBuffered(), 1, prev_s );
 #elif defined(USE_DISPLAY_I2C)
-  gr.printInRect( x0, y, w, font_height, color, bk_color, s, font, true        , 1, prev_s ); // TODO: use 'fast' parameter, if needed
+  gr.printInRect( x0, y, w, font_height, color, bk_color, s, font, true           , prev_s );
 #endif
 }
 
 void UiSelfScrollingText::drawCurLineDelimiter( int y )
 {
   u16 x2 = x0 + w;
-#ifdef USE_DISPLAY_SPI
+
+  gr.horizLine( x0, x0 + delimiter_width, prev_delimiter_y, bk_color, isBuffered() );
+  gr.horizLine( x2 - delimiter_width, x2, prev_delimiter_y, bk_color, isBuffered() );
+
+  prev_delimiter_y = y;
+
   gr.horizLine( x0, x0 + delimiter_width, y, border_color, isBuffered() );
   gr.horizLine( x2 - delimiter_width, x2, y, border_color, isBuffered() );
-#elif defined(USE_DISPLAY_I2C)
-  gr.horizLine( x0, x0 + delimiter_width, y, border_color );
-  gr.horizLine( x2 - delimiter_width, x2, y, border_color );
-#endif
 }
 
 void UiSelfScrollingText::redraw( bool force_redraw_bk )

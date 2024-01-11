@@ -86,7 +86,8 @@ void I2cGraphics::waitForPreviousDMA()
 void I2cGraphics::drawPixel(
     i16 x,
     i16 y,
-    I2cColor color
+    I2cColor color,
+    bool is_buffered_fake
     )
 {
   if ( !checkPixel( x, y ) )
@@ -99,7 +100,8 @@ void I2cGraphics::horizLine(
     i16 x0,
     i16 x1,
     i16 y,
-    I2cColor color
+    I2cColor color,
+    bool is_buffered_fake
     )
 {
   if ( x0 > x1 )
@@ -124,7 +126,8 @@ void I2cGraphics::vertLine(
     i16 x,
     i16 y0,
     i16 y1,
-    I2cColor color
+    I2cColor color,
+    bool is_buffered_fake
     )
 {
   if ( y0 > y1 )
@@ -134,14 +137,15 @@ void I2cGraphics::vertLine(
     y1 = tmp;
   }
 
-  fillRect( x, y0, 1, y1 - y0 + 1, color );
+  fillRect( x, y0, 1, y1 - y0 + 1, color, is_buffered_fake );
 }
 
 void I2cGraphics::vertDottedLine(
     i16 x,
     i16 y0,
     i16 y1,
-    I2cColor color
+    I2cColor color,
+    bool is_buffered_fake
     )
 {
   if ( y0 > y1 )
@@ -174,7 +178,8 @@ void I2cGraphics::drawLine(
     i16 y0,
     i16 x1,
     i16 y1,
-    I2cColor color
+    I2cColor color,
+    bool is_buffered_fake
     )
 {
   i16 dx = x1 - x0;
@@ -262,7 +267,8 @@ void I2cGraphics::hollowRect(
     i16 y,
     u16 w,
     u16 h,
-    I2cColor color
+    I2cColor color,
+    bool is_buffered_fake
     )
 {
   i16 x2 = x + w - 1;
@@ -297,7 +303,8 @@ void I2cGraphics::fillRect(
     i16 y,
     u16 w,
     u16 h,
-    I2cColor color
+    I2cColor color,
+    bool is_buffered_fake
     )
 {
   // verify we have something within screen dimensions to be drawn
@@ -344,7 +351,8 @@ void I2cGraphics::hollowCircle(
     i16 x,
     i16 y,
     i16 r,
-    I2cColor color
+    I2cColor color,
+    bool is_buffered_fake
     )
 {
   i16 f  = 1 - r;
@@ -386,14 +394,18 @@ void I2cGraphics::fillCircle(
     i16 x,
     i16 y,
     i16 r,
-    I2cColor color
+    I2cColor color,
+    bool is_buffered_fake
     )
 {
   vertLine( x, y - r, (y - r) + (2 * r) + 1, color );
   fillQuarterOfCircle( x, y, r, 3, 0, color );
 }
 
-void I2cGraphics::fillScreen( I2cColor color )
+void I2cGraphics::fillScreen(
+    I2cColor color,
+    bool is_buffered_fake
+    )
 {
   memset( screen_buf, color ? 0xFF : 0x00, buf_size );
   //fillRect( 0, 0, screen_size.width, screen_size.height, color );

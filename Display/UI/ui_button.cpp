@@ -56,11 +56,7 @@ UiButton::~UiButton()
 
 void UiButton::redraw()
 {
-#ifdef USE_DISPLAY_SPI
   gr.fillRect( x0, y0, w, h, color, isBuffered() );
-#elif defined(USE_DISPLAY_I2C)
-  gr.fillRect( x0, y0, w, h, color );
-#endif
 
   drawText();
   drawBorder();
@@ -77,21 +73,15 @@ void UiButton::drawText()
 #ifdef USE_DISPLAY_SPI
   gr.printInRect( x0, y0, w, h, is_pressed ? TEXT_PRESSED_COLOR : TEXT_COLOR, color, s, font, isBuffered() );
 #elif defined(USE_DISPLAY_I2C)
-  gr.printInRect( x0, y0, w, h, is_pressed ? TEXT_PRESSED_COLOR : TEXT_COLOR, color, s, font, true ); // TODO: use 'fast' parameter, if needed!
+  gr.printInRect( x0, y0, w, h, is_pressed ? TEXT_PRESSED_COLOR : TEXT_COLOR, color, s, font, true );
 #endif
 }
 
 void UiButton::drawBorder()
 {
-#ifdef USE_DISPLAY_SPI
   gr.hollowRect( x0, y0, w, h, is_pressed ? BORDER_PRESSED_COLOR : BORDER_COLOR, isBuffered() );
   //gr.hollowRect( x0+1, y0+1, w-2, h-2, is_pressed ? BORDER_PRESSED_COLOR : BORDER_COLOR, isBuffered() );
   gr.hollowRect( x0+3, y0+3, w-6, h-6, is_pressed ? BORDER_PRESSED_COLOR : BORDER_COLOR, isBuffered() );
-#elif defined(USE_DISPLAY_I2C)
-  gr.hollowRect( x0, y0, w, h, is_pressed ? BORDER_PRESSED_COLOR : BORDER_COLOR );
-  //gr.hollowRect( x0+1, y0+1, w-2, h-2, is_pressed ? BORDER_PRESSED_COLOR : BORDER_COLOR );
-  gr.hollowRect( x0+3, y0+3, w-6, h-6, is_pressed ? BORDER_PRESSED_COLOR : BORDER_COLOR );
-#endif
 }
 
 // ------------------------------------------------------------------------------------- ITouchEventHandler

@@ -848,10 +848,10 @@ i16 MyGraphics::printInRect(
       // fill extra background, if needed
       if ( was_len > len )
       {
-        u16 was_x  = x + (w + strange_const - was_len * w0) / 2;
+        i16 was_x  = x + (w + strange_const - was_len * w0) / 2;
         u16 mini_w = attr.origin_x - was_x;
 
-        logg( "MyGraphics::printInRect( x %u, y %u, w %u, h %u )   len %u   was_len %u   str_width %u    attr.origin_x %u   was_x %u   mini_w %u", x, y, w, h,  len, was_len, str_width,  attr.origin_x, was_x, mini_w );
+        //logg( "MyGraphics::printInRect( x %u, y %u, w %u, h %u )   len %u   was_len %u   str_width %u    attr.origin_x %d   was_x %d   mini_w %u", x, y, w, h,  len, was_len, str_width,  attr.origin_x, was_x, mini_w );
 
         fillRect( was_x                    , y, mini_w, h0, bk_color, is_buffered );
         fillRect( attr.origin_x + str_width, y, mini_w, h0, bk_color, is_buffered );

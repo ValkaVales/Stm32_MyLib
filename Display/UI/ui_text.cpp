@@ -81,17 +81,10 @@ UiText::~UiText()
 
 void UiText::drawBk()
 {
-#ifdef USE_DISPLAY_SPI
   gr.fillRect( x0, y0, w, h, bk_color, isBuffered() );
 
   if ( border_color != bk_color )
     gr.hollowRect ( x0, y0, w, h, border_color, isBuffered() );
-#elif defined(USE_DISPLAY_I2C)
-  gr.fillRect( x0, y0, w, h, bk_color );
-
-  if ( border_color != bk_color )
-    gr.hollowRect ( x0, y0, w, h, border_color );
-#endif
 }
 
 void UiText::redraw( bool force_redraw_bk )
@@ -107,7 +100,7 @@ void UiText::redraw( bool force_redraw_bk )
 #ifdef USE_DISPLAY_SPI
   rightest_x = gr.printInRect( x0, y0, w, h, color, bk_color, str, font, isBuffered(), scale, force_redraw_bk ? NULL : was_str );
 #elif defined(USE_DISPLAY_I2C)
-  rightest_x = gr.printInRect( x0, y0, w, h, color, bk_color, str, font, true, force_redraw_bk ? NULL : was_str ); // TODO: use 'fast' parameter, if needed!
+  rightest_x = gr.printInRect( x0, y0, w, h, color, bk_color, str, font, true               , force_redraw_bk ? NULL : was_str );
 #endif
   underlineSymbol( symbol_underlined );
 
@@ -143,12 +136,7 @@ void UiText::underlineSymbol( i8 symbol_idx, i8 decimal_point_idx )
   if ( symbol_underlined < 0  &&  symbol_idx < 0 )
     return;
 
-  MyFontStruct const * fs =
-#ifdef USE_DISPLAY_SPI
-      MyGraphics::fontStructFromFont( font );
-#elif defined(USE_DISPLAY_I2C)
-      I2cGraphics::fontStructFromFont( font );
-#endif
+  MyFontStruct const * fs = gr.fontStructFromFont( font );
 
   if ( decimal_point_idx > 0  &&  symbol_idx >= decimal_point_idx )
     symbol_idx ++;
@@ -165,17 +153,10 @@ void UiText::underlineSymbol( i8 symbol_idx, i8 decimal_point_idx )
 
   i16 y = y0 + (h + 3 * scale + h0) / 2;
 
-#ifdef USE_DISPLAY_SPI
   gr.horizLine( x0, x0 + w, y, bk_color, isBuffered() );
 
   if ( symbol_idx >= 0 )
     gr.horizLine( x1, x2, y, color, isBuffered() );
-#elif defined(USE_DISPLAY_I2C)
-  gr.horizLine( x0, x0 + w, y, bk_color );
-
-  if ( symbol_idx >= 0 )
-    gr.horizLine( x1, x2, y, color );
-#endif
 }
 
 #endif // defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)

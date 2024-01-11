@@ -32,27 +32,31 @@ public:
   void drawPixel(
       i16 x,
       i16 y,
-      I2cColor color
+      I2cColor color,
+      bool is_buffered_fake = false
       );
 
   void horizLine(
       i16 x0,
       i16 x1,
       i16 y,
-      I2cColor color
+      I2cColor color,
+      bool is_buffered_fake = false
       );
   void vertLine(
       i16 x,
       i16 y0,
       i16 y1,
-      I2cColor color
+      I2cColor color,
+      bool is_buffered_fake = false
       );
 
   void vertDottedLine(
       i16 x,
       i16 y0,
       i16 y1,
-      I2cColor color
+      I2cColor color,
+      bool is_buffered_fake = false
       );
 
   void drawLine(
@@ -60,7 +64,8 @@ public:
       i16 y0,
       i16 x1,
       i16 y1,
-      I2cColor color
+      I2cColor color,
+      bool is_buffered_fake = false
       );
 
   void hollowRect(
@@ -68,7 +73,8 @@ public:
       i16 y,
       u16 w,
       u16 h,
-      I2cColor color
+      I2cColor color,
+      bool is_buffered_fake = false
       );
 
   void fillRect(
@@ -76,23 +82,29 @@ public:
       i16 y,
       u16 w,
       u16 h,
-      I2cColor color
+      I2cColor color,
+      bool is_buffered_fake = false
       );
 
   void hollowCircle(
       i16 x,
       i16 y,
       i16 r,
-      I2cColor color
+      I2cColor color,
+      bool is_buffered_fake = false
       );
   void fillCircle(
       i16 x,
       i16 y,
       i16 r,
-      I2cColor color
+      I2cColor color,
+      bool is_buffered_fake = false
       );
 
-  void fillScreen( I2cColor color );
+  void fillScreen(
+      I2cColor color,
+      bool is_buffered_fake = false
+      );
 
   void drawChar( TextAttr attr, char ch );
 

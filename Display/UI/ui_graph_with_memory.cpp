@@ -76,11 +76,7 @@ UiGraphWithMemory::~UiGraphWithMemory()
 
 void UiGraphWithMemory::drawBk()
 {
-#ifdef USE_DISPLAY_SPI
   gr.fillRect( x0, y0, w, h, bk_color, true );
-#elif defined(USE_DISPLAY_I2C)
-  gr.fillRect( x0, y0, w, h, bk_color );
-#endif
 }
 /*
 void UiGraphWithMemory::redrawEntireGraph( bool force_redraw_bk )
@@ -141,7 +137,6 @@ u8 UiGraphWithMemory::drawOneValue( i16 x, i16 value1, i16 value2 )
   u8 last_x = (u8)(x0 + x);
 
 #ifdef USE_DISPLAY_SPI
-
   gr.vertLine( last_x, y0, y1      , bk_color, true );
   gr.vertLine( last_x, y1, y_bottom, color1  , true );
 
