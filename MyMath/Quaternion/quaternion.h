@@ -49,7 +49,7 @@ public:
   Quaternion operator / ( float d ) const;
 
   //
-  float     dotProduct   ( Quaternion const & q ) const;
+  float      dotProduct   ( Quaternion const & q ) const;
   Quaternion crossProduct ( Quaternion const & q ) const;
 
   // Euler angles
