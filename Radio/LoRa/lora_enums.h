@@ -90,12 +90,12 @@ enum class LoraRegisters : u8
   OpMode              = 0x01, // Operating mode and LoRa/FSK selection
 
   FrMsb               = 0x06, // Frequency (3 bytes)
-  FrMid              = 0x07,
-  FrLsb              = 0x08,
+  FrMid               = 0x07,
+  FrLsb               = 0x08,
 
   PaConfig            = 0x09, // PA selection and Output Power control
   Ocp                 = 0x0B, // OverCurrent Protection
-  Lna                = 0x0C,
+  Lna                 = 0x0C,
 
   FiFoAddrPtr         = 0x0D, // FIFO SPI pointer
   FiFoTxBaseAddr      = 0x0E, // Start of Tx data
@@ -103,7 +103,7 @@ enum class LoraRegisters : u8
   FiFoRxCurrentAddr   = 0x10, // Start address of last packet received
 
   IrqFlagsMask        = 0x11, // TODO
-  IrqFlags           = 0x12,
+  IrqFlags            = 0x12,
 
   RxNbBytes           = 0x13, // Number of received bytes
 
@@ -118,14 +118,14 @@ enum class LoraRegisters : u8
   PktRssiValue        = 0x1A, // Last packet RSSI (Received Signal Strength Indicator)   -90 - very low, -70 - good,  -60 - very good
   RssiValue           = 0x1B, // Current RSSI
 
-  ModemConfig1       = 0x1D,
-  ModemConfig2       = 0x1E,
+  ModemConfig1        = 0x1D,
+  ModemConfig2        = 0x1E,
   SymbTimeoutLsb      = 0x1F, // Receiver timeout value (Less Significant Byte)
 
   PreambleMsb         = 0x20, // Size of Preamble
-  PreambleLsb        = 0x21,
+  PreambleLsb         = 0x21,
 
-  PayloadLength      = 0x22,
+  PayloadLength       = 0x22,
   MaxPayloadLength    = 0x23,
 
   HopPeriod           = 0x24, // Symbol periods between frequency hops (0 = disabled)

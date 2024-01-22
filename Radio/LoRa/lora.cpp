@@ -365,8 +365,12 @@ ErrType LoRa::transmit( u8* data, u8 len, u32 timeout )
   return ErrType::LORA_OK;
 }
 
-void LoRa::startReceiving()
+void LoRa::startReceiving( bool force_change_mode )
 {
+  if ( force_change_mode )
+    setMode( LoraMode::STANDBY_MODE );
+
+  writeByte( LoraRegisters::FiFoAddrPtr, tx_base_addr );
   setMode( LoraMode::RX_CONTINUOUS_MODE );
 }
 
@@ -376,21 +380,18 @@ u8 LoRa::receive( u8* data, u8 len )
     data[i] = 0;
 
   if ( !is_valid )
-    return 0;//ErrType::LORA_INVALID;
+    return 0;
 
-  setMode( LoraMode::STANDBY_MODE ); // !!!!! maybeTODO: remove
   u8 irq_flags = readByte( LoraRegisters::IrqFlags );
 
   if ( (irq_flags & (u8)LoraIrqBits::RxDone) == 0 ) // There is no received packet
-  {
-    startReceiving(); // !!!!! maybeTODO: remove
-    return 0;//ErrType::LORA_BAD_IRQ_FLAG;
-  }
+    return 0;
+
+  writeByte( LoraRegisters::IrqFlags, irq_flags ); // Clear all IRQs
 
   //TODO: check ModemStat (ModemStatus bits)
 
-  //!!!!1setMode( LoraMode::STANDBY_MODE );
-  writeByte( LoraRegisters::IrqFlags, irq_flags ); // Clear all IRQs
+  setMode( LoraMode::STANDBY_MODE );
 
   u8 bytes_available = readByte( LoraRegisters::RxNbBytes ); // Only for Explicit mode. In Implicit mode this is NOT known!
 
@@ -410,7 +411,7 @@ u8 LoRa::receive( u8* data, u8 len )
     data[i] = readByte( LoraRegisters::FiFo ); // TODO: use readBytes
 
   //
-  startReceiving();
+  startReceiving( false );
   return sz;
 }
 
