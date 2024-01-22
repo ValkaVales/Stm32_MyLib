@@ -79,9 +79,9 @@ enum class LoraOutPower : u8
 
 enum class LoraIrqBits : u8
 {
-  TxDone    = 0x08,
-  RxDone    = 0x40,
-  CrcError  = 0x20,
+  TxDone          = 0x08,
+  RxDone          = 0x40,
+  PayloadCrcError = 0x20,
 };
 
 enum class LoraRegisters : u8

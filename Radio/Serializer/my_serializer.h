@@ -19,6 +19,7 @@ public:
 
   u16 size() const { return cur_len; }
 
+  void serializeI8   ( i8     data );
   void serializeU8   ( u8     data );
   void serializeBool ( bool   data );
   void serializeI16  ( i16    data );

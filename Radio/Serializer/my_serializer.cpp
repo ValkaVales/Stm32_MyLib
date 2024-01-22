@@ -14,6 +14,14 @@ MySerializer::~MySerializer()
 {
 }
 
+void MySerializer::serializeI8( i8 data )
+{
+  MyAssert( cur_len + 1 <= buf_sz );
+
+  *((i8*)buf++) = data;
+  cur_len++;
+}
+
 void MySerializer::serializeU8( u8 data )
 {
   MyAssert( cur_len + 1 <= buf_sz );

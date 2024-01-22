@@ -26,6 +26,8 @@ SpiPorts::SpiPorts(
   MyAssert( pin_reset       .isValid() );
   MyAssert( pin_chip_select .isValid() );
   //MyAssert( pin_data_command.isValid() );
+
+  chipRelease();
 }
 
 SpiPorts::~SpiPorts()

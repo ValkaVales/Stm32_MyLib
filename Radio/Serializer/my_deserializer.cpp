@@ -1,6 +1,7 @@
 #include "my_deserializer.h"
 #include "Dbg/dbg.h"
-#include <string.h>
+#include "Common/my_string.h"
+//#include <string.h>
 
 
 #define CheckValid(condition) \
@@ -34,27 +35,38 @@ MyDeserializer::~MyDeserializer()
 {
 }
 
-bool MyDeserializer::checkCommand( const char * command )
+bool MyDeserializer::checkStrCommand( const char * command )
 {
-  logg( "MyDeserializer::checkCommand( %s )", command );
+  //logg( "MyDeserializer::checkCommand( %s )", command );
 
-  buf = buf0;
+  buf     = buf0;
   cur_pos = 0u;
 
-  const char * s = strstr( (char const *)buf, command );
-  if ( !s )
+  u16 command_len = my_strlen( command ) + 1; // with trailing zero
+  if ( command_len > available() )
+    return false;
+
+  i8 res = my_strncmp( (char const *)buf, command, command_len );
+  if ( res )
   {
-    logg( "   NOT found" );
+    //logg( "   NOT found" );
     return false;
   }
 
-  u16 command_len = strlen( command ) + 1; // with trailing zero
+  cur_pos += command_len;
+  buf     += command_len;
 
-  cur_pos = (s - (const char*)buf0) + command_len;
-  buf = (const u8 *)s + command_len;
-
-  logg( "   FOUND:  command_len %u   cur_pos %u", command_len, cur_pos );
+  logg( "checkCommand( %s )  FOUND:  command_len %u   cur_pos %u", command_len, cur_pos );
   return true;
+}
+
+i8 MyDeserializer::deserializeI8()
+{
+  CheckValidRet( cur_pos + 1 <= buf_sz );
+
+  i8 data = *((i8*)buf++);
+  cur_pos++;
+  return data;
 }
 
 u8 MyDeserializer::deserializeU8()

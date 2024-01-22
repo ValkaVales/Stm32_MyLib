@@ -25,8 +25,9 @@ public:
   inline u16 size     () const { return buf_sz; }
   inline u16 available() const { return buf_sz - cur_pos; }
 
-  bool checkCommand( const char * command );
+  bool checkStrCommand( const char * command );
 
+  i8     deserializeI8   ();
   u8     deserializeU8   ();
   bool   deserializeBool ();
   i16    deserializeI16  ();

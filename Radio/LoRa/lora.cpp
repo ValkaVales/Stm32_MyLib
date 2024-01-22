@@ -50,6 +50,8 @@ LoraStatus LoRa::init(
 
     , u16                 preamble
     , u8                  over_current_protection
+
+    , bool                has_header
     )
 {
   this->frequency        = frequency       ;
@@ -60,6 +62,8 @@ LoraStatus LoRa::init(
 
   this->preamble                = preamble;
   this->over_current_protection = over_current_protection;
+
+  this->is_implicit = !has_header;
 
   spi.chipRelease();
 
@@ -106,7 +110,7 @@ LoraStatus LoRa::init(
   writeByte( LoraRegisters::SymbTimeoutLsb, 0xff ); // max timeout - only for RX_SINGLE mode
 
   // set Max payload length
-  //!!writeByte( LoraRegisters::MaxPayloadLength, VALID_DATA_LEN );
+  writeByte( LoraRegisters::MaxPayloadLength, VALID_DATA_LEN );
 
   // set bandwidth, coding rate and explicit mode
   applyBandWidth_CodingRate_HeaderType();
@@ -353,7 +357,7 @@ ErrType LoRa::transmit( u8* data, u8 len )
     u8 irq_flags = readByte( LoraRegisters::IrqFlags );
     //logg( "   IrqFlags: %u", irq_flags );
 
-    if ( irq_flags & (u8)LoraIrqBits::TxDone )
+    if ( hasFlag( irq_flags, LoraIrqBits::TxDone ) )
     {
       writeByte( LoraRegisters::IrqFlags, irq_flags ); // Clear all IRQs
       break;
@@ -380,6 +384,8 @@ void LoRa::startReceiving()
 void LoRa::continueReceiving()
 {
   writeByte( LoraRegisters::FiFoAddrPtr, rx_base_addr );
+  writeByte( LoraRegisters::PayloadLength, 0 );
+
   setMode( LoraMode::RX_CONTINUOUS_MODE );
 }
 
@@ -395,7 +401,7 @@ u8 LoRa::receive( u8* data, u8 len )
 
   u8 irq_flags = readByte( LoraRegisters::IrqFlags );
 
-  if ( (irq_flags & (u8)LoraIrqBits::RxDone) == 0 ) // There is no received packet
+  if ( !hasFlag( irq_flags, LoraIrqBits::RxDone ) ) // There is no received packet
   {
     spi.chipRelease();
     return 0;
@@ -405,17 +411,30 @@ u8 LoRa::receive( u8* data, u8 len )
 
   //TODO: check ModemStat (ModemStatus bits)
 
+  //
+  bool crc_error = hasFlag( irq_flags, LoraIrqBits::PayloadCrcError );
+  if ( crc_error )
+  {
+    spi.chipRelease();
+    return 0;
+  }
+
   setMode( LoraMode::STANDBY_MODE );
 
-  u8 bytes_available = readByte( LoraRegisters::RxNbBytes ); // Only for Explicit mode. In Implicit mode this is NOT known!
+  u8 bytes_available = 0;
 
-  // in implicit mode: TODO: set PayloadLength
+  if ( is_implicit )
+  {
+    writeByte( LoraRegisters::PayloadLength, len ); // TODO: len is unknown
+    bytes_available = len;
+  } else
+  {
+    bytes_available = readByte( LoraRegisters::RxNbBytes ); // Only for Explicit mode. In Implicit mode this is NOT known!
+  }
 
-  // TODO: check PayloadCrcError
   // TODO: check Frequency Error
   
-  // maybeTODO: BEFORE receiving set pos to RxStartPos !!!
-
+  //
   u8 cur_addr = readByte( LoraRegisters::FiFoRxCurrentAddr ); // CurrentAddr points to the LAST packet received
   writeByte( LoraRegisters::FiFoAddrPtr, cur_addr );
 

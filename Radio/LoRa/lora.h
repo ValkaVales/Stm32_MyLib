@@ -45,6 +45,7 @@ public:
     , LoraOutPower        out_power
     , u16                 preamble
     , u8                  over_current_protection
+    , bool                has_header
     );
 
   //
@@ -66,6 +67,8 @@ private:
 
   void reset();
   void continueReceiving();
+
+  inline static bool hasFlag( u8 irq_flags, LoraIrqBits flag ) { return (irq_flags & (u8)flag); }
 
   //
   void setMode( LoraMode mode );

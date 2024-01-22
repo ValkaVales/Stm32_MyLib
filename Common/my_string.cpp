@@ -78,7 +78,7 @@ u16 my_strnlen( char const * s1, u16 len )
 }
 */
 
-i16 my_strncmp( char const * s1, char const * s2, u16 len )
+i8 my_strncmp( char const * s1, char const * s2, u16 len )
 {
   while ( len-- )
   {
