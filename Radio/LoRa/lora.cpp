@@ -80,7 +80,7 @@ LoraStatus LoRa::init(
 
   // first, read the OpMode register
   u8 op_mode = readByte( LoraRegisters::OpMode );
-  HAL_Delay( 10 );
+  //!!HAL_Delay( 10 );
 
   // Set LoRa mode
   op_mode |= 0x80;
@@ -157,7 +157,7 @@ void LoRa::setMode( LoraMode mode )
   u8 op_mode = readByte( LoraRegisters::OpMode );
   u8 data1 = op_mode & 0xF8;
 
-  //logg( "LoRa::setMode( mode %d )   data was: %d   data new: %d", mode, data, data1 );
+  //logg( "LoRa::setMode( mode %d )   op_mode %d   data1 %d   this->op_mode %d", mode, op_mode, data1, this->op_mode );
 
   current_mode = mode;
 
@@ -189,19 +189,19 @@ void LoRa::applyFrequency()
   // write Msb
   u8 data = freq >> 16;
   writeByte( LoraRegisters::FrMsb, data );
-  HAL_Delay( 5 ); // TODO: remove
+  //HAL_Delay( 5 ); // TODO: remove
   //delayMicro( 1 );
 
   // write Mid
   data = freq >> 8;
   writeByte( LoraRegisters::FrMid, data );
-  HAL_Delay( 5 ); // TODO: remove
+  //HAL_Delay( 5 ); // TODO: remove
   //delayMicro( 1 );
 
   // write Lsb
   data = freq;
   writeByte( LoraRegisters::FrLsb, data );
-  HAL_Delay( 5 ); // TODO: remove
+  //HAL_Delay( 5 ); // TODO: remove
   //delayMicro( 1 );
 }
 /*
