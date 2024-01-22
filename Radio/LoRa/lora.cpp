@@ -312,7 +312,7 @@ void LoRa::applyOverCurrentProtection()
   ocp_trim |= 0x20; // enable OverCurrent Protection
 
   writeByte( LoraRegisters::Ocp, ocp_trim );
-  HAL_Delay( 10 ); // TODO: remove
+  //HAL_Delay( 10 ); // TODO: remove
   //delayMicro( 1 );
 }
 
