@@ -31,6 +31,9 @@ LoRa::LoRa(
 
   , preamble                ( 8 )  // may be 10
   , over_current_protection ( 100 ) // in mA; may be 120
+
+  , rx_base_addr  ( 0 )
+  , tx_base_addr  ( 0 )
 {
 }
 
@@ -112,8 +115,12 @@ LoraStatus LoRa::init(
 
   // DIO mapping:   --> DIO: RxDone
   //u8 data = readByte( LoraRegisters::DioMapping1 );
-  //!!!data |= 0x3f;
+  //!!!u8 data = 0x3f; // Dio0 - RxDone
   //!!!writeByte( LoraRegisters::DioMapping1, data );
+
+  //
+  rx_base_addr = readByte( LoraRegisters::FiFoRxBaseAddr );
+  tx_base_addr = readByte( LoraRegisters::FiFoTxBaseAddr );
 
   // goto standby mode
   setMode( LoraMode::STANDBY_MODE );
@@ -341,10 +348,20 @@ ErrType LoRa::transmit( u8* data, u8 len, u32 timeout )
   if ( !is_valid )
     return ErrType::LORA_INVALID;
 
+  if ( len > VALID_DATA_LEN )
+  {
+    logErr( "LoRa::transmit( len %u )   len is too big!", len );
+    return ErrType::LORA_INCORRECT_PARAMS;
+  }
+
   LoraMode was_mode = current_mode;
   setMode( LoraMode::STANDBY_MODE );
 
-  u8 tx_base_addr = readByte( LoraRegisters::FiFoTxBaseAddr );
+  // TODO: check LowBat
+
+  //logg( "LoRa::transmit( len %d, buf '%s' )", len, data );
+
+  //u8 tx_base_addr = readByte( LoraRegisters::FiFoTxBaseAddr );
 
   writeByte( LoraRegisters::FiFoAddrPtr, tx_base_addr );
   writeByte( LoraRegisters::PayloadLength, len );
@@ -400,9 +417,17 @@ u8 LoRa::receive( u8* data, u8 len )
 
   //TODO: check ModemStat (ModemStatus bits)
 
-  writeByte( LoraRegisters::IrqFlags, 0xff );
+  //!!!!1setMode( LoraMode::STANDBY_MODE );
+  writeByte( LoraRegisters::IrqFlags, 0xff ); // Clear all IRQs
 
-  u8 bytes_available = readByte( LoraRegisters::RxNbBytes );
+  u8 bytes_available = readByte( LoraRegisters::RxNbBytes ); // Only for Explicit mode. In Implicit mode this is NOT known!
+
+  // in implicit mode: TODO: set PayloadLength
+
+  // TODO: check PayloadCrcError
+  // TODO: check Frequency Error
+  
+  // maybeTODO: BEFORE receiving set pos to RxStartPos !!!
 
   k = readByte( LoraRegisters::FiFoRxCurrentAddr ); // CurrentAddr points to the LAST packet received
   writeByte( LoraRegisters::FiFoAddrPtr, k );

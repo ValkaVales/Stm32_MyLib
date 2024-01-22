@@ -27,6 +27,9 @@ private:
   u16    preamble;
   u8     over_current_protection;
 
+  u8 rx_base_addr;
+  u8 tx_base_addr;
+
 public:
   LoRa(
       SPI_HandleTypeDef * spi_hal,
