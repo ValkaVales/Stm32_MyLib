@@ -361,8 +361,6 @@ ErrType LoRa::transmit( u8* data, u8 len, u32 timeout )
 
   //logg( "LoRa::transmit( len %d, buf '%s' )", len, data );
 
-  //u8 tx_base_addr = readByte( LoraRegisters::FiFoTxBaseAddr );
-
   writeByte( LoraRegisters::FiFoAddrPtr, tx_base_addr );
   writeByte( LoraRegisters::PayloadLength, len );
 

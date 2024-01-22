@@ -54,8 +54,8 @@
 //#define USE_FONT_5X7_ONE_BYTE_PER_PIXEL
 //#define USE_FONT_5X7_ONE_BYTE_PER_PIXEL_VERSION2
 #define USE_FONT_6X8
-//#define USE_FONT_7x10
-//#define USE_FONT_11x18
+#define USE_FONT_7x10
+#define USE_FONT_11x18
 //#define USE_FONT_16x24
 //#define USE_FONT_16x26
 
