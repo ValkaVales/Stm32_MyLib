@@ -1,4 +1,5 @@
 #include "ui_self_scrolling_text.h"
+#include "Dbg/dbg.h"
 
 const u8 DELIMITER_WIDTH = 3;
 
@@ -58,6 +59,8 @@ UiSelfScrollingText::UiSelfScrollingText(
 
   max_lines_count = h / font_height;
   max_str_len     = w / mfs->width;
+
+  logg( "UiSelfScrollingText ctor()   max_lines_count %d   max_str_len %d   font_height %d", max_lines_count, max_str_len, font_height );
 
   if ( show )
     redraw();
@@ -130,6 +133,8 @@ void UiSelfScrollingText::redraw( bool force_redraw_bk )
 
 void UiSelfScrollingText::addTextLine( char const * s, bool should_redraw )
 {
+  logg( "UiSelfScrollingText::addTextLine( %s )", s );
+
   if ( ++cur_line_idx_on_screen >= max_lines_count )
     cur_line_idx_on_screen = 0;
 

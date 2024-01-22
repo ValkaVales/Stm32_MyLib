@@ -1,9 +1,10 @@
 #include "dbg.h"
+#include "Common/my_string.h"
 #include <stdio.h>
 #include <string.h>
 #include "Config/the_lib_config.hpp"
 
-const u16 MAX_STR_LEN = 1024;
+const u16 MAX_LOG_STR_LEN = 1024;
 
 #ifdef USE_UART_LOGS
 
@@ -20,10 +21,10 @@ void logg( char const * s0, ... )
   __builtin_va_list args;
   __builtin_va_start( args, s0 );
 
-  char s[MAX_STR_LEN];
+  char s[MAX_LOG_STR_LEN];
 
   // use sprintf to format our string
-  vsnprintf( s, MAX_STR_LEN, s0, args );
+  vsnprintf( s, MAX_LOG_STR_LEN, s0, args );
 
   __builtin_va_end( args );
 
@@ -41,10 +42,10 @@ void logErr( char const * s0, ... )
   __builtin_va_list args;
   __builtin_va_start( args, s0 );
 
-  char s[MAX_STR_LEN];
+  char s[MAX_LOG_STR_LEN];
 
   // use sprintf to format our string
-  vsnprintf( s, MAX_STR_LEN, s0, args );
+  vsnprintf( s, MAX_LOG_STR_LEN, s0, args );
 
   __builtin_va_end( args );
 
@@ -58,6 +59,26 @@ void logErr( char const * s0, ... )
   //g_logger_spinlock->release();
 }
 
+void logBuf( const char * buf0, u16 len )
+{
+  char * buf2 = new char[len + 3];
+
+  u16 i;
+  for ( i = 0; i < len; ++i )
+  {
+    char c = buf0[i];
+    if ( isAnyVisualSymbol( c ) )
+      buf2[i] = c;
+    else
+      buf2[i] = '_';
+  }
+
+  buf2[i++] = '\r';
+  buf2[i++] = '\n';
+  buf2[i++] = 0;
+
+  dbg->trace( buf2 );
+}
 
 Dbg::Dbg( UART_HandleTypeDef * huart )
   : huart ( huart )
@@ -85,6 +106,9 @@ void logg( char const * s0, ... )
 {}
 
 void logErr( char const * s0, ... )
+{}
+
+void logBuf( const char * buf, u16 len )
 {}
 
 void Dbg::trace( const char * s )

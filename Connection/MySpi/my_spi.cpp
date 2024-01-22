@@ -296,6 +296,27 @@ u8 MySpi::readByteFromReg( u8 reg )
   return data;
 }
 
+void MySpi::readBytesFromReg( u8 reg, u8 * buf, u16 len )
+{
+  chipSelect();
+
+#ifdef MY_SPI_DEBUG
+  HAL_StatusTypeDef res1 =
+#endif
+  HAL_SPI_Transmit( spi_hal, &reg, 1, __SPI_MAX_DELAY__ );
+
+#ifdef MY_SPI_DEBUG
+  HAL_StatusTypeDef res2 =
+#endif
+  HAL_SPI_Receive( spi_hal, buf, len, __SPI_MAX_DELAY__ );
+
+  chipRelease();
+
+#ifdef MY_SPI_DEBUG
+  logg( "MySpi::readBytesFromReg( reg %x, len %d )   res1 %d  res2 %d   buf[0] %d   buf[1] %d", reg, len,  res1, res2,  buf[0], buf[1] );
+#endif
+}
+
 void MySpi::writeByteToReg( u8 reg, u8 data )
 {
   chipSelect();
@@ -304,11 +325,11 @@ void MySpi::writeByteToReg( u8 reg, u8 data )
   chipRelease();
 }
 
-void MySpi::writeBytesToReg( u8 reg, u8 *buf, u16 len )
+void MySpi::writeBytesToReg( u8 reg, u8 const * buf, u16 len )
 {
   chipSelect();
   HAL_SPI_Transmit( spi_hal, &reg,   1, __SPI_MAX_DELAY__ );
-  HAL_SPI_Transmit( spi_hal,  buf, len, __SPI_MAX_DELAY__ );
+  HAL_SPI_Transmit( spi_hal, (u8*)buf, len, __SPI_MAX_DELAY__ ); // const_cast
   chipRelease();
 }
 

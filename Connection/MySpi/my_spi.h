@@ -111,8 +111,9 @@ public:
 
   //
   u8    readByteFromReg ( u8 reg );
+  void  readBytesFromReg( u8 reg, u8 * buf, u16 len );
   void  writeByteToReg  ( u8 reg, u8 data );
-  void  writeBytesToReg ( u8 reg, u8 *buf, u16 len );
+  void  writeBytesToReg ( u8 reg, u8 const * buf, u16 len );
 
 
 private:

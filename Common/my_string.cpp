@@ -1,6 +1,50 @@
 #include "my_string.h"
 
 
+bool isCharLowCase( u8 c )
+{
+  return c >= 'a' && c <= 'z';
+}
+
+bool isCharUpperCase( u8 c )
+{
+  return c >= 'A' && c <= 'Z';
+}
+
+bool isChar( u8 c )
+{
+  return isCharLowCase(c) || isCharUpperCase(c);
+}
+
+bool isDigit( u8 c )
+{
+  return c >= '0' && c <= '9';
+}
+
+bool isVisualSymbol( u8 c )
+{
+  static u8 symbols[] = " !@#$%^&*()-_=+`~[]{};:'\"/\\,<.>|?";
+
+  u8 const * p = symbols;
+  while ( true )
+  {
+    char c1 = *p++;
+    if ( !c1 )
+      return false;
+
+    if ( c1 == c )
+      return true;
+  }
+}
+
+bool isAnyVisualSymbol( u8 c )
+{
+  return isChar         ( c )
+      || isDigit        ( c )
+      || isVisualSymbol ( c );
+}
+
+
 u16 my_strlen( char const * str, u16 max_len )
 {
   if ( !str )

@@ -15,6 +15,7 @@ enum class ErrType : u8
 {
   I2C_OK      = 0,
   VL53_OK     = 0,
+  LORA_OK     = 0,
 
   I2C_ERROR,
   I2C_BUSY,
@@ -25,6 +26,11 @@ enum class ErrType : u8
 
   VL53_ERROR,
   VL53_INVALID_PARAMS,
-  VL53_CONTROL_INTERFACE
+  VL53_CONTROL_INTERFACE,
+
+  LORA_INVALID,
+  LORA_TIMEOUT,
+  LORA_INCORRECT_PARAMS,
+  //LORA_BAD_IRQ_FLAG,
 };
 

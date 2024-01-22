@@ -49,4 +49,5 @@ void initDbg( UART_HandleTypeDef * huart );
 void logg       ( const char * s, ... );
 void logErr     ( const char * s, ... );
 //void logRelease ( const char * s, ... );
+void logBuf     ( const char * buf, u16 len );
 

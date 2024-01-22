@@ -53,10 +53,11 @@ public:
   Quaternion crossProduct ( Quaternion const & q ) const;
 
   // Euler angles
-  //Vector3f toEulerAngles();
-  float roll();
-  float pitch();
-  float yaw();
+  void fromEulerAngles( float   roll, float   pitch, float   yaw );
+  void toEulerAngles  ( float & roll, float & pitch, float & yaw );
+  //float roll();
+  //float pitch();
+  //float yaw();
 
 private:
   void normalizeSqr();

@@ -4,7 +4,7 @@
 #include "Common/types.h"
 
 extern u32 cur_millisecond;
-extern "C" TIM_HandleTypeDef htim2;
+extern "C" TIM_TypeDef * tim_us;
 
 
 //static inline void incCurMillisecondOnInterrupt()
@@ -17,7 +17,7 @@ static inline volatile u32 curTick()
 
 static inline volatile u32 curMicrosecond()
 {
-  return cur_millisecond * 1000 + htim2.Instance->CNT;
+  return cur_millisecond * 1000 + tim_us->CNT;
 }
 
 static inline volatile u32 curMillisecond()
@@ -40,6 +40,13 @@ static inline void delayMicro( volatile u32 micros )
 {
   micros *= (SystemCoreClock / 1000000) / 5;
   while ( micros-- )
+    ;
+}
+
+static inline void delayHundredsNano( volatile u32 h_nanos )
+{
+  h_nanos *= (SystemCoreClock / 10000000) / 5;
+  while ( h_nanos-- )
     ;
 }
 
