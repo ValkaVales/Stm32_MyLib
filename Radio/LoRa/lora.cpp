@@ -356,12 +356,12 @@ ErrType LoRa::transmit( u8* data, u8 len, u32 timeout )
 
   while ( true )
   {
-    u8 byte = readByte( LoraRegisters::IrqFlags );
-    //logg( "   IrqFlags: %u", byte );
+    u8 irq_flags = readByte( LoraRegisters::IrqFlags );
+    //logg( "   IrqFlags: %u", irq_flags );
 
-    if ( (byte & 0x08) != 0 ) // TxDone
+    if ( (irq_flags & 0x08) != 0 ) // TxDone
     {
-      writeByte( LoraRegisters::IrqFlags, 0xff ); // TODO: write 'byte', not 0xff  // Clear all IRQs
+      writeByte( LoraRegisters::IrqFlags, irq_flags ); // TODO: write 'byte', not 0xff  // Clear all IRQs
       setMode( was_mode );
       return ErrType::LORA_OK;
     }
@@ -373,7 +373,7 @@ ErrType LoRa::transmit( u8* data, u8 len, u32 timeout )
     }
 
     //delayMicro( 1 );
-    HAL_Delay( 1 ); // TODO: check!!
+    //HAL_Delay( 1 ); // TODO: check!!
   }
 }
 
@@ -391,9 +391,9 @@ u8 LoRa::receive( u8* data, u8 len )
     return 0;//ErrType::LORA_INVALID;
 
   setMode( LoraMode::STANDBY_MODE ); // !!!!! maybeTODO: remove
-  u8 k = readByte( LoraRegisters::IrqFlags );
+  u8 irq_flags = readByte( LoraRegisters::IrqFlags );
 
-  if ( (k & 0x40) == 0 ) // check RxDone. Has a received packet?
+  if ( (irq_flags & 0x40) == 0 ) // check RxDone. Has a received packet?
   {
     startReceiving(); // !!!!! maybeTODO: remove
     return 0;//ErrType::LORA_BAD_IRQ_FLAG;
@@ -402,7 +402,7 @@ u8 LoRa::receive( u8* data, u8 len )
   //TODO: check ModemStat (ModemStatus bits)
 
   //!!!!1setMode( LoraMode::STANDBY_MODE );
-  writeByte( LoraRegisters::IrqFlags, 0xff ); // Clear all IRQs
+  writeByte( LoraRegisters::IrqFlags, irq_flags ); // Clear all IRQs
 
   u8 bytes_available = readByte( LoraRegisters::RxNbBytes ); // Only for Explicit mode. In Implicit mode this is NOT known!
 
@@ -413,8 +413,8 @@ u8 LoRa::receive( u8* data, u8 len )
   
   // maybeTODO: BEFORE receiving set pos to RxStartPos !!!
 
-  k = readByte( LoraRegisters::FiFoRxCurrentAddr ); // CurrentAddr points to the LAST packet received
-  writeByte( LoraRegisters::FiFoAddrPtr, k );
+  u8 cur_addr = readByte( LoraRegisters::FiFoRxCurrentAddr ); // CurrentAddr points to the LAST packet received
+  writeByte( LoraRegisters::FiFoAddrPtr, cur_addr );
 
   u8 sz = min2( len, bytes_available );
 

@@ -1,7 +1,7 @@
 #include "ui_self_scrolling_text.h"
 #include "Dbg/dbg.h"
 
-const u8 DELIMITER_WIDTH = 3;
+const u8 DELIMITER_WIDTH = 5;
 
 
 UiSelfScrollingText::UiSelfScrollingText(
@@ -96,8 +96,8 @@ void UiSelfScrollingText::drawCurLineDelimiter( int y )
 
   prev_delimiter_y = y;
 
-  gr.horizLine( x0, x0 + delimiter_width, y, border_color, isBuffered() );
-  gr.horizLine( x2 - delimiter_width, x2, y, border_color, isBuffered() );
+  gr.horizLine( x0, x0 + delimiter_width, y, color, isBuffered() );
+  gr.horizLine( x2 - delimiter_width, x2, y, color, isBuffered() );
 }
 
 void UiSelfScrollingText::redraw( bool force_redraw_bk )
