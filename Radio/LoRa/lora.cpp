@@ -177,6 +177,7 @@ void LoRa::applyFrequency()
 {
   u32 freq = frequency;
   freq = (freq * 0x80000) >> 5; // * 0x4000 // TODO: REMOVE??
+  //freq *= 0x4009; // because Frf = Fstep * freq,  where Fstep = 61   (NOTE: maybe the datasheet has a mistake: 2^19 -> 2^18.  Because 2^19 means Fstep = 30, not 61)
 
   // write Msb
   u8 data = freq >> 16;
@@ -205,12 +206,9 @@ void LoRa::setSpreadingFactor( LoraSpreadingFactor spreading_factor )
 */
 void LoRa::applySpreadingFactor_enableCRC_timeoutMSB()
 {
-  u8 data = readByte( LoraRegisters::ModemConfig2 );
-  HAL_Delay( 10 );
-
   u8 sf = (u8)spreading_factor;
   
-  data =
+  u8 data =
       (sf << 4)
     | 0x04  // enable payload CRC
     | 0x03; // Max timeout MSB (used for RX_SINGLE mode only)
@@ -318,7 +316,7 @@ void LoRa::applyOverCurrentProtection()
   else
     ocp_trim = (over_current_protection + 30)/10;
 
-  ocp_trim = ocp_trim + (1 << 5);
+  ocp_trim |= 0x20; // enable OverCurrent Protection
 
   writeByte( LoraRegisters::Ocp, ocp_trim );
   HAL_Delay( 10 ); // TODO: remove
