@@ -76,17 +76,16 @@ LoraStatus LoRa::init(
 
   // go to sleep mode
   setMode( LoraMode::SLEEP_MODE );
-  HAL_Delay( 10 ); // TODO: check
+  //HAL_Delay( 10 ); // TODO: check
 
   // first, read the OpMode register
   u8 op_mode = readByte( LoraRegisters::OpMode );
-  //!!HAL_Delay( 10 );
 
   // Set LoRa mode
   op_mode |= 0x80;
 
   writeByte( LoraRegisters::OpMode, op_mode );
-  HAL_Delay( 100 ); // TODO: 10 or 1
+  HAL_Delay( 1 ); // TODO: 10 or 1
 
   //op_mode &= ~0x40; // clear AccessSharedReg bit
   //writeByte( LoraRegisters::OpMode, op_mode );
@@ -124,7 +123,7 @@ LoraStatus LoRa::init(
 
   // goto standby mode
   setMode( LoraMode::STANDBY_MODE );
-  HAL_Delay( 10 ); // TODO: remove
+  //HAL_Delay( 10 ); // TODO: remove
 
   //
   u8 version = readByte( LoraRegisters::Version );
@@ -144,12 +143,12 @@ LoraStatus LoRa::init(
 void LoRa::reset()
 {
   spi.resetOn();
-  //delayMicro( 200 ); // may be 100 us
-  HAL_Delay( 10 );
+  delayMicro( 200 ); // may be 100 us
+  //HAL_Delay( 10 );
 
   spi.resetOff();
-  //HAL_Delay( 10 ); // may be 5
-  HAL_Delay( 100 );  
+  HAL_Delay( 10 ); // may be 5
+  //HAL_Delay( 100 );
 }
 
 void LoRa::setMode( LoraMode mode )
@@ -186,23 +185,10 @@ void LoRa::applyFrequency()
   freq = (freq * 0x80000) >> 5; // * 0x4000 // TODO: REMOVE??
   //freq *= 0x4009; // because Frf = Fstep * freq,  where Fstep = 61   (NOTE: maybe the datasheet has a mistake: 2^19 -> 2^18.  Because 2^19 means Fstep = 30, not 61)
 
-  // write Msb
-  u8 data = freq >> 16;
-  writeByte( LoraRegisters::FrMsb, data );
-  //HAL_Delay( 5 ); // TODO: remove
-  //delayMicro( 1 );
-
-  // write Mid
-  data = freq >> 8;
-  writeByte( LoraRegisters::FrMid, data );
-  //HAL_Delay( 5 ); // TODO: remove
-  //delayMicro( 1 );
-
-  // write Lsb
-  data = freq;
-  writeByte( LoraRegisters::FrLsb, data );
-  //HAL_Delay( 5 ); // TODO: remove
-  //delayMicro( 1 );
+  //
+  writeByte( LoraRegisters::FrMsb, (u8)(freq >> 16) );
+  writeByte( LoraRegisters::FrMid, (u8)(freq >>  8) );
+  writeByte( LoraRegisters::FrLsb, (u8) freq        );
 }
 /*
 void LoRa::setSpreadingFactor( LoraSpreadingFactor spreading_factor )
@@ -221,7 +207,7 @@ void LoRa::applySpreadingFactor_enableCRC_timeoutMSB()
     | 0x03; // Max timeout MSB (used for RX_SINGLE mode only)
 
   writeByte( LoraRegisters::ModemConfig2, data );
-  HAL_Delay( 10 ); // TODO: remove
+  //HAL_Delay( 10 ); // TODO: remove
   //delayMicro( 1 );
 }
 
@@ -299,7 +285,7 @@ void LoRa::applyPowerGain()
 
   writeByte( LoraRegisters::PaConfig, pa_config );
 
-  HAL_Delay( 10 ); // TODO: remove
+  //HAL_Delay( 10 ); // TODO: remove
   //delayMicro( 1 );
 }
 /*
