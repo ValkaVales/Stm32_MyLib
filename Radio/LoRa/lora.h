@@ -47,16 +47,14 @@ public:
     , u8                  over_current_protection
     );
 
-  void reset();
-
   //
   ErrType transmit( u8 * data, u8 len, u32 timeout );
   u8      receive ( u8 * data, u8 len ); // Returns number of bytes received
 
-  void startReceiving( bool force_change_mode = true );
-  void receive_IT( u8* data, u8 length );
+  void startReceiving();
+  //void receive_IT( u8* data, u8 length );
 
-  i16 getRSSI();
+  i16 getLastPacketRSSI();
 
 private:
   // All registers should be written only in Sleep mode or Standy mode!
@@ -65,6 +63,9 @@ private:
   //void setBandWidth       ( LoraBandwidth       bandwidth         );
   //void setCodingRate      ( LoraCodingRate      coding_rate       );
   //void setOverCurrentProtection( u8 over_current_protection );
+
+  void reset();
+  void continueReceiving();
 
   //
   void setMode( LoraMode mode );
@@ -78,6 +79,7 @@ private:
 
   void setSyncWord( u8 syncword ); // Never used
 
+  //
   u8    readByte  ( LoraRegisters reg );
   void  readBytes ( LoraRegisters reg, u8 * buf, u8 len ); // TODO: use it
   void  writeByte ( LoraRegisters reg, u8 data );

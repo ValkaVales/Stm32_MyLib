@@ -61,10 +61,14 @@ LoraStatus LoRa::init(
   this->preamble                = preamble;
   this->over_current_protection = over_current_protection;
 
+  spi.chipRelease();
+
   reset();
 
   // start SPI
   spi.enableSPI_ifNotEnabled();
+
+  spi.chipSelect();
 
   // check version
   //u8 version = readByte( LoraRegisters::Version );
@@ -127,6 +131,8 @@ LoraStatus LoRa::init(
   u8 version = readByte( LoraRegisters::Version );
 
   logg( "version %u", version );
+
+  spi.chipRelease();
 
   if ( version == 0x12 )
   {
@@ -326,6 +332,8 @@ ErrType LoRa::transmit( u8* data, u8 len, u32 timeout )
     return ErrType::LORA_INCORRECT_PARAMS;
   }
 
+  spi.chipSelect();
+
   LoraMode was_mode = current_mode;
   setMode( LoraMode::STANDBY_MODE );
 
@@ -354,6 +362,7 @@ ErrType LoRa::transmit( u8* data, u8 len, u32 timeout )
     if ( --timeout == 0 )
     {
       setMode( was_mode );
+      spi.chipRelease();
       return ErrType::LORA_TIMEOUT;
     }
 
@@ -362,15 +371,23 @@ ErrType LoRa::transmit( u8* data, u8 len, u32 timeout )
   }
 
   setMode( was_mode );
+  spi.chipRelease();
   return ErrType::LORA_OK;
 }
 
-void LoRa::startReceiving( bool force_change_mode )
+void LoRa::startReceiving()
 {
-  if ( force_change_mode )
-    setMode( LoraMode::STANDBY_MODE );
+  spi.chipSelect();
 
-  writeByte( LoraRegisters::FiFoAddrPtr, tx_base_addr );
+  setMode( LoraMode::STANDBY_MODE );
+  continueReceiving();
+
+  spi.chipRelease();
+}
+
+void LoRa::continueReceiving()
+{
+  writeByte( LoraRegisters::FiFoAddrPtr, rx_base_addr );
   setMode( LoraMode::RX_CONTINUOUS_MODE );
 }
 
@@ -382,10 +399,15 @@ u8 LoRa::receive( u8* data, u8 len )
   if ( !is_valid )
     return 0;
 
+  spi.chipSelect();
+
   u8 irq_flags = readByte( LoraRegisters::IrqFlags );
 
   if ( (irq_flags & (u8)LoraIrqBits::RxDone) == 0 ) // There is no received packet
+  {
+    spi.chipRelease();
     return 0;
+  }
 
   writeByte( LoraRegisters::IrqFlags, irq_flags ); // Clear all IRQs
 
@@ -411,11 +433,12 @@ u8 LoRa::receive( u8* data, u8 len )
     data[i] = readByte( LoraRegisters::FiFo ); // TODO: use readBytes
 
   //
-  startReceiving( false );
+  continueReceiving();
+  spi.chipRelease();
   return sz;
 }
 
-i16 LoRa::getRSSI() // Received Signal Strength Indicator
+i16 LoRa::getLastPacketRSSI() // Received Signal Strength Indicator
 {
   u8 data = readByte( LoraRegisters::PktRssiValue );
   return -164 + data;
