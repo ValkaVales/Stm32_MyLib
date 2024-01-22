@@ -76,7 +76,6 @@ LoraStatus LoRa::init(
 
   // go to sleep mode
   setMode( LoraMode::SLEEP_MODE );
-  //HAL_Delay( 10 ); // TODO: check
 
   // first, read the OpMode register
   u8 op_mode = readByte( LoraRegisters::OpMode );
@@ -85,7 +84,7 @@ LoraStatus LoRa::init(
   op_mode |= 0x80;
 
   writeByte( LoraRegisters::OpMode, op_mode );
-  HAL_Delay( 1 ); // TODO: 10 or 1
+  HAL_Delay( 1 );
 
   //op_mode &= ~0x40; // clear AccessSharedReg bit
   //writeByte( LoraRegisters::OpMode, op_mode );
@@ -123,7 +122,6 @@ LoraStatus LoRa::init(
 
   // goto standby mode
   setMode( LoraMode::STANDBY_MODE );
-  //HAL_Delay( 10 ); // TODO: remove
 
   //
   u8 version = readByte( LoraRegisters::Version );
@@ -144,11 +142,9 @@ void LoRa::reset()
 {
   spi.resetOn();
   delayMicro( 200 ); // may be 100 us
-  //HAL_Delay( 10 );
 
   spi.resetOff();
   HAL_Delay( 10 ); // may be 5
-  //HAL_Delay( 100 );
 }
 
 void LoRa::setMode( LoraMode mode )
@@ -170,7 +166,6 @@ void LoRa::setMode( LoraMode mode )
   }
 
   writeByte( LoraRegisters::OpMode, op_mode );
-  //HAL_Delay( 10 ); // TODO!
 }
 /*
 void LoRa::setFrequency( LoraFrequency frequency )
@@ -207,8 +202,6 @@ void LoRa::applySpreadingFactor_enableCRC_timeoutMSB()
     | 0x03; // Max timeout MSB (used for RX_SINGLE mode only)
 
   writeByte( LoraRegisters::ModemConfig2, data );
-  //HAL_Delay( 10 ); // TODO: remove
-  //delayMicro( 1 );
 }
 
 /*
@@ -284,9 +277,6 @@ void LoRa::applyPowerGain()
     pa_config |= 0x80;
 
   writeByte( LoraRegisters::PaConfig, pa_config );
-
-  //HAL_Delay( 10 ); // TODO: remove
-  //delayMicro( 1 );
 }
 /*
 void LoRa::setOverCurrentProtection( u8 over_current_protection )
@@ -312,8 +302,6 @@ void LoRa::applyOverCurrentProtection()
   ocp_trim |= 0x20; // enable OverCurrent Protection
 
   writeByte( LoraRegisters::Ocp, ocp_trim );
-  //HAL_Delay( 10 ); // TODO: remove
-  //delayMicro( 1 );
 }
 
 void LoRa::applyLnaGain()
@@ -325,8 +313,6 @@ void LoRa::applyLnaGain()
 void LoRa::setSyncWord( u8 syncword )
 {
   writeByte( LoraRegisters::SyncWord, syncword );
-  //HAL_Delay( 10 ); // TODO: remove
-  delayMicro( 1 );
 }
 
 ErrType LoRa::transmit( u8* data, u8 len, u32 timeout )
@@ -359,11 +345,10 @@ ErrType LoRa::transmit( u8* data, u8 len, u32 timeout )
     u8 irq_flags = readByte( LoraRegisters::IrqFlags );
     //logg( "   IrqFlags: %u", irq_flags );
 
-    if ( (irq_flags & 0x08) != 0 ) // TxDone
+    if ( irq_flags & (u8)LoraIrqBits::TxDone )
     {
-      writeByte( LoraRegisters::IrqFlags, irq_flags ); // TODO: write 'byte', not 0xff  // Clear all IRQs
-      setMode( was_mode );
-      return ErrType::LORA_OK;
+      writeByte( LoraRegisters::IrqFlags, irq_flags ); // Clear all IRQs
+      break;
     }
 
     if ( --timeout == 0 )
@@ -375,6 +360,9 @@ ErrType LoRa::transmit( u8* data, u8 len, u32 timeout )
     //delayMicro( 1 );
     //HAL_Delay( 1 ); // TODO: check!!
   }
+
+  setMode( was_mode );
+  return ErrType::LORA_OK;
 }
 
 void LoRa::startReceiving()
@@ -393,7 +381,7 @@ u8 LoRa::receive( u8* data, u8 len )
   setMode( LoraMode::STANDBY_MODE ); // !!!!! maybeTODO: remove
   u8 irq_flags = readByte( LoraRegisters::IrqFlags );
 
-  if ( (irq_flags & 0x40) == 0 ) // check RxDone. Has a received packet?
+  if ( (irq_flags & (u8)LoraIrqBits::RxDone) == 0 ) // There is no received packet
   {
     startReceiving(); // !!!!! maybeTODO: remove
     return 0;//ErrType::LORA_BAD_IRQ_FLAG;

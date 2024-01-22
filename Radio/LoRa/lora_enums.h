@@ -77,6 +77,13 @@ enum class LoraOutPower : u8
   POWER_20db_BOOST // Special case! Not implemented yet. Should be only 1% of PWM!!
 };
 
+enum class LoraIrqBits : u8
+{
+  TxDone    = 0x08,
+  RxDone    = 0x40,
+  CrcError  = 0x20,
+};
+
 enum class LoraRegisters : u8
 {
   FiFo                = 0x00, // FIFO data input/output
