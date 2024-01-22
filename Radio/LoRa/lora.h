@@ -69,11 +69,11 @@ private:
   void applyFrequency();
   void applyPowerGain();
   void applyOverCurrentProtection();
-  void applySpreadingFactor();
-  void applyBandWidthAndCodingRate();
+  void applyLnaGain();
+  void applyBandWidth_CodingRate_HeaderType();
+  void applySpreadingFactor_enableCRC_timeoutMSB();
 
-  void setTimeOutMSB_enableCodingRate();
-  void setSyncWord( u8 syncword );
+  void setSyncWord( u8 syncword ); // Never used
 
   u8    readByte  ( LoraRegisters reg );
   void  readBytes ( LoraRegisters reg, u8 * buf, u8 len ); // TODO: use it

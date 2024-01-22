@@ -73,43 +73,45 @@ LoraStatus LoRa::init(
 
   // go to sleep mode
   setMode( LoraMode::SLEEP_MODE );
+  HAL_Delay( 10 ); // TODO: check
+
+  // first, read the OpMode register
+  u8 op_mode = readByte( LoraRegisters::OpMode );
   HAL_Delay( 10 );
 
-  // turn on
-  u8 data = readByte( LoraRegisters::OpMode );
-  HAL_Delay( 10 );
+  // Set LoRa mode
+  op_mode |= 0x80;
 
-  data |= 0x80;
+  writeByte( LoraRegisters::OpMode, op_mode );
+  HAL_Delay( 100 ); // TODO: 10 or 1
 
-  writeByte( LoraRegisters::OpMode, data );
-  HAL_Delay( 100 );
+  //op_mode &= ~0x40; // clear AccessSharedReg bit
+  //writeByte( LoraRegisters::OpMode, op_mode );
 
   //
   applyFrequency();
   applyPowerGain();
   applyOverCurrentProtection();
-
-  // set LNA gain:
-  writeByte( LoraRegisters::Lna, 0x23 );
-
-  // enable CodingRate, and Timeout Msb:
-  setTimeOutMSB_enableCodingRate();
+  applyLnaGain();
 
   //
-  applySpreadingFactor();
+  applySpreadingFactor_enableCRC_timeoutMSB();
 
-  // set Timeout Lsb:
-  writeByte( LoraRegisters::SymbTimeoutLsb, 0xff );
+  // set Receiver Timeout Lsb
+  writeByte( LoraRegisters::SymbTimeoutLsb, 0xff ); // max timeout - only for RX_SINGLE mode
 
-  // set bandwidth, coding rate and explicit mode:
-  applyBandWidthAndCodingRate();
+  // set Max payload length
+  //!!writeByte( LoraRegisters::MaxPayloadLength, VALID_DATA_LEN );
+
+  // set bandwidth, coding rate and explicit mode
+  applyBandWidth_CodingRate_HeaderType();
 
   // set preamble
   writeByte( LoraRegisters::PreambleMsb, preamble >> 8 );
   writeByte( LoraRegisters::PreambleLsb, preamble >> 0 );
 
   // DIO mapping:   --> DIO: RxDone
-  data = readByte( LoraRegisters::DioMapping1 );
+  u8 data = readByte( LoraRegisters::DioMapping1 );
   data |= 0x3f;
   writeByte( LoraRegisters::DioMapping1, data );
 
@@ -198,13 +200,17 @@ void LoRa::setSpreadingFactor( LoraSpreadingFactor spreading_factor )
   applySpreadingFactor();
 }
 */
-void LoRa::applySpreadingFactor()
+void LoRa::applySpreadingFactor_enableCRC_timeoutMSB()
 {
   u8 data = readByte( LoraRegisters::ModemConfig2 );
   HAL_Delay( 10 );
 
-  u16 sf = (u16)spreading_factor;
-  data = (sf << 4) + (data & 0x0F);
+  u8 sf = (u8)spreading_factor;
+  
+  data =
+      (sf << 4)
+    | 0x04  // enable payload CRC
+    | 0x03; // Max timeout MSB (used for RX_SINGLE mode only)
 
   writeByte( LoraRegisters::ModemConfig2, data );
   HAL_Delay( 10 ); // TODO: remove
@@ -218,19 +224,23 @@ void LoRa::setBandWidth( LoraBandwidth bandwidth )
   applyBandWidthAndCodingRate();
 }
 */
-void LoRa::applyBandWidthAndCodingRate()
+void LoRa::applyBandWidth_CodingRate_HeaderType()
 {
   // set bandwidth, coding rate and explicit mode:
   // 8 bit RegModemConfig1 --> | X | X | X | X | X | X | X | X |
   //       bits represent --> |   BandWidth   | CodingRate|I/E|    // LSB - Implicit/Explicit
-  u8 data = (((u8)bandwidth) << 4) + (((u8)coding_rate) << 1);
+  u8 data =
+      (((u8)bandwidth) << 4)
+    | (((u8)coding_rate) << 1)
+    | (is_implicit ? 1u : 0u);
+
   writeByte( LoraRegisters::ModemConfig1, data );
 }
 /*
 void LoRa::setCodingRate( LoraCodingRate coding_rate )
 {
   this->coding_rate = coding_rate;
-  applyBandWidthAndCodingRate();
+  applyBandWidth_CodingRate_HeaderType();
 }
 
 void LoRa::setOutPower( LoraOutPower out_power )
@@ -308,24 +318,21 @@ void LoRa::applyOverCurrentProtection()
   ocp_trim = ocp_trim + (1 << 5);
 
   writeByte( LoraRegisters::Ocp, ocp_trim );
-  HAL_Delay( 10 );
+  HAL_Delay( 10 ); // TODO: remove
+  //delayMicro( 1 );
 }
 
-void LoRa::setTimeOutMSB_enableCodingRate()
+void LoRa::applyLnaGain()
 {
-  u8 data = readByte( LoraRegisters::ModemConfig2 );
-
-  data = data | 0x07;
-
-  writeByte( LoraRegisters::ModemConfig2, data );
-  HAL_Delay( 10 );
+  u8 data = 0x20; // !!! 0x20; // highest gain
+  writeByte( LoraRegisters::Lna, data );
 }
 
 void LoRa::setSyncWord( u8 syncword )
 {
   writeByte( LoraRegisters::SyncWord, syncword );
-  HAL_Delay( 10 ); // TODO: remove
-  //delayMicro( 1 );
+  //HAL_Delay( 10 ); // TODO: remove
+  delayMicro( 1 );
 }
 
 ErrType LoRa::transmit( u8* data, u8 len, u32 timeout )
