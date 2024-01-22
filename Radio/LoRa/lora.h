@@ -48,7 +48,7 @@ public:
     );
 
   //
-  ErrType transmit( u8 * data, u8 len, u32 timeout );
+  ErrType transmit( u8 * data, u8 len );
   u8      receive ( u8 * data, u8 len ); // Returns number of bytes received
 
   void startReceiving();

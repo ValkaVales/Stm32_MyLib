@@ -321,7 +321,7 @@ void LoRa::setSyncWord( u8 syncword )
   writeByte( LoraRegisters::SyncWord, syncword );
 }
 
-ErrType LoRa::transmit( u8* data, u8 len, u32 timeout )
+ErrType LoRa::transmit( u8* data, u8 len )
 {
   if ( !is_valid )
     return ErrType::LORA_INVALID;
@@ -359,15 +359,7 @@ ErrType LoRa::transmit( u8* data, u8 len, u32 timeout )
       break;
     }
 
-    if ( --timeout == 0 )
-    {
-      setMode( was_mode );
-      spi.chipRelease();
-      return ErrType::LORA_TIMEOUT;
-    }
-
     //delayMicro( 1 );
-    //HAL_Delay( 1 ); // TODO: check!!
   }
 
   setMode( was_mode );

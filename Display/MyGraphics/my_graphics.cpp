@@ -783,10 +783,10 @@ void MyGraphics::drawString(
       cur_x = start_x;
       break;
     default:
-      if ( cur_x >= screen_size.width - w )
+      if ( cur_x > screen_size.width - w )
         continue;
 
-      if ( cur_y >= h2 - h )
+      if ( cur_y > h2 - h )
         return;
 
       bool draw_char = true;
