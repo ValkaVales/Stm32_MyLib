@@ -30,6 +30,16 @@ void MySerializer::serializeBool( bool data )
   cur_len++;
 }
 
+void MySerializer::serializeI16( i16 data )
+{
+  MyAssert( cur_len + 2 <= buf_sz );
+
+  *((i16*)buf) = data;
+
+  buf     += 2;
+  cur_len += 2;
+}
+
 void MySerializer::serializeU16( u16 data )
 {
   MyAssert( cur_len + 2 <= buf_sz );

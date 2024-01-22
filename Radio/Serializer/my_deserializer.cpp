@@ -75,6 +75,18 @@ bool MyDeserializer::deserializeBool()
   return data == 0xaa;
 }
 
+i16 MyDeserializer::deserializeI16()
+{
+  CheckValidRet( cur_pos + 2 <= buf_sz );
+
+  i16 data = *((i16*)buf);
+
+  buf     += 2;
+  cur_pos += 2;
+
+  return data;
+}
+
 u16 MyDeserializer::deserializeU16()
 {
   CheckValidRet( cur_pos + 2 <= buf_sz );

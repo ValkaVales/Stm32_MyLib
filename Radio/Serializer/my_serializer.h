@@ -21,6 +21,7 @@ public:
 
   void serializeU8   ( u8     data );
   void serializeBool ( bool   data );
+  void serializeI16  ( i16    data );
   void serializeU16  ( u16    data );
   void serializeFloat( float  data );
 

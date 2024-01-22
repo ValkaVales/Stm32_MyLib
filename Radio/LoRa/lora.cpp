@@ -15,8 +15,9 @@ LoRa::LoRa(
 
   , is_valid ( false )
 
+  , frequency ( 434 )
+
   , current_mode    ( LoraMode            ::SLEEP_MODE  )
-  , frequency       ( LoraFrequency       ::FREQ_433    )
   , spreading_factor( LoraSpreadingFactor ::SF_7        )
   , bandwidth       ( LoraBandwidth       ::BW_125KHz   )
   , coding_rate     ( LoraCodingRate      ::CR_4_5      )
@@ -32,7 +33,7 @@ LoRa::~LoRa()
 }
 
 LoraStatus LoRa::init(
-      LoraFrequency       frequency
+      u16                 frequency
     , LoraSpreadingFactor spreading_factor
     , LoraBandwidth       bandwidth
     , LoraCodingRate      coding_rate
@@ -145,23 +146,23 @@ void LoRa::setMode( LoraMode mode )
 
   switch ( mode )
   {
-  case LoraMode::SLEEP_MODE   :   data = data1 | 0x00;  break;
-  case LoraMode::STANDBY_MODE :   data = data1 | 0x01;  break;
-  case LoraMode::TRANSMIT_MODE:   data = data1 | 0x03;  break;
-  case LoraMode::RXCONTIN_MODE:   data = data1 | 0x05;  break;
-  case LoraMode::RXSINGLE_MODE:   data = data1 | 0x06;  break;
+  case LoraMode::SLEEP_MODE         :   data = data1 | 0x00;  break;
+  case LoraMode::STANDBY_MODE       :   data = data1 | 0x01;  break;
+  case LoraMode::TRANSMIT_MODE      :   data = data1 | 0x03;  break;
+  case LoraMode::RX_CONTINUOUS_MODE :   data = data1 | 0x05;  break;
+  case LoraMode::RX_SINGLE_MODE     :   data = data1 | 0x06;  break;
   }
 
   writeByte( LoraRegisters::OpMode, data );
   //HAL_Delay( 10 );
 }
-
+/*
 void LoRa::setFrequency( LoraFrequency frequency )
 {
   this->frequency = frequency;
   applyFrequency();
 }
-
+*/
 void LoRa::applyFrequency()
 {
   u32 freq = (u32)frequency;
@@ -182,13 +183,13 @@ void LoRa::applyFrequency()
   writeByte( LoraRegisters::FrLsb, data );
   HAL_Delay( 5 );
 }
-
+/*
 void LoRa::setSpreadingFactor( LoraSpreadingFactor spreading_factor )
 {
   this->spreading_factor = spreading_factor;
   applySpreadingFactor();
 }
-
+*/
 void LoRa::applySpreadingFactor()
 {
   u8 data = readByte( LoraRegisters::ModemConfig2 );
@@ -201,12 +202,13 @@ void LoRa::applySpreadingFactor()
   HAL_Delay( 10 );
 }
 
+/*
 void LoRa::setBandWidth( LoraBandwidth bandwidth )
 {
   this->bandwidth = bandwidth;
   applyBandWidthAndCodingRate();
 }
-
+*/
 void LoRa::applyBandWidthAndCodingRate()
 {
   // set bandwidth, coding rate and explicit mode:
@@ -215,7 +217,7 @@ void LoRa::applyBandWidthAndCodingRate()
   u8 data = (((u8)bandwidth) << 4) + (((u8)coding_rate) << 1);
   writeByte( LoraRegisters::ModemConfig1, data );
 }
-
+/*
 void LoRa::setCodingRate( LoraCodingRate coding_rate )
 {
   this->coding_rate = coding_rate;
@@ -227,19 +229,19 @@ void LoRa::setPowerGain( LoraPowerGain power )
   this->power = power;
   applyPowerGain();
 }
-
+*/
 void LoRa::applyPowerGain()
 {
   writeByte( LoraRegisters::PaConfig, (u8)power );
   HAL_Delay( 10 );
 }
-
+/*
 void LoRa::setOverCurrentProtection( u8 over_current_protection )
 {
   this->over_current_protection = over_current_protection;
   applyOverCurrentProtection();
 }
-
+*/
 const u8 MIN_OVERCURRENT_PROTECTION = 45;
 const u8 AVE_OVERCURRENT_PROTECTION = 120;
 const u8 MAX_OVERCURRENT_PROTECTION = 240;
@@ -317,7 +319,7 @@ u8 LoRa::transmit( u8* data, u8 len, u32 timeout )
 
 void LoRa::startReceiving()
 {
-  setMode( LoraMode::RXCONTIN_MODE );
+  setMode( LoraMode::RX_CONTINUOUS_MODE );
 }
 
 u8 LoRa::receive( u8* data, u8 len )
@@ -333,7 +335,7 @@ u8 LoRa::receive( u8* data, u8 len )
 
   if ( (k & 0x40) == 0 )
   {
-    setMode( LoraMode::RXCONTIN_MODE );
+    startReceiving();
     return 0;
   }
 
@@ -349,7 +351,7 @@ u8 LoRa::receive( u8* data, u8 len )
   for ( u8 i = 0; i < sz; ++i )
     data[i] = readByte( LoraRegisters::FiFo );
 
-  setMode( LoraMode::RXCONTIN_MODE );
+  startReceiving();
   return sz;
 }
 

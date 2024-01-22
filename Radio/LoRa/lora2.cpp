@@ -66,7 +66,7 @@ i16 LoRa2::begin( i32 frequency )
   u8 byte = readByte( REG_LNA );
   writeByte( REG_LNA, byte | 0x03 );
 
-  // set auto AGC
+  // set auto AGC (Automatic Gain Control)
   writeByte( REG_MODEM_CONFIG_3, 0x04 );
 
   // set output power to 17 dBm

@@ -8,17 +8,11 @@
 
 enum class LoraMode : u8
 {
-  SLEEP_MODE      = 0,
-  STANDBY_MODE    = 1,
-  TRANSMIT_MODE   = 3,
-  RXCONTIN_MODE   = 5,
-  RXSINGLE_MODE   = 6
-};
-
-enum class LoraFrequency : u16
-{
-  FREQ_433 = 433,
-  FREQ_434 = 434
+  SLEEP_MODE          = 0,
+  STANDBY_MODE        = 1,
+  TRANSMIT_MODE       = 3,
+  RX_CONTINUOUS_MODE  = 5,
+  RX_SINGLE_MODE      = 6
 };
 
 enum class LoraSpreadingFactor : u8

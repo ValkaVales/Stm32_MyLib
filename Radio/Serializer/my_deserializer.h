@@ -29,6 +29,7 @@ public:
 
   u8     deserializeU8   ();
   bool   deserializeBool ();
+  i16    deserializeI16  ();
   u16    deserializeU16  ();
   float  deserializeFloat();
 

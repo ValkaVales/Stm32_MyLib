@@ -14,8 +14,9 @@ private:
 
   bool is_valid;
 
+  u16 frequency;   // from 410 to 525 MHz
+
   LoraMode            current_mode;
-  LoraFrequency       frequency;
   LoraSpreadingFactor spreading_factor;
   LoraBandwidth       bandwidth;
   LoraCodingRate      coding_rate;
@@ -32,7 +33,7 @@ public:
   ~LoRa();
 
   LoraStatus init(
-      LoraFrequency       frequency
+      u16                 frequency
     , LoraSpreadingFactor spreading_factor
     , LoraBandwidth       bandwidth
     , LoraCodingRate      coding_rate
@@ -42,14 +43,7 @@ public:
     );
   void reset();
 
-  void setFrequency       ( LoraFrequency       frequency         );
-  void setSpreadingFactor ( LoraSpreadingFactor spreading_factor  );
-  void setBandWidth       ( LoraBandwidth       bandwidth         );
-  void setCodingRate      ( LoraCodingRate      coding_rate       );
-  void setPowerGain       ( LoraPowerGain       power             );
-
-  void setOverCurrentProtection( u8 over_current_protection );
-
+  //
   u8 transmit( u8 * data, u8 len, u32 timeout );
   u8 receive ( u8 * data, u8 len );
 
@@ -59,6 +53,14 @@ public:
   i16 getRSSI();
 
 private:
+  // All registers should be written only in Sleep mode or Standy mode!
+  //void setFrequency       ( LoraFrequency       frequency         );
+  //void setSpreadingFactor ( LoraSpreadingFactor spreading_factor  );
+  //void setBandWidth       ( LoraBandwidth       bandwidth         );
+  //void setCodingRate      ( LoraCodingRate      coding_rate       );
+  //void setOverCurrentProtection( u8 over_current_protection );
+
+  //
   void setMode( LoraMode mode );
 
   void applyFrequency();
