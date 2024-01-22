@@ -111,9 +111,9 @@ LoraStatus LoRa::init(
   writeByte( LoraRegisters::PreambleLsb, preamble >> 0 );
 
   // DIO mapping:   --> DIO: RxDone
-  u8 data = readByte( LoraRegisters::DioMapping1 );
-  data |= 0x3f;
-  writeByte( LoraRegisters::DioMapping1, data );
+  //u8 data = readByte( LoraRegisters::DioMapping1 );
+  //!!!data |= 0x3f;
+  //!!!writeByte( LoraRegisters::DioMapping1, data );
 
   // goto standby mode
   setMode( LoraMode::STANDBY_MODE );
@@ -175,23 +175,26 @@ void LoRa::setFrequency( LoraFrequency frequency )
 */
 void LoRa::applyFrequency()
 {
-  u32 freq = (u32)frequency;
-  freq = (freq * 524288) >> 5;
+  u32 freq = frequency;
+  freq = (freq * 0x80000) >> 5; // * 0x4000 // TODO: REMOVE??
 
   // write Msb
   u8 data = freq >> 16;
   writeByte( LoraRegisters::FrMsb, data );
-  HAL_Delay( 5 );
+  HAL_Delay( 5 ); // TODO: remove
+  //delayMicro( 1 );
 
   // write Mid
   data = freq >> 8;
   writeByte( LoraRegisters::FrMid, data );
-  HAL_Delay( 5 );
+  HAL_Delay( 5 ); // TODO: remove
+  //delayMicro( 1 );
 
   // write Lsb
   data = freq;
   writeByte( LoraRegisters::FrLsb, data );
-  HAL_Delay( 5 );
+  HAL_Delay( 5 ); // TODO: remove
+  //delayMicro( 1 );
 }
 /*
 void LoRa::setSpreadingFactor( LoraSpreadingFactor spreading_factor )
