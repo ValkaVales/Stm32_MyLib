@@ -48,12 +48,33 @@ enum class LoraCodingRate : u8
   CR_4_8    = 4
 };
 
-enum class LoraPowerGain : u8
+enum class LoraOutPower : u8
 {
-  POWER_11db    = 0xF6,
-  POWER_14db    = 0xF9,
-  POWER_17db    = 0xFC,
-  POWER_20db    = 0xFF
+  POWER_00db,
+  POWER_04db,
+  POWER_08db,
+  POWER_11db,
+  POWER_14db, // Default value
+  POWER_15db, // Use with care! PWM should be minimal
+
+  POWER_02db_BOOST,
+  POWER_03db_BOOST,
+  POWER_04db_BOOST,
+  POWER_05db_BOOST,
+  POWER_06db_BOOST,
+  POWER_07db_BOOST,
+  POWER_08db_BOOST,
+  POWER_09db_BOOST,
+  POWER_10db_BOOST,
+  POWER_11db_BOOST,
+  POWER_12db_BOOST,
+  POWER_13db_BOOST,
+  POWER_14db_BOOST,
+  POWER_15db_BOOST,
+  POWER_16db_BOOST,
+  POWER_17db_BOOST,
+
+  POWER_20db_BOOST // Special case! Not implemented yet. Should be only 1% of PWM!!
 };
 
 enum class LoraRegisters : u8

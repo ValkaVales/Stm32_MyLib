@@ -20,7 +20,9 @@ private:
   LoraSpreadingFactor spreading_factor;
   LoraBandwidth       bandwidth;
   LoraCodingRate      coding_rate;
-  LoraPowerGain       power;
+  LoraOutPower        out_power;
+
+  bool is_implicit; // explicit -> has header, implicit -> no header
 
   u16    preamble;
   u8     over_current_protection;
@@ -37,10 +39,11 @@ public:
     , LoraSpreadingFactor spreading_factor
     , LoraBandwidth       bandwidth
     , LoraCodingRate      coding_rate
-    , LoraPowerGain       power
+    , LoraOutPower        out_power
     , u16                 preamble
     , u8                  over_current_protection
     );
+
   void reset();
 
   //

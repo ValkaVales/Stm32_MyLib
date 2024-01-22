@@ -25,7 +25,9 @@ LoRa::LoRa(
   , spreading_factor( LoraSpreadingFactor ::SF_7        )
   , bandwidth       ( LoraBandwidth       ::BW_125KHz   )
   , coding_rate     ( LoraCodingRate      ::CR_4_5      )
-  , power           ( LoraPowerGain       ::POWER_20db  )
+  , out_power       ( LoraOutPower        ::POWER_11db  )
+
+  , is_implicit   ( false )
 
   , preamble                ( 8 )  // may be 10
   , over_current_protection ( 100 ) // in mA; may be 120
@@ -41,7 +43,7 @@ LoraStatus LoRa::init(
     , LoraSpreadingFactor spreading_factor
     , LoraBandwidth       bandwidth
     , LoraCodingRate      coding_rate
-    , LoraPowerGain       power
+    , LoraOutPower        out_power
 
     , u16                 preamble
     , u8                  over_current_protection
@@ -51,7 +53,7 @@ LoraStatus LoRa::init(
   this->spreading_factor = spreading_factor;
   this->bandwidth        = bandwidth       ;
   this->coding_rate      = coding_rate     ;
-  this->power            = power           ;
+  this->out_power        = out_power       ;
 
   this->preamble                = preamble;
   this->over_current_protection = over_current_protection;
@@ -113,7 +115,7 @@ LoraStatus LoRa::init(
 
   // goto standby mode
   setMode( LoraMode::STANDBY_MODE );
-  HAL_Delay( 10 );
+  HAL_Delay( 10 ); // TODO: remove
 
   //
   u8 version = readByte( LoraRegisters::Version );
@@ -205,7 +207,8 @@ void LoRa::applySpreadingFactor()
   data = (sf << 4) + (data & 0x0F);
 
   writeByte( LoraRegisters::ModemConfig2, data );
-  HAL_Delay( 10 );
+  HAL_Delay( 10 ); // TODO: remove
+  //delayMicro( 1 );
 }
 
 /*
@@ -218,7 +221,7 @@ void LoRa::setBandWidth( LoraBandwidth bandwidth )
 void LoRa::applyBandWidthAndCodingRate()
 {
   // set bandwidth, coding rate and explicit mode:
-  // 8 bit RegModemConfig --> | X | X | X | X | X | X | X | X |
+  // 8 bit RegModemConfig1 --> | X | X | X | X | X | X | X | X |
   //       bits represent --> |   BandWidth   | CodingRate|I/E|    // LSB - Implicit/Explicit
   u8 data = (((u8)bandwidth) << 4) + (((u8)coding_rate) << 1);
   writeByte( LoraRegisters::ModemConfig1, data );
@@ -230,16 +233,56 @@ void LoRa::setCodingRate( LoraCodingRate coding_rate )
   applyBandWidthAndCodingRate();
 }
 
-void LoRa::setPowerGain( LoraPowerGain power )
+void LoRa::setOutPower( LoraOutPower out_power )
 {
-  this->power = power;
+  this->out_power = out_power;
   applyPowerGain();
 }
 */
 void LoRa::applyPowerGain()
 {
-  writeByte( LoraRegisters::PaConfig, (u8)power );
-  HAL_Delay( 10 );
+  u8 k1 = 0x00;
+  u8 k2 = 0x00;
+  bool use_boost = false;
+
+  switch ( out_power )
+  {
+  case LoraOutPower::POWER_00db:  k1 = 0x00;   k2 = 0x04;  break;
+  case LoraOutPower::POWER_04db:  k1 = 0x00;   k2 = 0x08;  break;
+  case LoraOutPower::POWER_08db:  k1 = 0x00;   k2 = 0x0c;  break;
+  case LoraOutPower::POWER_11db:  k1 = 0x00;   k2 = 0x0f;  break;
+  case LoraOutPower::POWER_14db:  k1 = 0x04;   k2 = 0x0f;  break; // Default value
+  case LoraOutPower::POWER_15db:  k1 = 0x07;   k2 = 0x0f;  break; // Use with care! PWM should be minimal
+
+  case LoraOutPower::POWER_02db_BOOST:  k2 = 0x00;  use_boost = true;  break;
+  case LoraOutPower::POWER_03db_BOOST:  k2 = 0x01;  use_boost = true;  break;
+  case LoraOutPower::POWER_04db_BOOST:  k2 = 0x02;  use_boost = true;  break;
+  case LoraOutPower::POWER_05db_BOOST:  k2 = 0x03;  use_boost = true;  break;
+  case LoraOutPower::POWER_06db_BOOST:  k2 = 0x04;  use_boost = true;  break;
+  case LoraOutPower::POWER_07db_BOOST:  k2 = 0x05;  use_boost = true;  break;
+  case LoraOutPower::POWER_08db_BOOST:  k2 = 0x06;  use_boost = true;  break;
+  case LoraOutPower::POWER_09db_BOOST:  k2 = 0x07;  use_boost = true;  break;
+  case LoraOutPower::POWER_10db_BOOST:  k2 = 0x08;  use_boost = true;  break;
+  case LoraOutPower::POWER_11db_BOOST:  k2 = 0x09;  use_boost = true;  break;
+  case LoraOutPower::POWER_12db_BOOST:  k2 = 0x0a;  use_boost = true;  break;
+  case LoraOutPower::POWER_13db_BOOST:  k2 = 0x0b;  use_boost = true;  break;
+  case LoraOutPower::POWER_14db_BOOST:  k2 = 0x0c;  use_boost = true;  break;
+  case LoraOutPower::POWER_15db_BOOST:  k2 = 0x0d;  use_boost = true;  break;
+  case LoraOutPower::POWER_16db_BOOST:  k2 = 0x0e;  use_boost = true;  break;
+  case LoraOutPower::POWER_17db_BOOST:  k2 = 0x0f;  use_boost = true;  break;
+
+  case LoraOutPower::POWER_20db_BOOST:  k2 = 0x0f;  use_boost = true;  break; // TODO! use PaDac. NOTE: transmitting with this power - only 1% pwm!!!
+  }
+
+  u8 pa_config = (k1 << 4) | k2;
+
+  if ( use_boost )
+    pa_config |= 0x80;
+
+  writeByte( LoraRegisters::PaConfig, pa_config );
+
+  HAL_Delay( 10 ); // TODO: remove
+  //delayMicro( 1 );
 }
 /*
 void LoRa::setOverCurrentProtection( u8 over_current_protection )
@@ -281,7 +324,8 @@ void LoRa::setTimeOutMSB_enableCodingRate()
 void LoRa::setSyncWord( u8 syncword )
 {
   writeByte( LoraRegisters::SyncWord, syncword );
-  HAL_Delay( 10 );
+  HAL_Delay( 10 ); // TODO: remove
+  //delayMicro( 1 );
 }
 
 ErrType LoRa::transmit( u8* data, u8 len, u32 timeout )
@@ -345,6 +389,8 @@ u8 LoRa::receive( u8* data, u8 len )
     startReceiving(); // !!!!! maybeTODO: remove
     return 0;//ErrType::LORA_BAD_IRQ_FLAG;
   }
+
+  //TODO: check ModemStat (ModemStatus bits)
 
   writeByte( LoraRegisters::IrqFlags, 0xff );
 
