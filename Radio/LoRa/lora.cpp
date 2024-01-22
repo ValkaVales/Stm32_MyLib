@@ -1,10 +1,14 @@
 #include "lora.h"
 #include "MyMath/Common/base.h"
 #include "Common/common.h"
+#include "Timer/cur_time.h"
 #include "Dbg/dbg.h"
 
 
 #ifdef USE_LORA
+
+#define VALID_DATA_LEN  100   // <=104 - with explicit header and with payload CRC. May be bigger with implicit header or withoud payload CRC.
+
 
 LoRa::LoRa(
     SPI_HandleTypeDef * spi_hal,
@@ -93,7 +97,7 @@ LoraStatus LoRa::init(
   applySpreadingFactor();
 
   // set Timeout Lsb:
-  writeByte( LoraRegisters::SymbTimeoutL, 0xff );
+  writeByte( LoraRegisters::SymbTimeoutLsb, 0xff );
 
   // set bandwidth, coding rate and explicit mode:
   applyBandWidthAndCodingRate();
@@ -112,11 +116,11 @@ LoraStatus LoRa::init(
   HAL_Delay( 10 );
 
   //
-  data = readByte( LoraRegisters::Version );
+  u8 version = readByte( LoraRegisters::Version );
 
-  logg( "version %u", data );
+  logg( "version %u", version );
 
-  if ( data == 0x12 )
+  if ( version == 0x12 )
   {
     is_valid = true;
     return LoraStatus::OK;
@@ -129,16 +133,18 @@ LoraStatus LoRa::init(
 void LoRa::reset()
 {
   spi.resetOn();
+  //delayMicro( 200 ); // may be 100 us
   HAL_Delay( 10 );
 
   spi.resetOff();
-  HAL_Delay( 100 ); // TODO: 10
+  //HAL_Delay( 10 ); // may be 5
+  HAL_Delay( 100 );  
 }
 
 void LoRa::setMode( LoraMode mode )
 {
-  u8 data = readByte( LoraRegisters::OpMode );
-  u8 data1 = data & 0xF8;
+  u8 op_mode = readByte( LoraRegisters::OpMode );
+  u8 data1 = op_mode & 0xF8;
 
   //logg( "LoRa::setMode( mode %d )   data was: %d   data new: %d", mode, data, data1 );
 
@@ -146,15 +152,15 @@ void LoRa::setMode( LoraMode mode )
 
   switch ( mode )
   {
-  case LoraMode::SLEEP_MODE         :   data = data1 | 0x00;  break;
-  case LoraMode::STANDBY_MODE       :   data = data1 | 0x01;  break;
-  case LoraMode::TRANSMIT_MODE      :   data = data1 | 0x03;  break;
-  case LoraMode::RX_CONTINUOUS_MODE :   data = data1 | 0x05;  break;
-  case LoraMode::RX_SINGLE_MODE     :   data = data1 | 0x06;  break;
+  case LoraMode::SLEEP_MODE         :   op_mode = data1 | 0x00;  break;
+  case LoraMode::STANDBY_MODE       :   op_mode = data1 | 0x01;  break;
+  case LoraMode::TRANSMIT_MODE      :   op_mode = data1 | 0x03;  break;
+  case LoraMode::RX_CONTINUOUS_MODE :   op_mode = data1 | 0x05;  break;
+  case LoraMode::RX_SINGLE_MODE     :   op_mode = data1 | 0x06;  break;
   }
 
-  writeByte( LoraRegisters::OpMode, data );
-  //HAL_Delay( 10 );
+  writeByte( LoraRegisters::OpMode, op_mode );
+  //HAL_Delay( 10 ); // TODO!
 }
 /*
 void LoRa::setFrequency( LoraFrequency frequency )
@@ -278,17 +284,17 @@ void LoRa::setSyncWord( u8 syncword )
   HAL_Delay( 10 );
 }
 
-u8 LoRa::transmit( u8* data, u8 len, u32 timeout )
+ErrType LoRa::transmit( u8* data, u8 len, u32 timeout )
 {
   if ( !is_valid )
-    return 0;
+    return ErrType::LORA_INVALID;
 
   LoraMode was_mode = current_mode;
   setMode( LoraMode::STANDBY_MODE );
 
-  u8 byte = readByte( LoraRegisters::FiFoTxBaseAddr );
+  u8 tx_base_addr = readByte( LoraRegisters::FiFoTxBaseAddr );
 
-  writeByte( LoraRegisters::FiFoAddPtr, byte );
+  writeByte( LoraRegisters::FiFoAddrPtr, tx_base_addr );
   writeByte( LoraRegisters::PayloadLength, len );
 
   writeBytes( LoraRegisters::FiFo, data, len );
@@ -297,23 +303,24 @@ u8 LoRa::transmit( u8* data, u8 len, u32 timeout )
 
   while ( true )
   {
-    byte = readByte( LoraRegisters::IrqFlags );
-    //logg( "LoRa::transmit( len %u )   byte read: %u", len, byte );
+    u8 byte = readByte( LoraRegisters::IrqFlags );
+    //logg( "   IrqFlags: %u", byte );
 
-    if ( (byte & 0x08) != 0 )
+    if ( (byte & 0x08) != 0 ) // TxDone
     {
-      writeByte( LoraRegisters::IrqFlags, 0xff );
+      writeByte( LoraRegisters::IrqFlags, 0xff ); // TODO: write 'byte', not 0xff  // Clear all IRQs
       setMode( was_mode );
-      return 1; // OK
+      return ErrType::LORA_OK;
     }
 
     if ( --timeout == 0 )
     {
       setMode( was_mode );
-      return 0; // TIMEOUT
+      return ErrType::LORA_TIMEOUT;
     }
 
-    HAL_Delay( 1 );
+    //delayMicro( 1 );
+    HAL_Delay( 1 ); // TODO: check!!
   }
 }
 
@@ -328,34 +335,35 @@ u8 LoRa::receive( u8* data, u8 len )
     data[i] = 0;
 
   if ( !is_valid )
-    return 0;
+    return 0;//ErrType::LORA_INVALID;
 
-  setMode( LoraMode::STANDBY_MODE );
+  setMode( LoraMode::STANDBY_MODE ); // !!!!! maybeTODO: remove
   u8 k = readByte( LoraRegisters::IrqFlags );
 
-  if ( (k & 0x40) == 0 )
+  if ( (k & 0x40) == 0 ) // check RxDone. Has a received packet?
   {
-    startReceiving();
-    return 0;
+    startReceiving(); // !!!!! maybeTODO: remove
+    return 0;//ErrType::LORA_BAD_IRQ_FLAG;
   }
 
   writeByte( LoraRegisters::IrqFlags, 0xff );
 
   u8 bytes_available = readByte( LoraRegisters::RxNbBytes );
 
-  k = readByte( LoraRegisters::FiFoRxCurrentAddr );
-  writeByte( LoraRegisters::FiFoAddPtr, k );
+  k = readByte( LoraRegisters::FiFoRxCurrentAddr ); // CurrentAddr points to the LAST packet received
+  writeByte( LoraRegisters::FiFoAddrPtr, k );
 
   u8 sz = min2( len, bytes_available );
 
   for ( u8 i = 0; i < sz; ++i )
-    data[i] = readByte( LoraRegisters::FiFo );
+    data[i] = readByte( LoraRegisters::FiFo ); // TODO: use readBytes
 
+  //
   startReceiving();
   return sz;
 }
 
-i16 LoRa::getRSSI()
+i16 LoRa::getRSSI() // Received Signal Strength Indicator
 {
   u8 data = readByte( LoraRegisters::PktRssiValue );
   return -164 + data;
@@ -370,6 +378,13 @@ u8 LoRa::readByte( LoraRegisters reg )
   return spi.readByteFromReg( addr );
 }
 
+void LoRa::readBytes( LoraRegisters reg, u8 * buf, u8 len )
+{
+  u8 addr = (u8)reg;
+  addr &= 0x7F;
+  return spi.readBytesFromReg( addr, buf, len );
+}
+
 void LoRa::writeByte( LoraRegisters reg, u8 data )
 {
   u8 addr = (u8)reg;
@@ -378,7 +393,7 @@ void LoRa::writeByte( LoraRegisters reg, u8 data )
   spi.writeByteToReg( addr, data );
 }
 
-void LoRa::writeBytes( LoraRegisters reg, u8 *buf, u8 len )
+void LoRa::writeBytes( LoraRegisters reg, u8 const * buf, u8 len )
 {
   u8 addr = (u8)reg;
   addr |= 0x80;

@@ -44,8 +44,8 @@ public:
   void reset();
 
   //
-  u8 transmit( u8 * data, u8 len, u32 timeout );
-  u8 receive ( u8 * data, u8 len );
+  ErrType transmit( u8 * data, u8 len, u32 timeout );
+  u8      receive ( u8 * data, u8 len ); // Returns number of bytes received
 
   void startReceiving();
   void receive_IT( u8* data, u8 length );
@@ -73,8 +73,9 @@ private:
   void setSyncWord( u8 syncword );
 
   u8    readByte  ( LoraRegisters reg );
+  void  readBytes ( LoraRegisters reg, u8 * buf, u8 len ); // TODO: use it
   void  writeByte ( LoraRegisters reg, u8 data );
-  void  writeBytes( LoraRegisters reg, u8 *buf, u8 len );
+  void  writeBytes( LoraRegisters reg, u8 const * buf, u8 len );
 };
 
 #endif // USE_LORA
