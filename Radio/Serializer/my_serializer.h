@@ -19,6 +19,8 @@ public:
 
   u16 size() const { return cur_len; }
 
+  void finishWithZero(); // Only for DEBUG logs
+
   void serializeI8   ( i8     data );
   void serializeU8   ( u8     data );
   void serializeBool ( bool   data );

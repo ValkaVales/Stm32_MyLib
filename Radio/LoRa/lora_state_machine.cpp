@@ -1,7 +1,8 @@
 #include "lora.h"
 #include "Dbg/dbg.h"
+#include "Common/common.h"
 
-const u8 DEFAULT_MAX_PAYLOAD_LENGTH = 100;
+const u8 DEFAULT_MAX_PAYLOAD_LENGTH = 14;//!! 100;
 
 
 void LoRa::startReceiving()
@@ -87,8 +88,7 @@ bool LoRa::checkCurState()
     return false;
 
   case State::HeaderReceived:
-    checkFirstByteReceived();
-    return false;
+    return checkFirstByteReceived();
 
   case State::LengthParsed:
     return checkRxDone();
@@ -107,7 +107,7 @@ bool LoRa::checkCurState()
   return false;
 }
 
-void LoRa::checkFirstByteReceived()
+bool LoRa::checkFirstByteReceived()
 {
   spi.chipSelect();
 
@@ -117,7 +117,7 @@ void LoRa::checkFirstByteReceived()
   if ( cur_rx_addr == rx_packet_start_addr )
   {
     spi.chipRelease();
-    return;
+    return false;
   }
 
   // read the first received byte
@@ -125,13 +125,26 @@ void LoRa::checkFirstByteReceived()
   received_payload_length = readByte( LoraRegisters::FiFo );
   logg( "   received_payload_length %d", received_payload_length );
 
+  //
+  if ( received_payload_length == 0 || received_payload_length > DEFAULT_MAX_PAYLOAD_LENGTH )
+  {
+    writeByte( LoraRegisters::IrqFlags, 0xff ); // Clear ALL IRQs
+    continueReceiving(); // Back to the Receiving state
+    spi.chipRelease();
+    state = State::Receiving; // TODO: may be also State::ReceivingAck
+    return false;
+  }
+
   // write this len to PayloadLength
-  writeByte( LoraRegisters::PayloadLength, received_payload_length );
+  //!!writeByte( LoraRegisters::PayloadLength, received_payload_length + 1 );
 
   spi.chipRelease();
 
   //
   state = State::LengthParsed;
+
+  // immediately try to check RxDone flag
+  return checkRxDone();
 }
 
 void LoRa::checkTxDone()
@@ -167,13 +180,19 @@ bool LoRa::checkRxDone()
   logg( "checkRxDone()   rx_packet_start_addr %d   received_payload_length %d", rx_packet_start_addr, received_payload_length );
 
   bool success = readPayload( irq_flags );
+  //logg( "LoRa::checkRxDone(), after readPayload()   success %s", B2STR(success) );
   continueReceiving(); // Immediately go to the Receiving state (but remember, that this->state is State::AllPackedDataReceived! And we need to use this data in buf_received as soon as possible)
 
   spi.chipRelease();
 
-  state = success
-      ? State::AllPackedDataReceived
-      : State::Receiving; // TODO: may be also State::ReceivingAck
-  return true;
+  if ( success )
+  {
+    //logg( "returning TRUE from checkRxDone()" );
+    state = State::AllPackedDataReceived;
+    return true;
+  }
+
+  state = State::Receiving; // TODO: may be also State::ReceivingAck
+  return false;
 }
 

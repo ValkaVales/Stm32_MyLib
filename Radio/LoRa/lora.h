@@ -107,7 +107,7 @@ private:
   void doTransmit();
   bool readPayload( u8 irq_flags );
 
-  void checkFirstByteReceived();
+  bool checkFirstByteReceived();
   bool checkRxDone();
   void checkTxDone();
 
@@ -123,7 +123,7 @@ private:
   void applyOverCurrentProtection();
   void applyLnaGain();
   void applyBandWidth_CodingRate_HeaderType();
-  void applySpreadingFactor_enableCRC_timeoutMSB();
+  void applySpreadingFactor_enableCRC_timeoutMSB( bool enable_payload_crc );
 
   //void setSyncWord( u8 syncword ); // Never used
 

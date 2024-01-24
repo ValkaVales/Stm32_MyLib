@@ -14,6 +14,11 @@ MySerializer::~MySerializer()
 {
 }
 
+void MySerializer::finishWithZero()
+{
+  *buf = 0;
+}
+
 void MySerializer::serializeI8( i8 data )
 {
   MyAssert( cur_len + 1 <= buf_sz );

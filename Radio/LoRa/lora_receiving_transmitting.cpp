@@ -21,14 +21,20 @@ void LoRa::doTransmit()
   //logg( "LoRa::doTransmit( len %d, buf '%s' )", buf_to_send.len, buf_to_send.buf );
 
   writeByte( LoraRegisters::FiFoAddrPtr, tx_base_addr );
-  writeByte( LoraRegisters::PayloadLength, buf_to_send.len );
+  writeByte( LoraRegisters::PayloadLength, buf_to_send.len + (is_implicit ? 1 : 0) );
+
+  if ( is_implicit )
+  {
+    // write len as first byte
+    writeByte( LoraRegisters::FiFo, buf_to_send.len );
+  }
 
   writeBytes( LoraRegisters::FiFo, buf_to_send.buf, buf_to_send.len );
 
   logg( "LoRa::doTransmit( len %d, buf '%s' )", buf_to_send.len, buf_to_send.buf );
 
   setMode( LoraMode::TRANSMIT_MODE );
-  delayMicro( 1 );
+  delayHundredsNano( 1 );
 /*
   while ( true )
   {
@@ -64,6 +70,11 @@ bool LoRa::readPayload( u8 irq_flags )
 
   if ( !is_implicit )
     received_payload_length = readByte( LoraRegisters::RxNbBytes ); // Only for Explicit mode. In Implicit mode this is NOT known!
+  else
+  {
+    u8 len = readByte( LoraRegisters::PayloadLength );
+    //logg( "LoRa::readPayload()   len %d   received_payload_length %d", len, received_payload_length );
+  }
 
   if ( received_payload_length > LORA_BUF_SIZE )
     return false;
@@ -80,11 +91,14 @@ bool LoRa::readPayload( u8 irq_flags )
   for ( u8 i = 0; i < received_payload_length; ++i )
     buf_receive[i] = readByte( LoraRegisters::FiFo ); // TODO: use readBytes
 
+  //logg( "LoRa::readPayload() FINISHED   received_payload_length %d", received_payload_length );
   return true;
 }
 
 ErrType LoRa::getBufReceived( u8 *& buf, u8 & len )
 {
+  //logg( "LoRa::getBufReceived()   received_payload_length %d   state %d   buf_to_send.len %d", received_payload_length, state, buf_to_send.len );
+
   if ( !is_valid )
     return ErrType::LORA_INVALID;
 
@@ -114,7 +128,7 @@ ErrType LoRa::transmitRequest( u8 * data, u8 len, bool is_important )
   if ( !is_valid )
     return ErrType::LORA_INVALID;
 
-  logg( "LoRa::transmitRequest( len %u, is_important %s )   state %d", len, B2STR(is_important), state );
+  //logg( "LoRa::transmitRequest( len %u, is_important %s )   state %d", len, B2STR(is_important), state );
 
   if ( len > VALID_DATA_LEN )
   {

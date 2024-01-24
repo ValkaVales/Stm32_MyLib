@@ -124,7 +124,7 @@ LoraStatus LoRa::init(
   applyLnaGain();
 
   //
-  applySpreadingFactor_enableCRC_timeoutMSB();
+  applySpreadingFactor_enableCRC_timeoutMSB( !is_implicit ); // disable payload CRC in implicit mode
 
   // set Receiver Timeout Lsb
   writeByte( LoraRegisters::SymbTimeoutLsb, 0xff ); // max timeout - only for RX_SINGLE mode
@@ -238,13 +238,13 @@ void LoRa::setSpreadingFactor( LoraSpreadingFactor spreading_factor )
   applySpreadingFactor();
 }
 */
-void LoRa::applySpreadingFactor_enableCRC_timeoutMSB()
+void LoRa::applySpreadingFactor_enableCRC_timeoutMSB( bool enable_payload_crc )
 {
   u8 sf = (u8)spreading_factor;
   
   u8 data =
       (sf << 4)
-    | 0x04  // enable payload CRC
+    | (enable_payload_crc ? 0x04 : 0x00)
     | 0x03; // Max timeout MSB (used for RX_SINGLE mode only)
 
   writeByte( LoraRegisters::ModemConfig2, data );
