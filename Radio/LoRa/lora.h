@@ -5,14 +5,44 @@
 #include "Connection/MySpi/my_spi.h"
 
 
-#ifdef USE_LORA
+//!!#ifdef USE_LORA
 
 class LoRa
 {
 private:
+  enum class State
+  {
+    Idle = 0,
+
+    Receiving,
+    ReceivingAck,
+    HeaderReceived,
+    LengthParsed,
+    AllPackedDataReceived,
+
+    Transmitting,
+    //AllPacketDataTransmitted,
+  };
+
+  class MyBuf
+  {
+  public:
+    u8 * buf;
+    u8 len;
+    bool is_important;
+
+    MyBuf();
+    void reset();
+  };
+
+private:
   MySpi spi;
 
   bool is_valid;
+  State state;
+
+  u8 * buf_receive;
+  MyBuf buf_to_send;
 
   u16 frequency;   // from 410 to 525 MHz
 
@@ -23,12 +53,14 @@ private:
   LoraOutPower        out_power;
 
   bool is_implicit; // explicit -> has header, implicit -> no header
+  u8   received_payload_length;
 
   u16    preamble;
   u8     over_current_protection;
 
   u8 rx_base_addr;
   u8 tx_base_addr;
+  u8 rx_packet_start_addr;
 
 public:
   LoRa(
@@ -48,14 +80,19 @@ public:
     , bool                has_header
     );
 
-  //
-  ErrType transmit( u8 * data, u8 len );
-  u8      receive ( u8 * data, u8 len ); // Returns number of bytes received
+  void startReceiving(); // should be called after init()
 
-  void startReceiving();
-  //void receive_IT( u8* data, u8 length );
+  //
+  bool checkCurState(); // returns true, if getBufReceived() should be called
+
+  ErrType transmitRequest( u8 * data, u8 len, bool is_important );
+  ErrType getBufReceived ( u8 *& buf, u8 & len );
 
   i16 getLastPacketRSSI();
+
+  // interrupts handlers
+  void onValidHeader();
+  void onTxDone();
 
 private:
   // All registers should be written only in Sleep mode or Standy mode!
@@ -67,6 +104,12 @@ private:
 
   void reset();
   void continueReceiving();
+  void doTransmit();
+  bool readPayload( u8 irq_flags );
+
+  void checkFirstByteReceived();
+  bool checkRxDone();
+  void checkTxDone();
 
   void initDioInterrupts();
 
@@ -82,7 +125,7 @@ private:
   void applyBandWidth_CodingRate_HeaderType();
   void applySpreadingFactor_enableCRC_timeoutMSB();
 
-  void setSyncWord( u8 syncword ); // Never used
+  //void setSyncWord( u8 syncword ); // Never used
 
   //
   u8    readByte  ( LoraRegisters reg );
@@ -91,4 +134,4 @@ private:
   void  writeBytes( LoraRegisters reg, u8 const * buf, u8 len );
 };
 
-#endif // USE_LORA
+//!!#endif // USE_LORA

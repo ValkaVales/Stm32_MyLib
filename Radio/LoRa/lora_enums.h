@@ -130,7 +130,7 @@ enum class LoraRegisters : u8
 
   HopPeriod           = 0x24, // Symbol periods between frequency hops (0 = disabled)
 
-  //FifoRxByteAddr      = 0x24, // Address of last byte written in FIFO
+  FifoRxByteAddr      = 0x25, // Address of last byte written in FIFO
 
   //ModemConfig3        = 0x26,
 

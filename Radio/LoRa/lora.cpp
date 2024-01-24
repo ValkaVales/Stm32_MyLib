@@ -1,13 +1,26 @@
 #include "lora.h"
+#include "lora_consts.h"
 #include "MyMath/Common/base.h"
 #include "Common/common.h"
 #include "Timer/cur_time.h"
 #include "Dbg/dbg.h"
 
 
-#ifdef USE_LORA
+//!!#ifdef USE_LORA
 
-#define VALID_DATA_LEN  100   // <=104 - with explicit header and with payload CRC. May be bigger with implicit header or withoud payload CRC.
+LoRa::MyBuf::MyBuf()
+  : buf ( NULL )
+  , len ( 0u )
+  , is_important ( false )
+{
+}
+
+void LoRa::MyBuf::reset()
+{
+  //buf = NULL;
+  len = 0u;
+  //is_important = false;
+}
 
 
 LoRa::LoRa(
@@ -17,7 +30,10 @@ LoRa::LoRa(
 
   : spi ( spi_hal, spi_ports )
 
-  , is_valid ( false )
+  , is_valid  ( false )
+  , state     ( State::Idle )
+
+  , buf_receive ( NULL )
 
   , frequency ( 434 )
 
@@ -27,18 +43,22 @@ LoRa::LoRa(
   , coding_rate     ( LoraCodingRate      ::CR_4_5      )
   , out_power       ( LoraOutPower        ::POWER_11db  )
 
-  , is_implicit   ( false )
+  , is_implicit             ( false )
+  , received_payload_length ( 0 )
 
-  , preamble                ( 8 )  // may be 10
-  , over_current_protection ( 100 ) // in mA; may be 120
+  , preamble                ( 8 )
+  , over_current_protection ( 100 )
 
-  , rx_base_addr  ( 0 )
-  , tx_base_addr  ( 0 )
+  , rx_base_addr          ( 0 )
+  , tx_base_addr          ( 0 )
+  , rx_packet_start_addr  ( 0 )
 {
+  buf_receive = new u8[LORA_BUF_SIZE];
 }
 
 LoRa::~LoRa()
 {
+  delete [] buf_receive;
 }
 
 LoraStatus LoRa::init(
@@ -149,12 +169,18 @@ LoraStatus LoRa::init(
 void LoRa::initDioInterrupts()
 {
   // DIO mapping:
-  // - DIO0: TxDone       (01),
-  // - DIO1: nothing      (11),
-  // - DIO2: nothing      (11),
-  // - DIO3: ValidHeader  (01)
+  // - Dio0: TxDone       (01),
+  // - Dio1: nothing      (11),
+  // - Dio2: nothing      (11),
+  // - Dio3: ValidHeader  (01)
   //u8 data = readByte( LoraRegisters::DioMapping1 );
   u8 data = 0b01111101;
+
+  //if ( is_implicit )
+  //  data |= 0b01; // ValidHeader on Dio3
+  //else
+  //  data |= 0b11; // ValidHeader is not needed
+
   writeByte( LoraRegisters::DioMapping1, data );
 }
 
@@ -330,134 +356,10 @@ void LoRa::applyLnaGain()
   writeByte( LoraRegisters::Lna, data );
 }
 
-void LoRa::setSyncWord( u8 syncword )
-{
-  writeByte( LoraRegisters::SyncWord, syncword );
-}
-
-ErrType LoRa::transmit( u8* data, u8 len )
-{
-  if ( !is_valid )
-    return ErrType::LORA_INVALID;
-
-  if ( len > VALID_DATA_LEN )
-  {
-    logErr( "LoRa::transmit( len %u )   len is too big!", len );
-    return ErrType::LORA_INCORRECT_PARAMS;
-  }
-
-  spi.chipSelect();
-
-  LoraMode was_mode = current_mode;
-  setMode( LoraMode::STANDBY_MODE );
-
-  // TODO: check LowBat
-
-  //logg( "LoRa::transmit( len %d, buf '%s' )", len, data );
-
-  writeByte( LoraRegisters::FiFoAddrPtr, tx_base_addr );
-  writeByte( LoraRegisters::PayloadLength, len );
-
-  writeBytes( LoraRegisters::FiFo, data, len );
-
-  setMode( LoraMode::TRANSMIT_MODE );
-
-  while ( true )
-  {
-    u8 irq_flags = readByte( LoraRegisters::IrqFlags );
-    //logg( "   IrqFlags: %u", irq_flags );
-
-    if ( hasFlag( irq_flags, LoraIrqBits::TxDone ) )
-    {
-      writeByte( LoraRegisters::IrqFlags, irq_flags ); // Clear all IRQs
-      break;
-    }
-
-    //delayMicro( 1 );
-  }
-
-  setMode( was_mode );
-  spi.chipRelease();
-  return ErrType::LORA_OK;
-}
-
-void LoRa::startReceiving()
-{
-  spi.chipSelect();
-
-  setMode( LoraMode::STANDBY_MODE );
-  continueReceiving();
-
-  spi.chipRelease();
-}
-
-void LoRa::continueReceiving()
-{
-  writeByte( LoraRegisters::FiFoAddrPtr, rx_base_addr );
-  writeByte( LoraRegisters::PayloadLength, 0 );
-
-  setMode( LoraMode::RX_CONTINUOUS_MODE );
-}
-
-u8 LoRa::receive( u8* data, u8 len )
-{
-  for ( u8 i = 0; i < len; ++i )
-    data[i] = 0;
-
-  if ( !is_valid )
-    return 0;
-
-  spi.chipSelect();
-
-  u8 irq_flags = readByte( LoraRegisters::IrqFlags );
-
-  if ( !hasFlag( irq_flags, LoraIrqBits::RxDone ) ) // There is no received packet
-  {
-    spi.chipRelease();
-    return 0;
-  }
-
-  writeByte( LoraRegisters::IrqFlags, irq_flags ); // Clear all IRQs
-
-  //TODO: check ModemStat (ModemStatus bits)
-
-  //
-  bool crc_error = hasFlag( irq_flags, LoraIrqBits::PayloadCrcError );
-  if ( crc_error )
-  {
-    spi.chipRelease();
-    return 0;
-  }
-
-  setMode( LoraMode::STANDBY_MODE );
-
-  u8 bytes_available = 0;
-
-  if ( is_implicit )
-  {
-    writeByte( LoraRegisters::PayloadLength, len ); // TODO: len is unknown
-    bytes_available = len;
-  } else
-  {
-    bytes_available = readByte( LoraRegisters::RxNbBytes ); // Only for Explicit mode. In Implicit mode this is NOT known!
-  }
-
-  // TODO: check Frequency Error
-  
-  //
-  u8 cur_addr = readByte( LoraRegisters::FiFoRxCurrentAddr ); // CurrentAddr points to the LAST packet received
-  writeByte( LoraRegisters::FiFoAddrPtr, cur_addr );
-
-  u8 sz = min2( len, bytes_available );
-
-  for ( u8 i = 0; i < sz; ++i )
-    data[i] = readByte( LoraRegisters::FiFo ); // TODO: use readBytes
-
-  //
-  continueReceiving();
-  spi.chipRelease();
-  return sz;
-}
+//void LoRa::setSyncWord( u8 syncword )
+//{
+//  writeByte( LoraRegisters::SyncWord, syncword );
+//}
 
 i16 LoRa::getLastPacketRSSI() // Received Signal Strength Indicator
 {
@@ -497,4 +399,4 @@ void LoRa::writeBytes( LoraRegisters reg, u8 const * buf, u8 len )
   spi.writeBytesToReg( addr, buf, len );
 }
 
-#endif // USE_LORA
+//!!#endif // USE_LORA
