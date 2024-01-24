@@ -17,7 +17,7 @@ enum class LoraMode : u8
 
 enum class LoraSpreadingFactor : u8
 {
-  SF_6    = 6, // Special case! Do not use
+  SF_6    = 6, // Special case! Implicit mode only. Bit DetectionOptimize of register RegLoRaDetectOptimize -should be equal to "0b101". Write 0x0C in the register RegDetectionThreshold.
   SF_7    = 7,
   SF_8    = 8,
   SF_9    = 9,

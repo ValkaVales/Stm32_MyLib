@@ -68,6 +68,8 @@ private:
   void reset();
   void continueReceiving();
 
+  void initDioInterrupts();
+
   inline static bool hasFlag( u8 irq_flags, LoraIrqBits flag ) { return (irq_flags & (u8)flag); }
 
   //

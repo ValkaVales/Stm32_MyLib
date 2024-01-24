@@ -119,10 +119,8 @@ LoraStatus LoRa::init(
   writeByte( LoraRegisters::PreambleMsb, preamble >> 8 );
   writeByte( LoraRegisters::PreambleLsb, preamble >> 0 );
 
-  // DIO mapping:   --> DIO: RxDone
-  //u8 data = readByte( LoraRegisters::DioMapping1 );
-  //!!!u8 data = 0x3f; // Dio0 - RxDone
-  //!!!writeByte( LoraRegisters::DioMapping1, data );
+  //
+  initDioInterrupts();
 
   //
   rx_base_addr = readByte( LoraRegisters::FiFoRxBaseAddr );
@@ -146,6 +144,18 @@ LoraStatus LoRa::init(
 
   is_valid = false;
   return LoraStatus::NOT_FOUND;
+}
+
+void LoRa::initDioInterrupts()
+{
+  // DIO mapping:
+  // - DIO0: TxDone       (01),
+  // - DIO1: nothing      (11),
+  // - DIO2: nothing      (11),
+  // - DIO3: ValidHeader  (01)
+  //u8 data = readByte( LoraRegisters::DioMapping1 );
+  u8 data = 0b01111101;
+  writeByte( LoraRegisters::DioMapping1, data );
 }
 
 void LoRa::reset()
