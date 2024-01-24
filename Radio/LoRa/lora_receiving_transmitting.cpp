@@ -70,11 +70,11 @@ bool LoRa::readPayload( u8 irq_flags )
 
   if ( !is_implicit )
     received_payload_length = readByte( LoraRegisters::RxNbBytes ); // Only for Explicit mode. In Implicit mode this is NOT known!
-  else
-  {
-    u8 len = readByte( LoraRegisters::PayloadLength );
+  //else
+  //{
+    //u8 len = readByte( LoraRegisters::PayloadLength );
     //logg( "LoRa::readPayload()   len %d   received_payload_length %d", len, received_payload_length );
-  }
+  //}
 
   if ( received_payload_length > LORA_BUF_SIZE )
     return false;
