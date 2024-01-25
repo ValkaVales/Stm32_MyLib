@@ -2,5 +2,5 @@
 
 
 void initUsTimer( TIM_TypeDef * htim );
-void incCurMillisecondOnInterrupt();
+void incMillisecondOnInterrupt();
 

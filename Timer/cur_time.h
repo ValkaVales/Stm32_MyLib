@@ -7,9 +7,6 @@ extern "C" volatile u32 cur_millisecond;
 extern "C" volatile TIM_TypeDef * tim_us;
 
 
-//static inline void incCurMillisecondOnInterrupt()
-//extern "C" void incCurMillisecondOnInterrupt();
-
 static inline volatile u32 curTick()
 {
   return DWT->CYCCNT;

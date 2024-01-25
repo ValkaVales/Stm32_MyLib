@@ -10,7 +10,7 @@ void initUsTimer( TIM_TypeDef * tim )
   tim_us = tim;
 }
 
-void incCurMillisecondOnInterrupt()
+void incMillisecondOnInterrupt()
 {
   ++cur_millisecond;
 }
