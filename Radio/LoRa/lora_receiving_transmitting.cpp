@@ -31,7 +31,7 @@ void LoRa::doTransmit()
 
   writeBytes( LoraRegisters::FiFo, buf_to_send.buf, buf_to_send.len );
 
-  logg( "LoRa::doTransmit( len %d, buf '%s' )", buf_to_send.len, buf_to_send.buf );
+  //logg( "LoRa::doTransmit( len %d, buf '%s' )", buf_to_send.len, buf_to_send.buf );
 
   setMode( LoraMode::TRANSMIT_MODE );
   delayHundredsNano( 1 );
