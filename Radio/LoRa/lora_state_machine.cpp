@@ -113,7 +113,7 @@ bool LoRa::checkFirstByteReceived()
 
   // compare rx_byte_addr
   u8 cur_rx_addr = readByte( LoraRegisters::FifoRxByteAddr );
-  logg( "checkFirstByteReceived()   rx_packet_start_addr %d   cur_rx_addr %d", rx_packet_start_addr, cur_rx_addr );
+  //!!logg( "checkFirstByteReceived()   rx_packet_start_addr %d   cur_rx_addr %d", rx_packet_start_addr, cur_rx_addr );
   if ( cur_rx_addr == rx_packet_start_addr )
   {
     spi.chipRelease();
@@ -123,7 +123,7 @@ bool LoRa::checkFirstByteReceived()
   // read the first received byte
   writeByte( LoraRegisters::FiFoAddrPtr, rx_packet_start_addr );
   received_payload_length = readByte( LoraRegisters::FiFo );
-  logg( "   received_payload_length %d", received_payload_length );
+  //!!logg( "   received_payload_length %d", received_payload_length );
 
   //
   if ( received_payload_length == 0 || received_payload_length > DEFAULT_MAX_PAYLOAD_LENGTH )
@@ -159,7 +159,7 @@ void LoRa::checkTxDone()
   }
 
   writeByte( LoraRegisters::IrqFlags, irq_flags ); // Clear all IRQs
-  logg( "checkTxDone()" );
+  //!!logg( "checkTxDone()" );
 
   onTxDone();
 }
@@ -177,7 +177,7 @@ bool LoRa::checkRxDone()
 
   writeByte( LoraRegisters::IrqFlags, irq_flags ); // Clear all IRQs
 
-  logg( "checkRxDone()   rx_packet_start_addr %d   received_payload_length %d", rx_packet_start_addr, received_payload_length );
+  //!!logg( "checkRxDone()   rx_packet_start_addr %d   received_payload_length %d", rx_packet_start_addr, received_payload_length );
 
   bool success = readPayload( irq_flags );
   //logg( "LoRa::checkRxDone(), after readPayload()   success %s", B2STR(success) );

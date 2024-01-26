@@ -69,10 +69,10 @@ u8 LcdAndTouch::screenRotation( LcdType lcd_type, ScreenOrientation orientation 
   case LCD_NT35510_800X480: // TODO: check PORTRAIT and LANDSCAPE (without _2)
     switch ( orientation )
     {
-    case ScreenOrientation::PORTRAIT    : return 0x40 | 0x80;
-    case ScreenOrientation::LANDSCAPE   : return 0x80 | 0x20;
-    case ScreenOrientation::PORTRAIT_2  : return 0x00;
-    case ScreenOrientation::LANDSCAPE_2 : return 0x40 | 0x20;
+    case ScreenOrientation::PORTRAIT    : return 0x40 | 0x80; // ST7735_MADCTL_MX | ST7735_MADCTL_MY | ST7735_MADCTL_RGB
+    case ScreenOrientation::LANDSCAPE   : return 0x80 | 0x20; // ST7735_MADCTL_MY | ST7735_MADCTL_MV | ST7735_MADCTL_RGB
+    case ScreenOrientation::PORTRAIT_2  : return 0x00;        // ST7735_MADCTL_RGB
+    case ScreenOrientation::LANDSCAPE_2 : return 0x40 | 0x20; // ST7735_MADCTL_MX | ST7735_MADCTL_MV | ST7735_MADCTL_RGB
     default:
       logErr( "Unknown orientation" );
       return 0;

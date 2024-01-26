@@ -55,9 +55,7 @@ LcdAndTouch::LcdAndTouch(
 {
   errorIfCondition( NULL == spi_hal );
 
-  //HAL_Delay( 25 ); // ?
   resetSpi();
-  //HAL_Delay( 50 ); // ?
 
   spi.enableSPI_ifNotEnabled();
   spi.selectLcd();
@@ -103,7 +101,7 @@ LcdAndTouch::LcdAndTouch(
 void LcdAndTouch::resetSpi()
 {
   spi.resetOn();
-  HAL_Delay( 10 );
+  HAL_Delay( 12 );
   spi.resetOff();
 
   // ensure both slave lines are open
@@ -111,6 +109,8 @@ void LcdAndTouch::resetSpi()
 #ifdef USE_TOUCH
   spi.releaseTouch();
 #endif
+
+  HAL_Delay( 6 );
 }
 
 void LcdAndTouch::applyOrientation()

@@ -119,8 +119,9 @@ void LcdAndTouch::init_St7789()
   spi.sendCommand( CMD_COLOR_INVERSION_ON ); // Inversion ON
 
   // Out of sleep mode
+  HAL_Delay( 110 ); // 120?
   spi.sendCommand( CMD_EXIT_SLEEP );
-  HAL_Delay( 200 );
+  //HAL_Delay( 200 );
 
   spi.sendCommand( CMD_NORMAL_DISPLAY_ON ); // Normal Display on
   HAL_Delay( 10 );

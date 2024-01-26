@@ -12,8 +12,8 @@ void LcdAndTouch::init_St7789()
   //HAL_Delay( 150 );
 
   // Out of sleep mode
+  HAL_Delay( 120 );
   spi.sendCommand( CMD_EXIT_SLEEP );
-  HAL_Delay( 120 ); // 120?
 
   // Set Color Mode
   spi.sendCommand( CMD_PIXEL_FORMAT );

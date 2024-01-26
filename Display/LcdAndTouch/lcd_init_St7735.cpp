@@ -193,3 +193,82 @@ void LcdAndTouch::init_St7735()
 }
 
 #endif // USE_ST7735
+
+/*
+void invertDisplay(boolean mode)
+{
+  writeCmd(mode ? ST7735_INVON : ST7735_INVOFF);
+}
+
+// ----------------------------------------------------------
+void partialDisplay(boolean mode)
+{
+  writeCmd(mode ? ST7735_PTLON : ST7735_NORON);
+}
+
+// ----------------------------------------------------------
+void sleepDisplay(boolean mode)
+{
+  writeCmd(mode ? ST7735_SLPIN : ST7735_SLPOUT);
+  delay(5);
+}
+
+// ----------------------------------------------------------
+void enableDisplay(boolean mode)
+{
+  writeCmd(mode ? ST7735_DISPON : ST7735_DISPOFF);
+}
+
+// ----------------------------------------------------------
+void idleDisplay(boolean mode)
+{
+  writeCmd(mode ? ST7735_IDMON : ST7735_IDMOFF);
+}
+
+void setScrollArea(uint16_t tfa, uint16_t bfa)
+{
+  uint16_t vsa = 160-tfa-bfa;
+  writeCmd(ST7735_VSCRDEF);
+  writeData(tfa >> 8); writeData(tfa);
+  writeData(vsa >> 8); writeData(vsa);
+  writeData(bfa >> 8); writeData(bfa);
+}
+
+// ----------------------------------------------------------
+void setScroll(uint16_t vsp)
+{
+  writeCmd(ST7735_VSCRSADD);
+  writeData(vsp >> 8); writeData(vsp);
+}
+
+// ----------------------------------------------------------
+void setPartArea(uint16_t sr, uint16_t er)
+{
+  writeCmd(ST7735_PTLAR);
+  writeData(sr >> 8); writeData(sr);
+  writeData(er >> 8); writeData(er);
+}
+
+// ----------------------------------------------------------
+// 0 - off
+// 1 - idle
+// 2 - normal
+// 4 - display off
+void powerSave(uint8_t mode)
+{
+  if(mode==0) {
+    writeCmd(ST7735_POWSAVE);
+    writeData(0xec|3);
+    writeCmd(ST7735_DLPOFFSAVE);
+    writeData(0xff);
+    return;
+  }
+  int is = (mode&1) ? 0 : 1;
+  int ns = (mode&2) ? 0 : 2;
+  writeCmd(ST7735_POWSAVE);
+  writeData(0xec|ns|is);
+  if(mode&4) {
+    writeCmd(ST7735_DLPOFFSAVE);
+    writeData(0xfe);
+  }
+}*/

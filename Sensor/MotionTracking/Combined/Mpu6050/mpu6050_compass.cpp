@@ -21,6 +21,11 @@ void Mpu6050::initSlaveCompass()
 
   bool b = slave_compass->detect();
   logg( "slave_compass.detect()  b %s", B2STR(b) );
+  if ( !b )
+  {
+    is_valid = false;
+    return;
+  }
 
   slave_compass->init();
 
