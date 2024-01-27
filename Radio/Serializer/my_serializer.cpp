@@ -86,10 +86,16 @@ void MySerializer::serializeString( u8 const * str )
 
 void MySerializer::serializeVectorU8( vector<u8> const & data )
 {
-  u16 sz = (u16)data.size();
+  if ( data.size() > 0xff )
+  {
+    logg( "MySerializer::serializeVectorU8( data.size %u )  TOO BIG data.size()", data.size() );
+    return;
+  }
+
+  u8 sz = (u8)data.size();
   MyAssert( cur_len + 2 + sz <= buf_sz );
 
-  serializeU16( sz );
+  serializeU8( sz );
 
   // TODO: memcpy
 

@@ -24,7 +24,7 @@
 //#define USE_ILI9488 // Identical to USE_ILI9486
 //#define USE_ST7735
 //#define USE_ST7789
-//#define USE_ST7789_V2
+//#define USE_ST7789_V2 // Better version of st7789
 
 // ---------------------------------------------- I2C displays
 #define USE_SSD_1306

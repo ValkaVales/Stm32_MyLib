@@ -151,7 +151,7 @@ void MyDeserializer::deserializeVectorU8( vector<u8> & data )
   data.clear();
 
   CheckValid( cur_pos + 2 <= buf_sz );
-  u16 sz = deserializeU16();
+  u8 sz = deserializeU8();
   logg( "MyDeserializer::deserializeVectorU8()  sz %u", sz );
 
   CheckValid( cur_pos + sz <= buf_sz );
