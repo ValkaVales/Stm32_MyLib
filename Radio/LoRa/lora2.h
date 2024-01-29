@@ -61,10 +61,6 @@ public:
   void enableCrc();
   void disableCrc();
 
-  // deprecated
-  void crc() { enableCrc(); }
-  void noCrc() { disableCrc(); }
-
   u8 random();
 
   //void setSPIFrequency( u32 frequency );

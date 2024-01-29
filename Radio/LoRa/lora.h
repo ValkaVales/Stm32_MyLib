@@ -61,6 +61,10 @@ private:
   u8 tx_base_addr;
   u8 rx_packet_start_addr;
 
+  // DEBUG info
+  u32 t_valid_header;
+  u32 t_first_byte_first_check;
+
 public:
   LoRa(
       SPI_HandleTypeDef * spi_hal,

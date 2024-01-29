@@ -52,6 +52,9 @@ LoRa::LoRa(
   , rx_base_addr          ( 0 )
   , tx_base_addr          ( 0 )
   , rx_packet_start_addr  ( 0 )
+
+  , t_valid_header            ( 0ul )
+  , t_first_byte_first_check  ( 0ul )
 {
   buf_receive = new u8[LORA_BUF_SIZE];
 }

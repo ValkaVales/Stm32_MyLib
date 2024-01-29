@@ -1,6 +1,8 @@
 #include "lora.h"
 #include "Dbg/dbg.h"
 #include "Common/common.h"
+#include "Timer/cur_time.h"
+
 
 const u8 DEFAULT_MAX_PAYLOAD_LENGTH = 14;//!! 100;
 
@@ -40,6 +42,8 @@ void LoRa::onValidHeader()
     state = State::LengthParsed;
     return;
   }
+
+  t_valid_header = curMicrosecond();
 
   // Implicit mode, read the addr of current rx cursor
   spi.chipSelect();
@@ -109,11 +113,14 @@ bool LoRa::checkCurState()
 
 bool LoRa::checkFirstByteReceived()
 {
+  t_first_byte_first_check = curMicrosecond();
+  u32 dt = t_first_byte_first_check - t_valid_header;
+
   spi.chipSelect();
 
   // compare rx_byte_addr
   u8 cur_rx_addr = readByte( LoraRegisters::FifoRxByteAddr );
-  //!!logg( "checkFirstByteReceived()   rx_packet_start_addr %d   cur_rx_addr %d", rx_packet_start_addr, cur_rx_addr );
+  logg( "checkFirstByteReceived()   rx_packet_start_addr %d   cur_rx_addr %d   t_valid_header %lu   t_first_byte_first_check %lu   dt %lu", rx_packet_start_addr, cur_rx_addr, t_valid_header, t_first_byte_first_check, dt );
   if ( cur_rx_addr == rx_packet_start_addr )
   {
     spi.chipRelease();
