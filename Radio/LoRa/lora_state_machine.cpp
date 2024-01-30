@@ -57,7 +57,7 @@ void LoRa::onValidHeader()
 
 void LoRa::onTxDone()
 {
-  //logg( "LoRa::onTxDone()   state %d", state );
+  //logg( "onTxDone %d", state );
 
   if ( state != State::Transmitting )
   {

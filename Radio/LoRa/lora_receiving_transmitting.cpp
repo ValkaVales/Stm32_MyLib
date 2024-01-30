@@ -21,7 +21,7 @@ void LoRa::doTransmit()
   //logg( "LoRa::doTransmit( len %d, buf '%s' )", buf_to_send.len, buf_to_send.buf );
 
   writeByte( LoraRegisters::FiFoAddrPtr, tx_base_addr );
-  writeByte( LoraRegisters::PayloadLength, buf_to_send.len + (is_implicit ? 1 : 0) );
+  writeByte( LoraRegisters::PayloadLength, buf_to_send.len + (is_implicit ? LORA_MY_HEADER_SIZE : 0) );
 
   if ( is_implicit )
   {
@@ -148,6 +148,7 @@ ErrType LoRa::transmitRequest( u8 * data, u8 len, bool is_important )
   case State::HeaderReceived:
   case State::LengthParsed:
   case State::AllPackedDataReceived:
+    // TODO: check if queue not empty
     break;
 
   case State::Transmitting:
