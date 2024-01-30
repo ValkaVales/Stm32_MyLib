@@ -4,7 +4,7 @@
 #include "Timer/cur_time.h"
 
 
-const u8 DEFAULT_MAX_PAYLOAD_LENGTH = 14;//!! 100;
+const u8 DEFAULT_MAX_PAYLOAD_LENGTH = 100;//!! 100;
 
 
 void LoRa::startReceiving()
@@ -37,11 +37,11 @@ void LoRa::onValidHeader()
     return;
   }
 
-  if ( !is_implicit )
+  /*!!if ( !is_implicit )
   {
     state = State::LengthParsed;
     return;
-  }
+  }*/
 
   t_valid_header = curMicrosecond();
 
@@ -111,22 +111,66 @@ bool LoRa::checkCurState()
   return false;
 }
 
+#define LORA_AWAIT_FIRST_BYTE
+
 bool LoRa::checkFirstByteReceived()
 {
+  //const u16 N = 250;
+  //static u16 dts[N];
+  //static u16 idx = 0;
+
+  static u8 needed_bytes = 1;
+  static u8 idx = 0;
+
   t_first_byte_first_check = curMicrosecond();
   u32 dt = t_first_byte_first_check - t_valid_header;
 
   spi.chipSelect();
 
   // compare rx_byte_addr
+#ifdef LORA_AWAIT_FIRST_BYTE
+  u8 cur_rx_addr = rx_packet_start_addr;
+  while ( cur_rx_addr < rx_packet_start_addr + needed_bytes )
+  {
+    cur_rx_addr = readByte( LoraRegisters::FifoRxByteAddr );
+    //spi.chipRelease();
+    //return false;
+  }
+
+  if ( idx < 5 )
+    ++idx;
+  else
+  {
+    ++needed_bytes;
+    idx = 0;
+  }
+
+  u32 t_first_byte_received = curMicrosecond();
+  u32 dt2 = t_first_byte_received - t_valid_header;
+
+  logg( "checkFirstByteReceived()   rx_packet_start_addr %d   cur_rx_addr %d   t_valid_header %lu   t_first_byte_first_check %lu   t_first_byte_received %lu   dt %lu   dt2 %lu",
+      rx_packet_start_addr, cur_rx_addr, t_valid_header, t_first_byte_first_check, t_first_byte_received, dt, dt2 );
+#else
   u8 cur_rx_addr = readByte( LoraRegisters::FifoRxByteAddr );
-  logg( "checkFirstByteReceived()   rx_packet_start_addr %d   cur_rx_addr %d   t_valid_header %lu   t_first_byte_first_check %lu   dt %lu", rx_packet_start_addr, cur_rx_addr, t_valid_header, t_first_byte_first_check, dt );
+  /*if ( idx >= N )
+  {
+    idx = 0;
+    logg( "checkFirstByteReceived()   rx_packet_start_addr %d   cur_rx_addr %d   t_valid_header %lu   t_first_byte_first_check %lu   dt %lu", rx_packet_start_addr, cur_rx_addr, t_valid_header, t_first_byte_first_check, dt );
+    for ( u16 i = 0; i < N; ++i )
+      logg( "   i %u   dt[i] %lu", i, dts[i] );
+  } else
+  {
+    dts[idx++] = dt;
+  }*/
+
   if ( cur_rx_addr == rx_packet_start_addr )
   {
     spi.chipRelease();
     return false;
   }
+#endif
 
+/* !!!
   // read the first received byte
   writeByte( LoraRegisters::FiFoAddrPtr, rx_packet_start_addr );
   received_payload_length = readByte( LoraRegisters::FiFo );
@@ -141,7 +185,7 @@ bool LoRa::checkFirstByteReceived()
     state = State::Receiving; // TODO: may be also State::ReceivingAck
     return false;
   }
-
+*/
   // write this len to PayloadLength
   //!!writeByte( LoraRegisters::PayloadLength, received_payload_length + 1 );
 
