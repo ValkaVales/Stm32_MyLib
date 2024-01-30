@@ -173,9 +173,9 @@ bool LoRa::checkFirstByteReceived() // Used only in Implicit mode
   }
 
   // write this len to PayloadLength (to limit receiving bytes)
-  //!!u8 packet_len = LORA_MY_HEADER_SIZE + received_payload_length;
+  u8 packet_len = LORA_MY_HEADER_SIZE + received_payload_length;
   //if ( cur_rx_addr < LORA_DEFAULT_MAX_PAYLOAD_LENGTH )
-  //!!  writeByte( LoraRegisters::PayloadLength, packet_len );
+    writeByte( LoraRegisters::PayloadLength, packet_len );
 
   spi.chipRelease();
 
