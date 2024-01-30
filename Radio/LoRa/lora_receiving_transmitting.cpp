@@ -25,8 +25,10 @@ void LoRa::doTransmit()
 
   if ( is_implicit )
   {
-    // write len as first byte
-    writeByte( LoraRegisters::FiFo, buf_to_send.len );
+    // write my header (two 'length' bytes)
+    u8 len = buf_to_send.len;
+    writeByte( LoraRegisters::FiFo,  len );
+    writeByte( LoraRegisters::FiFo, ~len );
   }
 
   writeBytes( LoraRegisters::FiFo, buf_to_send.buf, buf_to_send.len );
@@ -34,7 +36,7 @@ void LoRa::doTransmit()
   //logg( "LoRa::doTransmit( len %d, buf '%s' )", buf_to_send.len, buf_to_send.buf );
 
   setMode( LoraMode::TRANSMIT_MODE );
-  delayHundredsNano( 1 );
+  delayHundredsNano( 1 ); // TODO: maybe remove
 /*
   while ( true )
   {
@@ -84,7 +86,7 @@ bool LoRa::readPayload( u8 irq_flags )
   //
   u8 cur_addr = readByte( LoraRegisters::FiFoRxCurrentAddr ); // CurrentAddr points to the LAST packet received
   if ( is_implicit )
-    ++cur_addr; // first byte was 'len'
+    cur_addr += LORA_MY_HEADER_SIZE; // skip my header (two 'length' bytes)
 
   writeByte( LoraRegisters::FiFoAddrPtr, cur_addr );
 
@@ -130,7 +132,7 @@ ErrType LoRa::transmitRequest( u8 * data, u8 len, bool is_important )
 
   //logg( "LoRa::transmitRequest( len %u, is_important %s )   state %d", len, B2STR(is_important), state );
 
-  if ( len > VALID_DATA_LEN )
+  if ( len > LORA_VALID_DATA_LEN )
   {
     logErr( "LoRa::transmitRequest( len %u, is_important %s )   len is too big!", len, B2STR(is_important) );
     return ErrType::LORA_INCORRECT_PARAMS;
@@ -143,7 +145,6 @@ ErrType LoRa::transmitRequest( u8 * data, u8 len, bool is_important )
   switch ( state )
   {
   case State::Idle:
-  case State::ReceivingAck:
   case State::HeaderReceived:
   case State::LengthParsed:
   case State::AllPackedDataReceived:

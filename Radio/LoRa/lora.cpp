@@ -53,8 +53,8 @@ LoRa::LoRa(
   , tx_base_addr          ( 0 )
   , rx_packet_start_addr  ( 0 )
 
-  , t_valid_header            ( 0ul )
-  , t_first_byte_first_check  ( 0ul )
+  //, t_valid_header            ( 0ul )
+  //, t_first_byte_first_check  ( 0ul )
 {
   buf_receive = new u8[LORA_BUF_SIZE];
 }
@@ -133,7 +133,7 @@ LoraStatus LoRa::init(
   writeByte( LoraRegisters::SymbTimeoutLsb, 0xff ); // max timeout - only for RX_SINGLE mode
 
   // set Max payload length
-  writeByte( LoraRegisters::MaxPayloadLength, VALID_DATA_LEN );
+  writeByte( LoraRegisters::MaxPayloadLength, LORA_VALID_DATA_LEN );
 
   // set bandwidth, coding rate and explicit mode
   applyBandWidth_CodingRate_HeaderType();

@@ -1,10 +1,8 @@
 #include "lora.h"
+#include "lora_consts.h"
 #include "Dbg/dbg.h"
 #include "Common/common.h"
 #include "Timer/cur_time.h"
-
-
-const u8 DEFAULT_MAX_PAYLOAD_LENGTH = 100;//!! 100;
 
 
 void LoRa::startReceiving()
@@ -22,7 +20,7 @@ void LoRa::startReceiving()
 void LoRa::continueReceiving()
 {
   writeByte( LoraRegisters::FiFoAddrPtr, rx_base_addr );
-  writeByte( LoraRegisters::PayloadLength, is_implicit ? DEFAULT_MAX_PAYLOAD_LENGTH : 0 );
+  writeByte( LoraRegisters::PayloadLength, is_implicit ? LORA_DEFAULT_MAX_PAYLOAD_LENGTH : 0 );
 
   setMode( LoraMode::RX_CONTINUOUS_MODE );
 }
@@ -31,19 +29,19 @@ void LoRa::onValidHeader()
 {
   //logg( "LoRa::onValidHeader()   state %d", state );
 
-  if ( state != State::Receiving && state != State::ReceivingAck )
+  if ( state != State::Receiving )
   {
-    //logErr( "LoRa::onValidHeader()   state is not Receiving or ReceivingAck!" );
+    //logErr( "LoRa::onValidHeader()   state is not Receiving!" );
     return;
   }
 
-  /*!!if ( !is_implicit )
+  if ( !is_implicit )
   {
     state = State::LengthParsed;
     return;
-  }*/
+  }
 
-  t_valid_header = curMicrosecond();
+  //t_valid_header = curMicrosecond();
 
   // Implicit mode, read the addr of current rx cursor
   spi.chipSelect();
@@ -69,14 +67,13 @@ void LoRa::onTxDone()
 
   buf_to_send.reset();
 
-  //state = State::AllPacketDataTransmitted;
   spi.chipSelect();
   continueReceiving();
   spi.chipRelease();
 
-  state = buf_to_send.is_important
-      ? State::ReceivingAck
-      : State::Receiving;
+  //if ( buf_to_send.is_important ) ...
+
+  state = State::Receiving;
 }
 
 bool LoRa::checkCurState()
@@ -88,7 +85,6 @@ bool LoRa::checkCurState()
   {
   case State::Idle:
   case State::Receiving:
-  case State::ReceivingAck:
     return false;
 
   case State::HeaderReceived:
@@ -103,53 +99,39 @@ bool LoRa::checkCurState()
   case State::Transmitting:
     checkTxDone();
     return false;
-
-  //case State::AllPacketDataTransmitted:
-  //  break;
   }
 
   return false;
 }
 
-#define LORA_AWAIT_FIRST_BYTE
+//#define LORA_AWAIT_FIRST_BYTE
 
-bool LoRa::checkFirstByteReceived()
+bool LoRa::checkFirstByteReceived() // Used only in Implicit mode
 {
   //const u16 N = 250;
   //static u16 dts[N];
   //static u16 idx = 0;
 
-  static u8 needed_bytes = 1;
-  static u8 idx = 0;
-
-  t_first_byte_first_check = curMicrosecond();
-  u32 dt = t_first_byte_first_check - t_valid_header;
+  //t_first_byte_first_check = curMicrosecond();
+  //u32 dt = t_first_byte_first_check - t_valid_header;
 
   spi.chipSelect();
 
   // compare rx_byte_addr
 #ifdef LORA_AWAIT_FIRST_BYTE
   u8 cur_rx_addr = rx_packet_start_addr;
-  while ( cur_rx_addr < rx_packet_start_addr + needed_bytes )
+  while ( cur_rx_addr < rx_packet_start_addr + LORA_MY_HEADER_SIZE )
   {
     cur_rx_addr = readByte( LoraRegisters::FifoRxByteAddr );
     //spi.chipRelease();
     //return false;
   }
 
-  if ( idx < 5 )
-    ++idx;
-  else
-  {
-    ++needed_bytes;
-    idx = 0;
-  }
-
   u32 t_first_byte_received = curMicrosecond();
   u32 dt2 = t_first_byte_received - t_valid_header;
 
-  logg( "checkFirstByteReceived()   rx_packet_start_addr %d   cur_rx_addr %d   t_valid_header %lu   t_first_byte_first_check %lu   t_first_byte_received %lu   dt %lu   dt2 %lu",
-      rx_packet_start_addr, cur_rx_addr, t_valid_header, t_first_byte_first_check, t_first_byte_received, dt, dt2 );
+  //logg( "checkFirstByteReceived()   rx_packet_start_addr %d   cur_rx_addr %d   t_valid_header %lu   t_first_byte_first_check %lu   t_first_byte_received %lu   dt %lu   dt2 %lu",
+  //    rx_packet_start_addr, cur_rx_addr, t_valid_header, t_first_byte_first_check, t_first_byte_received, dt, dt2 );
 #else
   u8 cur_rx_addr = readByte( LoraRegisters::FifoRxByteAddr );
   /*if ( idx >= N )
@@ -163,31 +145,37 @@ bool LoRa::checkFirstByteReceived()
     dts[idx++] = dt;
   }*/
 
-  if ( cur_rx_addr == rx_packet_start_addr )
+  if ( cur_rx_addr < rx_packet_start_addr + LORA_MY_HEADER_SIZE )
   {
     spi.chipRelease();
     return false;
   }
 #endif
 
-/* !!!
   // read the first received byte
   writeByte( LoraRegisters::FiFoAddrPtr, rx_packet_start_addr );
   received_payload_length = readByte( LoraRegisters::FiFo );
+  u8 second_length        = readByte( LoraRegisters::FiFo );
+
+  second_length = ~second_length;
   //!!logg( "   received_payload_length %d", received_payload_length );
 
   //
-  if ( received_payload_length == 0 || received_payload_length > DEFAULT_MAX_PAYLOAD_LENGTH )
+  if ( received_payload_length == 0
+    || received_payload_length > LORA_DEFAULT_MAX_PAYLOAD_LENGTH
+    || received_payload_length != second_length )
   {
     writeByte( LoraRegisters::IrqFlags, 0xff ); // Clear ALL IRQs
     continueReceiving(); // Back to the Receiving state
     spi.chipRelease();
-    state = State::Receiving; // TODO: may be also State::ReceivingAck
+    state = State::Receiving;
     return false;
   }
-*/
-  // write this len to PayloadLength
-  //!!writeByte( LoraRegisters::PayloadLength, received_payload_length + 1 );
+
+  // write this len to PayloadLength (to limit receiving bytes)
+  //!!u8 packet_len = LORA_MY_HEADER_SIZE + received_payload_length;
+  //if ( cur_rx_addr < LORA_DEFAULT_MAX_PAYLOAD_LENGTH )
+  //!!  writeByte( LoraRegisters::PayloadLength, packet_len );
 
   spi.chipRelease();
 
@@ -243,7 +231,7 @@ bool LoRa::checkRxDone()
     return true;
   }
 
-  state = State::Receiving; // TODO: may be also State::ReceivingAck
+  state = State::Receiving;
   return false;
 }
 
