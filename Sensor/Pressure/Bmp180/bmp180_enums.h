@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Common/types.h"
+
 
 enum class OversamplingSetting : u8
 {

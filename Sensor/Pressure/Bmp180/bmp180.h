@@ -15,23 +15,22 @@ private:
   bool is_valid;
 
   // Defines according to the datsheet
-  i16 AC1 = 0;
-  i16 AC2 = 0;
-  i16 AC3 = 0;
+  i16 ac1;
+  i16 ac2;
+  i16 ac3;
 
-  u16 AC4 = 0;
-  u16 AC5 = 0;
-  u16 AC6 = 0;
+  u16 ac4;
+  u16 ac5;
+  u16 ac6;
 
-  i16 B1 = 0;
-  i16 B2 = 0;
+  i16 b1;
+  i16 b2;
 
-  i16 MB = 0;
-  i16 MC = 0;
-  i16 MD = 0;
+  i16 mb;
+  i16 mc;
+  i16 md;
 
   //
-  i32 temperature_raw;
   //i32 UT = 0;
   //i16 oss = 0;
   //i32 UP = 0;
@@ -52,14 +51,13 @@ public:
   bool detect();
   void init();
 
-  float readTemperature();
-  u32   readPressure( OversamplingSetting oversampling_setting );
+  u16 readTemperatureUncompensated();
+  u32 readPressureUncompensated( OversamplingSetting oversampling_setting );
+
+  void calcCompensatedValues( i32 temperature_uncompensated, u32 pressure_uncompensated, OversamplingSetting oversampling_setting,  float & res_temperature, u32 & res_pressure );
 
   float calculateAltitude( u32 pressure );
 
 private:
   void readCalibrationData();
-
-  u16 readTemperatureUncompensated();
-  u32 readPressureUncompensated( OversamplingSetting oversampling_setting );
 };

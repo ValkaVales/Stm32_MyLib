@@ -1,6 +1,7 @@
 #include "bmp180.h"
 #include "bmp180_consts.h"
 #include "Dbg/dbg.h"
+#include "MyMath/Common/base.h"
 #include <math.h>
 
 
@@ -9,6 +10,21 @@ Bmp180::Bmp180( I2C_HandleTypeDef * i2c_hal )
   , device_address ( BMP180_I2C_DEVICE_ADDRESS << 1 )
 
   , is_valid ( false )
+
+  , ac1 ( 0 )
+  , ac2 ( 0 )
+  , ac3 ( 0 )
+
+  , ac4 ( 0u )
+  , ac5 ( 0u )
+  , ac6 ( 0u )
+
+  , b1 ( 0 )
+  , b2 ( 0 )
+
+  , mb ( 0 )
+  , mc ( 0 )
+  , md ( 0 )
 {
 }
 
@@ -45,28 +61,37 @@ void Bmp180::readCalibrationData()
 
   i2c.readBytes( device_address, (u8)Bmp180_Register::Calibration0, buf, 22 );
 
-  AC1 = ((buf[ 0] << 8) | buf[ 1]);
-  AC2 = ((buf[ 2] << 8) | buf[ 3]);
-  AC3 = ((buf[ 4] << 8) | buf[ 5]);
-  AC4 = ((buf[ 6] << 8) | buf[ 7]);
-  AC5 = ((buf[ 8] << 8) | buf[ 9]);
-  AC6 = ((buf[10] << 8) | buf[11]);
+  ac1 = (((i16)buf[ 0] << 8) | buf[ 1]);
+  ac2 = (((i16)buf[ 2] << 8) | buf[ 3]);
+  ac3 = (((i16)buf[ 4] << 8) | buf[ 5]);
 
-  B1  = ((buf[12] << 8) | buf[13]);
-  B2  = ((buf[14] << 8) | buf[15]);
-  MB  = ((buf[16] << 8) | buf[17]);
-  MC  = ((buf[18] << 8) | buf[19]);
-  MD  = ((buf[20] << 8) | buf[21]);
+  ac4 = (((u16)buf[ 6] << 8) | buf[ 7]);
+  ac5 = (((u16)buf[ 8] << 8) | buf[ 9]);
+  ac6 = (((u16)buf[10] << 8) | buf[11]);
+
+  b1  = (((i16)buf[12] << 8) | buf[13]);
+  b2  = (((i16)buf[14] << 8) | buf[15]);
+
+  mb  = (((i16)buf[16] << 8) | buf[17]);
+  mc  = (((i16)buf[18] << 8) | buf[19]);
+  md  = (((i16)buf[20] << 8) | buf[21]);
+
+  //logg( "Bmp180::readCalibrationData()" );
+  //for ( u8 i = 0; i < 22; ++i )
+  //  logg( "   buf[%u]   %u", i, buf[i] );
+
+  //logg( "ac1 %d   ac2 %d   ac3 %d    ac4 %u   ac5 %u   ac6 %u", ac1, ac2, ac3,  ac4, ac5, ac6 );
+  //logg( "b1 %d   b2 %d     mb %d   mc %d   md %d", b1, b2,  mb, mc, md );
 }
 
-u32 pow2( u8 power )
+i32 pow2( u8 power )
 {
-  return 1 << power;
+  return 1l << power;
 }
 
 u16 Bmp180::readTemperatureUncompensated()
 {
-  i2c.writeByte( device_address, (u8)Bmp180_Register::MeasurementCtrl, 0x2e ); // fixed single OversamplingSetting
+  i2c.writeByte( device_address, (u8)Bmp180_Register::MeasurementCtrl, 0x2e ); // fixed 'Single' OversamplingSetting
   HAL_Delay( 5 );  // wait 4.5 ms
 
   //u16 res = 0u;
@@ -75,7 +100,7 @@ u16 Bmp180::readTemperatureUncompensated()
 
   u8 buf[2];
   i2c.readTwoBytes( device_address, (u8)Bmp180_Register::OutMsb, buf );
-  return (buf[0] << 8) | buf[1];
+  return ((u16)buf[0] << 8) | buf[1];
 
   //u8 Temp_RAW[2] = {0};
   //HAL_I2C_Mem_Write(BMP180_I2C, BMP180_ADDRESS, 0xF4, 1, &data, 1, 1000);
@@ -83,23 +108,9 @@ u16 Bmp180::readTemperatureUncompensated()
   //return ((Temp_RAW[0]<<8) + Temp_RAW[1]);
 }
 
-float Bmp180::readTemperature()
-{
-  if ( !is_valid )
-    return 0.0f;
-
-  temperature_raw = readTemperatureUncompensated();
-  i32 X1 = (temperature_raw - AC6) * (AC5 / pow2(15));
-  i32 X2 = (MC * pow2(11)) / (X1 + MD);
-  i32 B5 = X1 + X2;
-
-  i32 res = (B5 + 8) / pow2(4);
-  return (float)res / 10.0f;
-}
-
 u32 Bmp180::readPressureUncompensated( OversamplingSetting oversampling_setting )
 {
-  u8 data = 0x34 + (((u8)oversampling_setting) << 6);
+  u8 data = 0x34 + (((u16)oversampling_setting) << 6);
 
   //HAL_I2C_Mem_Write(BMP180_I2C, BMP180_ADDRESS, 0xF4, 1, &data, 1, 1000);
   i2c.writeByte( device_address, (u8)Bmp180_Register::MeasurementCtrl, data );
@@ -119,51 +130,60 @@ u32 Bmp180::readPressureUncompensated( OversamplingSetting oversampling_setting 
   //HAL_I2C_Mem_Read( BMP180_I2C, BMP180_ADDRESS, 0xF6, 1, buf, 3, 1000 );
 
   u32 res =
-        (buf[0] << 16)
-      | (buf[1] << 8)
+        ((u32)buf[0] << 16)
+      | ((u32)buf[1] << 8)
       |  buf[2];
 
   return res >> (8 - (u8)oversampling_setting);
 }
 
 
-u32 Bmp180::readPressure( OversamplingSetting oversampling_setting )
+void Bmp180::calcCompensatedValues( i32 temperature_uncompensated, u32 pressure_uncompensated, OversamplingSetting oversampling_setting,  float & res_temperature, u32 & res_pressure )
 {
-  if ( !is_valid )
-    return 0ul;
+  u8 oss = (u8)oversampling_setting;
 
-  u32 pressure = readPressureUncompensated( oversampling_setting );
+  // calc temperature
+  i32 x1 = ((temperature_uncompensated - ac6) * ac5) / pow2(15);
+  i32 x2 = ((i32)mc * pow2(11)) / (x1 + md);
+  i32 b5 = x1 + x2;
 
-  i32 X1 = (temperature_raw - AC6) * (AC5 / pow2(15));
-  i32 X2 = (MC * pow2(11)) / (X1 + MD);
-  i32 B5 = X1 + X2;
-  i32 B6 = B5 - 4000;
+  i32 res = (b5 + 8) / pow2(4);
+  //logg( "Bmp180::calcCompensatedValues()   x1 %ld   x2 %ld   b5 %ld   res %ld", x1, x2, b5, res );
+  res_temperature = (float)res * 0.1f;
 
-  X1 = (B2 * (B6 * B6 / pow2(12))) / pow2(11);
-  X2 = AC2 * B6 / pow2(11);
-  i32 X3 = X1 + X2;
+  // calc pressure
+  i32 b6 = b5 - 4000;
+  i32 b6s = sqr( b6 ) / pow2(12);
 
-  i32 B3 = (((AC1 * 4 + X3) << (u8)oversampling_setting) + 2) / 4;
+  x1 = (b2 * b6s) / pow2(11);
+  x2 = (ac2 * b6) / pow2(11);
+  i32 x3 = x1 + x2;
 
-  X1 = AC3 * B6 / pow2(13);
-  X2 = (B1 * (B6 * B6 / (pow2(12)))) / pow2(16);
+  i32 b3 = (((ac1 * 4 + x3) << oss) + 2) / 4;
 
-  X3 = ((X1 + X2) + 2) / pow2(2);
+  //logg( "   x1 %ld   x2 %ld   x3 %ld   b3 %ld   b6 %ld   b6s %ld", x1, x2, x3, b3, b6, b6s );
 
-  u32 B4 = AC4 * (u32)(X3 + 32768) / pow2(15);
-  u32 B7 = (pressure - B3) * (50000 >> (u8)oversampling_setting);
+  x1 = ((i32)ac3 * b6) / pow2(13);
+  x2 = ((i32)b1 * b6s) / pow2(16);
 
-  pressure = (B7 < 0x80000000)
-    ? (B7 * 2) / B4
-    : (B7 / B4) * 2;
+  x3 = ((x1 + x2) + 2) / pow2(2);
 
-  X1 = (pressure / pow2(8)) * (pressure / pow2(8));
-  X1 = (X1 * 3038) / pow2(16);
-  X2 = (-7357 * pressure) / pow2(16);
+  u32 b4 = (ac4 * (u32)(x3 + 32768)) / pow2(15);
+  u32 b7 = (pressure_uncompensated - b3) * (50000 >> oss);
 
-  pressure = pressure + (X1 + X2 + 3791) / pow2(4);
+  //logg( "   x1 %ld   x2 %ld   x3 %ld   b4 %lu   b7 %lu", x1, x2, x3, b4, b7 );
 
-  return pressure;
+  i32 p = (b7 < 0x80000000)
+    ? (b7 * 2) / b4
+    : (b7 / b4) * 2;
+
+  x1 = sqr( p / pow2(8) );
+  x1 = (x1 * 3038) / pow2(16);
+  x2 = (-7357 * p) / pow2(16);
+
+  res_pressure = p + (x1 + x2 + 3791) / pow2(4);
+
+  //logg( "   x1 %ld   x2 %ld   p %ld   res_pressure %lu\n", x1, x2, p, res_pressure );
 }
 
 
