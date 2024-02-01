@@ -14,7 +14,7 @@ private:
 
   bool is_valid;
 
-  // Defines according to the datsheet
+  // Calibration values
   i16 ac1;
   i16 ac2;
   i16 ac3;
@@ -29,6 +29,9 @@ private:
   i16 mb;
   i16 mc;
   i16 md;
+
+  // temp values
+  i32 b5;
 
   //
   //i32 UT = 0;
@@ -54,7 +57,8 @@ public:
   u16 readTemperatureUncompensated();
   u32 readPressureUncompensated( OversamplingSetting oversampling_setting );
 
-  void calcCompensatedValues( i32 temperature_uncompensated, u32 pressure_uncompensated, OversamplingSetting oversampling_setting,  float & res_temperature, u32 & res_pressure );
+  float calcCompensatedTemperature( i32 temperature_uncompensated );
+  u32 calcCompensatedPressure( u32 pressure_uncompensated, OversamplingSetting oversampling_setting );
 
   float calculateAltitude( u32 pressure );
 

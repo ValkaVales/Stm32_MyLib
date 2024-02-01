@@ -25,6 +25,8 @@ Bmp180::Bmp180( I2C_HandleTypeDef * i2c_hal )
   , mb ( 0 )
   , mc ( 0 )
   , md ( 0 )
+
+  , b5 ( 0L )
 {
 }
 
@@ -138,25 +140,28 @@ u32 Bmp180::readPressureUncompensated( OversamplingSetting oversampling_setting 
 }
 
 
-void Bmp180::calcCompensatedValues( i32 temperature_uncompensated, u32 pressure_uncompensated, OversamplingSetting oversampling_setting,  float & res_temperature, u32 & res_pressure )
+float Bmp180::calcCompensatedTemperature( i32 temperature_uncompensated )
 {
-  u8 oss = (u8)oversampling_setting;
-
   // calc temperature
   i32 x1 = ((temperature_uncompensated - ac6) * ac5) / pow2(15);
   i32 x2 = ((i32)mc * pow2(11)) / (x1 + md);
-  i32 b5 = x1 + x2;
+  b5 = x1 + x2;
 
   i32 res = (b5 + 8) / pow2(4);
   //logg( "Bmp180::calcCompensatedValues()   x1 %ld   x2 %ld   b5 %ld   res %ld", x1, x2, b5, res );
-  res_temperature = (float)res * 0.1f;
+  return (float)res * 0.1f;
+}
+
+u32 Bmp180::calcCompensatedPressure( u32 pressure_uncompensated, OversamplingSetting oversampling_setting )
+{
+  u8 oss = (u8)oversampling_setting;
 
   // calc pressure
   i32 b6 = b5 - 4000;
   i32 b6s = sqr( b6 ) / pow2(12);
 
-  x1 = (b2 * b6s) / pow2(11);
-  x2 = (ac2 * b6) / pow2(11);
+  i32 x1 = (b2 * b6s) / pow2(11);
+  i32 x2 = (ac2 * b6) / pow2(11);
   i32 x3 = x1 + x2;
 
   i32 b3 = (((ac1 * 4 + x3) << oss) + 2) / 4;
@@ -181,7 +186,7 @@ void Bmp180::calcCompensatedValues( i32 temperature_uncompensated, u32 pressure_
   x1 = (x1 * 3038) / pow2(16);
   x2 = (-7357 * p) / pow2(16);
 
-  res_pressure = p + (x1 + x2 + 3791) / pow2(4);
+  return p + (x1 + x2 + 3791) / pow2(4);
 
   //logg( "   x1 %ld   x2 %ld   p %ld   res_pressure %lu\n", x1, x2, p, res_pressure );
 }
