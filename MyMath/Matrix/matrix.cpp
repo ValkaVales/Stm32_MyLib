@@ -8,7 +8,7 @@ const float MATRIX_EPSILON = 1e-7f;
 
 
 Matrix::Matrix( u8 dimy, u8 dimx, char const * name )
-  : value ( NULL )
+  : m     ( NULL )
   , dimy  ( dimy )
   , dimx  ( dimx )
   , size  ( dimx * dimy )
@@ -16,36 +16,36 @@ Matrix::Matrix( u8 dimy, u8 dimx, char const * name )
 {
   MyAssert( dimx >= 1 && dimy >= 1 );
 
-  value = new float[dimx * dimy];
+  m = new float[dimx * dimy];
 }
 
 Matrix::Matrix( Matrix const& other )
-  : value ( NULL )
+  : m     ( NULL )
   , dimy  ( other.dimy )
   , dimx  ( other.dimx )
   , size  ( other.size )
   , name  ( NULL )
 {
-  value = new float[size];
+  m = new float[size];
   for ( u16 i = 0; i < size; ++i )
-    value[i] = other.value[i];
+    m[i] = other.m[i];
 }
 
 Matrix::~Matrix()
 {
-  delete[] value;
+  delete[] m;
 }
 
 void Matrix::makeAllZero()
 {
   for ( u16 i = 0; i < size; ++i )
-    value[i] = 0.0f;
+    m[i] = 0.0f;
 }
 
 void Matrix::makeAllValue( float v )
 {
   for ( u16 i = 0; i < size; ++i )
-    value[i] = v;
+    m[i] = v;
 }
 
 void Matrix::makeIdentity()
@@ -90,7 +90,7 @@ void Matrix::operator= ( Matrix const& other )
   MyAssert( dimx == other.dimx && dimy == other.dimy );
 
   for ( u16 i = 0; i < size; ++i )
-    value[i] = other.value[i];
+    m[i] = other.m[i];
 }
 
 bool Matrix::operator==( Matrix const& other ) const
@@ -100,7 +100,7 @@ bool Matrix::operator==( Matrix const& other ) const
     return false;
 
   for ( u16 i = 0; i < size; ++i )
-    if ( !eq( value[i], other.value[i], MATRIX_EPSILON ) )
+    if ( !eq( m[i], other.m[i], MATRIX_EPSILON ) )
       return false;
 
   return true;
@@ -116,7 +116,7 @@ void Matrix::operator+=( Matrix const & other )
   MyAssert( dimx == other.dimx && dimy == other.dimy );
 
   for ( u16 i = 0; i < size; ++i )
-    value[i] += other.value[i];
+    m[i] += other.m[i];
 }
 
 void Matrix::operator-=( Matrix const & other )
@@ -124,13 +124,13 @@ void Matrix::operator-=( Matrix const & other )
   MyAssert( dimx == other.dimx && dimy == other.dimy );
 
   for ( u16 i = 0; i < size; ++i )
-    value[i] -= other.value[i];
+    m[i] -= other.m[i];
 }
 
 void Matrix::operator*=( float d )
 {
   for ( u16 i = 0; i < size; ++i )
-    value[i] *= d;
+    m[i] *= d;
 }
 
 void Matrix::operator/=( float d )
@@ -138,7 +138,7 @@ void Matrix::operator/=( float d )
   MyAssert( !isZero( d ) );
 
   for ( u16 i = 0; i < size; ++i )
-    value[i] /= d;
+    m[i] /= d;
 }
 
 Matrix Matrix::operator+( Matrix const& other ) const
@@ -213,12 +213,12 @@ Matrix Matrix::transpose() const
 float* Matrix::operator[]( u8 i )
 {
   MyAssertRet( i >= 0 && i < dimx );
-  return value + i * dimy;
+  return m + i * dimy;
 }
 
 float* const Matrix::operator[]( u8 i ) const
 {
   MyAssertRet( i >= 0 && i < dimx );
-  return value + i * dimy;
+  return m + i * dimy;
 }
 
