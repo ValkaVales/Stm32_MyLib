@@ -7,14 +7,15 @@ class Matrix
 {
 private:
   float * value;
-  u8 dimx;
   u8 dimy;
+  u8 dimx;
   u16 size;
 
-  char const * name;
+  char const * name; // for DEBUG only. TODO: remove
 
 public:
-  Matrix( u8 dimx, u8 dimy, char const * name = 0ul );
+  Matrix( u8 dimy, u8 dimx, char const * name = 0ul );
+  Matrix( Matrix const& other );
   ~Matrix();
 
   void makeAllZero();
@@ -35,6 +36,8 @@ public:
   float* operator[]( u8 i );
   float* const operator[]( u8 i ) const;
 
+  void operator= ( Matrix const& other );
+
   bool operator==( Matrix const& other ) const;
   bool operator!=( Matrix const& other ) const;
 
@@ -44,7 +47,11 @@ public:
   void operator*=( float d );
   void operator/=( float d );
 
+  Matrix operator+( Matrix const & other ) const;
+  Matrix operator-( Matrix const & other ) const;
   Matrix operator*( Matrix const & other ) const;
+  Matrix operator*( float v ) const;
+  Matrix operator/( float v ) const;
 
   Matrix transpose() const;
 };

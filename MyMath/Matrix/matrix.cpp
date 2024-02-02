@@ -7,18 +7,28 @@
 const float MATRIX_EPSILON = 1e-7f;
 
 
-Matrix::Matrix( u8 dimx, u8 dimy, char const * name )
+Matrix::Matrix( u8 dimy, u8 dimx, char const * name )
   : value ( NULL )
-
-  , dimx  ( dimx )
   , dimy  ( dimy )
+  , dimx  ( dimx )
   , size  ( dimx * dimy )
-
   , name  ( name )
 {
   MyAssert( dimx >= 1 && dimy >= 1 );
 
+  value = new float[dimx * dimy];
+}
+
+Matrix::Matrix( Matrix const& other )
+  : value ( NULL )
+  , dimy  ( other.dimy )
+  , dimx  ( other.dimx )
+  , size  ( other.size )
+  , name  ( NULL )
+{
   value = new float[size];
+  for ( u16 i = 0; i < size; ++i )
+    value[i] = other.value[i];
 }
 
 Matrix::~Matrix()
@@ -51,9 +61,9 @@ void Matrix::makeIdentity()
 void Matrix::show()
 {
   if ( name )
-    logg( "-------------------- matrix %s   [%u, %u]", name, dimx, dimy );
+    logg( "-------------------- matrix %s   [%u, %u]", name, dimy, dimx );
   else
-    logg( "-------------------- matrix  [%u, %u]", dimx, dimy );
+    logg( "-------------------- matrix  [%u, %u]", dimy, dimx );
 
   const u8 LEN1 = 200;
   const u8 LEN2 = 20;
@@ -73,6 +83,14 @@ void Matrix::show()
 
     logg( buf1 );
   }
+}
+
+void Matrix::operator= ( Matrix const& other )
+{
+  MyAssert( dimx == other.dimx && dimy == other.dimy );
+
+  for ( u16 i = 0; i < size; ++i )
+    value[i] = other.value[i];
 }
 
 bool Matrix::operator==( Matrix const& other ) const
@@ -123,24 +141,56 @@ void Matrix::operator/=( float d )
     value[i] /= d;
 }
 
+Matrix Matrix::operator+( Matrix const& other ) const
+{
+  MyAssert( dimx == other.dimx && dimy == other.dimy );
+
+  Matrix res = *this;
+  res += other;
+  return res;
+}
+
+Matrix Matrix::operator-( Matrix const& other ) const
+{
+  MyAssert( dimx == other.dimx && dimy == other.dimy );
+
+  Matrix res = *this;
+  res -= other;
+  return res;
+}
+
+Matrix Matrix::operator*( float v ) const
+{
+  Matrix res = *this;
+  res *= v;
+  return res;
+}
+
+Matrix Matrix::operator/( float v ) const
+{
+  Matrix res = *this;
+  res /= v;
+  return res;
+}
+
 Matrix Matrix::operator*( Matrix const & other ) const
 {
-  Matrix res( dimx, other.dimy );
+  Matrix res( dimy, other.dimx );
   res.makeAllZero();
 
-  MyAssertRet2( dimy == other.dimx, res );
+  MyAssertRet2( dimx == other.dimy, res );
 
   // TODO: this may be faster
 
-  for ( u8 i = 0; i < dimx; ++i )
+  for ( u8 i = 0; i < other.dimx; ++i )
   {
-    for ( u8 j = 0; j < other.dimy; ++j )
+    for ( u8 j = 0; j < dimy; ++j )
     {
       float s = 0;
-      for ( u8 k = 0; k < dimy; ++k )
-        s += (*this)[i][k] * other[k][j];
+      for ( u8 k = 0; k < dimx; ++k )
+        s += (*this)[j][k] * other[k][i];
 
-      res[i][j] = s;
+      res[j][i] = s;
     }
   }
 
@@ -149,12 +199,12 @@ Matrix Matrix::operator*( Matrix const & other ) const
 
 Matrix Matrix::transpose() const
 {
-  Matrix res( dimy, dimx );
+  Matrix res( dimx, dimy );
   res.makeAllZero();
 
   for ( u8 i = 0; i < dimx; ++i )
     for ( u8 j = 0; j < dimy; ++j )
-      res[j][i] = (*this)[i][j];
+      res[i][j] = (*this)[j][i];
 
   return res;
 }
