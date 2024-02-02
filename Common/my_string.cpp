@@ -107,6 +107,9 @@ void my_strncpy( char * s1, char const * s2, u16 len )
 void my_strncat( char * s1, u16 len1, char const * s2, u16 len2 )
 {
   u16 k1 = my_strlen( s1, len1 );
+  if ( k1 >= len1 ) // no space left
+    return;
+
   u16 k2 = my_strlen( s2, len2 );
 
   s1 += k1;
@@ -116,5 +119,8 @@ void my_strncat( char * s1, u16 len1, char const * s2, u16 len2 )
   {
     *s1++ = *s2++;
   }
+
+  if ( k2 == (u16)(-1) )
+    *s1 = 0;
 }
 

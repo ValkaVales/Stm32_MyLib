@@ -60,17 +60,18 @@ void Matrix::show()
 
   for ( u8 j = 0; j < dimy; ++j )
   {
-    char buf[LEN1];
+    char buf1[LEN1];
     char buf2[LEN2];
-    buf[0] = 0;
+    buf1[0] = 0;
 
     for ( u8 i = 0; i < dimx; ++i )
     {
-      sprintf( buf2, "%0.2f  ", (*this)[i][j] );
-      my_strncat( buf, LEN1, buf2, LEN2 );
+      float v = (*this)[j][i];
+      snprintf( buf2, LEN2, "%0.2f  ", v );
+      my_strncat( buf1, LEN1, buf2, LEN2 );
     }
 
-    logg( buf );
+    logg( buf1 );
   }
 }
 
@@ -124,10 +125,10 @@ void Matrix::operator/=( float d )
 
 Matrix Matrix::operator*( Matrix const & other ) const
 {
-  MyAssert( dimy == other.dimx );
-
   Matrix res( dimx, other.dimy );
   res.makeAllZero();
+
+  MyAssertRet2( dimy == other.dimx, res );
 
   // TODO: this may be faster
 
@@ -161,13 +162,13 @@ Matrix Matrix::transpose() const
 
 float* Matrix::operator[]( u8 i )
 {
-  MyAssert( i >= 0 && i < dimx );
+  MyAssertRet( i >= 0 && i < dimx );
   return value + i * dimy;
 }
 
 float* const Matrix::operator[]( u8 i ) const
 {
-  MyAssert( i >= 0 && i < dimx );
+  MyAssertRet( i >= 0 && i < dimx );
   return value + i * dimy;
 }
 
