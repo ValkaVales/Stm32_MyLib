@@ -26,6 +26,7 @@ Bmp180::Bmp180( I2C_HandleTypeDef * i2c_hal )
   , mc ( 0 )
   , md ( 0 )
 
+  , cur_oversampling_setting ( OversamplingSetting::Single )
   , b5 ( 0L )
 {
 }
@@ -86,16 +87,21 @@ void Bmp180::readCalibrationData()
   //logg( "b1 %d   b2 %d     mb %d   mc %d   md %d", b1, b2,  mb, mc, md );
 }
 
-i32 pow2( u8 power )
+/*i32 pow2( u8 power )
 {
   return 1l << power;
-}
+}*/
 
-u16 Bmp180::readTemperatureUncompensated()
+u32 Bmp180::startReadingTemperature() // returns required delay in microseconds
 {
   i2c.writeByte( device_address, (u8)Bmp180_Register::MeasurementCtrl, 0x2e ); // fixed 'Single' OversamplingSetting
-  HAL_Delay( 5 );  // wait 4.5 ms
+  //HAL_Delay( 5 );  // wait 4.5 ms
 
+  return 5000; // 4500
+}
+
+u16 Bmp180::readTemperatureUncompensated() // at least 5 ms should pass after startReadingTemperature()
+{
   //u16 res = 0u;
   //i2c.readWord( device_address, 0xf6, res );
   //return res;
@@ -110,23 +116,30 @@ u16 Bmp180::readTemperatureUncompensated()
   //return ((Temp_RAW[0]<<8) + Temp_RAW[1]);
 }
 
-u32 Bmp180::readPressureUncompensated( OversamplingSetting oversampling_setting )
+u32 Bmp180::startReadingPressure( OversamplingSetting oversampling_setting ) // returns required delay in microseconds
 {
+  cur_oversampling_setting = oversampling_setting;
+
   u8 data = 0x34 + (((u16)oversampling_setting) << 6);
 
   //HAL_I2C_Mem_Write(BMP180_I2C, BMP180_ADDRESS, 0xF4, 1, &data, 1, 1000);
   i2c.writeByte( device_address, (u8)Bmp180_Register::MeasurementCtrl, data );
 
-  u8 delay = 0;
-  switch ( oversampling_setting )
+  u32 delay = 0;
+  switch ( cur_oversampling_setting )
   {
-  case OversamplingSetting::Single:   delay =  5;   break;
-  case OversamplingSetting::Mult_2:   delay =  8;   break;
-  case OversamplingSetting::Mult_4:   delay = 14;   break;
-  case OversamplingSetting::Mult_8:   delay = 26;   break;
+  case OversamplingSetting::Single:   delay =  5000;  break; // 4500
+  case OversamplingSetting::Mult_2:   delay =  8000;  break; // 7500
+  case OversamplingSetting::Mult_4:   delay = 14000;  break; // 13500
+  case OversamplingSetting::Mult_8:   delay = 26000;  break; // 25500
   }
-  HAL_Delay( delay );
+  //HAL_Delay( delay );
 
+  return delay;
+}
+
+u32 Bmp180::readPressureUncompensated()
+{
   u8 buf[3] = {0};
   i2c.readBytes( device_address, (u8)Bmp180_Register::OutMsb, buf, 3 );
   //HAL_I2C_Mem_Read( BMP180_I2C, BMP180_ADDRESS, 0xF6, 1, buf, 3, 1000 );
@@ -136,44 +149,44 @@ u32 Bmp180::readPressureUncompensated( OversamplingSetting oversampling_setting 
       | ((u32)buf[1] << 8)
       |  buf[2];
 
-  return res >> (8 - (u8)oversampling_setting);
+  return res >> (8 - (u8)cur_oversampling_setting);
 }
 
 
 float Bmp180::calcCompensatedTemperature( i32 temperature_uncompensated )
 {
   // calc temperature
-  i32 x1 = ((temperature_uncompensated - ac6) * ac5) / pow2(15);
-  i32 x2 = ((i32)mc * pow2(11)) / (x1 + md);
+  i32 x1 = ((temperature_uncompensated - ac6) * ac5) >> 15;
+  i32 x2 = ((i32)mc << 11) / (x1 + md);
   b5 = x1 + x2;
 
-  i32 res = (b5 + 8) / pow2(4);
+  i32 res = (b5 + 8) >> 4;
   //logg( "Bmp180::calcCompensatedValues()   x1 %ld   x2 %ld   b5 %ld   res %ld", x1, x2, b5, res );
   return (float)res * 0.1f;
 }
 
-u32 Bmp180::calcCompensatedPressure( u32 pressure_uncompensated, OversamplingSetting oversampling_setting )
+u32 Bmp180::calcCompensatedPressure( u32 pressure_uncompensated )
 {
-  u8 oss = (u8)oversampling_setting;
+  u8 oss = (u8)cur_oversampling_setting;
 
   // calc pressure
   i32 b6 = b5 - 4000;
-  i32 b6s = sqr( b6 ) / pow2(12);
+  i32 b6s = sqr( b6 ) >> 12;
 
-  i32 x1 = (b2 * b6s) / pow2(11);
-  i32 x2 = (ac2 * b6) / pow2(11);
+  i32 x1 = (b2 * b6s) >> 11;
+  i32 x2 = (ac2 * b6) >> 11;
   i32 x3 = x1 + x2;
 
   i32 b3 = (((ac1 * 4 + x3) << oss) + 2) / 4;
 
   //logg( "   x1 %ld   x2 %ld   x3 %ld   b3 %ld   b6 %ld   b6s %ld", x1, x2, x3, b3, b6, b6s );
 
-  x1 = ((i32)ac3 * b6) / pow2(13);
-  x2 = ((i32)b1 * b6s) / pow2(16);
+  x1 = ((i32)ac3 * b6) >> 13;
+  x2 = ((i32)b1 * b6s) >> 16;
 
-  x3 = ((x1 + x2) + 2) / pow2(2);
+  x3 = ((x1 + x2) + 2) >> 2;
 
-  u32 b4 = (ac4 * (u32)(x3 + 32768)) / pow2(15);
+  u32 b4 = (ac4 * (u32)(x3 + 32768)) >> 15;
   u32 b7 = (pressure_uncompensated - b3) * (50000 >> oss);
 
   //logg( "   x1 %ld   x2 %ld   x3 %ld   b4 %lu   b7 %lu", x1, x2, x3, b4, b7 );
@@ -182,11 +195,11 @@ u32 Bmp180::calcCompensatedPressure( u32 pressure_uncompensated, OversamplingSet
     ? (b7 * 2) / b4
     : (b7 / b4) * 2;
 
-  x1 = sqr( p / pow2(8) );
-  x1 = (x1 * 3038) / pow2(16);
-  x2 = (-7357 * p) / pow2(16);
+  x1 = sqr( p >> 8 );
+  x1 = (x1 * 3038) >> 16;
+  x2 = (-7357 * p) >> 16;
 
-  return p + (x1 + x2 + 3791) / pow2(4);
+  return p + ((x1 + x2 + 3791) >> 4);
 
   //logg( "   x1 %ld   x2 %ld   p %ld   res_pressure %lu\n", x1, x2, p, res_pressure );
 }

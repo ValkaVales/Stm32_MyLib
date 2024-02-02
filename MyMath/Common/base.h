@@ -8,6 +8,9 @@
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 #define RADTODEG(x) ((x) * 180.0f / PI)
 
+#define DEG2RAD(x) ((x) * PI / 180.0f)
+#define RAD2DEG(x) ((x) * 180.0f / PI)
+
 
 inline bool eq( double a, double b, double e = EPSILON )
 {

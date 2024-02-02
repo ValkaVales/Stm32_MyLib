@@ -31,6 +31,7 @@ private:
   i16 md;
 
   // temp values
+  OversamplingSetting cur_oversampling_setting;
   i32 b5;
 
   //
@@ -54,11 +55,14 @@ public:
   bool detect();
   void init();
 
+  u32 startReadingTemperature(); // returns required delay in microseconds
+  u32 startReadingPressure( OversamplingSetting oversampling_setting ); // returns required delay in microseconds
+
   u16 readTemperatureUncompensated();
-  u32 readPressureUncompensated( OversamplingSetting oversampling_setting );
+  u32 readPressureUncompensated();
 
   float calcCompensatedTemperature( i32 temperature_uncompensated );
-  u32 calcCompensatedPressure( u32 pressure_uncompensated, OversamplingSetting oversampling_setting );
+  u32 calcCompensatedPressure( u32 pressure_uncompensated );
 
   float calculateAltitude( u32 pressure );
 

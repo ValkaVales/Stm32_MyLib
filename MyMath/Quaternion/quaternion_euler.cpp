@@ -33,6 +33,11 @@ float Quaternion::yaw()
 }
 */
 
+void Quaternion::fromEulerAnglesDeg( float roll, float pitch, float yaw )
+{
+  fromEulerAngles( DEG2RAD(roll), DEG2RAD(pitch), DEG2RAD(yaw) );
+}
+
 void Quaternion::fromEulerAngles( float roll, float pitch, float yaw )
 {
   const float COEFF = 0.5f;
