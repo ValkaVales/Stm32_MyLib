@@ -1,0 +1,56 @@
+#pragma once
+
+#include "main.h"
+#include "Connection/MyI2c/my_i2c.h"
+#include "Config/the_lib_config.hpp"
+#include "bmp280_enums.h"
+
+
+class Bmp280
+{
+private:
+  MyI2c i2c;
+  u8 device_address;
+
+  bool is_valid;
+
+  //
+  BMP280_Mode mode;
+  BMP280_Filter filter;
+  BMP280_StandbyTime standby;
+
+  BMP280_Oversampling oversampling_pressure;
+  BMP280_Oversampling oversampling_temperature;
+  BMP280_Oversampling oversampling_humidity;
+
+  // Calibration values
+  u16 dig_T1;
+  i16 dig_T2;
+  i16 dig_T3;
+  u16 dig_P1;
+  i16 dig_P2;
+  i16 dig_P3;
+  i16 dig_P4;
+  i16 dig_P5;
+  i16 dig_P6;
+  i16 dig_P7;
+  i16 dig_P8;
+  i16 dig_P9;
+
+  // Humidity compensation for BME280
+  u8  dig_H1;
+  i16 dig_H2;
+  u8  dig_H3;
+  i16 dig_H4;
+  i16 dig_H5;
+  i8  dig_H6;
+
+public:
+  Bmp280( I2C_HandleTypeDef * i2c_hal );
+  ~Bmp280();
+
+private:
+  inline bool useHumidity() const { return (id == BME280_CHIP_ID); }
+
+};
+
