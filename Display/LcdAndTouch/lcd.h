@@ -120,6 +120,11 @@ public:
   void fillDisplay( u16 color );
 #endif // USE_16BIT_PARALLEL_DISPLAY
 
+#ifdef USE_SSD_1306
+  void sendLcdCommand     ( u8 command );
+  void sendDataArrayToLcd ( u16 data_sz, u8 data[] );
+#endif
+
 #ifdef USE_TOUCH
   void calibrateByTwoPoints(
       u16 x1, // i16??

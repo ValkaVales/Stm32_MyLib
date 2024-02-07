@@ -49,7 +49,7 @@
 #define MY_I2C i2c_hal->Instance
 
 
-bool MyI2c::myMemRead( u8 device_address, u8 mem_address, u8 * data, u16 len, u32 timeout )
+bool MyI2c::myMemRead( u8 mem_address, u8 * data, u16 len, u32 timeout )
 {
   // Init time_start for timeout management
   u32 time_start = HAL_GetTick(); // curMillisecond();
@@ -84,7 +84,7 @@ bool MyI2c::myMemRead( u8 device_address, u8 mem_address, u8 * data, u16 len, u3
   i2c_hal->XferOptions = I2C_NO_OPTION_FRAME;
 
   // Send Slave Address and Memory Address
-  if ( !requestMemoryRead( device_address, mem_address, timeout, time_start ) )
+  if ( !requestMemoryRead( mem_address, timeout, time_start ) )
   {
     // Unlock Process
     MY_UNLOCK;
@@ -330,7 +330,7 @@ bool MyI2c::myMemRead( u8 device_address, u8 mem_address, u8 * data, u16 len, u3
 }
 
 
-bool MyI2c::requestMemoryRead( u8 device_address, u8 mem_address, u32 timeout, u32 time_start )
+bool MyI2c::requestMemoryRead( u8 mem_address, u32 timeout, u32 time_start )
 {
   //logg( "MyI2c::requestMemoryRead()" );
   // Enable Acknowledge

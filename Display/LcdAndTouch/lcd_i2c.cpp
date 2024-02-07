@@ -13,7 +13,7 @@ LcdAndTouch::LcdAndTouch(
     LcdType lcd_type,
     ScreenOrientation orientation
     )
-  : i2c                   ( i2c_hal )
+  : i2c                   ( i2c_hal, SSD1306_I2C_ADDRESS )
   , lcd_type              ( lcd_type )
 
   , orientation           ( orientation )

@@ -20,26 +20,26 @@ void Mpu6050::setMemoryBank( u8 bank, bool prefetch_enabled, bool user_bank )
   if ( prefetch_enabled )
     bank |= 0x40;
 
-  i2c.writeByte( device_address, MPU6050_RA_BANK_SEL, bank );
+  i2c.writeByte( MPU6050_RA_BANK_SEL, bank );
 }
 
 // ================================================================================================== MEM_START_ADDR register
 
 void Mpu6050::setMemoryStartAddress( u8 address )
 {
-  i2c.writeByte( device_address, MPU6050_RA_MEM_START_ADDR, address );
+  i2c.writeByte( MPU6050_RA_MEM_START_ADDR, address );
 }
 
 // ================================================================================================== MEM_R_W register
 
 u8 Mpu6050::readMemoryByte()
 {
-  return i2c.readByteSimple( device_address, MPU6050_RA_MEM_R_W );
+  return i2c.readByteSimple( MPU6050_RA_MEM_R_W );
 }
 
 void Mpu6050::writeMemoryByte( u8 data )
 {
-  i2c.writeByte( device_address, MPU6050_RA_MEM_R_W, data );
+  i2c.writeByte( MPU6050_RA_MEM_R_W, data );
 }
 
 void Mpu6050::readMemoryBlock( u8 *data, u16 data_sz, u8 bank, u8 address )
@@ -61,7 +61,7 @@ void Mpu6050::readMemoryBlock( u8 *data, u16 data_sz, u8 bank, u8 address )
       chunk_sz = 256 - address;
 
     // read the chunk of data as specified
-    i2c.readBytes( device_address, MPU6050_RA_MEM_R_W, chunk_sz, data + i, 0 );
+    i2c.readBytes( MPU6050_RA_MEM_R_W, chunk_sz, data + i, 0 );
 
     // increase byte index by [chunk_sz]
     i += chunk_sz;
@@ -119,7 +119,7 @@ bool Mpu6050::writeMemoryBlock( u8 const *data, u16 data_sz, u8 bank, u8 address
       prog_buf = (u8*)data + i;
     }
 
-    i2c.writeBytes( device_address, MPU6050_RA_MEM_R_W, prog_buf, chunk_sz );
+    i2c.writeBytes( MPU6050_RA_MEM_R_W, prog_buf, chunk_sz );
 
     // verify data if needed
     if ( verify && verify_buf )
@@ -127,7 +127,7 @@ bool Mpu6050::writeMemoryBlock( u8 const *data, u16 data_sz, u8 bank, u8 address
       setMemoryBank( bank, false, false );
       setMemoryStartAddress( address );
 
-      i2c.readBytes( device_address, MPU6050_RA_MEM_R_W, chunk_sz, verify_buf, 0 );
+      i2c.readBytes( MPU6050_RA_MEM_R_W, chunk_sz, verify_buf, 0 );
 
       if ( memcmp( prog_buf, verify_buf, chunk_sz ) != 0 )
       {
@@ -275,7 +275,7 @@ bool Mpu6050::writeDMPConfigurationSet( const u8 *data, u16 data_sz, bool use_pr
         //setIntZeroMotionEnabled(true );
         //setIntFIFOBufferOverflowEnabled(true );
         //setIntDMPEnabled(true );
-        i2c.writeByte( device_address, MPU6050_RA_INT_ENABLE, 0x32 );  // single operation
+        i2c.writeByte( MPU6050_RA_INT_ENABLE, 0x32 );  // single operation
 
         success = true;
       } else

@@ -10,7 +10,6 @@ class Bmp180
 {
 private:
   MyI2c i2c;
-  u8 device_address;
 
   bool is_valid;
 

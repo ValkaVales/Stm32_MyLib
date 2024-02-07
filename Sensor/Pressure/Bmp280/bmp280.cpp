@@ -3,8 +3,7 @@
 
 
 Bmp280::Bmp280( I2C_HandleTypeDef * i2c_hal )
-  : i2c ( i2c_hal )
-  , device_address ( BMP280_I2C_ADDRESS_1 )
+  : i2c ( i2c_hal, BMP280_I2C_ADDRESS_1 )
 
   , is_valid  ( false )
   , id        ( 0 )
@@ -26,19 +25,19 @@ Bmp280::~Bmp280()
 
 bool Bmp280::readCalibrationData()
 {
-  return readWord( 0x88, dig_T1 )
-      && readI16( 0x8a, dig_T2 )
-      && readI16( 0x8c, dig_T3 )
+  return i2c.readWord( 0x88, dig_T1 )
+      && i2c.readI16( 0x8a, dig_T2 )
+      && i2c.readI16( 0x8c, dig_T3 )
 
-      && readWord( 0x8e, dig_P1 )
-      && readI16( 0x90, dig_P2 )
-      && readI16( 0x92, dig_P3 )
-      && readI16( 0x94, dig_P4 )
-      && readI16( 0x96, dig_P5 )
-      && readI16( 0x98, dig_P6 )
-      && readI16( 0x9a, dig_P7 )
-      && readI16( 0x9c, dig_P8 )
-      && readI16( 0x9e, dig_P9 )
+      && i2c.readWord( 0x8e, dig_P1 )
+      && i2c.readI16( 0x90, dig_P2 )
+      && i2c.readI16( 0x92, dig_P3 )
+      && i2c.readI16( 0x94, dig_P4 )
+      && i2c.readI16( 0x96, dig_P5 )
+      && i2c.readI16( 0x98, dig_P6 )
+      && i2c.readI16( 0x9a, dig_P7 )
+      && i2c.readI16( 0x9c, dig_P8 )
+      && i2c.readI16( 0x9e, dig_P9 )
       ;
 }
 
@@ -46,12 +45,12 @@ bool Bmp280::readHumidityCalibrationData()
 {
   u16 h4, h5;
 
-  if ( !readByte( 0xa1, dig_H1 ) ) return false;
-  if ( !readI16 ( 0xe1, dig_H2 ) ) return false;
-  if ( !readByte( 0xe3, dig_H3 ) ) return false;
-  if ( !readWord( 0xe4, h4     ) ) return false;
-  if ( !readWord( 0xe5, h5     ) ) return false;
-  if ( !readI8  ( 0xe7, dig_H6 ) ) return false;
+  if ( !i2c.readByte( 0xa1, dig_H1 ) ) return false;
+  if ( !i2c.readI16 ( 0xe1, dig_H2 ) ) return false;
+  if ( !i2c.readByte( 0xe3, dig_H3 ) ) return false;
+  if ( !i2c.readWord( 0xe4, h4     ) ) return false;
+  if ( !i2c.readWord( 0xe5, h5     ) ) return false;
+  if ( !i2c.readI8  ( 0xe7, dig_H6 ) ) return false;
 
   dig_H4 = (h4 & 0x00ff) << 4 | (h4 & 0x0f00) >> 8;
   dig_H5 = h5 >> 4;
@@ -62,7 +61,7 @@ bool Bmp280::readHumidityCalibrationData()
 bool Bmp280::init()
 {
   logg( "Bmp280::init()" );
-  if ( !readByte( BMP280_REG_ID, id ) )
+  if ( !i2c.readByte( BMP280_REG_ID, id ) )
     return false;
 
   if ( id != BMP280_CHIP_ID && id != BME280_CHIP_ID )
@@ -72,7 +71,7 @@ bool Bmp280::init()
   }
 
   // Soft reset.
-  if ( !writeByte( BMP280_REG_RESET, BMP280_RESET_VALUE) )
+  if ( !i2c.writeByte( BMP280_REG_RESET, BMP280_RESET_VALUE) )
   {
     logg( "Reseting error" );
     return false;
@@ -82,7 +81,7 @@ bool Bmp280::init()
   while ( true )
   {
     u8 status = 0;
-    if ( !readByte( BMP280_REG_STATUS, status ) )
+    if ( !i2c.readByte( BMP280_REG_STATUS, status ) )
     {
       logg( "Status reading error" );
       return false;
@@ -105,7 +104,7 @@ bool Bmp280::init()
   }
 
   u8 config = (standby << 5) | (filter << 2);
-  if ( !writeByte( BMP280_REG_CONFIG, config ) )
+  if ( !i2c.writeByte( BMP280_REG_CONFIG, config ) )
   {
     logg( "Config writing error" );
     return false;
@@ -125,11 +124,11 @@ bool Bmp280::init()
     // Write crtl hum reg first, only active after write to BMP280_REG_CTRL.
     u8 ctrl_hum = oversampling_humidity;
 
-    if ( !writeByte( BMP280_REG_CTRL_HUM, ctrl_hum ) )
+    if ( !i2c.writeByte( BMP280_REG_CTRL_HUM, ctrl_hum ) )
       return false;
   }
 
-  if ( !writeByte( BMP280_REG_CTRL, ctrl ) )
+  if ( !i2c.writeByte( BMP280_REG_CTRL, ctrl ) )
   {
     logg( "Ctrl writing error" );
     return false;
@@ -143,20 +142,20 @@ bool Bmp280::init()
 bool Bmp280::forceMeasurement()
 {
   u8 ctrl = 0;
-  if ( !readByte( BMP280_REG_CTRL, ctrl ) )
+  if ( !i2c.readByte( BMP280_REG_CTRL, ctrl ) )
     return false;
 
   ctrl &= ~0b11;  // clear two lower bits
   ctrl |= BMP280_MODE_FORCED;
 
-  return writeByte( BMP280_REG_CTRL, ctrl );
+  return i2c.writeByte( BMP280_REG_CTRL, ctrl );
 }
 
 bool Bmp280::isMeasuring()
 {
   u8 status = 0;
 
-  if ( !readByte( BMP280_REG_STATUS, status ) )
+  if ( !i2c.readByte( BMP280_REG_STATUS, status ) )
     return false;
 
   return (status & (1 << 3));
@@ -230,7 +229,7 @@ bool Bmp280::readToLong( i32 &temperature, u32 &pressure, u32 &humidity )
 
   // Need to read in one sequence to ensure they match
   u8 size = useHumidity() ? 8 : 6;
-  if ( !readBytes( 0xf7, data, size ) )
+  if ( !i2c.readBytes( 0xf7, data, size ) )
     return false;
 
   i32 adc_pressure  = data[0] << 12 | data[1] << 4 | data[2] >> 4;

@@ -8,12 +8,10 @@
 class Adxl345
 {
 private:
-  u8 device_address;
+  MyI2c i2c;
 
   bool use_fifo_to_filter_data; // This does not work for some reason, always set to false
   u8 samples_count;
-
-  MyI2c i2c;
 
 public:
   Adxl345( I2C_HandleTypeDef * i2c_hal, bool use_fifo_to_filter_data = false );

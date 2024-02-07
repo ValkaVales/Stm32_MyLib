@@ -11,7 +11,6 @@ class Bmp280
 {
 private:
   MyI2c i2c;
-  u8 device_address;
 
   bool is_valid;
   u8 id;
@@ -61,13 +60,6 @@ public:
 
 private:
   inline bool useHumidity() const { return (id == BME280_CHIP_ID); }
-
-  bool readWord ( u8 addr, u16 &data ) { return i2c.readWord ( device_address, addr, data ); }
-  bool readI16  ( u8 addr, i16 &data ) { return i2c.readI16  ( device_address, addr, data ); }
-  bool readByte ( u8 addr, u8  &data ) { return i2c.readByte ( device_address, addr, data ); }
-  bool readI8   ( u8 addr, i8  &data ) { return i2c.readI8   ( device_address, addr, data ); }
-  bool writeByte( u8 addr, u8   data ) { return i2c.writeByte( device_address, addr, data ); }
-  bool readBytes( u8 addr, u8 * data, u8 len ) { return i2c.readBytes( device_address, addr, data, len ); }
 
   bool readCalibrationData();
   bool readHumidityCalibrationData();

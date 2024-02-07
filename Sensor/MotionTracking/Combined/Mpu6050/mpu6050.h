@@ -13,7 +13,6 @@ private:
   MyI2c i2c;
   Hmc5883 * slave_compass;
 
-  u8 device_address;
   u8 buffer[22];
 
   bool is_valid;

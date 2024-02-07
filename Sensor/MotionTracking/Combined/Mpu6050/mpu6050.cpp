@@ -19,10 +19,9 @@ Mpu6050::Mpu6050(
     i16 gy_calibration_addon,
     i16 gz_calibration_addon
     )
-  : i2c ( i2c_hal )
+  : i2c ( i2c_hal, MPU6050_ADDRESS_AD0_LOW )
   , slave_compass ( slave_compass )
 
-  , device_address ( MPU6050_ADDRESS_AD0_LOW << 1 )
   , is_valid ( false )
 
   , ax_calibration_addon ( ax_calibration_addon )
@@ -249,7 +248,7 @@ bool Mpu6050::testConnection()
 // @see MPU6050_RA_SMPLRT_DIV
 u8 Mpu6050::getRate()
 {
-  return i2c.readByteSimple( device_address, MPU6050_RA_SMPLRT_DIV );
+  return i2c.readByteSimple( MPU6050_RA_SMPLRT_DIV );
 }
 
 // Set gyroscope sample rate divider.
@@ -258,7 +257,7 @@ u8 Mpu6050::getRate()
 // @see MPU6050_RA_SMPLRT_DIV
 void Mpu6050::setRate( u8 rate )
 {
-  i2c.writeByte( device_address, MPU6050_RA_SMPLRT_DIV, rate );
+  i2c.writeByte( MPU6050_RA_SMPLRT_DIV, rate );
 }
 
 
@@ -288,7 +287,7 @@ void Mpu6050::setRate( u8 rate )
 // @return FSYNC configuration value
 u8 Mpu6050::getExternalFrameSync()
 {
-  return i2c.readBitsFromByte( device_address, MPU6050_RA_CONFIG, MPU6050_CFG_EXT_SYNC_SET_BIT, MPU6050_CFG_EXT_SYNC_SET_LENGTH );
+  return i2c.readBitsFromByte( MPU6050_RA_CONFIG, MPU6050_CFG_EXT_SYNC_SET_BIT, MPU6050_CFG_EXT_SYNC_SET_LENGTH );
 }
 
 // Set external FSYNC configuration.
@@ -297,7 +296,7 @@ u8 Mpu6050::getExternalFrameSync()
 // @param sync New FSYNC configuration value
 void Mpu6050::setExternalFrameSync( u8 sync )
 {
-  i2c.writeBitsToByte( device_address, MPU6050_RA_CONFIG, MPU6050_CFG_EXT_SYNC_SET_BIT, MPU6050_CFG_EXT_SYNC_SET_LENGTH, sync );
+  i2c.writeBitsToByte( MPU6050_RA_CONFIG, MPU6050_CFG_EXT_SYNC_SET_BIT, MPU6050_CFG_EXT_SYNC_SET_LENGTH, sync );
 }
 
 
@@ -328,12 +327,12 @@ void Mpu6050::setExternalFrameSync( u8 sync )
 // @see MPU6050_CFG_DLPF_CFG_LENGTH
 u8 Mpu6050::getDigitalLowPassFilterMode()
 {
-  return i2c.readBitsFromByte( device_address, MPU6050_RA_CONFIG, MPU6050_CFG_DLPF_CFG_BIT, MPU6050_CFG_DLPF_CFG_LENGTH );
+  return i2c.readBitsFromByte( MPU6050_RA_CONFIG, MPU6050_CFG_DLPF_CFG_BIT, MPU6050_CFG_DLPF_CFG_LENGTH );
 }
 
 void Mpu6050::setDigitalLowPassFilterMode( u8 mode )
 {
-  i2c.writeBitsToByte( device_address, MPU6050_RA_CONFIG, MPU6050_CFG_DLPF_CFG_BIT, MPU6050_CFG_DLPF_CFG_LENGTH, mode );
+  i2c.writeBitsToByte( MPU6050_RA_CONFIG, MPU6050_CFG_DLPF_CFG_BIT, MPU6050_CFG_DLPF_CFG_LENGTH, mode );
 }
 
 // ================================================================================================== GYRO_CONFIG register
@@ -356,7 +355,7 @@ void Mpu6050::setDigitalLowPassFilterMode( u8 mode )
 // @see MPU6050_GCONFIG_FS_SEL_LENGTH
 u8 Mpu6050::getFullScaleGyroRange()
 {
-  return i2c.readBitsFromByte( device_address, MPU6050_RA_GYRO_CONFIG, MPU6050_GCONFIG_FS_SEL_BIT, MPU6050_GCONFIG_FS_SEL_LENGTH );
+  return i2c.readBitsFromByte( MPU6050_RA_GYRO_CONFIG, MPU6050_GCONFIG_FS_SEL_BIT, MPU6050_GCONFIG_FS_SEL_LENGTH );
 }
 
 
@@ -369,9 +368,9 @@ u8 Mpu6050::getFullScaleGyroRange()
 // @see MPU6050_GCONFIG_FS_SEL_LENGTH
 void Mpu6050::setFullScaleGyroRange( u8 range )
 {
-  //i2c.writeBitsToByte( device_address, MPU6050_RA_GYRO_CONFIG, MPU6050_GCONFIG_FS_SEL_BIT, MPU6050_GCONFIG_FS_SEL_LENGTH, range );
-  i2c.writeByte( device_address, MPU6050_RA_GYRO_CONFIG, range << 3 );
-  u8 byte = i2c.readByteSimple( device_address, MPU6050_RA_GYRO_CONFIG );
+  //i2c.writeBitsToByte( MPU6050_RA_GYRO_CONFIG, MPU6050_GCONFIG_FS_SEL_BIT, MPU6050_GCONFIG_FS_SEL_LENGTH, range );
+  i2c.writeByte( MPU6050_RA_GYRO_CONFIG, range << 3 );
+  u8 byte = i2c.readByteSimple( MPU6050_RA_GYRO_CONFIG );
   logg( "setFullScaleGyroRange( range %u )   byte %u", range, byte );
 }
 
@@ -383,7 +382,7 @@ void Mpu6050::setFullScaleGyroRange( u8 range )
 // @see MPU6050_RA_ACCEL_CONFIG
 bool Mpu6050::getAccelXSelfTest()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_XA_ST_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_XA_ST_BIT, buffer, 0 );
   return buffer[0];
 }
 // Get self-test enabled setting for accelerometer X axis.
@@ -392,7 +391,7 @@ bool Mpu6050::getAccelXSelfTest()
 
 void Mpu6050::setAccelXSelfTest( bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_XA_ST_BIT, enabled );
+  i2c.writeBitToByte( MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_XA_ST_BIT, enabled );
 }
 // Get self-test enabled value for accelerometer Y axis.
 // @return Self-test enabled value
@@ -400,7 +399,7 @@ void Mpu6050::setAccelXSelfTest( bool enabled )
 
 bool Mpu6050::getAccelYSelfTest()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_YA_ST_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_YA_ST_BIT, buffer, 0 );
   return buffer[0];
 }
 // Get self-test enabled value for accelerometer Y axis.
@@ -409,7 +408,7 @@ bool Mpu6050::getAccelYSelfTest()
 
 void Mpu6050::setAccelYSelfTest( bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_YA_ST_BIT, enabled );
+  i2c.writeBitToByte( MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_YA_ST_BIT, enabled );
 }
 // Get self-test enabled value for accelerometer Z axis.
 // @return Self-test enabled value
@@ -417,7 +416,7 @@ void Mpu6050::setAccelYSelfTest( bool enabled )
 
 bool Mpu6050::getAccelZSelfTest()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_ZA_ST_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_ZA_ST_BIT, buffer, 0 );
   return buffer[0];
 }
 // Set self-test enabled value for accelerometer Z axis.
@@ -426,7 +425,7 @@ bool Mpu6050::getAccelZSelfTest()
 
 void Mpu6050::setAccelZSelfTest( bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_ZA_ST_BIT, enabled );
+  i2c.writeBitToByte( MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_ZA_ST_BIT, enabled );
 }
 // Get full-scale accelerometer range.
 // The FS_SEL parameter allows setting the full-scale range of the accelerometer
@@ -447,7 +446,7 @@ void Mpu6050::setAccelZSelfTest( bool enabled )
 */
 u8 Mpu6050::getFullScaleAccelRange()
 {
-  return i2c.readBitsFromByte( device_address, MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_AFS_SEL_BIT, MPU6050_ACONFIG_AFS_SEL_LENGTH );
+  return i2c.readBitsFromByte( MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_AFS_SEL_BIT, MPU6050_ACONFIG_AFS_SEL_LENGTH );
 }
 
 
@@ -456,9 +455,9 @@ u8 Mpu6050::getFullScaleAccelRange()
 // @see getFullScaleAccelRange()
 void Mpu6050::setFullScaleAccelRange( u8 range )
 {
-  //i2c.writeBitsToByte( device_address, MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_AFS_SEL_BIT, MPU6050_ACONFIG_AFS_SEL_LENGTH, range );
-  i2c.writeByte( device_address, MPU6050_RA_ACCEL_CONFIG, range << 3 );
-  u8 byte = i2c.readByteSimple( device_address, MPU6050_RA_ACCEL_CONFIG );
+  //i2c.writeBitsToByte( MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_AFS_SEL_BIT, MPU6050_ACONFIG_AFS_SEL_LENGTH, range );
+  i2c.writeByte( MPU6050_RA_ACCEL_CONFIG, range << 3 );
+  u8 byte = i2c.readByteSimple( MPU6050_RA_ACCEL_CONFIG );
   logg( "setFullScaleAccelRange( range %u )   byte %u", range, byte );
 }
 
@@ -497,7 +496,7 @@ void Mpu6050::setFullScaleAccelRange( u8 range )
 // @see MPU6050_RA_ACCEL_CONFIG
 u8 Mpu6050::getDigitalHighPassFilterMode()
 {
-  return i2c.readBitsFromByte( device_address, MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_ACCEL_HPF_BIT, MPU6050_ACONFIG_ACCEL_HPF_LENGTH );
+  return i2c.readBitsFromByte( MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_ACCEL_HPF_BIT, MPU6050_ACONFIG_ACCEL_HPF_LENGTH );
 }
 
 // Set the high-pass filter configuration.
@@ -507,7 +506,7 @@ u8 Mpu6050::getDigitalHighPassFilterMode()
 // @see MPU6050_RA_ACCEL_CONFIG
 void Mpu6050::setDigitalHighPassFilterMode( u8 mode )
 {
-  i2c.writeBitsToByte( device_address, MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_ACCEL_HPF_BIT, MPU6050_ACONFIG_ACCEL_HPF_LENGTH, mode );
+  i2c.writeBitsToByte( MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_ACCEL_HPF_BIT, MPU6050_ACONFIG_ACCEL_HPF_LENGTH, mode );
 }
 
 
@@ -541,7 +540,7 @@ void Mpu6050::setDigitalHighPassFilterMode( u8 mode )
 // @see MPU6050_RA_I2C_MST_CTRL
 u8 Mpu6050::getMasterClockSpeed()
 {
-  return i2c.readBitsFromByte( device_address, MPU6050_RA_I2C_MST_CTRL, MPU6050_I2C_MST_CLK_BIT, MPU6050_I2C_MST_CLK_LENGTH );
+  return i2c.readBitsFromByte( MPU6050_RA_I2C_MST_CTRL, MPU6050_I2C_MST_CLK_BIT, MPU6050_I2C_MST_CLK_LENGTH );
 }
 // Set I2C master clock speed.
 // @reparam speed Current I2C master clock speed
@@ -549,7 +548,7 @@ u8 Mpu6050::getMasterClockSpeed()
 
 void Mpu6050::setMasterClockSpeed( u8 speed )
 {
-  i2c.writeBitsToByte( device_address, MPU6050_RA_I2C_MST_CTRL, MPU6050_I2C_MST_CLK_BIT, MPU6050_I2C_MST_CLK_LENGTH, speed );
+  i2c.writeBitsToByte( MPU6050_RA_I2C_MST_CTRL, MPU6050_I2C_MST_CLK_BIT, MPU6050_I2C_MST_CLK_LENGTH, speed );
 }
 
 
@@ -565,7 +564,7 @@ void Mpu6050::setMasterClockSpeed( u8 speed )
 // @see MPU6050_INTCFG_CLKOUT_EN_BIT
 bool Mpu6050::getClockOutputEnabled()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_CLKOUT_EN_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_CLKOUT_EN_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -578,7 +577,7 @@ bool Mpu6050::getClockOutputEnabled()
 // @see MPU6050_INTCFG_CLKOUT_EN_BIT
 void Mpu6050::setClockOutputEnabled( bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_CLKOUT_EN_BIT, enabled );
+  i2c.writeBitToByte( MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_CLKOUT_EN_BIT, enabled );
 }
 */
 
@@ -606,7 +605,7 @@ void Mpu6050::getMotion9( i16 &ax, i16 &ay, i16 &az,  i16 &gx, i16 &gy, i16 &gz,
   if ( !is_valid )
     return;
 
-  i2c.readBytes( device_address, MPU6050_RA_ACCEL_XOUT_H, buffer, 22 );
+  i2c.readBytes( MPU6050_RA_ACCEL_XOUT_H, buffer, 22 );
 
   // accelerometer
   ax = (((i16)buffer[ 0]) << 8) | buffer[ 1]; // Big-endian -> Little endian
@@ -655,7 +654,7 @@ void Mpu6050::getMotion6( i16 &ax, i16 &ay, i16 &az,  i16 &gx, i16 &gy, i16 &gz,
   if ( !is_valid )
     return;
 
-/*  i2c.readWords( device_address, MPU6050_RA_ACCEL_XOUT_H, 7, (u16*)buffer );
+/*  i2c.readWords( MPU6050_RA_ACCEL_XOUT_H, 7, (u16*)buffer );
   u16 * tmp = (i16*)buffer;
   ax = _TO_LITTLE_ENDIAN( tmp[0] );
   ay = _TO_LITTLE_ENDIAN( tmp[1] );
@@ -665,7 +664,7 @@ void Mpu6050::getMotion6( i16 &ax, i16 &ay, i16 &az,  i16 &gx, i16 &gy, i16 &gz,
   gy = _TO_LITTLE_ENDIAN( tmp[4] );
   gz = _TO_LITTLE_ENDIAN( tmp[5] );
 */
-  i2c.readBytes( device_address, MPU6050_RA_ACCEL_XOUT_H, buffer, 14 );
+  i2c.readBytes( MPU6050_RA_ACCEL_XOUT_H, buffer, 14 );
   ax = (((i16)buffer[ 0]) << 8) | buffer[ 1]; // Big-endian -> Little endian
   ay = (((i16)buffer[ 2]) << 8) | buffer[ 3];
   az = (((i16)buffer[ 4]) << 8) | buffer[ 5];
@@ -725,7 +724,7 @@ void Mpu6050::getAcceleration( i16 &ax, i16 &ay, i16 &az )
   if ( !is_valid )
     return;
 
-  i2c.readBytes( device_address, MPU6050_RA_ACCEL_XOUT_H, buffer, 6 );
+  i2c.readBytes( MPU6050_RA_ACCEL_XOUT_H, buffer, 6 );
   ax = (((i16)buffer[0]) << 8) | buffer[1];
   ay = (((i16)buffer[2]) << 8) | buffer[3];
   az = (((i16)buffer[4]) << 8) | buffer[5];
@@ -742,7 +741,7 @@ void Mpu6050::getAcceleration( i16 &ax, i16 &ay, i16 &az )
 i16 Mpu6050::getAccelerationX()
 {
   // TODO: readWord
-  i2c.readBytes( device_address, MPU6050_RA_ACCEL_XOUT_H, buffer, 2 );
+  i2c.readBytes( MPU6050_RA_ACCEL_XOUT_H, buffer, 2 );
   return (((i16)buffer[0]) << 8) | buffer[1]; // - ax_calibration_addon
 }
 
@@ -753,7 +752,7 @@ i16 Mpu6050::getAccelerationX()
 i16 Mpu6050::getAccelerationY()
 {
   // TODO: readWord
-  i2c.readBytes( device_address, MPU6050_RA_ACCEL_YOUT_H, buffer, 2 );
+  i2c.readBytes( MPU6050_RA_ACCEL_YOUT_H, buffer, 2 );
   return (((i16)buffer[0]) << 8) | buffer[1]; // - ay_calibration_addon
 }
 
@@ -764,7 +763,7 @@ i16 Mpu6050::getAccelerationY()
 i16 Mpu6050::getAccelerationZ()
 {
   // TODO: readWord
-  i2c.readBytes( device_address, MPU6050_RA_ACCEL_ZOUT_H, buffer, 2 );
+  i2c.readBytes( MPU6050_RA_ACCEL_ZOUT_H, buffer, 2 );
   return (((i16)buffer[0]) << 8) | buffer[1]; // - az_calibration_addon
 }
 
@@ -777,7 +776,7 @@ i16 Mpu6050::getAccelerationZ()
 i16 Mpu6050::getTemperature()
 {
   // TODO: readWord
-  i2c.readBytes( device_address, MPU6050_RA_TEMP_OUT_H, buffer, 2 );
+  i2c.readBytes( MPU6050_RA_TEMP_OUT_H, buffer, 2 );
   return (((i16)buffer[0]) << 8) | buffer[1];
 }
 
@@ -820,7 +819,7 @@ void Mpu6050::getRotationSpeed( i16 &gx, i16 &gy, i16 &gz )
   if ( !is_valid )
     return;
 
-  i2c.readBytes( device_address, MPU6050_RA_GYRO_XOUT_H, buffer, 6 );
+  i2c.readBytes( MPU6050_RA_GYRO_XOUT_H, buffer, 6 );
   gx = (((i16)buffer[0]) << 8) | buffer[1];
   gy = (((i16)buffer[2]) << 8) | buffer[3];
   gz = (((i16)buffer[4]) << 8) | buffer[5];
@@ -837,7 +836,7 @@ void Mpu6050::getRotationSpeed( i16 &gx, i16 &gy, i16 &gz )
 i16 Mpu6050::getRotationSpeedX()
 {
   // TODO: readWord
-  i2c.readBytes( device_address, MPU6050_RA_GYRO_XOUT_H, buffer, 2 );
+  i2c.readBytes( MPU6050_RA_GYRO_XOUT_H, buffer, 2 );
   return (((i16)buffer[0]) << 8) | buffer[1]; // - gx_calibration_addon
 }
 
@@ -848,7 +847,7 @@ i16 Mpu6050::getRotationSpeedX()
 i16 Mpu6050::getRotationSpeedY()
 {
   // TODO: readWord
-  i2c.readBytes( device_address, MPU6050_RA_GYRO_YOUT_H, buffer, 2 );
+  i2c.readBytes( MPU6050_RA_GYRO_YOUT_H, buffer, 2 );
   return (((i16)buffer[0]) << 8) | buffer[1]; // - gy_calibration_addon
 }
 
@@ -859,7 +858,7 @@ i16 Mpu6050::getRotationSpeedY()
 i16 Mpu6050::getRotationSpeedZ()
 {
   // TODO: readWord
-  i2c.readBytes( device_address, MPU6050_RA_GYRO_ZOUT_H, buffer, 2 );
+  i2c.readBytes( MPU6050_RA_GYRO_ZOUT_H, buffer, 2 );
   return (((i16)buffer[0]) << 8) | buffer[1]; // - gz_calibration_addon
 }
 
@@ -869,7 +868,7 @@ i16 Mpu6050::getRotationSpeedZ()
 
 void Mpu6050::resetAllSignalPath()
 {
-  i2c.writeByte( device_address, MPU6050_RA_SIGNAL_PATH_RESET, 0x07 );
+  i2c.writeByte( MPU6050_RA_SIGNAL_PATH_RESET, 0x07 );
   HAL_Delay( 100 );
 }
 
@@ -879,7 +878,7 @@ void Mpu6050::resetAllSignalPath()
 // @see MPU6050_PATHRESET_GYRO_RESET_BIT
 void Mpu6050::resetGyroscopePath()
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_SIGNAL_PATH_RESET, MPU6050_PATHRESET_GYRO_RESET_BIT, true );
+  i2c.writeBitToByte( MPU6050_RA_SIGNAL_PATH_RESET, MPU6050_PATHRESET_GYRO_RESET_BIT, true );
 }
 
 // Reset accelerometer signal path.
@@ -889,7 +888,7 @@ void Mpu6050::resetGyroscopePath()
 // @see MPU6050_PATHRESET_ACCEL_RESET_BIT
 void Mpu6050::resetAccelerometerPath()
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_SIGNAL_PATH_RESET, MPU6050_PATHRESET_ACCEL_RESET_BIT, true );
+  i2c.writeBitToByte( MPU6050_RA_SIGNAL_PATH_RESET, MPU6050_PATHRESET_ACCEL_RESET_BIT, true );
 }
 
 // Reset temperature sensor signal path.
@@ -899,7 +898,7 @@ void Mpu6050::resetAccelerometerPath()
 // @see MPU6050_PATHRESET_TEMP_RESET_BIT
 void Mpu6050::resetTemperaturePath()
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_SIGNAL_PATH_RESET, MPU6050_PATHRESET_TEMP_RESET_BIT, true );
+  i2c.writeBitToByte( MPU6050_RA_SIGNAL_PATH_RESET, MPU6050_PATHRESET_TEMP_RESET_BIT, true );
 }
 
 /*
@@ -910,7 +909,7 @@ void Mpu6050::resetTemperaturePath()
 // disabled primary I2C interface.
 void Mpu6050::switchSPIEnabled( bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_USER_CTRL, MPU6050_USERCTRL_I2C_IF_DIS_BIT, enabled );
+  i2c.writeBitToByte( MPU6050_RA_USER_CTRL, MPU6050_USERCTRL_I2C_IF_DIS_BIT, enabled );
 }
 */
 
@@ -926,7 +925,7 @@ void Mpu6050::switchSPIEnabled( bool enabled )
 // @see MPU6050_USERCTRL_SIG_COND_RESET_BIT
 void Mpu6050::resetSensors()
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_USER_CTRL, MPU6050_USERCTRL_SIG_COND_RESET_BIT, true );
+  i2c.writeBitToByte( MPU6050_RA_USER_CTRL, MPU6050_USERCTRL_SIG_COND_RESET_BIT, true );
 }
 
 
@@ -939,14 +938,14 @@ void Mpu6050::resetSensors()
 void Mpu6050::reset()
 {
   logg( "Mpu6050::reset()" );
-  i2c.writeBitToByte( device_address, MPU6050_RA_PWR_MGMT_1, MPU6050_PWR1_DEVICE_RESET_BIT, true );
+  i2c.writeBitToByte( MPU6050_RA_PWR_MGMT_1, MPU6050_PWR1_DEVICE_RESET_BIT, true );
   HAL_Delay( 100 );
 }
 
 void Mpu6050::setMyDefaults_PWR_MGMT_1()
 {
   //logg( "Mpu6050::setMyDefaults_PWR_MGMT_1()" );
-  i2c.writeByte( device_address, MPU6050_RA_PWR_MGMT_1, MPU6050_CLOCK_PLL_ZGYRO );
+  i2c.writeByte( MPU6050_RA_PWR_MGMT_1, MPU6050_CLOCK_PLL_ZGYRO );
   HAL_Delay( 10 );
 }
 
@@ -960,7 +959,7 @@ void Mpu6050::setMyDefaults_PWR_MGMT_1()
 // @see MPU6050_PWR1_SLEEP_BIT
 bool Mpu6050::getSleepEnabled()
 {
-  return i2c.readBitFromByte( device_address, MPU6050_RA_PWR_MGMT_1, MPU6050_PWR1_SLEEP_BIT );
+  return i2c.readBitFromByte( MPU6050_RA_PWR_MGMT_1, MPU6050_PWR1_SLEEP_BIT );
 }
 
 // Set sleep mode status.
@@ -970,7 +969,7 @@ bool Mpu6050::getSleepEnabled()
 // @see MPU6050_PWR1_SLEEP_BIT
 void Mpu6050::setSleepEnabled( bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_PWR_MGMT_1, MPU6050_PWR1_SLEEP_BIT, enabled );
+  i2c.writeBitToByte( MPU6050_RA_PWR_MGMT_1, MPU6050_PWR1_SLEEP_BIT, enabled );
 }
 
 /*
@@ -985,7 +984,7 @@ void Mpu6050::setSleepEnabled( bool enabled )
 // @see MPU6050_PWR1_TEMP_DIS_BIT
 bool Mpu6050::getTempSensorEnabled()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_PWR_MGMT_1, MPU6050_PWR1_TEMP_DIS_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_PWR_MGMT_1, MPU6050_PWR1_TEMP_DIS_BIT, buffer, 0 );
   return buffer[0] == 0; // 1 is actually disabled here
 }
 
@@ -1000,7 +999,7 @@ bool Mpu6050::getTempSensorEnabled()
 void Mpu6050::setTempSensorEnabled( bool enabled )
 {
   // 1 is actually disabled here
-  i2c.writeBitToByte( device_address, MPU6050_RA_PWR_MGMT_1, MPU6050_PWR1_TEMP_DIS_BIT, !enabled );
+  i2c.writeBitToByte( MPU6050_RA_PWR_MGMT_1, MPU6050_PWR1_TEMP_DIS_BIT, !enabled );
 }
 */
 
@@ -1011,7 +1010,7 @@ void Mpu6050::setTempSensorEnabled( bool enabled )
 // @see MPU6050_PWR1_CLKSEL_LENGTH
 u8 Mpu6050::getClockSource()
 {
-  return i2c.readBitsFromByte( device_address, MPU6050_RA_PWR_MGMT_1, MPU6050_PWR1_CLKSEL_BIT, MPU6050_PWR1_CLKSEL_LENGTH );
+  return i2c.readBitsFromByte( MPU6050_RA_PWR_MGMT_1, MPU6050_PWR1_CLKSEL_BIT, MPU6050_PWR1_CLKSEL_LENGTH );
 }
 
 // Set clock source setting.
@@ -1045,7 +1044,7 @@ u8 Mpu6050::getClockSource()
 // @see MPU6050_PWR1_CLKSEL_LENGTH
 void Mpu6050::setClockSource( u8 source )
 {
-  i2c.writeBitsToByte( device_address, MPU6050_RA_PWR_MGMT_1, MPU6050_PWR1_CLKSEL_BIT, MPU6050_PWR1_CLKSEL_LENGTH, source );
+  i2c.writeBitsToByte( MPU6050_RA_PWR_MGMT_1, MPU6050_PWR1_CLKSEL_BIT, MPU6050_PWR1_CLKSEL_LENGTH, source );
 }
 
 
@@ -1061,7 +1060,7 @@ void Mpu6050::setClockSource( u8 source )
 // @see MPU6050_WHO_AM_I_LENGTH
 u8 Mpu6050::getDeviceID()
 {
-  return i2c.readBitsFromByte( device_address, MPU6050_RA_WHO_AM_I, MPU6050_WHO_AM_I_BIT, MPU6050_WHO_AM_I_LENGTH );
+  return i2c.readBitsFromByte( MPU6050_RA_WHO_AM_I, MPU6050_WHO_AM_I_BIT, MPU6050_WHO_AM_I_LENGTH );
 }
 
 /*
@@ -1074,7 +1073,7 @@ u8 Mpu6050::getDeviceID()
 // @see MPU6050_WHO_AM_I_LENGTH
 void Mpu6050::setDeviceID( u8 id )
 {
-  i2c.writeBitsToByte( device_address, MPU6050_RA_WHO_AM_I, MPU6050_WHO_AM_I_BIT, MPU6050_WHO_AM_I_LENGTH, id );
+  i2c.writeBitsToByte( MPU6050_RA_WHO_AM_I, MPU6050_WHO_AM_I_BIT, MPU6050_WHO_AM_I_LENGTH, id );
 }
 */
 

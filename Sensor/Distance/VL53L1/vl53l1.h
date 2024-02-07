@@ -13,7 +13,6 @@ class Vl53l1
 {
 private:
   MyI2c i2c;
-  u8 device_address;
 
   u8 _I2CBuffer[256];
 

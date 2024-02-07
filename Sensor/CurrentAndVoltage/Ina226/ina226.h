@@ -11,8 +11,6 @@ class Ina226
 private:
   MyI2c i2c;
 
-  u8 device_address;
-
   Ina226_AverageType average_type;
   //Ina226_ConversionTime conversion_time;
   Ina226_MeasureMode measure_mode;

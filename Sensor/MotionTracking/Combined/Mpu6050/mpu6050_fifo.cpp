@@ -13,7 +13,7 @@
 // @see MPU6050_RA_FIFO_EN
 bool Mpu6050::getTempFIFOEnabled()
 {
-  return i2c.readBitFromByte( device_address, MPU6050_RA_FIFO_EN, MPU6050_TEMP_FIFO_EN_BIT );
+  return i2c.readBitFromByte( MPU6050_RA_FIFO_EN, MPU6050_TEMP_FIFO_EN_BIT );
 }
 
 // Set temperature FIFO enabled value.
@@ -22,7 +22,7 @@ bool Mpu6050::getTempFIFOEnabled()
 // @see MPU6050_RA_FIFO_EN
 void Mpu6050::setTempFIFOEnabled( bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_FIFO_EN, MPU6050_TEMP_FIFO_EN_BIT, enabled );
+  i2c.writeBitToByte( MPU6050_RA_FIFO_EN, MPU6050_TEMP_FIFO_EN_BIT, enabled );
 }
 
 // Get gyroscope X-axis FIFO enabled value.
@@ -32,7 +32,7 @@ void Mpu6050::setTempFIFOEnabled( bool enabled )
 // @see MPU6050_RA_FIFO_EN
 bool Mpu6050::getXGyroFIFOEnabled()
 {
-  return i2c.readBitFromByte( device_address, MPU6050_RA_FIFO_EN, MPU6050_XG_FIFO_EN_BIT );
+  return i2c.readBitFromByte( MPU6050_RA_FIFO_EN, MPU6050_XG_FIFO_EN_BIT );
 }
 
 // Set gyroscope X-axis FIFO enabled value.
@@ -41,7 +41,7 @@ bool Mpu6050::getXGyroFIFOEnabled()
 // @see MPU6050_RA_FIFO_EN
 void Mpu6050::setXGyroFIFOEnabled( bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_FIFO_EN, MPU6050_XG_FIFO_EN_BIT, enabled );
+  i2c.writeBitToByte( MPU6050_RA_FIFO_EN, MPU6050_XG_FIFO_EN_BIT, enabled );
 }
 
 // Get gyroscope Y-axis FIFO enabled value.
@@ -51,7 +51,7 @@ void Mpu6050::setXGyroFIFOEnabled( bool enabled )
 // @see MPU6050_RA_FIFO_EN
 bool Mpu6050::getYGyroFIFOEnabled()
 {
-  return i2c.readBitFromByte( device_address, MPU6050_RA_FIFO_EN, MPU6050_YG_FIFO_EN_BIT );
+  return i2c.readBitFromByte( MPU6050_RA_FIFO_EN, MPU6050_YG_FIFO_EN_BIT );
 }
 
 // Set gyroscope Y-axis FIFO enabled value.
@@ -60,7 +60,7 @@ bool Mpu6050::getYGyroFIFOEnabled()
 // @see MPU6050_RA_FIFO_EN
 void Mpu6050::setYGyroFIFOEnabled( bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_FIFO_EN, MPU6050_YG_FIFO_EN_BIT, enabled );
+  i2c.writeBitToByte( MPU6050_RA_FIFO_EN, MPU6050_YG_FIFO_EN_BIT, enabled );
 }
 
 // Get gyroscope Z-axis FIFO enabled value.
@@ -70,7 +70,7 @@ void Mpu6050::setYGyroFIFOEnabled( bool enabled )
 // @see MPU6050_RA_FIFO_EN
 bool Mpu6050::getZGyroFIFOEnabled()
 {
-  return i2c.readBitFromByte( device_address, MPU6050_RA_FIFO_EN, MPU6050_ZG_FIFO_EN_BIT );
+  return i2c.readBitFromByte( MPU6050_RA_FIFO_EN, MPU6050_ZG_FIFO_EN_BIT );
 }
 
 // Set gyroscope Z-axis FIFO enabled value.
@@ -79,7 +79,7 @@ bool Mpu6050::getZGyroFIFOEnabled()
 // @see MPU6050_RA_FIFO_EN
 void Mpu6050::setZGyroFIFOEnabled( bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_FIFO_EN, MPU6050_ZG_FIFO_EN_BIT, enabled );
+  i2c.writeBitToByte( MPU6050_RA_FIFO_EN, MPU6050_ZG_FIFO_EN_BIT, enabled );
 }
 
 // Get accelerometer FIFO enabled value.
@@ -90,7 +90,7 @@ void Mpu6050::setZGyroFIFOEnabled( bool enabled )
 // @see MPU6050_RA_FIFO_EN
 bool Mpu6050::getAccelFIFOEnabled()
 {
-  return i2c.readBitFromByte( device_address, MPU6050_RA_FIFO_EN, MPU6050_ACCEL_FIFO_EN_BIT );
+  return i2c.readBitFromByte( MPU6050_RA_FIFO_EN, MPU6050_ACCEL_FIFO_EN_BIT );
 }
 
 // Set accelerometer FIFO enabled value.
@@ -99,7 +99,7 @@ bool Mpu6050::getAccelFIFOEnabled()
 // @see MPU6050_RA_FIFO_EN
 void Mpu6050::setAccelFIFOEnabled( bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_FIFO_EN, MPU6050_ACCEL_FIFO_EN_BIT, enabled );
+  i2c.writeBitToByte( MPU6050_RA_FIFO_EN, MPU6050_ACCEL_FIFO_EN_BIT, enabled );
 }
 
 // Get Slave 2 FIFO enabled value.
@@ -109,7 +109,7 @@ void Mpu6050::setAccelFIFOEnabled( bool enabled )
 // @see MPU6050_RA_FIFO_EN
 bool Mpu6050::getSlave2FIFOEnabled()
 {
-  return i2c.readBitFromByte( device_address, MPU6050_RA_FIFO_EN, MPU6050_SLV2_FIFO_EN_BIT );
+  return i2c.readBitFromByte( MPU6050_RA_FIFO_EN, MPU6050_SLV2_FIFO_EN_BIT );
 }
 
 // Set Slave 2 FIFO enabled value.
@@ -118,7 +118,7 @@ bool Mpu6050::getSlave2FIFOEnabled()
 // @see MPU6050_RA_FIFO_EN
 void Mpu6050::setSlave2FIFOEnabled( bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_FIFO_EN, MPU6050_SLV2_FIFO_EN_BIT, enabled );
+  i2c.writeBitToByte( MPU6050_RA_FIFO_EN, MPU6050_SLV2_FIFO_EN_BIT, enabled );
 }
 
 // Get Slave 1 FIFO enabled value.
@@ -128,7 +128,7 @@ void Mpu6050::setSlave2FIFOEnabled( bool enabled )
 // @see MPU6050_RA_FIFO_EN
 bool Mpu6050::getSlave1FIFOEnabled()
 {
-  return i2c.readBitFromByte( device_address, MPU6050_RA_FIFO_EN, MPU6050_SLV1_FIFO_EN_BIT );
+  return i2c.readBitFromByte( MPU6050_RA_FIFO_EN, MPU6050_SLV1_FIFO_EN_BIT );
 }
 
 // Set Slave 1 FIFO enabled value.
@@ -137,7 +137,7 @@ bool Mpu6050::getSlave1FIFOEnabled()
 // @see MPU6050_RA_FIFO_EN
 void Mpu6050::setSlave1FIFOEnabled( bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_FIFO_EN, MPU6050_SLV1_FIFO_EN_BIT, enabled );
+  i2c.writeBitToByte( MPU6050_RA_FIFO_EN, MPU6050_SLV1_FIFO_EN_BIT, enabled );
 }
 
 // Get Slave 0 FIFO enabled value.
@@ -147,7 +147,7 @@ void Mpu6050::setSlave1FIFOEnabled( bool enabled )
 // @see MPU6050_RA_FIFO_EN
 bool Mpu6050::getSlave0FIFOEnabled()
 {
-  return i2c.readBitFromByte( device_address, MPU6050_RA_FIFO_EN, MPU6050_SLV0_FIFO_EN_BIT );
+  return i2c.readBitFromByte( MPU6050_RA_FIFO_EN, MPU6050_SLV0_FIFO_EN_BIT );
 }
 
 // Set Slave 0 FIFO enabled value.
@@ -156,7 +156,7 @@ bool Mpu6050::getSlave0FIFOEnabled()
 // @see MPU6050_RA_FIFO_EN
 void Mpu6050::setSlave0FIFOEnabled( bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_FIFO_EN, MPU6050_SLV0_FIFO_EN_BIT, enabled );
+  i2c.writeBitToByte( MPU6050_RA_FIFO_EN, MPU6050_SLV0_FIFO_EN_BIT, enabled );
 }
 
 
@@ -169,7 +169,7 @@ void Mpu6050::setSlave0FIFOEnabled( bool enabled )
 // @see MPU6050_RA_MST_CTRL
 bool Mpu6050::getSlave3FIFOEnabled()
 {
-  return i2c.readBitFromByte( device_address, MPU6050_RA_I2C_MST_CTRL, MPU6050_SLV_3_FIFO_EN_BIT );
+  return i2c.readBitFromByte( MPU6050_RA_I2C_MST_CTRL, MPU6050_SLV_3_FIFO_EN_BIT );
 }
 
 // Set Slave 3 FIFO enabled value.
@@ -178,7 +178,7 @@ bool Mpu6050::getSlave3FIFOEnabled()
 // @see MPU6050_RA_MST_CTRL
 void Mpu6050::setSlave3FIFOEnabled( bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_I2C_MST_CTRL, MPU6050_SLV_3_FIFO_EN_BIT, enabled );
+  i2c.writeBitToByte( MPU6050_RA_I2C_MST_CTRL, MPU6050_SLV_3_FIFO_EN_BIT, enabled );
 }
 
 
@@ -193,7 +193,7 @@ void Mpu6050::setSlave3FIFOEnabled( bool enabled )
 // @see MPU6050_USERCTRL_FIFO_EN_BIT
 bool Mpu6050::getFIFOEnabled()
 {
-  return i2c.readBitFromByte( device_address, MPU6050_RA_USER_CTRL, MPU6050_USERCTRL_FIFO_EN_BIT );
+  return i2c.readBitFromByte( MPU6050_RA_USER_CTRL, MPU6050_USERCTRL_FIFO_EN_BIT );
 }
 
 // Set FIFO enabled status.
@@ -203,7 +203,7 @@ bool Mpu6050::getFIFOEnabled()
 // @see MPU6050_USERCTRL_FIFO_EN_BIT
 void Mpu6050::setFIFOEnabled( bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_USER_CTRL, MPU6050_USERCTRL_FIFO_EN_BIT, enabled );
+  i2c.writeBitToByte( MPU6050_RA_USER_CTRL, MPU6050_USERCTRL_FIFO_EN_BIT, enabled );
 }
 
 /*
@@ -214,7 +214,7 @@ void Mpu6050::setFIFOEnabled( bool enabled )
 // @see MPU6050_USERCTRL_FIFO_RESET_BIT
 void Mpu6050::resetFIFO()
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_USER_CTRL, MPU6050_USERCTRL_FIFO_RESET_BIT, true );
+  i2c.writeBitToByte( MPU6050_RA_USER_CTRL, MPU6050_USERCTRL_FIFO_RESET_BIT, true );
 }
 
 
@@ -230,7 +230,7 @@ void Mpu6050::resetFIFO()
 u16 Mpu6050::getFIFOCount()
 {
   // TODO: use readWord
-  i2c.readBytes( device_address, MPU6050_RA_FIFO_COUNTH, buffer, 2, 0 );
+  i2c.readBytes( MPU6050_RA_FIFO_COUNTH, buffer, 2, 0 );
   return (((u16)buffer[0]) << 8) | buffer[1];
 }
 
@@ -263,13 +263,13 @@ u16 Mpu6050::getFIFOCount()
 // @return Byte from FIFO MPU6050_buffer
 u8 Mpu6050::getFIFOByte()
 {
-  i2c.readByte(device_address, MPU6050_RA_FIFO_R_W, buffer, 0 );
+  i2c.readByte(MPU6050_RA_FIFO_R_W, buffer, 0 );
   return buffer[0];
 }
 
 void Mpu6050::getFIFOBytes( u8 *data, u8 length )
 {
-  i2c.readBytes( device_address, MPU6050_RA_FIFO_R_W, length, data, 0 );
+  i2c.readBytes( MPU6050_RA_FIFO_R_W, length, data, 0 );
 }
 
 // Write byte to FIFO MPU6050_buffer.
@@ -277,7 +277,7 @@ void Mpu6050::getFIFOBytes( u8 *data, u8 length )
 // @see MPU6050_RA_FIFO_R_W
 void Mpu6050::setFIFOByte( u8 data )
 {
-  i2c.writeByte( device_address, MPU6050_RA_FIFO_R_W, data );
+  i2c.writeByte( MPU6050_RA_FIFO_R_W, data );
 }
 */
 

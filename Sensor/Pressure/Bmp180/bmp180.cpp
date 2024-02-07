@@ -6,8 +6,7 @@
 
 
 Bmp180::Bmp180( I2C_HandleTypeDef * i2c_hal )
-  : i2c ( i2c_hal )
-  , device_address ( BMP180_I2C_DEVICE_ADDRESS << 1 )
+  : i2c ( i2c_hal, BMP180_I2C_DEVICE_ADDRESS )
 
   , is_valid ( false )
 
@@ -38,7 +37,7 @@ Bmp180::~Bmp180()
 bool Bmp180::detect()
 {
   u8 id = 0;
-  if ( !i2c.readByte( device_address, 0xd0, id ) )
+  if ( !i2c.readByte( 0xd0, id ) )
   {
     logg( "Bmp180::detect()   could not read id" );
     return false;
@@ -62,7 +61,7 @@ void Bmp180::readCalibrationData()
 {
   u8 buf[22] = {0};
 
-  i2c.readBytes( device_address, (u8)Bmp180_Register::Calibration0, buf, 22 );
+  i2c.readBytes( (u8)Bmp180_Register::Calibration0, buf, 22 );
 
   ac1 = (((i16)buf[ 0] << 8) | buf[ 1]);
   ac2 = (((i16)buf[ 2] << 8) | buf[ 3]);
@@ -94,7 +93,7 @@ void Bmp180::readCalibrationData()
 
 u32 Bmp180::startReadingTemperature() // returns required delay in microseconds
 {
-  i2c.writeByte( device_address, (u8)Bmp180_Register::MeasurementCtrl, 0x2e ); // fixed 'Single' OversamplingSetting
+  i2c.writeByte( (u8)Bmp180_Register::MeasurementCtrl, 0x2e ); // fixed 'Single' OversamplingSetting
   //HAL_Delay( 5 );  // wait 4.5 ms
 
   return 5000; // 4500
@@ -103,11 +102,11 @@ u32 Bmp180::startReadingTemperature() // returns required delay in microseconds
 u16 Bmp180::readTemperatureUncompensated() // at least 5 ms should pass after startReadingTemperature()
 {
   //u16 res = 0u;
-  //i2c.readWord( device_address, 0xf6, res );
+  //i2c.readWord( 0xf6, res );
   //return res;
 
   u8 buf[2];
-  i2c.readTwoBytes( device_address, (u8)Bmp180_Register::OutMsb, buf );
+  i2c.readTwoBytes( (u8)Bmp180_Register::OutMsb, buf );
   return ((u16)buf[0] << 8) | buf[1];
 
   //u8 Temp_RAW[2] = {0};
@@ -123,7 +122,7 @@ u32 Bmp180::startReadingPressure( OversamplingSetting oversampling_setting ) // 
   u8 data = 0x34 + (((u16)oversampling_setting) << 6);
 
   //HAL_I2C_Mem_Write(BMP180_I2C, BMP180_ADDRESS, 0xF4, 1, &data, 1, 1000);
-  i2c.writeByte( device_address, (u8)Bmp180_Register::MeasurementCtrl, data );
+  i2c.writeByte( (u8)Bmp180_Register::MeasurementCtrl, data );
 
   u32 delay = 0;
   switch ( cur_oversampling_setting )
@@ -141,7 +140,7 @@ u32 Bmp180::startReadingPressure( OversamplingSetting oversampling_setting ) // 
 u32 Bmp180::readPressureUncompensated()
 {
   u8 buf[3] = {0};
-  i2c.readBytes( device_address, (u8)Bmp180_Register::OutMsb, buf, 3 );
+  i2c.readBytes( (u8)Bmp180_Register::OutMsb, buf, 3 );
   //HAL_I2C_Mem_Read( BMP180_I2C, BMP180_ADDRESS, 0xF6, 1, buf, 3, 1000 );
 
   u32 res =

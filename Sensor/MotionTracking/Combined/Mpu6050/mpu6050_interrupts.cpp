@@ -14,7 +14,7 @@
 // @see MPU6050_INTCFG_INT_LEVEL_BIT
 bool Mpu6050::getInterruptMode()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_INT_LEVEL_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_INT_LEVEL_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -25,7 +25,7 @@ bool Mpu6050::getInterruptMode()
 // @see MPU6050_INTCFG_INT_LEVEL_BIT
 void Mpu6050::setInterruptMode( bool mode )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_INT_LEVEL_BIT, mode );
+  i2c.writeBitToByte( MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_INT_LEVEL_BIT, mode );
 }
 
 // Get interrupt drive mode.
@@ -35,7 +35,7 @@ void Mpu6050::setInterruptMode( bool mode )
 // @see MPU6050_INTCFG_INT_OPEN_BIT
 bool Mpu6050::getInterruptDrive()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_INT_OPEN_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_INT_OPEN_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -46,7 +46,7 @@ bool Mpu6050::getInterruptDrive()
 // @see MPU6050_INTCFG_INT_OPEN_BIT
 void Mpu6050::setInterruptDrive( bool drive )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_INT_OPEN_BIT, drive );
+  i2c.writeBitToByte( MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_INT_OPEN_BIT, drive );
 }
 
 // Get interrupt latch mode.
@@ -56,7 +56,7 @@ void Mpu6050::setInterruptDrive( bool drive )
 // @see MPU6050_INTCFG_LATCH_INT_EN_BIT
 bool Mpu6050::getInterruptLatch()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_LATCH_INT_EN_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_LATCH_INT_EN_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -67,7 +67,7 @@ bool Mpu6050::getInterruptLatch()
 // @see MPU6050_INTCFG_LATCH_INT_EN_BIT
 void Mpu6050::setInterruptLatch( bool latch )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_LATCH_INT_EN_BIT, latch );
+  i2c.writeBitToByte( MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_LATCH_INT_EN_BIT, latch );
 }
 
 // Get interrupt latch clear mode.
@@ -77,7 +77,7 @@ void Mpu6050::setInterruptLatch( bool latch )
 // @see MPU6050_INTCFG_INT_RD_CLEAR_BIT
 bool Mpu6050::getInterruptLatchClear()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_INT_RD_CLEAR_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_INT_RD_CLEAR_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -88,7 +88,7 @@ bool Mpu6050::getInterruptLatchClear()
 // @see MPU6050_INTCFG_INT_RD_CLEAR_BIT
 void Mpu6050::setInterruptLatchClear( bool clear )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_INT_RD_CLEAR_BIT, clear );
+  i2c.writeBitToByte( MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_INT_RD_CLEAR_BIT, clear );
 }
 
 // Get FSYNC interrupt logic level mode.
@@ -98,7 +98,7 @@ void Mpu6050::setInterruptLatchClear( bool clear )
 // @see MPU6050_INTCFG_FSYNC_INT_LEVEL_BIT
 bool Mpu6050::getFSyncInterruptLevel()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_FSYNC_INT_LEVEL_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_FSYNC_INT_LEVEL_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -109,7 +109,7 @@ bool Mpu6050::getFSyncInterruptLevel()
 // @see MPU6050_INTCFG_FSYNC_INT_LEVEL_BIT
 void Mpu6050::setFSyncInterruptLevel( bool level )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_FSYNC_INT_LEVEL_BIT, level );
+  i2c.writeBitToByte( MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_FSYNC_INT_LEVEL_BIT, level );
 }
 
 // Get FSYNC pin interrupt enabled setting.
@@ -119,7 +119,7 @@ void Mpu6050::setFSyncInterruptLevel( bool level )
 // @see MPU6050_INTCFG_FSYNC_INT_EN_BIT
 bool Mpu6050::getFSyncInterruptEnabled()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_FSYNC_INT_EN_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_FSYNC_INT_EN_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -130,7 +130,7 @@ bool Mpu6050::getFSyncInterruptEnabled()
 // @see MPU6050_INTCFG_FSYNC_INT_EN_BIT
 void Mpu6050::setFSyncInterruptEnabled( bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_FSYNC_INT_EN_BIT, enabled );
+  i2c.writeBitToByte( MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_FSYNC_INT_EN_BIT, enabled );
 }
 
 
@@ -144,7 +144,7 @@ void Mpu6050::setFSyncInterruptEnabled( bool enabled )
 // @see MPU6050_INTERRUPT_FF_BIT
 u8 Mpu6050::getIntEnabled()
 {
-  i2c.readByte(device_address, MPU6050_RA_INT_ENABLE, buffer, 0 );
+  i2c.readByte(MPU6050_RA_INT_ENABLE, buffer, 0 );
   return buffer[0];
 }
 
@@ -157,7 +157,7 @@ u8 Mpu6050::getIntEnabled()
 // @see MPU6050_INTERRUPT_FF_BIT
 void Mpu6050::setIntEnabled( u8 enabled )
 {
-  i2c.writeByte( device_address, MPU6050_RA_INT_ENABLE, enabled );
+  i2c.writeByte( MPU6050_RA_INT_ENABLE, enabled );
 }
 
 // Get Free Fall interrupt enabled status.
@@ -167,7 +167,7 @@ void Mpu6050::setIntEnabled( u8 enabled )
 // @see MPU6050_INTERRUPT_FF_BIT
 bool Mpu6050::getIntFreefallEnabled()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_INT_ENABLE, MPU6050_INTERRUPT_FF_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_INT_ENABLE, MPU6050_INTERRUPT_FF_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -178,7 +178,7 @@ bool Mpu6050::getIntFreefallEnabled()
 // @see MPU6050_INTERRUPT_FF_BIT
 void Mpu6050::setIntFreefallEnabled( bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_INT_ENABLE, MPU6050_INTERRUPT_FF_BIT, enabled );
+  i2c.writeBitToByte( MPU6050_RA_INT_ENABLE, MPU6050_INTERRUPT_FF_BIT, enabled );
 }
 
 // Get Motion Detection interrupt enabled status.
@@ -188,7 +188,7 @@ void Mpu6050::setIntFreefallEnabled( bool enabled )
 // @see MPU6050_INTERRUPT_MOT_BIT
 bool Mpu6050::getIntMotionEnabled()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_INT_ENABLE, MPU6050_INTERRUPT_MOT_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_INT_ENABLE, MPU6050_INTERRUPT_MOT_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -199,7 +199,7 @@ bool Mpu6050::getIntMotionEnabled()
 // @see MPU6050_INTERRUPT_MOT_BIT
 void Mpu6050::setIntMotionEnabled( bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_INT_ENABLE, MPU6050_INTERRUPT_MOT_BIT, enabled );
+  i2c.writeBitToByte( MPU6050_RA_INT_ENABLE, MPU6050_INTERRUPT_MOT_BIT, enabled );
 }
 
 // Get Zero Motion Detection interrupt enabled status.
@@ -209,7 +209,7 @@ void Mpu6050::setIntMotionEnabled( bool enabled )
 // @see MPU6050_INTERRUPT_ZMOT_BIT
 bool Mpu6050::getIntZeroMotionEnabled()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_INT_ENABLE, MPU6050_INTERRUPT_ZMOT_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_INT_ENABLE, MPU6050_INTERRUPT_ZMOT_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -220,7 +220,7 @@ bool Mpu6050::getIntZeroMotionEnabled()
 // @see MPU6050_INTERRUPT_ZMOT_BIT
 void Mpu6050::setIntZeroMotionEnabled( bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_INT_ENABLE, MPU6050_INTERRUPT_ZMOT_BIT, enabled );
+  i2c.writeBitToByte( MPU6050_RA_INT_ENABLE, MPU6050_INTERRUPT_ZMOT_BIT, enabled );
 }
 
 // Get FIFO MPU6050_buffer Overflow interrupt enabled status.
@@ -230,7 +230,7 @@ void Mpu6050::setIntZeroMotionEnabled( bool enabled )
 // @see MPU6050_INTERRUPT_FIFO_OFLOW_BIT
 bool Mpu6050::getIntFIFOBufferOverflowEnabled()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_INT_ENABLE, MPU6050_INTERRUPT_FIFO_OFLOW_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_INT_ENABLE, MPU6050_INTERRUPT_FIFO_OFLOW_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -241,7 +241,7 @@ bool Mpu6050::getIntFIFOBufferOverflowEnabled()
 // @see MPU6050_INTERRUPT_FIFO_OFLOW_BIT
 void Mpu6050::setIntFIFOBufferOverflowEnabled( bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_INT_ENABLE, MPU6050_INTERRUPT_FIFO_OFLOW_BIT, enabled );
+  i2c.writeBitToByte( MPU6050_RA_INT_ENABLE, MPU6050_INTERRUPT_FIFO_OFLOW_BIT, enabled );
 }
 
 // Get I2C Master interrupt enabled status.
@@ -252,7 +252,7 @@ void Mpu6050::setIntFIFOBufferOverflowEnabled( bool enabled )
 // @see MPU6050_INTERRUPT_I2C_MST_INT_BIT
 bool Mpu6050::getIntI2CMasterEnabled()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_INT_ENABLE, MPU6050_INTERRUPT_I2C_MST_INT_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_INT_ENABLE, MPU6050_INTERRUPT_I2C_MST_INT_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -263,7 +263,7 @@ bool Mpu6050::getIntI2CMasterEnabled()
 // @see MPU6050_INTERRUPT_I2C_MST_INT_BIT
 void Mpu6050::setIntI2CMasterEnabled( bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_INT_ENABLE, MPU6050_INTERRUPT_I2C_MST_INT_BIT, enabled );
+  i2c.writeBitToByte( MPU6050_RA_INT_ENABLE, MPU6050_INTERRUPT_I2C_MST_INT_BIT, enabled );
 }
 
 // Get Data Ready interrupt enabled setting.
@@ -274,7 +274,7 @@ void Mpu6050::setIntI2CMasterEnabled( bool enabled )
 // @see MPU6050_INTERRUPT_DATA_RDY_BIT
 bool Mpu6050::getIntDataReadyEnabled()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_INT_ENABLE, MPU6050_INTERRUPT_DATA_RDY_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_INT_ENABLE, MPU6050_INTERRUPT_DATA_RDY_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -285,7 +285,7 @@ bool Mpu6050::getIntDataReadyEnabled()
 // @see MPU6050_INTERRUPT_DATA_RDY_BIT
 void Mpu6050::setIntDataReadyEnabled( bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_INT_ENABLE, MPU6050_INTERRUPT_DATA_RDY_BIT, enabled );
+  i2c.writeBitToByte( MPU6050_RA_INT_ENABLE, MPU6050_INTERRUPT_DATA_RDY_BIT, enabled );
 }
 
 
@@ -299,7 +299,7 @@ void Mpu6050::setIntDataReadyEnabled( bool enabled )
 // @see MPU6050_RA_INT_STATUS
 u8 Mpu6050::getIntStatus()
 {
-  i2c.readByte(device_address, MPU6050_RA_INT_STATUS, buffer, 0 );
+  i2c.readByte(MPU6050_RA_INT_STATUS, buffer, 0 );
   return buffer[0];
 }
 
@@ -311,7 +311,7 @@ u8 Mpu6050::getIntStatus()
 // @see MPU6050_INTERRUPT_FF_BIT
 bool Mpu6050::getIntFreefallStatus()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_INT_STATUS, MPU6050_INTERRUPT_FF_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_INT_STATUS, MPU6050_INTERRUPT_FF_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -323,7 +323,7 @@ bool Mpu6050::getIntFreefallStatus()
 // @see MPU6050_INTERRUPT_MOT_BIT
 bool Mpu6050::getIntMotionStatus()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_INT_STATUS, MPU6050_INTERRUPT_MOT_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_INT_STATUS, MPU6050_INTERRUPT_MOT_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -335,7 +335,7 @@ bool Mpu6050::getIntMotionStatus()
 // @see MPU6050_INTERRUPT_ZMOT_BIT
 bool Mpu6050::getIntZeroMotionStatus()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_INT_STATUS, MPU6050_INTERRUPT_ZMOT_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_INT_STATUS, MPU6050_INTERRUPT_ZMOT_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -347,7 +347,7 @@ bool Mpu6050::getIntZeroMotionStatus()
 // @see MPU6050_INTERRUPT_FIFO_OFLOW_BIT
 bool Mpu6050::getIntFIFOBufferOverflowStatus()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_INT_STATUS, MPU6050_INTERRUPT_FIFO_OFLOW_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_INT_STATUS, MPU6050_INTERRUPT_FIFO_OFLOW_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -360,7 +360,7 @@ bool Mpu6050::getIntFIFOBufferOverflowStatus()
 // @see MPU6050_INTERRUPT_I2C_MST_INT_BIT
 bool Mpu6050::getIntI2CMasterStatus()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_INT_STATUS, MPU6050_INTERRUPT_I2C_MST_INT_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_INT_STATUS, MPU6050_INTERRUPT_I2C_MST_INT_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -372,7 +372,7 @@ bool Mpu6050::getIntI2CMasterStatus()
 // @see MPU6050_INTERRUPT_DATA_RDY_BIT
 bool Mpu6050::getIntDataReadyStatus()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_INT_STATUS, MPU6050_INTERRUPT_DATA_RDY_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_INT_STATUS, MPU6050_INTERRUPT_DATA_RDY_BIT, buffer, 0 );
   return buffer[0];
 }
 */

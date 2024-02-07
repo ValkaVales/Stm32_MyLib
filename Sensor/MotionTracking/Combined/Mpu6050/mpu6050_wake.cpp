@@ -19,7 +19,7 @@
 // @see MPU6050_DETECT_ACCEL_ON_DELAY_BIT
 u8 Mpu6050::getAccelerometerPowerOnDelay()
 {
-  return i2c.readBitsFromByte( device_address, MPU6050_RA_MOT_DETECT_CTRL, MPU6050_DETECT_ACCEL_ON_DELAY_BIT, MPU6050_DETECT_ACCEL_ON_DELAY_LENGTH );
+  return i2c.readBitsFromByte( MPU6050_RA_MOT_DETECT_CTRL, MPU6050_DETECT_ACCEL_ON_DELAY_BIT, MPU6050_DETECT_ACCEL_ON_DELAY_LENGTH );
 }
 
 // Set accelerometer power-on delay.
@@ -29,7 +29,7 @@ u8 Mpu6050::getAccelerometerPowerOnDelay()
 // @see MPU6050_DETECT_ACCEL_ON_DELAY_BIT
 void Mpu6050::setAccelerometerPowerOnDelay( u8 delay )
 {
-  i2c.writeBitsToByte( device_address, MPU6050_RA_MOT_DETECT_CTRL, MPU6050_DETECT_ACCEL_ON_DELAY_BIT, MPU6050_DETECT_ACCEL_ON_DELAY_LENGTH, delay );
+  i2c.writeBitsToByte( MPU6050_RA_MOT_DETECT_CTRL, MPU6050_DETECT_ACCEL_ON_DELAY_BIT, MPU6050_DETECT_ACCEL_ON_DELAY_LENGTH, delay );
 }
 
 
@@ -43,7 +43,7 @@ void Mpu6050::setAccelerometerPowerOnDelay( u8 delay )
 // @see MPU6050_PWR1_CYCLE_BIT
 bool Mpu6050::getWakeCycleEnabled()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_PWR_MGMT_1, MPU6050_PWR1_CYCLE_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_PWR_MGMT_1, MPU6050_PWR1_CYCLE_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -54,7 +54,7 @@ bool Mpu6050::getWakeCycleEnabled()
 // @see MPU6050_PWR1_CYCLE_BIT
 void Mpu6050::setWakeCycleEnabled( bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_PWR_MGMT_1, MPU6050_PWR1_CYCLE_BIT, enabled );
+  i2c.writeBitToByte( MPU6050_RA_PWR_MGMT_1, MPU6050_PWR1_CYCLE_BIT, enabled );
 }
 
 
@@ -85,7 +85,7 @@ void Mpu6050::setWakeCycleEnabled( bool enabled )
 // @see MPU6050_RA_PWR_MGMT_2
 u8 Mpu6050::getWakeFrequency()
 {
-  return i2c.readBitsFromByte( device_address, MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_LP_WAKE_CTRL_BIT, MPU6050_PWR2_LP_WAKE_CTRL_LENGTH );
+  return i2c.readBitsFromByte( MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_LP_WAKE_CTRL_BIT, MPU6050_PWR2_LP_WAKE_CTRL_LENGTH );
 }
 
 // Set wake frequency in Accel-Only Low Power Mode.
@@ -93,7 +93,7 @@ u8 Mpu6050::getWakeFrequency()
 // @see MPU6050_RA_PWR_MGMT_2
 void Mpu6050::setWakeFrequency( u8 frequency )
 {
-  i2c.writeBitsToByte( device_address, MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_LP_WAKE_CTRL_BIT, MPU6050_PWR2_LP_WAKE_CTRL_LENGTH, frequency );
+  i2c.writeBitsToByte( MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_LP_WAKE_CTRL_BIT, MPU6050_PWR2_LP_WAKE_CTRL_LENGTH, frequency );
 }
 
 // Get X-axis accelerometer standby enabled status.
@@ -103,7 +103,7 @@ void Mpu6050::setWakeFrequency( u8 frequency )
 // @see MPU6050_PWR2_STBY_XA_BIT
 bool Mpu6050::getStandbyXAccelEnabled()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_XA_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_XA_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -114,7 +114,7 @@ bool Mpu6050::getStandbyXAccelEnabled()
 // @see MPU6050_PWR2_STBY_XA_BIT
 void Mpu6050::setStandbyXAccelEnabled( bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_XA_BIT, enabled );
+  i2c.writeBitToByte( MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_XA_BIT, enabled );
 }
 
 // Get Y-axis accelerometer standby enabled status.
@@ -124,7 +124,7 @@ void Mpu6050::setStandbyXAccelEnabled( bool enabled )
 // @see MPU6050_PWR2_STBY_YA_BIT
 bool Mpu6050::getStandbyYAccelEnabled()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_YA_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_YA_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -135,7 +135,7 @@ bool Mpu6050::getStandbyYAccelEnabled()
 // @see MPU6050_PWR2_STBY_YA_BIT
 void Mpu6050::setStandbyYAccelEnabled( bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_YA_BIT, enabled );
+  i2c.writeBitToByte( MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_YA_BIT, enabled );
 }
 
 // Get Z-axis accelerometer standby enabled status.
@@ -145,7 +145,7 @@ void Mpu6050::setStandbyYAccelEnabled( bool enabled )
 // @see MPU6050_PWR2_STBY_ZA_BIT
 bool Mpu6050::getStandbyZAccelEnabled()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_ZA_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_ZA_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -156,7 +156,7 @@ bool Mpu6050::getStandbyZAccelEnabled()
 // @see MPU6050_PWR2_STBY_ZA_BIT
 void Mpu6050::setStandbyZAccelEnabled( bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_ZA_BIT, enabled );
+  i2c.writeBitToByte( MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_ZA_BIT, enabled );
 }
 
 // Get X-axis gyroscope standby enabled status.
@@ -166,7 +166,7 @@ void Mpu6050::setStandbyZAccelEnabled( bool enabled )
 // @see MPU6050_PWR2_STBY_XG_BIT
 bool Mpu6050::getStandbyXGyroEnabled()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_XG_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_XG_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -177,7 +177,7 @@ bool Mpu6050::getStandbyXGyroEnabled()
 // @see MPU6050_PWR2_STBY_XG_BIT
 void Mpu6050::setStandbyXGyroEnabled( bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_XG_BIT, enabled );
+  i2c.writeBitToByte( MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_XG_BIT, enabled );
 }
 
 // Get Y-axis gyroscope standby enabled status.
@@ -187,7 +187,7 @@ void Mpu6050::setStandbyXGyroEnabled( bool enabled )
 // @see MPU6050_PWR2_STBY_YG_BIT
 bool Mpu6050::getStandbyYGyroEnabled()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_YG_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_YG_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -198,7 +198,7 @@ bool Mpu6050::getStandbyYGyroEnabled()
 // @see MPU6050_PWR2_STBY_YG_BIT
 void Mpu6050::setStandbyYGyroEnabled( bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_YG_BIT, enabled );
+  i2c.writeBitToByte( MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_YG_BIT, enabled );
 }
 
 // Get Z-axis gyroscope standby enabled status.
@@ -208,7 +208,7 @@ void Mpu6050::setStandbyYGyroEnabled( bool enabled )
 // @see MPU6050_PWR2_STBY_ZG_BIT
 bool Mpu6050::getStandbyZGyroEnabled()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_ZG_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_ZG_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -219,7 +219,7 @@ bool Mpu6050::getStandbyZGyroEnabled()
 // @see MPU6050_PWR2_STBY_ZG_BIT
 void Mpu6050::setStandbyZGyroEnabled( bool enabled )
 {
-  i2c.writeBitToByte( device_address, MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_ZG_BIT, enabled );
+  i2c.writeBitToByte( MPU6050_RA_PWR_MGMT_2, MPU6050_PWR2_STBY_ZG_BIT, enabled );
 }
 */
 

@@ -5,8 +5,7 @@
 #ifdef USE_HMC5883
 
 Hmc5883::Hmc5883( I2C_HandleTypeDef * i2c_hal )
-  : i2c ( i2c_hal )
-  , device_address ( HMC5883_MAG_I2C_ADDRESS << 1 )
+  : i2c ( i2c_hal, HMC5883_MAG_I2C_ADDRESS )
 {
 }
 
@@ -23,7 +22,7 @@ bool Hmc5883::detect()
   {
     HAL_Delay( 10 );
 
-    u8 sig = i2c.readByteSimple( device_address, 0x0A );
+    u8 sig = i2c.readByteSimple( 0x0A );
     logg( "Hmc5883::detect()   sig %u", sig );
 
     if ( sig == 'H' )
@@ -40,13 +39,13 @@ bool Hmc5883::init()
 {
   logg( "Hmc5883::init()" );
 
-  i2c.writeByte( device_address, HMC58X3_R_CONFA, HMC_CONFA_8_SAMPLES | HMC_CONFA_DOR_15HZ | HMC_CONFA_NORMAL );   // Configuration Register A  -- 0 11 100 00  num samples: 8 ; output rate: 75Hz ; normal measurement mode
+  i2c.writeByte( HMC58X3_R_CONFA, HMC_CONFA_8_SAMPLES | HMC_CONFA_DOR_15HZ | HMC_CONFA_NORMAL );   // Configuration Register A  -- 0 11 100 00  num samples: 8 ; output rate: 75Hz ; normal measurement mode
   HAL_Delay( 10 );
 
-  i2c.writeByte( device_address, HMC58X3_R_CONFB, HMC_CONFB_GAIN_1_3GA );   // Configuration Register B  -- 001 00000    configuration gain 1.3Ga
+  i2c.writeByte( HMC58X3_R_CONFB, HMC_CONFB_GAIN_1_3GA );   // Configuration Register B  -- 001 00000    configuration gain 1.3Ga
   HAL_Delay( 10 );
 
-  i2c.writeByte( device_address, HMC58X3_R_MODE, HMC_MODE_CONTINOUS );    // Mode register             -- 000000 00    continuous Conversion Mode
+  i2c.writeByte( HMC58X3_R_MODE, HMC_MODE_CONTINOUS );    // Mode register             -- 000000 00    continuous Conversion Mode
   HAL_Delay( 10 );
 
   return true;
@@ -56,7 +55,7 @@ bool Hmc5883::read( i16 * data )
 {
   u8 buf[6];
 
-  if ( !i2c.readBytes( device_address, HMC58X3_REG_DATA, buf, 6 ) )
+  if ( !i2c.readBytes( HMC58X3_REG_DATA, buf, 6 ) )
   {
     data[0] = 0;
     data[1] = 0;

@@ -7,13 +7,8 @@
 
 #ifdef USE_VL53L1
 
-#define _I2CWrite( data, size )  (i2c.writeBytes( device_address, data, size ) ? 0: 1)
-#define _I2CRead( data, size )   (i2c.readBytes ( device_address, data, size ) ? 0: 1)
-
-
 Vl53l1::Vl53l1( I2C_HandleTypeDef * i2c_hal )
-  : i2c ( i2c_hal )
-  , device_address ( VL53L1_I2C_DEVICE_ADDRESS << 1 )
+  : i2c ( i2c_hal, VL53L1_I2C_DEVICE_ADDRESS )
 
   , lastMeasurementCm     ( OUT_OF_RANGE )
   , lastMeasurementIsNew  ( false )
@@ -28,7 +23,7 @@ Vl53l1::~Vl53l1()
 }
 
 
-ErrType Vl53l1::writeBytes( u16 index, u8 *data, u32 count )
+ErrType Vl53l1::writeBytes( u16 index, u8 *data, u32 count ) // TODO: remove
 {
   if ( count > sizeof(_I2CBuffer) - 1 )
     return ErrType::VL53_INVALID_PARAMS;
@@ -38,53 +33,52 @@ ErrType Vl53l1::writeBytes( u16 index, u8 *data, u32 count )
 
   memcpy( &_I2CBuffer[2], data, count );
 
-  if ( _I2CWrite( _I2CBuffer, count + 2 ) )
+  if ( !i2c.writeBytes( _I2CBuffer, count + 2 ) )
     return ErrType::VL53_CONTROL_INTERFACE;
 
   return ErrType::VL53_OK;
 }
 
-// the ranging_sensor_comms.dll will take care of the page selection
-ErrType Vl53l1::readBytes( u16 index, u8 *data, u32 count )
+ErrType Vl53l1::readBytes( u16 index, u8 *data, u32 count ) // TODO: remove
 {
   _I2CBuffer[0] = index >> 8;
   _I2CBuffer[1] = index & 0xff;
 
-  if ( _I2CWrite( _I2CBuffer, 2 ) )
+  if ( !i2c.writeBytes( _I2CBuffer, 2 ) )
     return ErrType::VL53_CONTROL_INTERFACE;
 
-  if ( _I2CRead( data, count ) )
+  if ( !i2c.readBytes( data, count ) )
     return ErrType::VL53_CONTROL_INTERFACE;
 
   return ErrType::VL53_OK;
 }
 
-ErrType Vl53l1::writeByte( u16 index, u8 data )
+ErrType Vl53l1::writeByte( u16 index, u8 data ) // TODO: remove
 {
   _I2CBuffer[0] = index >> 8;
   _I2CBuffer[1] = index & 0xff;
   _I2CBuffer[2] = data;
 
-  if ( _I2CWrite( _I2CBuffer, 3 ) )
+  if ( !i2c.writeBytes( _I2CBuffer, 3 ) )
     return ErrType::VL53_CONTROL_INTERFACE;
 
   return ErrType::VL53_OK;
 }
 
-ErrType Vl53l1::writeWord( u16 index, u16 data )
+ErrType Vl53l1::writeWord( u16 index, u16 data ) // TODO: remove
 {
   _I2CBuffer[0] = index >> 8;
   _I2CBuffer[1] = index & 0xff;
   _I2CBuffer[2] = data >> 8;
   _I2CBuffer[3] = data & 0x00FF;
 
-  if ( _I2CWrite( _I2CBuffer, 4 ) )
+  if ( !i2c.writeBytes( _I2CBuffer, 4 ) )
     return ErrType::VL53_CONTROL_INTERFACE;
 
   return ErrType::VL53_OK;
 }
 
-ErrType Vl53l1::writeU32( u16 index, u32 data )
+ErrType Vl53l1::writeU32( u16 index, u32 data ) // TODO: remove
 {
   _I2CBuffer[0] = index >> 8;
   _I2CBuffer[1] = index & 0xff;
@@ -93,28 +87,28 @@ ErrType Vl53l1::writeU32( u16 index, u32 data )
   _I2CBuffer[4] = (data >> 8)  & 0xff;
   _I2CBuffer[5] = (data >> 0 ) & 0xff;
 
-  if ( _I2CWrite( _I2CBuffer, 6 ) )
+  if ( !i2c.writeBytes( _I2CBuffer, 6 ) )
     return ErrType::VL53_CONTROL_INTERFACE;
 
   return ErrType::VL53_OK;
 }
 
-ErrType Vl53l1::readByte( u16 index, u8 *data )
+ErrType Vl53l1::readByte( u16 index, u8 *data ) // TODO: remove
 {
   _I2CBuffer[0] = index >> 8;
   _I2CBuffer[1] = index & 0xff;
 
-  if ( _I2CWrite( _I2CBuffer, 2 ) )
+  if ( !i2c.writeBytes( _I2CBuffer, 2 ) )
     return ErrType::VL53_CONTROL_INTERFACE;
 
   //logg( "Vl53l1::readByte() WRITE succeeded" );
-  if ( _I2CRead( data, 1 ) )
+  if ( !i2c.readBytes( data, 1 ) )
     return ErrType::VL53_CONTROL_INTERFACE;
 
   return ErrType::VL53_OK;
 }
 
-ErrType Vl53l1::updateByte( u16 index, u8 and_data, u8 or_data )
+ErrType Vl53l1::updateByte( u16 index, u8 and_data, u8 or_data ) // TODO: remove
 {
   u8 data;
   ErrType status = readByte( index, &data );
@@ -125,15 +119,15 @@ ErrType Vl53l1::updateByte( u16 index, u8 and_data, u8 or_data )
   return writeByte( index, data );
 }
 
-ErrType Vl53l1::readWord( u16 index, u16 *data )
+ErrType Vl53l1::readWord( u16 index, u16 *data ) // TODO: remove
 {
   _I2CBuffer[0] = index >> 8;
   _I2CBuffer[1] = index & 0xff;
 
-  if( _I2CWrite( _I2CBuffer, 2 ) )
+  if( !i2c.writeBytes( _I2CBuffer, 2 ) )
     return ErrType::VL53_CONTROL_INTERFACE;
 
-  if ( _I2CRead( _I2CBuffer, 2 ) )
+  if ( !i2c.readBytes( _I2CBuffer, 2 ) )
     return ErrType::VL53_CONTROL_INTERFACE;
 
   *data = ((u16)_I2CBuffer[0]<<8) + (u16)_I2CBuffer[1];
@@ -141,15 +135,15 @@ ErrType Vl53l1::readWord( u16 index, u16 *data )
   return ErrType::VL53_OK;
 }
 
-ErrType Vl53l1::readU32( u16 index, u32 *data )
+ErrType Vl53l1::readU32( u16 index, u32 *data ) // TODO: remove
 {
   _I2CBuffer[0] = index >> 8;
   _I2CBuffer[1] = index & 0xff;
 
-  if ( _I2CWrite( _I2CBuffer, 2 ) )
+  if ( !i2c.writeBytes( _I2CBuffer, 2 ) )
     return ErrType::VL53_CONTROL_INTERFACE;
 
-  if ( _I2CRead( _I2CBuffer, 4 ) )
+  if ( !i2c.readBytes( _I2CBuffer, 4 ) )
     return ErrType::VL53_CONTROL_INTERFACE;
 
   *data = ((u32)_I2CBuffer[0]<<24) + ((u32)_I2CBuffer[1]<<16) + ((u32)_I2CBuffer[2]<<8) + (u32)_I2CBuffer[3];

@@ -18,14 +18,16 @@ void MyI2c::scanAllAdresses( vector<u8> & addresses )
   const u8 MIN_ADDR = 1;
   const u8 MAX_ADDR = 127;
 
-  logg( "\r\n---------------------------------------------- MyI2c::scanAllAdresses()" );
+  logg( "\r\n---------------------------------------------- MyI2c::scanAllAdresses()   device_address %u", device_address );
+
+  u8 was_device_address = device_address;
 
   for ( u8 i = MIN_ADDR; i < MAX_ADDR; i++ )
   {
-    u8 addr = i << 1;
+    device_address = i << 1;
     u8 byte = 0;
 
-    bool res = readByte( addr, 0x00, byte );
+    bool res = readByte( 0x00, byte );
     if ( res )
     {
       char const * s = "Unknown";
@@ -42,10 +44,11 @@ void MyI2c::scanAllAdresses( vector<u8> & addresses )
       }
 
       addresses.push_back( i );
-      logg( "   i %u (0x%x)   addr %u (0x%x)   byte %u   res %s   Device: %s", i, i, addr, addr, byte, B2STR(res), s );
+      logg( "   i %u (0x%x)   addr %u (0x%x)   byte %u   res %s   Device: %s", i, i, device_address, device_address, byte, B2STR(res), s );
     }
   }
 
+  device_address = was_device_address;
   logg( "----------------------------------------------\r\n" );
 }
 

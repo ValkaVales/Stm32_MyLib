@@ -12,7 +12,7 @@
 // @see MPU6050_RA_MOT_DETECT_STATUS
 u8 Mpu6050::getMotionStatus()
 {
-  i2c.readByte(device_address, MPU6050_RA_MOT_DETECT_STATUS, buffer, 0 );
+  i2c.readByte(MPU6050_RA_MOT_DETECT_STATUS, buffer, 0 );
   return buffer[0];
 }
 
@@ -22,7 +22,7 @@ u8 Mpu6050::getMotionStatus()
 // @see MPU6050_MOTION_MOT_XNEG_BIT
 bool Mpu6050::getXNegMotionDetected()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_MOT_DETECT_STATUS, MPU6050_MOTION_MOT_XNEG_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_MOT_DETECT_STATUS, MPU6050_MOTION_MOT_XNEG_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -32,7 +32,7 @@ bool Mpu6050::getXNegMotionDetected()
 // @see MPU6050_MOTION_MOT_XPOS_BIT
 bool Mpu6050::getXPosMotionDetected()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_MOT_DETECT_STATUS, MPU6050_MOTION_MOT_XPOS_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_MOT_DETECT_STATUS, MPU6050_MOTION_MOT_XPOS_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -42,7 +42,7 @@ bool Mpu6050::getXPosMotionDetected()
 // @see MPU6050_MOTION_MOT_YNEG_BIT
 bool Mpu6050::getYNegMotionDetected()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_MOT_DETECT_STATUS, MPU6050_MOTION_MOT_YNEG_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_MOT_DETECT_STATUS, MPU6050_MOTION_MOT_YNEG_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -52,7 +52,7 @@ bool Mpu6050::getYNegMotionDetected()
 // @see MPU6050_MOTION_MOT_YPOS_BIT
 bool Mpu6050::getYPosMotionDetected()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_MOT_DETECT_STATUS, MPU6050_MOTION_MOT_YPOS_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_MOT_DETECT_STATUS, MPU6050_MOTION_MOT_YPOS_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -62,7 +62,7 @@ bool Mpu6050::getYPosMotionDetected()
 // @see MPU6050_MOTION_MOT_ZNEG_BIT
 bool Mpu6050::getZNegMotionDetected()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_MOT_DETECT_STATUS, MPU6050_MOTION_MOT_ZNEG_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_MOT_DETECT_STATUS, MPU6050_MOTION_MOT_ZNEG_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -72,7 +72,7 @@ bool Mpu6050::getZNegMotionDetected()
 // @see MPU6050_MOTION_MOT_ZPOS_BIT
 bool Mpu6050::getZPosMotionDetected()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_MOT_DETECT_STATUS, MPU6050_MOTION_MOT_ZPOS_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_MOT_DETECT_STATUS, MPU6050_MOTION_MOT_ZPOS_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -82,7 +82,7 @@ bool Mpu6050::getZPosMotionDetected()
 // @see MPU6050_MOTION_MOT_ZRMOT_BIT
 bool Mpu6050::getZeroMotionDetected()
 {
-  i2c.readBitFromByte( device_address, MPU6050_RA_MOT_DETECT_STATUS, MPU6050_MOTION_MOT_ZRMOT_BIT, buffer, 0 );
+  i2c.readBitFromByte( MPU6050_RA_MOT_DETECT_STATUS, MPU6050_MOTION_MOT_ZRMOT_BIT, buffer, 0 );
   return buffer[0];
 }
 
@@ -114,7 +114,7 @@ bool Mpu6050::getZeroMotionDetected()
 // @see MPU6050_DETECT_FF_COUNT_BIT
 u8 Mpu6050::getFreefallDetectionCounterDecrement()
 {
-  return i2c.readBitsFromByte( device_address, MPU6050_RA_MOT_DETECT_CTRL, MPU6050_DETECT_FF_COUNT_BIT, MPU6050_DETECT_FF_COUNT_LENGTH );
+  return i2c.readBitsFromByte( MPU6050_RA_MOT_DETECT_CTRL, MPU6050_DETECT_FF_COUNT_BIT, MPU6050_DETECT_FF_COUNT_LENGTH );
 }
 
 // Set Free Fall detection counter decrement configuration.
@@ -124,7 +124,7 @@ u8 Mpu6050::getFreefallDetectionCounterDecrement()
 // @see MPU6050_DETECT_FF_COUNT_BIT
 void Mpu6050::setFreefallDetectionCounterDecrement( u8 decrement )
 {
-  i2c.writeBitsToByte( device_address, MPU6050_RA_MOT_DETECT_CTRL, MPU6050_DETECT_FF_COUNT_BIT, MPU6050_DETECT_FF_COUNT_LENGTH, decrement );
+  i2c.writeBitsToByte( MPU6050_RA_MOT_DETECT_CTRL, MPU6050_DETECT_FF_COUNT_BIT, MPU6050_DETECT_FF_COUNT_LENGTH, decrement );
 }
 
 // Get Motion detection counter decrement configuration.
@@ -151,7 +151,7 @@ void Mpu6050::setFreefallDetectionCounterDecrement( u8 decrement )
 //
 u8 Mpu6050::getMotionDetectionCounterDecrement()
 {
-  return i2c.readBitsFromByte( device_address, MPU6050_RA_MOT_DETECT_CTRL, MPU6050_DETECT_MOT_COUNT_BIT, MPU6050_DETECT_MOT_COUNT_LENGTH );
+  return i2c.readBitsFromByte( MPU6050_RA_MOT_DETECT_CTRL, MPU6050_DETECT_MOT_COUNT_BIT, MPU6050_DETECT_MOT_COUNT_LENGTH );
 }
 
 // Set Motion detection counter decrement configuration.
@@ -161,7 +161,7 @@ u8 Mpu6050::getMotionDetectionCounterDecrement()
 // @see MPU6050_DETECT_MOT_COUNT_BIT
 void Mpu6050::setMotionDetectionCounterDecrement( u8 decrement )
 {
-  i2c.writeBitsToByte( device_address, MPU6050_RA_MOT_DETECT_CTRL, MPU6050_DETECT_MOT_COUNT_BIT, MPU6050_DETECT_MOT_COUNT_LENGTH, decrement );
+  i2c.writeBitsToByte( MPU6050_RA_MOT_DETECT_CTRL, MPU6050_DETECT_MOT_COUNT_BIT, MPU6050_DETECT_MOT_COUNT_LENGTH, decrement );
 }
 
 
@@ -183,7 +183,7 @@ void Mpu6050::setMotionDetectionCounterDecrement( u8 decrement )
 // @see MPU6050_RA_MOT_THR
 u8 Mpu6050::getMotionDetectionThreshold()
 {
-  i2c.readByte(device_address, MPU6050_RA_MOT_THR, buffer, 0 );
+  i2c.readByte(MPU6050_RA_MOT_THR, buffer, 0 );
   return buffer[0];
 }
 
@@ -193,7 +193,7 @@ u8 Mpu6050::getMotionDetectionThreshold()
 // @see MPU6050_RA_MOT_THR
 void Mpu6050::setMotionDetectionThreshold( u8 threshold )
 {
-  i2c.writeByte( device_address, MPU6050_RA_MOT_THR, threshold );
+  i2c.writeByte( MPU6050_RA_MOT_THR, threshold );
 }
 
 // ================================================================================================== MOT_DUR register
@@ -214,7 +214,7 @@ void Mpu6050::setMotionDetectionThreshold( u8 threshold )
 // @see MPU6050_RA_MOT_DUR
 u8 Mpu6050::getMotionDetectionDuration()
 {
-  i2c.readByte(device_address, MPU6050_RA_MOT_DUR, buffer, 0 );
+  i2c.readByte(MPU6050_RA_MOT_DUR, buffer, 0 );
   return buffer[0];
 }
 
@@ -224,7 +224,7 @@ u8 Mpu6050::getMotionDetectionDuration()
 // @see MPU6050_RA_MOT_DUR
 void Mpu6050::setMotionDetectionDuration( u8 duration )
 {
-  i2c.writeByte( device_address, MPU6050_RA_MOT_DUR, duration );
+  i2c.writeByte( MPU6050_RA_MOT_DUR, duration );
 }
 
 
@@ -256,7 +256,7 @@ void Mpu6050::setMotionDetectionDuration( u8 duration )
 // @see MPU6050_RA_ZRMOT_THR
 u8 Mpu6050::getZeroMotionDetectionThreshold()
 {
-  i2c.readByte(device_address, MPU6050_RA_ZRMOT_THR, buffer, 0 );
+  i2c.readByte(MPU6050_RA_ZRMOT_THR, buffer, 0 );
   return buffer[0];
 }
 
@@ -266,7 +266,7 @@ u8 Mpu6050::getZeroMotionDetectionThreshold()
 // @see MPU6050_RA_ZRMOT_THR
 void Mpu6050::setZeroMotionDetectionThreshold( u8 threshold )
 {
-  i2c.writeByte( device_address, MPU6050_RA_ZRMOT_THR, threshold );
+  i2c.writeByte( MPU6050_RA_ZRMOT_THR, threshold );
 }
 
 // ================================================================================================== ZRMOT_DUR register
@@ -288,7 +288,7 @@ void Mpu6050::setZeroMotionDetectionThreshold( u8 threshold )
 // @see MPU6050_RA_ZRMOT_DUR
 u8 Mpu6050::getZeroMotionDetectionDuration()
 {
-  i2c.readByte(device_address, MPU6050_RA_ZRMOT_DUR, buffer, 0 );
+  i2c.readByte(MPU6050_RA_ZRMOT_DUR, buffer, 0 );
   return buffer[0];
 }
 
@@ -298,7 +298,7 @@ u8 Mpu6050::getZeroMotionDetectionDuration()
 // @see MPU6050_RA_ZRMOT_DUR
 void Mpu6050::setZeroMotionDetectionDuration( u8 duration )
 {
-  i2c.writeByte( device_address, MPU6050_RA_ZRMOT_DUR, duration );
+  i2c.writeByte( MPU6050_RA_ZRMOT_DUR, duration );
 }
 
 
@@ -321,7 +321,7 @@ void Mpu6050::setZeroMotionDetectionDuration( u8 duration )
 
 u8 Mpu6050::getFreefallDetectionThreshold()
 {
-  i2c.readByte(device_address, MPU6050_RA_FF_THR, buffer, 0 );
+  i2c.readByte(MPU6050_RA_FF_THR, buffer, 0 );
   return buffer[0];
 }
 // Get free-fall event acceleration threshold.
@@ -331,7 +331,7 @@ u8 Mpu6050::getFreefallDetectionThreshold()
 
 void Mpu6050::setFreefallDetectionThreshold( u8 threshold )
 {
-  i2c.writeByte( device_address, MPU6050_RA_FF_THR, threshold );
+  i2c.writeByte( MPU6050_RA_FF_THR, threshold );
 }
 
 
@@ -356,7 +356,7 @@ void Mpu6050::setFreefallDetectionThreshold( u8 threshold )
 
 u8 Mpu6050::getFreefallDetectionDuration()
 {
-  i2c.readByte(device_address, MPU6050_RA_FF_DUR, buffer, 0 );
+  i2c.readByte(MPU6050_RA_FF_DUR, buffer, 0 );
   return buffer[0];
 }
 // Get free-fall event duration threshold.
@@ -366,7 +366,7 @@ u8 Mpu6050::getFreefallDetectionDuration()
 
 void Mpu6050::setFreefallDetectionDuration( u8 duration )
 {
-  i2c.writeByte( device_address, MPU6050_RA_FF_DUR, duration );
+  i2c.writeByte( MPU6050_RA_FF_DUR, duration );
 }
 */
 
