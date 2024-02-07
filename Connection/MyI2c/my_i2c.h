@@ -44,6 +44,9 @@ public:
   u8   readByteSimple ( u8 device_address, u8 mem_address );
   u16  readWordSimple ( u8 device_address, u8 mem_address );
 
+  inline bool readI8  ( u8 device_address, u8 mem_address, i8  & data ) { return readByte( device_address, mem_address, (u8&) data ); }
+  inline bool readI16 ( u8 device_address, u8 mem_address, i16 & data ) { return readWord( device_address, mem_address, (u16&)data ); }
+
   // Write commands
   bool writeBytes   ( u8 device_address, u8 mem_address, u8  * data, u8 len );
   bool writeWords   ( u8 device_address, u8 mem_address, u16 * data, u8 len );

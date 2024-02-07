@@ -4,6 +4,7 @@
 #include "Connection/MyI2c/my_i2c.h"
 #include "Config/the_lib_config.hpp"
 #include "bmp280_enums.h"
+#include "bmp280_consts.h"
 
 
 class Bmp280
@@ -13,6 +14,7 @@ private:
   u8 device_address;
 
   bool is_valid;
+  u8 id;
 
   //
   BMP280_Mode mode;
@@ -49,8 +51,29 @@ public:
   Bmp280( I2C_HandleTypeDef * i2c_hal );
   ~Bmp280();
 
+  bool init();
+
+  bool forceMeasurement();
+  bool isMeasuring();
+
+  bool readToLong ( i32   &temperature, u32   &pressure, u32   &humidity );
+  bool readToFloat( float &temperature, float &pressure, float &humidity );
+
 private:
   inline bool useHumidity() const { return (id == BME280_CHIP_ID); }
 
+  bool readWord ( u8 addr, u16 &data ) { return i2c.readWord ( device_address, addr, data ); }
+  bool readI16  ( u8 addr, i16 &data ) { return i2c.readI16  ( device_address, addr, data ); }
+  bool readByte ( u8 addr, u8  &data ) { return i2c.readByte ( device_address, addr, data ); }
+  bool readI8   ( u8 addr, i8  &data ) { return i2c.readI8   ( device_address, addr, data ); }
+  bool writeByte( u8 addr, u8   data ) { return i2c.writeByte( device_address, addr, data ); }
+  bool readBytes( u8 addr, u8 * data, u8 len ) { return i2c.readBytes( device_address, addr, data, len ); }
+
+  bool readCalibrationData();
+  bool readHumidityCalibrationData();
+
+  i32 compensateTemperature ( i32 adc_temp  , i32 &fine_temp );
+  u32 compensatePressure    ( i32 adc_press , i32 fine_temp );
+  u32 compensateHumidity    ( i32 adc_hum   , i32 fine_temp );
 };
 
