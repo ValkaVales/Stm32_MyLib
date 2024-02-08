@@ -5,7 +5,7 @@
 #include "Common/common.h"
 
 
-#ifdef USE_MPU6050
+#if defined(USE_MPU6050) && defined(USE_HMC5883)
 
 void Mpu6050::initSlaveCompass()
 {
@@ -46,4 +46,4 @@ void Mpu6050::initSlaveCompass()
   setSlaveEnabled( 0, true );
 }
 
-#endif // USE_MPU6050
+#endif // defined(USE_MPU6050) && defined(USE_HMC5883)

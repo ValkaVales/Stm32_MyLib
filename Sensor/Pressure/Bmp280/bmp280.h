@@ -50,6 +50,7 @@ public:
   Bmp280( I2C_HandleTypeDef * i2c_hal );
   ~Bmp280();
 
+  bool detect();
   bool init();
 
   bool forceMeasurement();

@@ -25,20 +25,46 @@ Bmp280::~Bmp280()
 
 bool Bmp280::readCalibrationData()
 {
-  return i2c.readWord( 0x88, dig_T1 )
-      && i2c.readI16( 0x8a, dig_T2 )
-      && i2c.readI16( 0x8c, dig_T3 )
+  logg( "Bmp280::readCalibrationData()" );
 
-      && i2c.readWord( 0x8e, dig_P1 )
-      && i2c.readI16( 0x90, dig_P2 )
-      && i2c.readI16( 0x92, dig_P3 )
-      && i2c.readI16( 0x94, dig_P4 )
-      && i2c.readI16( 0x96, dig_P5 )
-      && i2c.readI16( 0x98, dig_P6 )
-      && i2c.readI16( 0x9a, dig_P7 )
-      && i2c.readI16( 0x9c, dig_P8 )
-      && i2c.readI16( 0x9e, dig_P9 )
-      ;
+  u8 buf[24];
+  if ( !i2c.readBytes( 0x88, buf, 24 ) )
+  {
+    logg( "buf reading error" );
+    return false;
+  }
+
+  dig_T1 = (((u16)buf[ 1]) << 8) | buf[ 0];
+  dig_T2 = (((i16)buf[ 3]) << 8) | buf[ 2];
+  dig_T3 = (((i16)buf[ 5]) << 8) | buf[ 4];
+
+  dig_P1 = (((u16)buf[ 7]) << 8) | buf[ 6];
+  dig_P2 = (((i16)buf[ 9]) << 8) | buf[ 8];
+  dig_P3 = (((i16)buf[11]) << 8) | buf[10];
+  dig_P4 = (((i16)buf[13]) << 8) | buf[12];
+  dig_P5 = (((i16)buf[15]) << 8) | buf[14];
+  dig_P6 = (((i16)buf[17]) << 8) | buf[16];
+  dig_P7 = (((i16)buf[19]) << 8) | buf[18];
+  dig_P8 = (((i16)buf[21]) << 8) | buf[20];
+  dig_P9 = (((i16)buf[23]) << 8) | buf[22];
+
+  logg( "dig_T1 %u   dig_T2 %d   dig_T3 %d", dig_T1, dig_T2, dig_T3 );
+  logg( "dig_P1 %u   dig_P2 %d   dig_P3 %d   dig_P4 %d   dig_P5 %d   dig_P6 %d   dig_P7 %d   dig_P8 %d   dig_P9 %d", dig_P1, dig_P2, dig_P3, dig_P4, dig_P5, dig_P6, dig_P7, dig_P8, dig_P9 );
+/*
+  if ( !i2c.readWord( 0x88, dig_T1 ) ) { logg( "  01 err" );  return false;  }
+  if ( !i2c.readI16 ( 0x8a, dig_T2 ) ) { logg( "  02 err" );  return false;  }
+  if ( !i2c.readI16 ( 0x8c, dig_T3 ) ) { logg( "  03 err" );  return false;  }
+  if ( !i2c.readWord( 0x8e, dig_P1 ) ) { logg( "  04 err" );  return false;  }
+  if ( !i2c.readI16 ( 0x90, dig_P2 ) ) { logg( "  05 err" );  return false;  }
+  if ( !i2c.readI16 ( 0x92, dig_P3 ) ) { logg( "  06 err" );  return false;  }
+  if ( !i2c.readI16 ( 0x94, dig_P4 ) ) { logg( "  07 err" );  return false;  }
+  if ( !i2c.readI16 ( 0x96, dig_P5 ) ) { logg( "  08 err" );  return false;  }
+  if ( !i2c.readI16 ( 0x98, dig_P6 ) ) { logg( "  09 err" );  return false;  }
+  if ( !i2c.readI16 ( 0x9a, dig_P7 ) ) { logg( "  10 err" );  return false;  }
+  if ( !i2c.readI16 ( 0x9c, dig_P8 ) ) { logg( "  11 err" );  return false;  }
+  if ( !i2c.readI16 ( 0x9e, dig_P9 ) ) { logg( "  12 err" );  return false;  }
+*/
+  return true;
 }
 
 bool Bmp280::readHumidityCalibrationData()
@@ -58,17 +84,24 @@ bool Bmp280::readHumidityCalibrationData()
   return true;
 }
 
+bool Bmp280::detect()
+{
+  u8 id = 0;
+  if ( !i2c.readByte( BMP280_REG_ID, id ) )
+  {
+    logg( "Bmp280::detect()   could not read id" );
+    return false;
+  }
+
+  logg( "Bmp280::detect()   id %u", id );
+
+  is_valid = (id == BMP280_CHIP_ID) || (id == BME280_CHIP_ID);
+  return is_valid;
+}
+
 bool Bmp280::init()
 {
   logg( "Bmp280::init()" );
-  if ( !i2c.readByte( BMP280_REG_ID, id ) )
-    return false;
-
-  if ( id != BMP280_CHIP_ID && id != BME280_CHIP_ID )
-  {
-    logg( "Incorrect chip ID  %d", id );
-    return false;
-  }
 
   // Soft reset.
   if ( !i2c.writeByte( BMP280_REG_RESET, BMP280_RESET_VALUE) )
@@ -86,6 +119,8 @@ bool Bmp280::init()
       logg( "Status reading error" );
       return false;
     }
+
+    logg( "   bmp280 status %u", status );
 
     if ( (status & 1) == 0 )
       break;
@@ -110,9 +145,8 @@ bool Bmp280::init()
     return false;
   }
 
-  if (mode == BMP280_MODE_FORCED) {
+  if ( mode == BMP280_MODE_FORCED )
     mode = BMP280_MODE_SLEEP;  // initial mode for forced is sleep
-  }
 
   u8 ctrl =
         (oversampling_temperature << 5)

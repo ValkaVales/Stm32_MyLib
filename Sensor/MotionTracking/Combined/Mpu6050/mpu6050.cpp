@@ -9,7 +9,9 @@
 
 Mpu6050::Mpu6050(
     I2C_HandleTypeDef * i2c_hal,
+#ifdef USE_HMC5883
     Hmc5883 * slave_compass,
+#endif
 
     i16 ax_calibration_addon,
     i16 ay_calibration_addon,
@@ -20,7 +22,9 @@ Mpu6050::Mpu6050(
     i16 gz_calibration_addon
     )
   : i2c ( i2c_hal, MPU6050_ADDRESS_AD0_LOW )
+#ifdef USE_HMC5883
   , slave_compass ( slave_compass )
+#endif
 
   , is_valid ( false )
 
@@ -68,7 +72,9 @@ void Mpu6050::init()
   setDigitalLowPassFilterMode( MPU6050_DLPF_BW_256 );
   //HAL_Delay( 10 );
 
+#ifdef USE_HMC5883
   initSlaveCompass();
+#endif
 }
 
 void Mpu6050::calibrateGyroAndAccel( i16 iterations_count )

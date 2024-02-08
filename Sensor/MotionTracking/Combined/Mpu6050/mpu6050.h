@@ -11,7 +11,9 @@ class Mpu6050
 {
 private:
   MyI2c i2c;
+#ifdef USE_HMC5883
   Hmc5883 * slave_compass;
+#endif
 
   u8 buffer[22];
 
@@ -28,7 +30,9 @@ private:
 public:
   Mpu6050(
       I2C_HandleTypeDef * i2c_hal,
+#ifdef USE_HMC5883
       Hmc5883 * slave_compass,
+#endif
 
       i16 ax_calibration_addon,
       i16 ay_calibration_addon,
@@ -435,7 +439,9 @@ public:
 private:
   void setMyDefaults_PWR_MGMT_1();
 
+#ifdef USE_HMC5883
   void initSlaveCompass();
+#endif
 
   void logAll( char const * title );
 };

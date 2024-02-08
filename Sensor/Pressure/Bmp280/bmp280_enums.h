@@ -5,7 +5,7 @@ enum BMP280_Mode
 {
   BMP280_MODE_SLEEP   = 0,
   BMP280_MODE_FORCED  = 1, // Measurement is initiated by user
-  BMP280_MODE_NORMAL  = 3  // Continues measurement
+  BMP280_MODE_NORMAL  = 3  // Continuous measurement
 };
 
 enum BMP280_Filter
