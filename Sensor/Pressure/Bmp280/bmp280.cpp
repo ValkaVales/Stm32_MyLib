@@ -10,11 +10,11 @@ Bmp280::Bmp280( I2C_HandleTypeDef * i2c_hal )
   , id        ( 0 )
 
   , mode          ( Bmp280_Mode::Normal )
-  , filter        ( Bmp280_Filter::Filter_Off )
+  , filter        ( Bmp280_Filter::Filter_16 )
   , standby_time  ( Bmp280_StandbyTime::Time_05 )
 
   , oversampling_pressure     ( Bmp280_Oversampling::Mult_16 )
-  , oversampling_temperature  ( Bmp280_Oversampling::Mult_16 )
+  , oversampling_temperature  ( Bmp280_Oversampling::Mult_2 )
 #ifdef BME280
   , oversampling_humidity     ( Bmp280_Oversampling::Single )
 #endif
@@ -253,7 +253,7 @@ i32 Bmp280::compensateTemperature( i32 adc_temp )
       * (i32) dig_T3) >> 14;
 
   fine_temp = var1 + var2;
-  logg( "Bmp280::compensateTemperature()   var1 %ld   var2 %ld   fine_temp %ld", var1, var2, fine_temp );
+  //logg( "Bmp280::compensateTemperature()   var1 %ld   var2 %ld   fine_temp %ld", var1, var2, fine_temp );
   return (fine_temp * 5 + 128) >> 8;
 }
 
@@ -336,23 +336,23 @@ bool Bmp280::readToLong( i32 &temperature, u32 &pressure )
   if ( !i2c.readBytes( (u8)Bmp280_Register::TemperatureMsb, data, size ) )
     return false;
 
-  for ( u8 i = 0; i < size; ++i )
-    logg( "buf[%u]  %u", i, data[i] );
+  //for ( u8 i = 0; i < size; ++i )
+  //  logg( "buf[%u]  %u", i, data[i] );
 
   i32 adc_temp = (((i32)data[0]) << 12) | (((i32)data[1]) << 4) | (data[2] >> 4);
 
-  logg( "Bmp280::readToLong()   adc_temp %ld", adc_temp );
+  //logg( "Bmp280::readToLong()   adc_temp %ld", adc_temp );
 
   // read pressure
   if ( !i2c.readBytes( (u8)Bmp280_Register::PressureMsb, data, size ) )
     return false;
 
-  for ( u8 i = 0; i < size; ++i )
-    logg( "buf[%u]  %u", i, data[i] );
+  //for ( u8 i = 0; i < size; ++i )
+  //  logg( "buf[%u]  %u", i, data[i] );
 
   i32 adc_pressure = (((i32)data[0]) << 12) | (((i32)data[1]) << 4) | (data[2] >> 4);
 
-  logg( "                       adc_pressure %ld", adc_pressure );
+  //logg( "                       adc_pressure %ld", adc_pressure );
   //logg( "Bmp280::readToLong()   adc_pressure %ld   adc_temp %ld", adc_pressure, adc_temp );
 
   //

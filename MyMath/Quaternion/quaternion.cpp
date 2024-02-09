@@ -57,6 +57,7 @@ float Quaternion::lengthSqr() const
 void Quaternion::normalize()
 {
   float len = length();
+  //logg( "Quaternion::normalize()   len %0.4f", len );
   MyAssert( !isZero( len ) );
 
   s /= len;

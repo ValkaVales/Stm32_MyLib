@@ -1,5 +1,6 @@
 #include "quaternion.h"
 #include "MyMath/Common/base.h"
+#include "Dbg/dbg.h"
 
 
 /*
@@ -63,6 +64,8 @@ void Quaternion::fromEulerAngles( float roll, float pitch, float yaw )
   v.x = sin_x * cos_y * cos_z + cos_x * sin_y * sin_z;
   v.y = cos_x * sin_y * cos_z - sin_x * cos_y * sin_z;
   v.z = cos_x * cos_y * sin_z - sin_x * sin_y * cos_z;
+
+  MyAssert( eq( length(), 1.0f, 1e-7f ) );
 }
 
 void Quaternion::toEulerAngles( float & roll, float & pitch, float & yaw )
