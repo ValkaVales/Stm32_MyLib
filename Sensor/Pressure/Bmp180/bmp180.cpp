@@ -212,8 +212,8 @@ float Bmp180::calculateAltitude( u32 pressure )
   if ( !is_valid )
     return -1.0f;
 
-  const float ATM_PRESSURE = 101325.0f; // Pa
-  float p = pressure / ATM_PRESSURE;
+  const float SEA_LEVEL_PRESSURE = 101325.0f; // Pa
+  float p = pressure / SEA_LEVEL_PRESSURE;
 
   return 44330.0f * (1.0f - pow( p, 0.19029495718f ));
 }

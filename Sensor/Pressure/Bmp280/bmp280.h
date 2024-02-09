@@ -26,10 +26,12 @@ private:
   Bmp280_Oversampling oversampling_humidity;
 #endif
 
-  // Calibration values
+  // Temperature calibration values
   u16 dig_T1;
   i16 dig_T2;
   i16 dig_T3;
+
+  // Pressure calibration values
   u16 dig_P1;
   i16 dig_P2;
   i16 dig_P3;
@@ -40,6 +42,7 @@ private:
   i16 dig_P8;
   i16 dig_P9;
 
+#ifdef BME280
   // Humidity compensation for BME280
   u8  dig_H1;
   i16 dig_H2;
@@ -47,6 +50,10 @@ private:
   i16 dig_H4;
   i16 dig_H5;
   i8  dig_H6;
+#endif
+
+  //
+  i32 fine_temp;
 
 public:
   Bmp280( I2C_HandleTypeDef * i2c_hal );
@@ -58,8 +65,16 @@ public:
   bool forceMeasurement();
   bool isMeasuring();
 
+#ifdef BME280
   bool readToLong ( i32   &temperature, u32   &pressure, u32   &humidity );
   bool readToFloat( float &temperature, float &pressure, float &humidity );
+#else
+  bool readToLong ( i32   &temperature, u32   &pressure );
+  bool readToFloat( float &temperature, float &pressure );
+#endif
+
+  static float calcAltitude     ( float pressure );
+  static float waterBoilingPoint( float pressure );
 
 private:
 #ifdef BME280
@@ -71,10 +86,10 @@ private:
   bool readHumidityCalibrationData();
 #endif
 
-  i32 compensateTemperature ( i32 adc_temp  , i32 &fine_temp );
-  u32 compensatePressure    ( i32 adc_press , i32 fine_temp );
+  i32 compensateTemperature ( i32 adc_temp );
+  u32 compensatePressure    ( i32 adc_press );
 #ifdef BME280
-  u32 compensateHumidity    ( i32 adc_hum   , i32 fine_temp );
+  u32 compensateHumidity    ( i32 adc_hum );
 #endif
 };
 

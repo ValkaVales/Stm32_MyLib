@@ -65,6 +65,6 @@ enum class Bmp280_Register : u8
   Config          = 0xf5, // 7-5 - Temperature StandbyTime,           4-2 - Time constant for IIR Filter,     0 - 3-wire SPI enable
 
   PressureMsb     = 0xf7,
-  //TemperatureMsb  = 0xfa,
+  TemperatureMsb  = 0xfa,
 };
 
