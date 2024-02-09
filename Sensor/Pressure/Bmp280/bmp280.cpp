@@ -8,13 +8,15 @@ Bmp280::Bmp280( I2C_HandleTypeDef * i2c_hal )
   , is_valid  ( false )
   , id        ( 0 )
 
-  , mode    ( BMP280_MODE_NORMAL )
-  , filter  ( BMP280_FILTER_OFF )
-  , standby ( BMP280_STANDBY_250 )
+  , mode          ( Bmp280_Mode::Normal )
+  , filter        ( Bmp280_Filter::Filter_Off )
+  , standby_time  ( Bmp280_StandbyTime::Time_1000 )
 
-  , oversampling_pressure     ( BMP280_STANDARD )
-  , oversampling_temperature  ( BMP280_STANDARD )
-  , oversampling_humidity     ( BMP280_STANDARD )
+  , oversampling_pressure     ( Bmp280_Oversampling::Single )
+  , oversampling_temperature  ( Bmp280_Oversampling::Single )
+#ifdef BME280
+  , oversampling_humidity     ( Bmp280_Oversampling::Single )
+#endif
 {
 }
 
@@ -28,7 +30,7 @@ bool Bmp280::readCalibrationData()
   logg( "Bmp280::readCalibrationData()" );
 
   u8 buf[24];
-  if ( !i2c.readBytes( 0x88, buf, 24 ) )
+  if ( !i2c.readBytes( (u8)Bmp280_Register::Calibration0, buf, 24 ) )
   {
     logg( "buf reading error" );
     return false;
@@ -67,10 +69,23 @@ bool Bmp280::readCalibrationData()
   return true;
 }
 
+#ifdef BME280
 bool Bmp280::readHumidityCalibrationData()
 {
   u16 h4, h5;
+/*
+  // TODO
+  u8 buf[24];
+  if ( !i2c.readBytes( 0x88, buf, 24 ) )
+  {
+    logg( "buf reading error" );
+    return false;
+  }
 
+  dig_H1 = (((u16)buf[ 1]) << 8) | buf[ 0];
+  dig_H2 = (((i16)buf[ 3]) << 8) | buf[ 2];
+...
+*/
   if ( !i2c.readByte( 0xa1, dig_H1 ) ) return false;
   if ( !i2c.readI16 ( 0xe1, dig_H2 ) ) return false;
   if ( !i2c.readByte( 0xe3, dig_H3 ) ) return false;
@@ -83,11 +98,12 @@ bool Bmp280::readHumidityCalibrationData()
 
   return true;
 }
+#endif
 
 bool Bmp280::detect()
 {
   u8 id = 0;
-  if ( !i2c.readByte( BMP280_REG_ID, id ) )
+  if ( !i2c.readByte( (u8)Bmp280_Register::ChipId, id ) )
   {
     logg( "Bmp280::detect()   could not read id" );
     return false;
@@ -103,18 +119,23 @@ bool Bmp280::init()
 {
   logg( "Bmp280::init()" );
 
+  if ( !is_valid )
+    return false;
+/*
   // Soft reset.
-  if ( !i2c.writeByte( BMP280_REG_RESET, BMP280_RESET_VALUE) )
+  if ( !i2c.writeByte( (u8)Bmp280_Register::SoftReset, BMP280_RESET_VALUE) )
   {
     logg( "Reseting error" );
     return false;
   }
+*/
+  HAL_Delay( 3 );
 
   // Wait until finished copying over the NVP data.
   while ( true )
   {
     u8 status = 0;
-    if ( !i2c.readByte( BMP280_REG_STATUS, status ) )
+    if ( !i2c.readByte( (u8)Bmp280_Register::Status, status ) )
     {
       logg( "Status reading error" );
       return false;
@@ -122,7 +143,7 @@ bool Bmp280::init()
 
     logg( "   bmp280 status %u", status );
 
-    if ( (status & 1) == 0 )
+    if ( (status & (u8)Bmp280_DeviceState::NvmUpdating) == 0 )
       break;
   }
 
@@ -132,37 +153,45 @@ bool Bmp280::init()
     return false;
   }
 
+#ifdef BME280
   if ( useHumidity() && !readHumidityCalibrationData() )
   {
     logg( "Humidity calibration data reading error" );
     return false;
   }
+#endif
 
-  u8 config = (standby << 5) | (filter << 2);
-  if ( !i2c.writeByte( BMP280_REG_CONFIG, config ) )
+  u8 config = ((u8)standby_time << 5) | ((u8)filter << 2);
+  logg( "   config 0x%x", config );
+
+  if ( !i2c.writeByte( (u8)Bmp280_Register::Config, config ) )
   {
     logg( "Config writing error" );
     return false;
   }
 
-  if ( mode == BMP280_MODE_FORCED )
-    mode = BMP280_MODE_SLEEP;  // initial mode for forced is sleep
+  if ( mode == Bmp280_Mode::Forced )
+    mode = Bmp280_Mode::Sleep;  // initial mode for forced is sleep
 
-  u8 ctrl =
-        (oversampling_temperature << 5)
-      | (oversampling_pressure << 2)
-      | (mode);
-
+#ifdef BME280
   if ( useHumidity() )
   {
     // Write crtl hum reg first, only active after write to BMP280_REG_CTRL.
     u8 ctrl_hum = oversampling_humidity;
 
-    if ( !i2c.writeByte( BMP280_REG_CTRL_HUM, ctrl_hum ) )
+    if ( !i2c.writeByte( (u8)Bmp280_Register::HumidityCtrl, ctrl_hum ) )
       return false;
   }
+#endif
 
-  if ( !i2c.writeByte( BMP280_REG_CTRL, ctrl ) )
+  u8 ctrl =
+        ((u8)oversampling_temperature << 5)
+      | ((u8)oversampling_pressure << 2)
+      | ((u8)mode);
+
+  logg( "   ctrl   0x%x", ctrl );
+
+  if ( !i2c.writeByte( (u8)Bmp280_Register::MeasurementCtrl, ctrl ) )
   {
     logg( "Ctrl writing error" );
     return false;
@@ -176,23 +205,24 @@ bool Bmp280::init()
 bool Bmp280::forceMeasurement()
 {
   u8 ctrl = 0;
-  if ( !i2c.readByte( BMP280_REG_CTRL, ctrl ) )
+  if ( !i2c.readByte( (u8)Bmp280_Register::MeasurementCtrl, ctrl ) )
     return false;
 
   ctrl &= ~0b11;  // clear two lower bits
-  ctrl |= BMP280_MODE_FORCED;
+  ctrl |= (u8)Bmp280_Mode::Forced;
 
-  return i2c.writeByte( BMP280_REG_CTRL, ctrl );
+  return i2c.writeByte( (u8)Bmp280_Register::MeasurementCtrl, ctrl );
 }
 
 bool Bmp280::isMeasuring()
 {
   u8 status = 0;
 
-  if ( !i2c.readByte( BMP280_REG_STATUS, status ) )
+  if ( !i2c.readByte( (u8)Bmp280_Register::Status, status ) )
     return false;
 
-  return (status & (1 << 3));
+  //logg( "Bmp280::isMeasuring()   status %u", status );
+  return (status & (u8)Bmp280_DeviceState::Measuring);
 }
 
 // Returns value in degrees Celsius.
@@ -204,6 +234,7 @@ i32 Bmp280::compensateTemperature( i32 adc_temp, i32 &fine_temp )
       * (i32) dig_T3) >> 14;
 
   fine_temp = var1 + var2;
+  logg( "Bmp280::compensateTemperature()   var1 %ld   var2 %ld   fine_temp %ld", var1, var2, fine_temp );
   return (fine_temp * 5 + 128) >> 8;
 }
 
@@ -235,6 +266,7 @@ u32 Bmp280::compensatePressure( i32 adc_press, i32 fine_temp )
   return p;
 }
 
+#ifdef BME280
 // Returns value in Pa, 24 integer bits and 8 fractional bits.
 u32 Bmp280::compensateHumidity( i32 adc_hum, i32 fine_temp )
 {
@@ -256,34 +288,56 @@ u32 Bmp280::compensateHumidity( i32 adc_hum, i32 fine_temp )
 
   return v_x1_u32r >> 12;
 }
+#endif
 
 bool Bmp280::readToLong( i32 &temperature, u32 &pressure, u32 &humidity )
 {
-  u8 data[8];
-
-  // Need to read in one sequence to ensure they match
-  u8 size = useHumidity() ? 8 : 6;
-  if ( !i2c.readBytes( 0xf7, data, size ) )
+  if ( !is_valid )
     return false;
 
-  i32 adc_pressure  = data[0] << 12 | data[1] << 4 | data[2] >> 4;
-  i32 adc_temp      = data[3] << 12 | data[4] << 4 | data[5] >> 4;
+  // Need to read in one sequence to ensure they match
+  u8 size = 6;
+
+#ifdef BME280
+  if ( useHumidity() )
+    size = 8;
+#endif
+
+  while ( isMeasuring() )
+    ;
+
+  u8 data[8];
+  if ( !i2c.readBytes( (u8)Bmp280_Register::PressureMsb, data, size ) )
+    return false;
+
+  for ( u8 i = 0; i < size; ++i )
+    logg( "buf[%u]  %u", i, data[i] );
+
+  i32 adc_pressure  = (((i32)data[0]) << 12) | (((i32)data[1]) << 4) | (data[2] >> 4);
+  i32 adc_temp      = (((i32)data[3]) << 12) | (((i32)data[4]) << 4) | (data[5] >> 4);
+
+  logg( "Bmp280::readToLong()   adc_pressure %ld   adc_temp %ld", adc_pressure, adc_temp );
 
   i32 fine_temp = 0L;
   temperature = compensateTemperature ( adc_temp    , fine_temp );
   pressure    = compensatePressure    ( adc_pressure, fine_temp );
 
+#ifdef BME280
   if ( useHumidity() )
   {
     i32 adc_humidity = data[6] << 8 | data[7];
     humidity = compensateHumidity( adc_humidity, fine_temp );
   }
+#endif
 
   return true;
 }
 
 bool Bmp280::readToFloat( float &temperature, float &pressure, float &humidity )
 {
+  if ( !is_valid )
+    return false;
+
   i32 fixed_temperature = 0L;
   u32 fixed_pressure = 0ul;
   u32 fixed_humidity = 0ul;

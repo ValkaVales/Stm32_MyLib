@@ -211,25 +211,25 @@ bool Mpu6050::testConnection()
 {
   is_valid = false;
 
-  const u8 TRY_COUNT = 10;
-  const u8 TRY_IDX_WHEN_RESET = 5;
+  const u8 TRY_COUNT = 5;
+  //const u8 TRY_IDX_WHEN_RESET = 5;
 
   for ( u8 i = 0; i < TRY_COUNT; ++i )
   {
     u8 byte = getDeviceID();
-    logg( "Mpu6050::testConnection()   byte %u", byte );
 
-    if ( byte == 0x34 )
+    if ( byte != 0x34 )
     {
-      is_valid = true;
-      return true;
+      logg( "Mpu6050::testConnection()   byte %u", byte );
+      return false;
     }
 
-    if ( i == TRY_IDX_WHEN_RESET )
-      reset();
+    //if ( i == TRY_IDX_WHEN_RESET )
+    //  reset();
   }
 
-  return false;
+  is_valid = true;
+  return true;
 }
 
 // ================================================================================================== SMPLRT_DIV register

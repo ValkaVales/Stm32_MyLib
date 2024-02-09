@@ -16,13 +16,15 @@ private:
   u8 id;
 
   //
-  BMP280_Mode mode;
-  BMP280_Filter filter;
-  BMP280_StandbyTime standby;
+  Bmp280_Mode         mode;
+  Bmp280_Filter       filter;
+  Bmp280_StandbyTime  standby_time;
 
-  BMP280_Oversampling oversampling_pressure;
-  BMP280_Oversampling oversampling_temperature;
-  BMP280_Oversampling oversampling_humidity;
+  Bmp280_Oversampling oversampling_pressure;
+  Bmp280_Oversampling oversampling_temperature;
+#ifdef BME280
+  Bmp280_Oversampling oversampling_humidity;
+#endif
 
   // Calibration values
   u16 dig_T1;
@@ -60,13 +62,19 @@ public:
   bool readToFloat( float &temperature, float &pressure, float &humidity );
 
 private:
+#ifdef BME280
   inline bool useHumidity() const { return (id == BME280_CHIP_ID); }
+#endif
 
   bool readCalibrationData();
+#ifdef BME280
   bool readHumidityCalibrationData();
+#endif
 
   i32 compensateTemperature ( i32 adc_temp  , i32 &fine_temp );
   u32 compensatePressure    ( i32 adc_press , i32 fine_temp );
+#ifdef BME280
   u32 compensateHumidity    ( i32 adc_hum   , i32 fine_temp );
+#endif
 };
 

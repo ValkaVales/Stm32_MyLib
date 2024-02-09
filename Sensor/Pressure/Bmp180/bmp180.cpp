@@ -25,7 +25,7 @@ Bmp180::Bmp180( I2C_HandleTypeDef * i2c_hal )
   , mc ( 0 )
   , md ( 0 )
 
-  , cur_oversampling_setting ( OversamplingSetting::Single )
+  , cur_oversampling_setting ( Bmp180_OversamplingSetting::Single )
   , b5 ( 0L )
 {
 }
@@ -49,19 +49,20 @@ bool Bmp180::detect()
   return is_valid;
 }
 
-void Bmp180::init()
+bool Bmp180::init()
 {
   if ( !is_valid )
-    return;
+    return false;
 
-  readCalibrationData();
+  return readCalibrationData();
 }
 
-void Bmp180::readCalibrationData()
+bool Bmp180::readCalibrationData()
 {
   u8 buf[22] = {0};
 
-  i2c.readBytes( (u8)Bmp180_Register::Calibration0, buf, 22 );
+  if ( !i2c.readBytes( (u8)Bmp180_Register::Calibration0, buf, 22 ) )
+    return false;
 
   ac1 = (((i16)buf[ 0] << 8) | buf[ 1]);
   ac2 = (((i16)buf[ 2] << 8) | buf[ 3]);
@@ -84,6 +85,8 @@ void Bmp180::readCalibrationData()
 
   //logg( "ac1 %d   ac2 %d   ac3 %d    ac4 %u   ac5 %u   ac6 %u", ac1, ac2, ac3,  ac4, ac5, ac6 );
   //logg( "b1 %d   b2 %d     mb %d   mc %d   md %d", b1, b2,  mb, mc, md );
+
+  return true;
 }
 
 /*i32 pow2( u8 power )
@@ -93,7 +96,7 @@ void Bmp180::readCalibrationData()
 
 u32 Bmp180::startReadingTemperature() // returns required delay in microseconds
 {
-  i2c.writeByte( (u8)Bmp180_Register::MeasurementCtrl, 0x2e ); // fixed 'Single' OversamplingSetting
+  i2c.writeByte( (u8)Bmp180_Register::MeasurementCtrl, 0x2e ); // fixed 'Single' Bmp180_OversamplingSetting
   //HAL_Delay( 5 );  // wait 4.5 ms
 
   return 5000; // 4500
@@ -115,7 +118,7 @@ u16 Bmp180::readTemperatureUncompensated() // at least 5 ms should pass after st
   //return ((Temp_RAW[0]<<8) + Temp_RAW[1]);
 }
 
-u32 Bmp180::startReadingPressure( OversamplingSetting oversampling_setting ) // returns required delay in microseconds
+u32 Bmp180::startReadingPressure( Bmp180_OversamplingSetting oversampling_setting ) // returns required delay in microseconds
 {
   cur_oversampling_setting = oversampling_setting;
 
@@ -127,10 +130,10 @@ u32 Bmp180::startReadingPressure( OversamplingSetting oversampling_setting ) // 
   u32 delay = 0;
   switch ( cur_oversampling_setting )
   {
-  case OversamplingSetting::Single:   delay =  5000;  break; // 4500
-  case OversamplingSetting::Mult_2:   delay =  8000;  break; // 7500
-  case OversamplingSetting::Mult_4:   delay = 14000;  break; // 13500
-  case OversamplingSetting::Mult_8:   delay = 26000;  break; // 25500
+  case Bmp180_OversamplingSetting::Single:   delay =  5000;  break; // 4500
+  case Bmp180_OversamplingSetting::Mult_2:   delay =  8000;  break; // 7500
+  case Bmp180_OversamplingSetting::Mult_4:   delay = 14000;  break; // 13500
+  case Bmp180_OversamplingSetting::Mult_8:   delay = 26000;  break; // 25500
   }
   //HAL_Delay( delay );
 

@@ -143,18 +143,18 @@ void Matrix::operator/=( float d )
 
 Matrix Matrix::operator+( Matrix const& other ) const
 {
-  MyAssert( dimx == other.dimx && dimy == other.dimy );
-
   Matrix res = *this;
+  MyAssertRet2( dimx == other.dimx && dimy == other.dimy, res );
+
   res += other;
   return res;
 }
 
 Matrix Matrix::operator-( Matrix const& other ) const
 {
-  MyAssert( dimx == other.dimx && dimy == other.dimy );
-
   Matrix res = *this;
+  MyAssertRet2( dimx == other.dimx && dimy == other.dimy, res );
+
   res -= other;
   return res;
 }

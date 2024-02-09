@@ -30,7 +30,7 @@ private:
   i16 md;
 
   // temp values
-  OversamplingSetting cur_oversampling_setting;
+  Bmp180_OversamplingSetting cur_oversampling_setting;
   i32 b5;
 
   //
@@ -52,10 +52,10 @@ public:
   ~Bmp180();
 
   bool detect();
-  void init();
+  bool init();
 
   u32 startReadingTemperature(); // returns required delay in microseconds
-  u32 startReadingPressure( OversamplingSetting oversampling_setting ); // returns required delay in microseconds
+  u32 startReadingPressure( Bmp180_OversamplingSetting oversampling_setting ); // returns required delay in microseconds
 
   u16 readTemperatureUncompensated();
   u32 readPressureUncompensated();
@@ -66,5 +66,5 @@ public:
   float calculateAltitude( u32 pressure );
 
 private:
-  void readCalibrationData();
+  bool readCalibrationData();
 };
