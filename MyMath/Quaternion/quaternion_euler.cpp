@@ -70,6 +70,7 @@ void Quaternion::fromEulerAngles( float roll, float pitch, float yaw )
 
 void Quaternion::toEulerAngles( float & roll, float & pitch, float & yaw )
 {
+/*
   float x = v.x;
   float y = v.y;
   float z = v.z;
@@ -85,6 +86,34 @@ void Quaternion::toEulerAngles( float & roll, float & pitch, float & yaw )
   float t3 =        2.0f * (s * z + x * y);
   float t4 = 1.0f - 2.0f * (x * x + z * z);
   yaw = atan2( t3, t4 );
+*/
+
+  double x = v.x;
+  double y = v.y;
+  double z = v.z;
+
+  double s2 = s * s;
+  double x2 = x * x;
+  double y2 = y * y;
+  double z2 = z * z;
+
+  double t0 =       2.0 * (s * y + x * z);
+  double t1 = s2 + x2 - z2 - y2;//1.0 - 2.0 * (x * x + y * y);
+  roll = atan2( t0, t1 );
+
+  //double t2 =  2.0 * (s * x - z * y);
+  //toRange( t2, -1.0, 1.0 );
+  //pitch = asin( t2 );
+  double t2 = 2.0 * (s * x + z * y);
+  double t3 = s2 - x2 - z2 + y2;
+  pitch = atan2( t2, t3 );
+
+  //double t4 =       2.0 * (s * z + x * y);
+  //double t5 = 1.0 - 2.0 * (x * x + z * z);
+  //yaw = atan2( t4, t5 );
+  double t4 = 2.0 * (s * z - x * y);
+  toRange( t4, -1.0, 1.0 );
+  yaw = asin( t4 );
 }
 
 
