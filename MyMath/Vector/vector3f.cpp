@@ -63,6 +63,17 @@ float Vector3f::distToSqr( Vector3f const & v ) const
     ;
 }
 
+float Vector3f::cosPhiBetween( Vector3f const & v ) const
+{
+  float len1 =   length();
+  float len2 = v.length();
+
+  MyAssertRet( !isZero( len1 ) && !isZero( len2 ) );
+
+  float dot_product = (*this) * v;
+  return dot_product / (len1 * len2);
+}
+
 bool Vector3f::isZeroVector() const
 {
   return isZero( x ) && isZero( y ) && isZero( z );

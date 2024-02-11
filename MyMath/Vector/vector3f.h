@@ -23,8 +23,9 @@ public:
   float length   () const;
   float lengthSqr() const;
 
-  float distTo   ( Vector3f const & v ) const;
-  float distToSqr( Vector3f const & v ) const;
+  float distTo        ( Vector3f const & v ) const;
+  float distToSqr     ( Vector3f const & v ) const;
+  float cosPhiBetween ( Vector3f const & v ) const;
 
   bool isZeroVector() const;
 

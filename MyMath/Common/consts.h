@@ -9,3 +9,7 @@ const float COS_OF_1DIV2 = 0.877582561890372f;
 const float SQRT2        = 1.414213562373095f;
 const float SQRT3        = 1.732050807568877f;
 
+
+const float CONST_RAD2DEG = 180.0f / PI;
+const float CONST_DEG2RAD = PI / 180.0f;
+

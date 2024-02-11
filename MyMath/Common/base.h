@@ -5,11 +5,11 @@
 #include "Common/types.h"
 #include <math.h>
 
-#define DEGTORAD(x) ((x) * PI / 180.0f)
-#define RADTODEG(x) ((x) * 180.0f / PI)
+#define DEGTORAD(x) ((x) * CONST_DEG2RAD)
+#define RADTODEG(x) ((x) * CONST_RAD2DEG)
 
-#define DEG2RAD(x) ((x) * PI / 180.0f)
-#define RAD2DEG(x) ((x) * 180.0f / PI)
+#define DEG2RAD(x) ((x) * CONST_DEG2RAD)
+#define RAD2DEG(x) ((x) * CONST_RAD2DEG)
 
 
 inline bool eq( double a, double b, double e = EPSILON )

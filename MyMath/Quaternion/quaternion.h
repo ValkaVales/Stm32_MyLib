@@ -33,6 +33,12 @@ public:
   Vector3f rotateVector3       ( Vector3f const& v ) const; // v can be any vector (even not normalized)
   Vector3f rotateInverseVector3( Vector3f const& v ) const;
 
+  void rotateByRotationQuaternion( Quaternion const& rotation_quaternion );
+  void rotateByAngularSpeedVector( Vector3f const& angular_speed, float dt );
+
+  static Quaternion calcRotationQuaternion( Vector3f const& normal, float angle );
+  static Quaternion calcRotationFromVectorToVector( Vector3f const& v0, Vector3f const& v1 );
+
   // operators
   Quaternion & operator += ( Quaternion const & q );
   Quaternion & operator -= ( Quaternion const & q );
