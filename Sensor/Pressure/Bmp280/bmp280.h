@@ -7,6 +7,8 @@
 #include "bmp280_consts.h"
 
 
+#ifdef USE_BMP280
+
 class Bmp280
 {
 private:
@@ -93,3 +95,4 @@ private:
 #endif
 };
 
+#endif // USE_BMP280

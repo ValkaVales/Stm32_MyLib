@@ -3,6 +3,8 @@
 #include "Common/types.h"
 
 
+#ifdef USE_BMP280
+
 enum class Bmp280_Mode : u8
 {
   Sleep   = 0,
@@ -68,3 +70,4 @@ enum class Bmp280_Register : u8
   TemperatureMsb  = 0xfa,
 };
 
+#endif // USE_BMP280

@@ -6,6 +6,8 @@
 #include "bmp180_enums.h"
 
 
+#ifdef USE_BMP180
+
 class Bmp180
 {
 private:
@@ -68,3 +70,5 @@ public:
 private:
   bool readCalibrationData();
 };
+
+#endif // USE_BMP180

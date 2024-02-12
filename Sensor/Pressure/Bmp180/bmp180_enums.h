@@ -3,6 +3,8 @@
 #include "Common/types.h"
 
 
+#ifdef USE_BMP180
+
 enum class Bmp180_OversamplingSetting : u8
 {
   Single  = 0,
@@ -24,3 +26,4 @@ enum class Bmp180_Register : u8
   OutXlsb         = 0xf8,
 };
 
+#endif // USE_BMP180

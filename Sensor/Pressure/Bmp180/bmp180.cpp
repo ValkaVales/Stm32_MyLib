@@ -5,6 +5,8 @@
 #include <math.h>
 
 
+#ifdef USE_BMP180
+
 Bmp180::Bmp180( I2C_HandleTypeDef * i2c_hal )
   : i2c ( i2c_hal, BMP180_I2C_DEVICE_ADDRESS )
 
@@ -218,4 +220,4 @@ float Bmp180::calculateAltitude( u32 pressure )
   return 44330.0f * (1.0f - pow( p, 0.19029495718f ));
 }
 
-
+#endif // USE_BMP180

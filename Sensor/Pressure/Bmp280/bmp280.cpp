@@ -3,6 +3,8 @@
 #include <math.h>
 
 
+#ifdef USE_BMP280
+
 Bmp280::Bmp280( I2C_HandleTypeDef * i2c_hal )
   : i2c ( i2c_hal, BMP280_I2C_ADDRESS_1 )
 
@@ -416,3 +418,4 @@ float Bmp280::waterBoilingPoint( float pressure )
   return (234.175f * d) / (17.08085f - d);
 }
 
+#endif // USE_BMP280
