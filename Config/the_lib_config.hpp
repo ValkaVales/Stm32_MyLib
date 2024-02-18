@@ -22,12 +22,12 @@
 // ---------------------------------------------- SPI displays
 //#define USE_ILI9341
 //#define USE_ILI9488 // Identical to USE_ILI9486
-//#define USE_ST7735
+#define USE_ST7735
 //#define USE_ST7789
 //#define USE_ST7789_V2 // Better version of st7789
 
 // ---------------------------------------------- I2C displays
-#define USE_SSD_1306
+//#define USE_SSD_1306
 
 // ---------------------------------------------- 16-bit parallel displays
 //#define USE_ILI9341_16BIT_PARALLEL
@@ -35,18 +35,18 @@
 //#define USE_NT35510
 
 // ---------------------------------------------- Sensors
-#define USE_MPU6050
+//#define USE_MPU6050
 //#define USE_ADXL345
 //#define USE_ITG3205
 //!!#define USE_HMC5883 // !!!!
-#define USE_BMP180
-#define USE_BMP280
+//#define USE_BMP180
+//#define USE_BMP280
 //#define USE_INA226
 //#define USE_VL53L0
-#define USE_VL53L1
+//#define USE_VL53L1
 
 // ---------------------------------------------- Radio
-#define USE_LORA
+//#define USE_LORA
 //#define FORSE_SPI
 
 // ---------------------------------------------- SPI parameters

@@ -5,7 +5,7 @@
 #include "Connection/MySpi/my_spi.h"
 
 
-//!!#ifdef USE_LORA
+#ifdef USE_LORA
 
 class LoRa
 {
@@ -136,4 +136,4 @@ private:
   void  writeBytes( LoraRegisters reg, u8 const * buf, u8 len );
 };
 
-//!!#endif // USE_LORA
+#endif // USE_LORA

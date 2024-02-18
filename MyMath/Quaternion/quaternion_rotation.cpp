@@ -32,7 +32,7 @@ void Quaternion::rotateByAngularSpeedVector( Vector3f const& angular_speed, floa
 
 Quaternion Quaternion::calcRotationQuaternion( Vector3f const& normal, float angle )
 {
-  float a2 = angle / 2.0f;
+  float a2 = angle / 2.0f; // div 2, because later in rotateVector3() we actually rotate it twice.
   float cosa = cos( a2 );
   float sina = sin( a2 );
 

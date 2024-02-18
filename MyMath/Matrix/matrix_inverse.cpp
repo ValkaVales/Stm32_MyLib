@@ -18,13 +18,13 @@ Matrix Matrix::inverse2x2() const
 
   MyAssertRet2( dimx == 2 && dimy == 2, res );
 
-  double d = m[0] * m[3] - m[1] * m[2];
-  double determinant = 1.0 / d;
+  double determinant = m[0] * m[3] - m[1] * m[2];
+  double invd = 1.0 / determinant;
 
-  res.m[0] =  m[3] * determinant,
-  res.m[1] = -m[1] * determinant,
-  res.m[2] = -m[2] * determinant,
-  res.m[3] =  m[0] * determinant;
+  res.m[0] =  m[3] * invd,
+  res.m[1] = -m[1] * invd,
+  res.m[2] = -m[2] * invd,
+  res.m[3] =  m[0] * invd;
 
   return res;
 }
@@ -35,22 +35,22 @@ Matrix Matrix::inverse3x3() const
 
   MyAssertRet2( dimx == 3 && dimy == 3, res );
 
-  double d =
+  double determinant =
     get(0,0) * (get(1,1) * get(2,2) - get(2,1) * get(1,2))
    -get(1,0) * (get(0,1) * get(2,2) - get(2,1) * get(0,2))
    +get(2,0) * (get(0,1) * get(1,2) - get(1,1) * get(0,2));
 
-  double determinant = 1.0 / d;
+  double invd = 1.0 / determinant;
 
-  res[0][0] =  (get(1,1) * get(2,2) - get(2,1) * get(1,2)) * determinant;
-  res[1][0] = -(get(1,0) * get(2,2) - get(2,0) * get(1,2)) * determinant;
-  res[2][0] =  (get(1,0) * get(2,1) - get(2,0) * get(1,1)) * determinant;
-  res[0][1] = -(get(0,1) * get(2,2) - get(2,1) * get(0,2)) * determinant;
-  res[1][1] =  (get(0,0) * get(2,2) - get(2,0) * get(0,2)) * determinant;
-  res[2][1] = -(get(0,0) * get(2,1) - get(2,0) * get(0,1)) * determinant;
-  res[0][2] =  (get(0,1) * get(1,2) - get(1,1) * get(0,2)) * determinant;
-  res[1][2] = -(get(0,0) * get(1,2) - get(1,0) * get(0,2)) * determinant;
-  res[2][2] =  (get(0,0) * get(1,1) - get(1,0) * get(0,1)) * determinant;
+  res[0][0] =  (get(1,1) * get(2,2) - get(2,1) * get(1,2)) * invd;
+  res[1][0] = -(get(1,0) * get(2,2) - get(2,0) * get(1,2)) * invd;
+  res[2][0] =  (get(1,0) * get(2,1) - get(2,0) * get(1,1)) * invd;
+  res[0][1] = -(get(0,1) * get(2,2) - get(2,1) * get(0,2)) * invd;
+  res[1][1] =  (get(0,0) * get(2,2) - get(2,0) * get(0,2)) * invd;
+  res[2][1] = -(get(0,0) * get(2,1) - get(2,0) * get(0,1)) * invd;
+  res[0][2] =  (get(0,1) * get(1,2) - get(1,1) * get(0,2)) * invd;
+  res[1][2] = -(get(0,0) * get(1,2) - get(1,0) * get(0,2)) * invd;
+  res[2][2] =  (get(0,0) * get(1,1) - get(1,0) * get(0,1)) * invd;
 
   return res;
 }

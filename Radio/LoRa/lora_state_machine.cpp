@@ -5,6 +5,8 @@
 #include "Timer/cur_time.h"
 
 
+#ifdef USE_LORA
+
 void LoRa::startReceiving()
 {
   spi.chipSelect();
@@ -234,4 +236,6 @@ bool LoRa::checkRxDone()
   state = State::Receiving;
   return false;
 }
+
+#endif // USE_LORA
 

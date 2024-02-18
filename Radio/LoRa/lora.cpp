@@ -6,7 +6,7 @@
 #include "Dbg/dbg.h"
 
 
-//!!#ifdef USE_LORA
+#ifdef USE_LORA
 
 LoRa::MyBuf::MyBuf()
   : buf ( NULL )
@@ -402,4 +402,4 @@ void LoRa::writeBytes( LoraRegisters reg, u8 const * buf, u8 len )
   spi.writeBytesToReg( addr, buf, len );
 }
 
-//!!#endif // USE_LORA
+#endif // USE_LORA

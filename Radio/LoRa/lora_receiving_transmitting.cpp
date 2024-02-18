@@ -7,7 +7,7 @@
 #include <memory.h>
 
 
-//!!#ifdef USE_LORA
+#ifdef USE_LORA
 
 void LoRa::doTransmit()
 {
@@ -163,4 +163,4 @@ ErrType LoRa::transmitRequest( u8 * data, u8 len, bool is_important )
   return ErrType::LORA_OK;
 }
 
-//!!#endif // USE_LORA
+#endif // USE_LORA
