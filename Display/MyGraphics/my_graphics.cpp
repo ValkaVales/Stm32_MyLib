@@ -567,17 +567,12 @@ void MyGraphics::drawBitmapDirect(
   if ( NULL == bmp )
     return;
 
-  i16 _x = x;
-  i16 _y = y;
-  u16 _w = w;
-  u16 _h = h;
-
-  if ( !clipRect( _x, _y, _w, _h, false ) )
+  if ( !clipRect( x, y, w, h, false ) )
     return;
 
   // select target region
   spi.selectLcd();
-  lcd.setWindow( x, y, w, h );
+  lcd.setWindow( x, y, (x + w - 1), (y + h - 1) );
 
   spi.setDataMode();
 
