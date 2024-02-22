@@ -4,6 +4,8 @@
 const u8 DELIMITER_WIDTH = 5;
 
 
+#if defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)
+
 UiSelfScrollingText::UiSelfScrollingText(
 #ifdef USE_DISPLAY_SPI
     MyGraphics & gr,
@@ -155,3 +157,4 @@ void UiSelfScrollingText::addTextLine( char const * s, bool should_redraw )
     cur_line_idx_on_screen = 0;
 }
 
+#endif // defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)

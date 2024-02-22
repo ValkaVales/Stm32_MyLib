@@ -22,7 +22,7 @@
 // ---------------------------------------------- SPI displays
 //#define USE_ILI9341
 //#define USE_ILI9488 // Identical to USE_ILI9486
-#define USE_ST7735
+//#define USE_ST7735
 //#define USE_ST7789
 //#define USE_ST7789_V2 // Better version of st7789
 
@@ -35,7 +35,7 @@
 //#define USE_NT35510
 
 // ---------------------------------------------- Sensors
-//#define USE_MPU6050
+#define USE_MPU6050
 //#define USE_ADXL345
 //#define USE_ITG3205
 //!!#define USE_HMC5883 // !!!!
