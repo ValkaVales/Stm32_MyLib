@@ -46,7 +46,7 @@ i32 interpolate( i32 x, i32 x0, i32 x1, i32 to0, i32 to1 );
 void sortArr( u16 * arr, u8 count );
 
 void incIndex( u16 & idx, u16 arr_size );
-
+/*
 void constrain_lo     ( i16 & value, i16 from );
 void constrain_hi     ( i16 & value, i16 to );
 void constrain        ( i16 & value, i16 from, i16 to );
@@ -66,4 +66,4 @@ void constrain_u32    ( u32 & value, u32 from, u32 to );
 void constrain_lo_float ( float & value, float from );
 void constrain_hi_float ( float & value, float to );
 void constrain_float    ( float & value, float from, float to );
-
+*/

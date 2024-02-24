@@ -42,15 +42,17 @@ private:
   float param_d;
   float param_i;
 
+  float max_error;
+
   float integral_error;
   float prev_error;
 
   bool first;
 
 public:
-  PidController( float param_p, float param_d, float param_i );
+  PidController( float param_p, float param_d, float param_i, float max_error );
   ~PidController();
 
-  float calc1( float cur_error );
+  float calc( float cur_value, float desired_value );
 };
 

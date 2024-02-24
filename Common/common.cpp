@@ -56,6 +56,7 @@ void incIndex( u16 & idx, u16 arr_size )
     idx = 0;
 }
 
+/*
 //template<typename T>
 void constrain_lo( i16 & value, i16 from )
 {
@@ -148,4 +149,4 @@ void constrain_float( float & value, float from, float to )
   constrain_lo_float( value, from );
   constrain_hi_float( value, to );
 }
-
+*/

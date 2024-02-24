@@ -1,5 +1,5 @@
 #include "pid.h"
-#include "Common/common.h"
+#include "MyMath/Common/base.h"
 #include <memory.h>
 
 /*
@@ -90,10 +90,12 @@ void Pid::setTunings( PidType Kp, PidType Ki, PidType Kd )
 */
 
 
-PidController::PidController( float param_p, float param_d, float param_i )
+PidController::PidController( float param_p, float param_d, float param_i, float max_error )
   : param_p ( param_p )
   , param_d ( param_d )
   , param_i ( param_i )
+
+  , max_error ( max_error )
 
   , integral_error  ( 0.0 )
   , prev_error      ( 0.0 )
@@ -106,8 +108,11 @@ PidController::~PidController()
 {
 }
 
-float PidController::calc1( float cur_error )
+float PidController::calc( float cur_value, float desired_value )
 {
+  float cur_error = cur_value - desired_value;
+  toRange( cur_error, -max_error, max_error );
+
   float diff_error = cur_error - prev_error;
   if ( first )
   {
