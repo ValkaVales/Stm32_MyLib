@@ -10,8 +10,10 @@ private:
   Vector3f v;
 
 public:
-  Quaternion();
+  Quaternion(); // identity quaternion by default
   Quaternion( float s, Vector3f const & v );
+  Quaternion( float s, float x, float y, float z );
+  Quaternion( Quaternion const& q );
   ~Quaternion();
 
   Quaternion getConjugate () const;
@@ -61,11 +63,22 @@ public:
   // Euler angles
   void fromEulerAngles    ( float   roll, float   pitch, float   yaw );
   void fromEulerAnglesDeg ( float   roll, float   pitch, float   yaw );
-  void toEulerAngles      ( float & roll, float & pitch, float & yaw );
+  void toEulerAngles      ( float & roll, float & pitch, float & yaw ) const;
   //float roll();
   //float pitch();
   //float yaw();
 
+  // imu
+  Quaternion calcJacobian( Vector3f const& acc ) const; // acc - acceleration
+  //Quaternion calcJacobian2( float ax, float ay ) const;
+
+  void updateQuaternionUsingRungeKutta ( Vector3f const& gyro, float dt );
+  void updateQuaternionUsingRungeKutta2( Vector3f const& gyro, Quaternion const& estimated_gyro_error_direction, float dt );
+
+  static Quaternion accelToQuaternion( Vector3f accel );
+
 private:
   void normalizeSqr();
+
+  float calcRungeKuttaDeltas( Vector3f const& gyro, float dt, Vector3f& dv ) const; // returns ds
 };

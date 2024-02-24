@@ -4,13 +4,25 @@
 
 
 Quaternion::Quaternion()
-  : s ( 0.0 )
+  : s ( 1.0f ) // identity quaternion by default
 {
 }
 
 Quaternion::Quaternion( float s, Vector3f const & v )
   : s ( s )
   , v ( v )
+{
+}
+
+Quaternion::Quaternion( float s, float x, float y, float z )
+  : s ( s )
+  , v ( x, y, z )
+{
+}
+
+Quaternion::Quaternion( Quaternion const& q )
+  : s ( q.s )
+  , v ( q.v )
 {
 }
 

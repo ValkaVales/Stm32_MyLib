@@ -17,6 +17,13 @@ Vector3f::Vector3f( float x, float y, float z )
 {
 }
 
+Vector3f::Vector3f( Vector3f const& v )
+  : x ( v.x )
+  , y ( v.y )
+  , z ( v.z )
+{
+}
+
 void Vector3f::reset()
 {
   x = 0.0;

@@ -68,7 +68,7 @@ void Quaternion::fromEulerAngles( float roll, float pitch, float yaw )
   MyAssert( eq( length(), 1.0f, 1e-7f ) );
 }
 
-void Quaternion::toEulerAngles( float & roll, float & pitch, float & yaw )
+void Quaternion::toEulerAngles( float & roll, float & pitch, float & yaw ) const
 {
 /*
   float x = v.x;

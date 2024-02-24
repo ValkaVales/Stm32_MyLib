@@ -14,6 +14,7 @@ public:
 public:
   Vector3f();
   Vector3f( float x, float y, float z );
+  Vector3f( Vector3f const& v );
 
   void reset();
   void set( float x, float y, float z );

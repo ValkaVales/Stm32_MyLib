@@ -81,6 +81,12 @@ void constrain_lo_u32( u32 & value, u32 from )
     value = from;
 }
 
+void constrain_lo_float( float & value, float from )
+{
+  if ( value < from )
+    value = from;
+}
+
 //template<typename T>
 void constrain_hi( i16 & value, i16 to )
 {
@@ -101,6 +107,12 @@ void constrain_hi_32( i32 & value, i32 to )
 }
 
 void constrain_hi_u32( u32 & value, u32 to )
+{
+  if ( value > to )
+    value = to;
+}
+
+void constrain_hi_float( float & value, float to )
 {
   if ( value > to )
     value = to;
@@ -129,5 +141,11 @@ void constrain_u32( u32 & value, u32 from, u32 to )
 {
   constrain_lo_u32( value, from );
   constrain_hi_u32( value, to );
+}
+
+void constrain_float( float & value, float from, float to )
+{
+  constrain_lo_float( value, from );
+  constrain_hi_float( value, to );
 }
 
