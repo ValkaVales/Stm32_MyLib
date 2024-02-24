@@ -63,13 +63,19 @@ void Mpu6050::init()
   setFullScaleGyroRange( MPU6050_GYRO_FS_1000 );
   setFullScaleAccelRange( MPU6050_ACCEL_FS_8 );
 
+  //setDigitalLowPassFilterMode( MPU6050_DLPF_BW_188 );
+  //setDigitalLowPassFilterMode( MPU6050_DLPF_BW_256 );
+  setDigitalLowPassFilterMode( MPU6050_DLPF_BW_5 );
+
+  //setDigitalHighPassFilterMode( MPU6050_DHPF_0P63 );
+  //setDigitalHighPassFilterMode( MPU6050_DHPF_5 );
+  setDigitalHighPassFilterMode( MPU6050_DHPF_2P5 );
+
   //setSleepEnabled( false );
   //HAL_Delay( 100 );
 
   logAll( "after tuning" );
 
-  //setDigitalLowPassFilterMode( MPU6050_DLPF_BW_188 );
-  setDigitalLowPassFilterMode( MPU6050_DLPF_BW_256 );
   //HAL_Delay( 10 );
 
 #ifdef USE_HMC5883

@@ -90,12 +90,14 @@ void Pid::setTunings( PidType Kp, PidType Ki, PidType Kd )
 */
 
 
-PidController::PidController( float param_p, float param_d, float param_i, float max_error )
+PidController::PidController( float param_p, float param_d, float param_i, float max_error, float max_delta_error, float max_i_sum )
   : param_p ( param_p )
   , param_d ( param_d )
   , param_i ( param_i )
 
-  , max_error ( max_error )
+  , max_error       ( max_error )
+  , max_delta_error ( max_delta_error )
+  , max_i_sum       ( max_i_sum )
 
   , integral_error  ( 0.0 )
   , prev_error      ( 0.0 )
@@ -118,11 +120,15 @@ float PidController::calc( float cur_value, float desired_value )
   {
     first = false;
     diff_error = 0.0;
+  } else
+  {
+    toRange( diff_error, -max_delta_error, max_delta_error );
   }
 
   prev_error = cur_error;
 
   integral_error += cur_error;
+  toRange( integral_error, -max_i_sum, max_i_sum );
 
   return
     - param_p * cur_error

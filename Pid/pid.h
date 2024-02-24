@@ -43,6 +43,8 @@ private:
   float param_i;
 
   float max_error;
+  float max_delta_error;
+  float max_i_sum;
 
   float integral_error;
   float prev_error;
@@ -50,7 +52,7 @@ private:
   bool first;
 
 public:
-  PidController( float param_p, float param_d, float param_i, float max_error );
+  PidController( float param_p, float param_d, float param_i, float max_error, float max_delta_error, float max_i_sum );
   ~PidController();
 
   float calc( float cur_value, float desired_value );
