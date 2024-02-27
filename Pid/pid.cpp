@@ -90,19 +90,21 @@ void Pid::setTunings( PidType Kp, PidType Ki, PidType Kd )
 */
 
 
-PidController::PidController( float param_p, float param_d, float param_i, float max_error, float max_delta_error, float max_i_sum )
+PidController::PidController( float param_p, float param_v, float param_a, float param_i, float max_error, float max_delta_error, float max_i_sum )
   : param_p ( param_p )
-  , param_d ( param_d )
+  , param_v ( param_v )
+  , param_a ( param_a )
   , param_i ( param_i )
 
   , max_error       ( max_error )
   , max_delta_error ( max_delta_error )
   , max_i_sum       ( max_i_sum )
 
-  , integral_error  ( 0.0 )
-  , prev_error      ( 0.0 )
+  , integral_sum  ( 0.0 )
+  , x1 ( 0.0 )
+  , x2 ( 0.0 )
 
-  , first ( true )
+  , iterations_left_to_init ( 2 )
 {
 }
 
@@ -110,30 +112,35 @@ PidController::~PidController()
 {
 }
 
-float PidController::calc( float cur_value, float desired_value )
+float PidController::calc( float cur_value, float desired_value, float dt )
 {
-  float cur_error = cur_value - desired_value;
-  toRange( cur_error, -max_error, max_error );
+  float x = cur_value - desired_value;
+  //toRange( x, -max_error, max_error );
 
-  float diff_error = cur_error - prev_error;
-  if ( first )
+  float v = x - x1;
+  float a = (x - 2*x1 + x2);
+
+  if ( iterations_left_to_init > 0 )
   {
-    first = false;
-    diff_error = 0.0;
+    --iterations_left_to_init;
+    v = 0.0;
+    a = 0.0;
   } else
   {
-    toRange( diff_error, -max_delta_error, max_delta_error );
+    //toRange( v, -max_delta_error, max_delta_error );
   }
 
-  prev_error = cur_error;
+  x2 = x1;
+  x1 = x;
 
-  integral_error += cur_error;
-  toRange( integral_error, -max_i_sum, max_i_sum );
+  integral_sum += x;
+  //toRange( integral_sum, -max_i_sum, max_i_sum );
 
   return
-    - param_p * cur_error
-    - param_d * diff_error
-    - param_i * integral_error
+    - param_p * x
+    - param_v * v / dt
+    - param_a * a / (dt * dt)
+    - param_i * integral_sum
     ;
 }
 
