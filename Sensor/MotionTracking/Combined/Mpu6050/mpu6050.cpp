@@ -64,10 +64,14 @@ void Mpu6050::init()
 
   setClockSource( MPU6050_CLOCK_PLL_XGYRO );
 
-  //setFullScaleGyroRange( MPU6050_GYRO_FS_1000 );
-  setFullScaleGyroRange( MPU6050_GYRO_FS_250 );
-  //setFullScaleAccelRange( MPU6050_ACCEL_FS_8 );
-  setFullScaleAccelRange( MPU6050_ACCEL_FS_2 );
+  //setFullScaleGyroRange( MPU6050_GYRO_FS_2000 );
+  //setFullScaleAccelRange( MPU6050_ACCEL_FS_16 );
+  setFullScaleGyroRange( MPU6050_GYRO_FS_1000 );
+  setFullScaleAccelRange( MPU6050_ACCEL_FS_8 );
+  //setFullScaleGyroRange( MPU6050_GYRO_FS_500 );
+  //setFullScaleAccelRange( MPU6050_ACCEL_FS_4 );
+  //setFullScaleGyroRange( MPU6050_GYRO_FS_250 );
+  //setFullScaleAccelRange( MPU6050_ACCEL_FS_2 );
 
   //setDigitalLowPassFilterMode( MPU6050_DLPF_BW_188 );
   //setDigitalLowPassFilterMode( MPU6050_DLPF_BW_256 );
