@@ -27,6 +27,10 @@ private:
   i16 gy_calibration_addon;
   i16 gz_calibration_addon;
 
+  //
+  float accel_coeff;
+  float gyro_coeff;
+
 public:
   Mpu6050(
       I2C_HandleTypeDef * i2c_hal,
@@ -48,6 +52,10 @@ public:
   bool testConnection();
   bool isValid() const { return is_valid; }
   void calibrateGyroAndAccel( i16 iterations_count );
+
+  //
+  inline float accelCoeff() const { return accel_coeff; }
+  inline float gyroCoeff () const { return gyro_coeff; }
 
   // SMPLRT_DIV register
   u8 getRate();

@@ -35,6 +35,9 @@ Mpu6050::Mpu6050(
   , gx_calibration_addon ( gx_calibration_addon )
   , gy_calibration_addon ( gy_calibration_addon )
   , gz_calibration_addon ( gz_calibration_addon )
+
+  , accel_coeff ( 1.0f )
+  , gyro_coeff  ( 1.0f )
 {
 }
 
@@ -59,17 +62,23 @@ void Mpu6050::init()
 
   setMyDefaults_PWR_MGMT_1(); // disable sleep, set clock source ZGYRO
 
-  //setClockSource( MPU6050_CLOCK_PLL_XGYRO );
-  setFullScaleGyroRange( MPU6050_GYRO_FS_1000 );
-  setFullScaleAccelRange( MPU6050_ACCEL_FS_8 );
+  setClockSource( MPU6050_CLOCK_PLL_XGYRO );
+
+  //setFullScaleGyroRange( MPU6050_GYRO_FS_1000 );
+  setFullScaleGyroRange( MPU6050_GYRO_FS_250 );
+  //setFullScaleAccelRange( MPU6050_ACCEL_FS_8 );
+  setFullScaleAccelRange( MPU6050_ACCEL_FS_2 );
 
   //setDigitalLowPassFilterMode( MPU6050_DLPF_BW_188 );
   //setDigitalLowPassFilterMode( MPU6050_DLPF_BW_256 );
-  setDigitalLowPassFilterMode( MPU6050_DLPF_BW_5 );
+  setDigitalLowPassFilterMode( MPU6050_DLPF_BW_10 );
 
-  //setDigitalHighPassFilterMode( MPU6050_DHPF_0P63 );
+  //setDigitalHighPassFilterMode( MPU6050_DHPF_RESET );
   //setDigitalHighPassFilterMode( MPU6050_DHPF_5 );
-  setDigitalHighPassFilterMode( MPU6050_DHPF_2P5 );
+  //setDigitalHighPassFilterMode( MPU6050_DHPF_2P5 );
+  setDigitalHighPassFilterMode( MPU6050_DHPF_1P25 );
+  //setDigitalHighPassFilterMode( MPU6050_DHPF_0P63 );
+  //setDigitalHighPassFilterMode( MPU6050_DHPF_HOLD );
 
   //setSleepEnabled( false );
   //HAL_Delay( 100 );
@@ -380,6 +389,14 @@ u8 Mpu6050::getFullScaleGyroRange()
 // @see MPU6050_GCONFIG_FS_SEL_LENGTH
 void Mpu6050::setFullScaleGyroRange( u8 range )
 {
+  switch ( range )
+  {
+  case MPU6050_GYRO_FS_250 : gyro_coeff = 131.0f; break;
+  case MPU6050_GYRO_FS_500 : gyro_coeff =  65.5f; break;
+  case MPU6050_GYRO_FS_1000: gyro_coeff =  32.8f; break;
+  case MPU6050_GYRO_FS_2000: gyro_coeff =  16.4f; break;
+  }
+
   //i2c.writeBitsToByte( MPU6050_RA_GYRO_CONFIG, MPU6050_GCONFIG_FS_SEL_BIT, MPU6050_GCONFIG_FS_SEL_LENGTH, range );
   i2c.writeByte( MPU6050_RA_GYRO_CONFIG, range << 3 );
   u8 byte = i2c.readByteSimple( MPU6050_RA_GYRO_CONFIG );
@@ -467,6 +484,14 @@ u8 Mpu6050::getFullScaleAccelRange()
 // @see getFullScaleAccelRange()
 void Mpu6050::setFullScaleAccelRange( u8 range )
 {
+  switch ( range )
+  {
+  case MPU6050_ACCEL_FS_2 : accel_coeff = 16384.0f; break;
+  case MPU6050_ACCEL_FS_4 : accel_coeff =  8192.0f; break;
+  case MPU6050_ACCEL_FS_8 : accel_coeff =  4096.0f; break;
+  case MPU6050_ACCEL_FS_16: accel_coeff =  2048.0f; break;
+  }
+
   //i2c.writeBitsToByte( MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_AFS_SEL_BIT, MPU6050_ACONFIG_AFS_SEL_LENGTH, range );
   i2c.writeByte( MPU6050_RA_ACCEL_CONFIG, range << 3 );
   u8 byte = i2c.readByteSimple( MPU6050_RA_ACCEL_CONFIG );
