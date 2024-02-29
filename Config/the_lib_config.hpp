@@ -24,7 +24,7 @@
 //#define USE_ILI9488 // Identical to USE_ILI9486
 //#define USE_ST7735
 //#define USE_ST7789
-//#define USE_ST7789_V2 // Better version of st7789
+#define USE_ST7789_V2 // Better version of st7789
 
 // ---------------------------------------------- I2C displays
 //#define USE_SSD_1306
@@ -35,7 +35,7 @@
 //#define USE_NT35510
 
 // ---------------------------------------------- Sensors
-#define USE_MPU6050
+//#define USE_MPU6050
 //#define USE_ADXL345
 //#define USE_ITG3205
 //!!#define USE_HMC5883 // !!!!
@@ -46,7 +46,7 @@
 //#define USE_VL53L1
 
 // ---------------------------------------------- Radio
-//#define USE_LORA
+#define USE_LORA
 //#define FORSE_SPI
 
 // ---------------------------------------------- SPI parameters
