@@ -52,8 +52,8 @@ public:
   inline void releaseTouch  () { pin_touch_select.write1(); }
 #endif
 
-  inline void backLightOn   () { pin_back_light.write1(); }
-  inline void backLightOff  () { pin_back_light.write0(); }
+  inline void backLightOn   () { if ( hasBackLight() ) pin_back_light.write1(); }
+  inline void backLightOff  () { if ( hasBackLight() ) pin_back_light.write0(); }
 };
 
 #endif // USE_SPI

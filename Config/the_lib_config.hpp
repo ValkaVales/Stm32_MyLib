@@ -9,7 +9,7 @@
 //#define USE_SCREEN_BUFFERING // Screen buffering is always used for I2C display
 #define MAX_BUFFERED_HEIGHT 190  // Limited only by memory (120 kb from 128 kb for G474). Should be 35 for stm32f103c8b6
 
-//#define USE_GRAPHICS_TESTS
+#define USE_GRAPHICS_TESTS
 //#define TEST_RANDOM_IN_GRAPHICS_TESTS
 
 //#define USE_DIGITS_SUB_BUFFERING
@@ -46,7 +46,7 @@
 //#define USE_VL53L1
 
 // ---------------------------------------------- Radio
-#define USE_LORA
+//!!#define USE_LORA
 //#define FORSE_SPI
 
 // ---------------------------------------------- SPI parameters
@@ -56,8 +56,8 @@
 //#define USE_FONT_5X7_ONE_BYTE_PER_PIXEL
 //#define USE_FONT_5X7_ONE_BYTE_PER_PIXEL_VERSION2
 #define USE_FONT_6X8
-//#define USE_FONT_7x10
-//#define USE_FONT_11x18
+#define USE_FONT_7x10
+#define USE_FONT_11x18
 //#define USE_FONT_16x24
 //#define USE_FONT_16x26
 
