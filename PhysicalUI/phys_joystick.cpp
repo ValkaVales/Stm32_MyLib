@@ -2,6 +2,8 @@
 #include "Dbg/dbg.h"
 
 
+#ifdef USE_PHYS_JOYSTICK
+
 PhysJoystick::PhysJoystick( ADC_HandleTypeDef * adc, u32 channel )
   : adc     ( adc )
   , channel ( channel )
@@ -35,3 +37,4 @@ u16 PhysJoystick::read()
   return value;
 }
 
+#endif // USE_PHYS_JOYSTICK
