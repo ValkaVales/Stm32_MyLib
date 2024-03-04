@@ -305,12 +305,13 @@ private:
   void testRandom_drawHistogram( u32 N, u16 ww, u16 hh, bool is_buffered );
   void testPixels              ( u32 N, u16 ww, u16 hh, bool is_buffered );
 #endif
-  void testLines        ( u32 N, u16 ww, u16 hh, bool is_buffered );
-  void testHollowCircles( u32 N, u16 ww, u16 hh, bool is_buffered );
-  void testFilledCircles( u32 N, u16 ww, u16 hh, bool is_buffered );
-  void testFilledRects  ( u32 N, u16 ww, u16 hh, bool is_buffered );
-  void testHollowRects  ( u32 N, u16 ww, u16 hh, bool is_buffered );
-  void testTexts        ( u32 N, u16 ww, u16 hh, bool is_buffered );
+  u32 testLines         ( u32 N, u16 ww, u16 hh, bool is_buffered );
+  u32 testHollowCircles ( u32 N, u16 ww, u16 hh, bool is_buffered );
+  u32 testFilledCircles ( u32 N, u16 ww, u16 hh, bool is_buffered );
+  u32 testFilledRects   ( u32 N, u16 ww, u16 hh, bool is_buffered );
+  u32 testHollowRects   ( u32 N, u16 ww, u16 hh, bool is_buffered );
+  u32 testTexts         ( u32 N, u16 ww, u16 hh, bool is_buffered );
+  void showTestResults  ( bool is_buffered, u32 dt_lines, u32 dt_hollow_circles, u32 dt_filled_circles, u32 dt_hollow_rects, u32 dt_filled_rects, u32 dt_texts, u32 n1, u32 n2, u32 n3, u32 n4, u32 n5, u32 n6 );
 #endif // USE_GRAPHICS_TESTS
 };
 

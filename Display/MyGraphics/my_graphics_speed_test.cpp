@@ -4,6 +4,7 @@
 #include "Timer/cur_time.h"
 #include "../Types/consts.h"
 #include <math.h>
+#include <stdio.h> // for sprintf
 
 extern "C" {
 //#include "../../../F103_Display/Core/CppCode/Libs/Display/St7735/st7735.h" // for DEBUG only!
@@ -65,6 +66,17 @@ void MyGraphics::runAllSpeedTests()
 
   fillScreen( COLOR_BLACK, is_buffered );
   FLUSH_FULL_SCREEN_BUFFER
+#else
+  fillScreen( COLOR_RED, is_buffered );
+  HAL_Delay( 1000 );
+
+  fillScreen( COLOR_GREEN, is_buffered );
+  HAL_Delay( 1000 );
+
+  fillScreen( COLOR_BLUE, is_buffered );
+  HAL_Delay( 1000 );
+
+  fillScreen( COLOR_BLACK, is_buffered );
 #endif
 
   u16 ww = screen_size.width;
@@ -107,37 +119,37 @@ void MyGraphics::runAllSpeedTests()
   {
     fillScreen( COLOR_BLACK, is_buffered );
 
-    testLines         ( N2, ww, hh, is_buffered );
+    u32 dt_lines = testLines( N2, ww, hh, is_buffered );
 
 #ifdef USE_SCREEN_BUFFERING
     FLUSH_FULL_SCREEN_BUFFER
 #endif
 
-    testHollowCircles ( N2, ww, hh, is_buffered );
+    u32 dt_hollow_circles = testHollowCircles( N2, ww, hh, is_buffered );
 
 #ifdef USE_SCREEN_BUFFERING
     FLUSH_FULL_SCREEN_BUFFER
 #endif
 
-    testFilledCircles ( N2, ww, hh, is_buffered );
+    u32 dt_filled_circles = testFilledCircles( N2, ww, hh, is_buffered );
 
 #ifdef USE_SCREEN_BUFFERING
     FLUSH_FULL_SCREEN_BUFFER
 #endif
 
-    testHollowRects   ( N , ww, hh, is_buffered );
+    u32 dt_hollow_rects = testHollowRects( N , ww, hh, is_buffered );
 
 #ifdef USE_SCREEN_BUFFERING
     FLUSH_FULL_SCREEN_BUFFER
 #endif
 
-    testFilledRects   ( N3, ww, hh, is_buffered );
+    u32 dt_filled_rects = testFilledRects( N3, ww, hh, is_buffered );
 
 #ifdef USE_SCREEN_BUFFERING
     FLUSH_FULL_SCREEN_BUFFER
 #endif
 
-    testTexts         ( N2, ww, hh, is_buffered );
+    u32 dt_texts = testTexts( N2, ww, hh, is_buffered );
 
 
 #ifdef USE_SCREEN_BUFFERING
@@ -152,7 +164,9 @@ void MyGraphics::runAllSpeedTests()
 #else
     logg( "------------------------------------" );
 #endif
-    HAL_Delay( 3000 );
+
+    showTestResults( is_buffered, dt_lines, dt_hollow_circles, dt_filled_circles, dt_hollow_rects, dt_filled_rects, dt_texts, N2, N2, N2, N, N3, N2 );
+    HAL_Delay( 8000 );
   }
 }
 
@@ -191,7 +205,7 @@ void MyGraphics::testRandom_drawHistogram( u32 N, u16 ww, u16 hh, bool is_buffer
   logg( "%lu testRandom:        t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
 }
 
-void MyGraphics::testPixels( u32 N, u16 ww, u16 hh, bool is_buffered )
+u32 MyGraphics::testPixels( u32 N, u16 ww, u16 hh, bool is_buffered )
 {
   u32 t1 = HAL_GetTick();
 
@@ -220,10 +234,12 @@ void MyGraphics::testPixels( u32 N, u16 ww, u16 hh, bool is_buffered )
   u32 dt = t2 - t1;
 
   logg( "%lu PIXELS:            t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
+
+  return dt;
 }
 #endif
 
-void MyGraphics::testLines( u32 N, u16 ww, u16 hh, bool is_buffered )
+u32 MyGraphics::testLines( u32 N, u16 ww, u16 hh, bool is_buffered )
 {
   u32 t1 = HAL_GetTick();
 
@@ -255,9 +271,11 @@ void MyGraphics::testLines( u32 N, u16 ww, u16 hh, bool is_buffered )
   u32 dt = t2 - t1;
 
   logg( "%lu LINES:             t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
+
+  return dt;
 }
 
-void MyGraphics::testHollowCircles( u32 N, u16 ww, u16 hh, bool is_buffered )
+u32 MyGraphics::testHollowCircles( u32 N, u16 ww, u16 hh, bool is_buffered )
 {
   u32 t1 = HAL_GetTick();
 
@@ -285,9 +303,11 @@ void MyGraphics::testHollowCircles( u32 N, u16 ww, u16 hh, bool is_buffered )
   u32 dt = t2 - t1;
 
   logg( "%lu HOLLOW CIRCLES:    t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
+
+  return dt;
 }
 
-void MyGraphics::testFilledCircles( u32 N, u16 ww, u16 hh, bool is_buffered )
+u32 MyGraphics::testFilledCircles( u32 N, u16 ww, u16 hh, bool is_buffered )
 {
   u32 t1 = HAL_GetTick();
 
@@ -317,9 +337,11 @@ void MyGraphics::testFilledCircles( u32 N, u16 ww, u16 hh, bool is_buffered )
   u32 dt = t2 - t1;
 
   logg( "%lu FILLED CIRCLES:    t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
+
+  return dt;
 }
 
-void MyGraphics::testFilledRects( u32 N, u16 ww, u16 hh, bool is_buffered )
+u32 MyGraphics::testFilledRects( u32 N, u16 ww, u16 hh, bool is_buffered )
 {
   u32 t1 = HAL_GetTick();
 
@@ -357,9 +379,11 @@ void MyGraphics::testFilledRects( u32 N, u16 ww, u16 hh, bool is_buffered )
   u32 dt = t2 - t1;
 
   logg( "%lu FILLED RECTS:      t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
+
+  return dt;
 }
 
-void MyGraphics::testHollowRects( u32 N, u16 ww, u16 hh, bool is_buffered )
+u32 MyGraphics::testHollowRects( u32 N, u16 ww, u16 hh, bool is_buffered )
 {
   u32 t1 = HAL_GetTick();
 
@@ -397,16 +421,18 @@ void MyGraphics::testHollowRects( u32 N, u16 ww, u16 hh, bool is_buffered )
   u32 dt = t2 - t1;
 
   logg( "%lu HOLLOW RECTS:      t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
+
+  return dt;
 }
 
-void MyGraphics::testTexts( u32 N, u16 ww, u16 hh, bool is_buffered )
+u32 MyGraphics::testTexts( u32 N, u16 ww, u16 hh, bool is_buffered )
 {
   u32 t1 = HAL_GetTick();
 
   TextAttr text_attr;
   //text_attr.font      = &font_16x26;
-  //text_attr.font      = &font_11x18;
-  text_attr.font      = &font_7x10;
+  text_attr.font      = &font_11x18;
+  //text_attr.font      = &font_7x10;
   text_attr.color     = COLOR_RED;
   text_attr.bk_color  = COLOR_BLACK;
   text_attr.origin_x  = 0;
@@ -438,6 +464,39 @@ void MyGraphics::testTexts( u32 N, u16 ww, u16 hh, bool is_buffered )
   u32 dt = t2 - t1;
 
   logg( "%lu TEXTS:             t1 %lu   t2 %lu   dt %lu ms", N, t1, t2, dt );
+
+  return dt;
+}
+
+void MyGraphics::showTestResults( bool is_buffered, u32 dt_lines, u32 dt_hollow_circles, u32 dt_filled_circles, u32 dt_hollow_rects, u32 dt_filled_rects, u32 dt_texts, u32 n1, u32 n2, u32 n3, u32 n4, u32 n5, u32 n6 )
+{
+  TextAttr text_attr;
+  //text_attr.font      = &font_16x26;
+  text_attr.font      = &font_11x18;
+  text_attr.color     = COLOR_WHITE;
+  text_attr.bk_color  = COLOR_BLACK;
+  text_attr.origin_x  = 0;
+  text_attr.origin_y  = 20;
+
+  char buf1[40];
+  char buf2[40];
+  char buf3[40];
+  char buf4[40];
+  char buf5[40];
+  char buf6[40];
+  sprintf( buf1, "Lines:          %lu (%lu)", dt_lines         , n1 );
+  sprintf( buf2, "Hollow circles: %lu (%lu)", dt_hollow_circles, n2 );
+  sprintf( buf3, "Filled circles: %lu (%lu)", dt_filled_circles, n3 );
+  sprintf( buf4, "Hollow rects:   %lu (%lu)", dt_hollow_rects  , n4 );
+  sprintf( buf5, "Filled rects:   %lu (%lu)", dt_filled_rects  , n5 );
+  sprintf( buf6, "Texts:          %lu (%lu)", dt_texts         , n6 );
+
+  drawString( text_attr, buf1, is_buffered, 1 );    text_attr.origin_y += 20;
+  drawString( text_attr, buf2, is_buffered, 1 );    text_attr.origin_y += 20;
+  drawString( text_attr, buf3, is_buffered, 1 );    text_attr.origin_y += 20;
+  drawString( text_attr, buf4, is_buffered, 1 );    text_attr.origin_y += 20;
+  drawString( text_attr, buf5, is_buffered, 1 );    text_attr.origin_y += 20;
+  drawString( text_attr, buf6, is_buffered, 1 );    text_attr.origin_y += 20;
 }
 
 #endif // USE_GRAPHICS_TESTS
