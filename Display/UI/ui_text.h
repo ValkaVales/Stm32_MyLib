@@ -72,7 +72,7 @@ public:
   inline i16 getX0() const { return x0; }
   inline i16 getY0() const { return y0; }
   inline i16 getX1() const { return x0 + w; }
-  inline i16 getX1() const { return y0 + h; }
+  inline i16 getY1() const { return y0 + h; }
 
   inline char * getStr() { return str; }
 

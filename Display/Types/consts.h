@@ -44,3 +44,16 @@ extern MyColor const COLOR_DARKCYAN;
 extern MyColor const COLOR_OLIVE;
 extern MyColor const COLOR_GREENYELLOW;
 
+
+inline MyColor toMyColor( u32 color24 )
+{
+  u8 b = color24 & 0xff;  color24 >>= 8;
+  u8 g = color24 & 0xff;  color24 >>= 8;
+  u8 r = color24 & 0xff;
+
+  return
+      ((r & 0xf8) << 8)
+    | ((g & 0xfc) << 3)
+    | (b >> 3);
+}
+
