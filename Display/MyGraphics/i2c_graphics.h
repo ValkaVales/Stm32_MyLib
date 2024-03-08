@@ -122,8 +122,8 @@ public:
   i16 printInRect(   // returns x-coordinate of the rightest symbol
       i16 x,
       i16 y,
-      i16 w,
-      i16 h,
+      u16 w,
+      u16 h,
       I2cColor color,
       I2cColor bk_color,
       char const * s,
@@ -131,8 +131,6 @@ public:
       bool fast,
       char const * was_str = NULL
       );
-
-  static MyFontStruct const * fontStructFromFont( MyFont font );
 
   // Tests
 #ifdef USE_GRAPHICS_TESTS

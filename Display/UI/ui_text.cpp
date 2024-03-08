@@ -12,8 +12,8 @@ UiText::UiText(
 #endif
     i16 x,
     i16 y,
-    i16 w,
-    i16 h,
+    u16 w,
+    u16 h,
 #ifdef USE_DISPLAY_SPI
     MyColor color,
     MyColor bk_color,
@@ -136,7 +136,7 @@ void UiText::underlineSymbol( i8 symbol_idx, i8 decimal_point_idx )
   if ( symbol_underlined < 0  &&  symbol_idx < 0 )
     return;
 
-  MyFontStruct const * fs = gr.fontStructFromFont( font );
+  MyFontStruct const * fs = fontStructFromFont( font );
 
   if ( decimal_point_idx > 0  &&  symbol_idx >= decimal_point_idx )
     symbol_idx ++;

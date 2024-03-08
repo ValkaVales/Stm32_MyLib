@@ -47,4 +47,5 @@ extern MyFontStruct const font_16x26;
 
 
 u8 glyphIndex( unsigned char glyph );
+MyFontStruct const * fontStructFromFont( MyFont font );
 

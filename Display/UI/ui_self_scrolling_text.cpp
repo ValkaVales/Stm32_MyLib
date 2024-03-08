@@ -56,7 +56,7 @@ UiSelfScrollingText::UiSelfScrollingText(
 
   //, redraw_bk ( true )
 {
-  MyFontStruct const * mfs = gr.fontStructFromFont( font );
+  MyFontStruct const * mfs = fontStructFromFont( font );
   font_height = mfs->height;
 
   max_lines_count = h / font_height;

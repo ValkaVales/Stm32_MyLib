@@ -21,8 +21,8 @@ private:
 
   i16 x0;
   i16 y0;
-  i16 w;
-  i16 h;
+  u16 w;
+  u16 h;
 
   MyFont font;
   u8 scale;
@@ -46,8 +46,8 @@ public:
 #endif
       i16 x,
       i16 y,
-      i16 w,
-      i16 h,
+      u16 w,
+      u16 h,
 #ifdef USE_DISPLAY_SPI
       MyColor color,
       MyColor bk_color,
@@ -68,6 +68,11 @@ public:
   ~UiText();
 
   void redraw( bool force_redraw_bk = false );
+
+  inline i16 getX0() const { return x0; }
+  inline i16 getY0() const { return y0; }
+  inline i16 getX1() const { return x0 + w; }
+  inline i16 getX1() const { return y0 + h; }
 
   inline char * getStr() { return str; }
 

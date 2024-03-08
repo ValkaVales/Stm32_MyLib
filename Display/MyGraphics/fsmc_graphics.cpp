@@ -629,8 +629,8 @@ void FsmcGraphics::drawString(
 i16 FsmcGraphics::printInRect(
     i16 x,
     i16 y,
-    i16 w,
-    i16 h,
+    u16 w,
+    u16 h,
     MyColor color,
     MyColor bk_color,
     char const * s,
@@ -665,19 +665,6 @@ i16 FsmcGraphics::printInRect(
 }
 
 // ------------------------------------------------------- private functions --
-
-MyFontStruct const * FsmcGraphics::fontStructFromFont( MyFont font )
-{
-  switch ( font )
-  {
-  case MyFont::FONT_7_10 : return &font_7x10;
-  case MyFont::FONT_11_18: return &font_11x18;
-  case MyFont::FONT_16_26: return &font_16x26;
-  default:
-    logErr( "Unknown font" );
-    return NULL;
-  }
-}
 
 #ifdef USE_SCREEN_BUFFERING
 bool FsmcGraphics::checkPixelBuffered(

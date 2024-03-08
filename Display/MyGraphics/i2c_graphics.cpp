@@ -540,8 +540,8 @@ void I2cGraphics::drawString(
 i16 I2cGraphics::printInRect(
     i16 x,
     i16 y,
-    i16 w,
-    i16 h,
+    u16 w,
+    u16 h,
     I2cColor color,
     I2cColor bk_color,
     char const * s,
@@ -590,31 +590,6 @@ i16 I2cGraphics::printInRect(
 }
 
 // ------------------------------------------------------- private functions --
-
-MyFontStruct const * I2cGraphics::fontStructFromFont( MyFont font )
-{
-  switch ( font )
-  {
-#ifdef USE_FONT_6X8
-  case MyFont::FONT_6_8  : return &font_6x8;
-#endif
-#ifdef USE_FONT_7x10
-  case MyFont::FONT_7_10 : return &font_7x10;
-#endif
-#ifdef USE_FONT_11x18
-  case MyFont::FONT_11_18: return &font_11x18;
-#endif
-#ifdef USE_FONT_16x24
-  case MyFont::FONT_16_26: return &font_16x24;
-#endif
-#ifdef USE_FONT_16x26
-  case MyFont::FONT_16_26: return &font_16x26;
-#endif
-  default:
-    logErr( "Unknown font" );
-    return NULL;
-  }
-}
 
 bool I2cGraphics::checkPixel(
     i16 x,
