@@ -31,12 +31,12 @@ typedef void (*TouchReleasedFunc)( u16, u16, u32 );
 typedef void (*TouchMovedFunc)( u16, u16 );
 
 // -----------------------------------------
-struct ColorRgb
+/*struct ColorRgb
 {
   i16 red;
   i16 green;
   i16 blue;
-};
+};*/
 
 struct TextAttr
 {
