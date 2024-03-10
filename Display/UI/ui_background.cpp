@@ -44,4 +44,9 @@ void UiBackground::redrawDirect()
 #endif
 }
 
+void UiBackground::redrawDirect( i16 y0 )
+{
+  gr.fillRectDirect( 0, y0, gr.screenW(), gr.screenH() - y0, color );
+}
+
 #endif // defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)

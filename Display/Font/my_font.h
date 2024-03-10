@@ -8,7 +8,7 @@ const u8 FONT_FIRST_GLYPH = ' '; // ASCII 0x20 space
 const u8 FONT_LAST_GLYPH  = '~'; // ASCII 0x7E tilde
 
 
-enum class MyFont
+enum class MyFont : u8
 {
   FONT_6_8,
   FONT_7_10,

@@ -40,6 +40,9 @@ public:
 
   ~MyGraphics();
 
+  inline u16 screenW() const { return screen_size.width; }
+  inline u16 screenH() const { return screen_size.height; }
+
 #ifdef USE_SCREEN_BUFFERING
   void flushBufferUsingDMA();
   void waitForPreviousDMA();

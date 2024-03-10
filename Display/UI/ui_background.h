@@ -30,6 +30,8 @@ public:
 
   void redraw();
   void redrawDirect();
+
+  void redrawDirect( i16 y0 );
 };
 
 #endif // defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)

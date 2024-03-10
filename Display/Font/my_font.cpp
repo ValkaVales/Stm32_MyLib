@@ -27,13 +27,13 @@ MyFontStruct const * fontStructFromFont( MyFont font )
   case MyFont::FONT_11_18: return &font_11x18;
 #endif
 #ifdef USE_FONT_16x24
-  case MyFont::FONT_16_26: return &font_16x24;
+  case MyFont::FONT_16_24: return &font_16x24;
 #endif
 #ifdef USE_FONT_16x26
   case MyFont::FONT_16_26: return &font_16x26;
 #endif
   default:
-    logErr( "Unknown font" );
+    logErr( "Unknown font (%u)", font );
     return NULL;
   }
 }
