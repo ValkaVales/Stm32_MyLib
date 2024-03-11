@@ -10,7 +10,7 @@
 class LoRa
 {
 private:
-  enum class State
+  enum class State : u8
   {
     Idle = 0,
 
@@ -20,6 +20,13 @@ private:
     AllPackedDataReceived,
 
     Transmitting,
+  };
+
+  enum class StateFlags : u8
+  {
+    None                = 0x00,
+    TxDoneReceived      = 0x01,
+    ValidHeaderReceived = 0x02,
   };
 
   class MyBuf
@@ -38,6 +45,7 @@ private:
 
   bool is_valid;
   State state;
+  StateFlags state_flags;
 
   u8 * buf_receive;
   MyBuf buf_to_send;
@@ -93,10 +101,14 @@ public:
   i16 getLastPacketRSSI();
 
   // interrupts handlers
-  void onValidHeader();
-  void onTxDone();
+  inline void onValidHeader() { setStateFlag( StateFlags::ValidHeaderReceived ); }
+  inline void onTxDone     () { setStateFlag( StateFlags::TxDoneReceived      ); }
 
 private:
+  void checkStateFlags();
+  void onStateFlag_TxDone();
+  void onStateFlag_ValidHeader();
+
   // All registers should be written only in Sleep mode or Standy mode!
   //void setFrequency       ( LoraFrequency       frequency         );
   //void setSpreadingFactor ( LoraSpreadingFactor spreading_factor  );
@@ -134,6 +146,13 @@ private:
   void  readBytes ( LoraRegisters reg, u8 * buf, u8 len ); // TODO: use it
   void  writeByte ( LoraRegisters reg, u8 data );
   void  writeBytes( LoraRegisters reg, u8 const * buf, u8 len );
+
+  // StateFlags
+  static bool hasFlag             ( StateFlags flags, StateFlags flag ) { return (u8)flags & (u8)flag; }
+  static bool txDoneReceived      ( StateFlags flags ) { return hasFlag( flags, StateFlags::TxDoneReceived      ); }
+  static bool validHeaderReceived ( StateFlags flags ) { return hasFlag( flags, StateFlags::ValidHeaderReceived ); }
+
+  inline void setStateFlag( StateFlags flag ) { (u8&)state_flags |= (u8)flag; }
 };
 
 #endif // USE_LORA

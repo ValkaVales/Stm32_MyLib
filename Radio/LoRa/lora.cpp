@@ -30,8 +30,9 @@ LoRa::LoRa(
 
   : spi ( spi_hal, spi_ports )
 
-  , is_valid  ( false )
-  , state     ( State::Idle )
+  , is_valid    ( false )
+  , state       ( State::Idle )
+  , state_flags ( StateFlags::None )
 
   , buf_receive ( NULL )
 

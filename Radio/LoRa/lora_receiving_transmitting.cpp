@@ -131,7 +131,7 @@ ErrType LoRa::transmitRequest( u8 * data, u8 len, bool is_important )
     return ErrType::LORA_INVALID;
 
   //logg( "LoRa::transmitRequest( len %u, is_important %s )   state %d", len, B2STR(is_important), state );
-  logg( "state %d", state );
+  //logg( "state %d", state );
 
   if ( len > LORA_VALID_DATA_LEN )
   {

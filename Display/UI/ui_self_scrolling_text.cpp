@@ -135,7 +135,8 @@ void UiSelfScrollingText::redraw( bool force_redraw_bk )
 
 void UiSelfScrollingText::addTextLine( char const * s, bool should_redraw )
 {
-  logg( "UiSelfScrollingText::addTextLine( %s )", s );
+  //logg( "UiSelfScrollingText::addTextLine( %s )", s );
+  logg( "%s", s );
 
   if ( lines.size() >= max_lines_count )
   {

@@ -27,13 +27,34 @@ void LoRa::continueReceiving()
   setMode( LoraMode::RX_CONTINUOUS_MODE );
 }
 
-void LoRa::onValidHeader()
+void LoRa::checkStateFlags()
 {
-  //logg( "LoRa::onValidHeader()   state %d", state );
+  u32 prim = __get_PRIMASK(); // Read PRIMASK register, check interrupt status before disable them.
+  __disable_irq(); // Disable all interrupts
+
+  StateFlags state_flags_copy = state_flags;
+  state_flags = StateFlags::None;
+
+  if ( !prim )      // if interrupts were enabled before...
+    __enable_irq(); // ...enable interrupts back
+
+  //
+  //logg( "Lora::checkStateFlags()   state %d   state_flags %d", state, state_flags_copy );
+
+  if ( txDoneReceived( state_flags_copy) )
+    onStateFlag_TxDone();
+
+  if ( validHeaderReceived( state_flags_copy) )
+    onStateFlag_ValidHeader();
+}
+
+void LoRa::onStateFlag_ValidHeader()
+{
+  //logg( "LoRa::onStateFlag_ValidHeader()   state %d", state );
 
   if ( state != State::Receiving )
   {
-    //logErr( "LoRa::onValidHeader()   state is not Receiving!" );
+    //logErr( "LoRa::onStateFlag_ValidHeader()   state is not Receiving!" );
     return;
   }
 
@@ -57,13 +78,13 @@ void LoRa::onValidHeader()
   state = State::HeaderReceived;
 }
 
-void LoRa::onTxDone()
+void LoRa::onStateFlag_TxDone()
 {
-  //logg( "onTxDone %d", state );
+  //logg( "LoRa::onStateFlag_TxDone()   state %d", state );
 
   if ( state != State::Transmitting )
   {
-    //logErr( "LoRa::onTxDone()   state is not Transmitting!" );
+    //logErr( "LoRa::onStateFlag_TxDone()   state is not Transmitting!" );
     return;
   }
 
@@ -82,6 +103,8 @@ bool LoRa::checkCurState()
 {
   if ( !is_valid )
     return false;
+
+  checkStateFlags(); // process TxDone or ValidHeader events
 
   switch ( state )
   {
