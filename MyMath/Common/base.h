@@ -129,7 +129,7 @@ inline void getMinMax( T v1, T v2, T & min_v, T & max_v )
 template <class T>
 inline T lerp( T v, T v_min, T v_max, T out_min, T out_max )
 {
-  T ratio = (v - v_min) / (v_max - v_min);
-  return out_min + ratio * (out_max - out_min);
+  float ratio = ((float)v - v_min) / ((float)v_max - v_min);
+  return out_min + (T)(ratio * (out_max - out_min));
 }
 
