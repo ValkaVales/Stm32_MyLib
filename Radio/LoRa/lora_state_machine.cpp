@@ -252,7 +252,7 @@ bool LoRa::checkRxDone()
   if ( success )
   {
     //logg( "returning TRUE from checkRxDone()" );
-    state = State::AllPackedDataReceived;
+    state = State::AllPackedDataReceived; // This means that we should use data in buf_received as soon as possible
     return true;
   }
 

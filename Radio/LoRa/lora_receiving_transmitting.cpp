@@ -150,7 +150,7 @@ ErrType LoRa::transmitRequest( u8 * data, u8 len, bool is_important )
   case State::LengthParsed:
   case State::AllPackedDataReceived:
     // TODO: check if queue not empty
-    logg( "LoRa::transmitRequest()   state %d", state );
+    //logg( "LoRa::transmitRequest()   state %d", state );
     break;
 
   case State::Transmitting:
