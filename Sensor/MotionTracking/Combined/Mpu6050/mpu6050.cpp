@@ -121,15 +121,15 @@ void Mpu6050::calibrateGyroAndAccel( i16 iterations_count )
 
   for ( i16 i = 0; i < iterations_count; ++i )
   {
-    i16 ax;
-    i16 ay;
-    i16 az;
+    i16 ax = 0.0f;
+    i16 ay = 0.0f;
+    i16 az = 0.0f;
 
-    i16 gx;
-    i16 gy;
-    i16 gz;
+    i16 gx = 0.0f;
+    i16 gy = 0.0f;
+    i16 gz = 0.0f;
 
-    i16 tm;
+    i16 tm = 0.0f;
 
     getMotion6( ax, ay, az,  gx, gy, gz,  tm );
     //getRotation( gx, gy, gz );

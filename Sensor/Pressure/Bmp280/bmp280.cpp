@@ -1,4 +1,5 @@
 #include "bmp280.h"
+#include "Common/common.h"
 #include "Dbg/dbg.h"
 #include <math.h>
 
@@ -256,7 +257,7 @@ i32 Bmp280::compensateTemperature( i32 adc_temp )
       * (i32) dig_T3) >> 14;
 
   fine_temp = var1 + var2;
-  //logg( "Bmp280::compensateTemperature()   var1 %ld   var2 %ld   fine_temp %ld", var1, var2, fine_temp );
+  //logg( "Bmp280::compensateTemperature( adc_temp %ld )   var1 %ld   var2 %ld   fine_temp %ld", adc_temp, var1, var2, fine_temp );
   return (fine_temp * 5 + 128) >> 8;
 }
 
@@ -325,7 +326,7 @@ bool Bmp280::readTemperatureToLong( i32 &temperature )
     return false;
 
   //for ( u8 i = 0; i < 3; ++i )
-  //  logg( "buf[%u]  %u", i, data[i] );
+  //  logg( "  buf[%u]  %u", i, data[i] );
 
   i32 adc_temp = (((i32)data[0]) << 12) | (((i32)data[1]) << 4) | (data[2] >> 4);
 
@@ -382,6 +383,7 @@ bool Bmp280::readHumidityToLong( u32 &humidity )
 
 float Bmp280::readTemperature()
 {
+  //logg( "Bmp280::readTemperature()  is_valid %s", B2STR(is_valid) );
   if ( !is_valid )
     return 0.0f;
 
@@ -390,6 +392,7 @@ float Bmp280::readTemperature()
     return cur_temperature;
 
   cur_temperature = (float)fixed_temperature / 100.0f;
+  //logg( "fixed_temperature %ld   cur_temperature %0.4f", fixed_temperature, cur_temperature );
   return cur_temperature;
 }
 
