@@ -56,6 +56,7 @@ private:
 
   //
   i32 fine_temp;
+  float cur_temperature;
 
 public:
   Bmp280( I2C_HandleTypeDef * i2c_hal );
@@ -67,12 +68,10 @@ public:
   bool forceMeasurement();
   bool isMeasuring();
 
+  float readTemperature();
+  float readPressure();
 #ifdef BME280
-  bool readToLong ( i32   &temperature, u32   &pressure, u32   &humidity );
-  bool readToFloat( float &temperature, float &pressure, float &humidity );
-#else
-  bool readToLong ( i32   &temperature, u32   &pressure );
-  bool readToFloat( float &temperature, float &pressure );
+  float readHumidity();
 #endif
 
   static float calcAltitude     ( float pressure );
@@ -81,6 +80,12 @@ public:
 private:
 #ifdef BME280
   inline bool useHumidity() const { return (id == BME280_CHIP_ID); }
+#endif
+
+  bool readTemperatureToLong( i32 &temperature );
+  bool readPressureToLong   ( u32 &pressure );
+#ifdef BME280
+  bool readHumidityToLong   ( u32 &humidity );
 #endif
 
   bool readCalibrationData();

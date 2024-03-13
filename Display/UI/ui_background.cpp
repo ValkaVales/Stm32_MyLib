@@ -46,7 +46,11 @@ void UiBackground::redrawDirect()
 
 void UiBackground::redrawDirect( i16 y0 )
 {
+#ifdef USE_DISPLAY_SPI
   gr.fillRectDirect( 0, y0, gr.screenW(), gr.screenH() - y0, color );
+#elif defined(USE_DISPLAY_I2C)
+  gr.fillRect( 0, y0, gr.screenW(), gr.screenH() - y0, color );
+#endif
 }
 
 #endif // defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)

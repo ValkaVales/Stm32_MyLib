@@ -25,6 +25,9 @@ public:
   I2cGraphics( LcdAndTouch & lcd );
   ~I2cGraphics();
 
+  inline u16 screenW() const { return screen_size.width; }
+  inline u16 screenH() const { return screen_size.height; }
+
   void flushBufferUsingDMA();
   void flushVertLine( u8 x );
   void waitForPreviousDMA();

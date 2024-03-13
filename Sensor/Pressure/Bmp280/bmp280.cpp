@@ -36,6 +36,7 @@ Bmp280::Bmp280( I2C_HandleTypeDef * i2c_hal )
   , dig_P9 ( 0L )
 
   , fine_temp ( 0L )
+  , cur_temperature ( 0.0f )
 {
 }
 
@@ -311,45 +312,43 @@ u32 Bmp280::compensateHumidity( i32 adc_hum )
 }
 #endif
 
-#ifdef BME280
-bool Bmp280::readToLong( i32 &temperature, u32 &pressure, u32 &humidity )
-#else
-bool Bmp280::readToLong( i32 &temperature, u32 &pressure )
-#endif
+bool Bmp280::readTemperatureToLong( i32 &temperature )
 {
   if ( !is_valid )
     return false;
 
-  // Need to read in one sequence to ensure they match
-  u8 size = 6;
+  // Read 3 bytes in one sequence
+  u8 data[3];
 
-#ifdef BME280
-  if ( useHumidity() )
-    size = 8;
-#endif
-
-  //!!while ( isMeasuring() )
-  //!!  ;
-
-  u8 data[8];
-  size = 3; // !!
-
-  // read temperature
-  if ( !i2c.readBytes( (u8)Bmp280_Register::TemperatureMsb, data, size ) )
+  // read Temperature
+  if ( !i2c.readBytes( (u8)Bmp280_Register::TemperatureMsb, data, 3 ) )
     return false;
 
-  //for ( u8 i = 0; i < size; ++i )
+  //for ( u8 i = 0; i < 3; ++i )
   //  logg( "buf[%u]  %u", i, data[i] );
 
   i32 adc_temp = (((i32)data[0]) << 12) | (((i32)data[1]) << 4) | (data[2] >> 4);
 
-  //logg( "Bmp280::readToLong()   adc_temp %ld", adc_temp );
+  //logg( "Bmp280::readTemperatureToLong()   adc_temp %ld", adc_temp );
 
-  // read pressure
-  if ( !i2c.readBytes( (u8)Bmp280_Register::PressureMsb, data, size ) )
+  fine_temp = 0L;
+  temperature = compensateTemperature( adc_temp );
+  return true;
+}
+
+bool Bmp280::readPressureToLong( u32 &pressure )
+{
+  if ( !is_valid )
     return false;
 
-  //for ( u8 i = 0; i < size; ++i )
+  // Read 3 bytes in one sequence
+  u8 data[3];
+
+  // read Pressure
+  if ( !i2c.readBytes( (u8)Bmp280_Register::PressureMsb, data, 3 ) )
+    return false;
+
+  //for ( u8 i = 0; i < 3; ++i )
   //  logg( "buf[%u]  %u", i, data[i] );
 
   i32 adc_pressure = (((i32)data[0]) << 12) | (((i32)data[1]) << 4) | (data[2] >> 4);
@@ -358,49 +357,72 @@ bool Bmp280::readToLong( i32 &temperature, u32 &pressure )
   //logg( "Bmp280::readToLong()   adc_pressure %ld   adc_temp %ld", adc_pressure, adc_temp );
 
   //
-  fine_temp = 0L;
-  temperature = compensateTemperature ( adc_temp );
-  pressure    = compensatePressure    ( adc_pressure );
-
-#ifdef BME280
-  if ( useHumidity() )
-  {
-    i32 adc_humidity = data[6] << 8 | data[7];
-    humidity = compensateHumidity( adc_humidity );
-  }
-#endif
-
+  pressure = compensatePressure( adc_pressure );
   return true;
 }
 
 #ifdef BME280
-bool Bmp280::readToFloat( float &temperature, float &pressure, float &humidity )
-#else
-bool Bmp280::readToFloat( float &temperature, float &pressure )
-#endif
+bool Bmp280::readHumidityToLong( u32 &humidity )
 {
   if ( !is_valid )
     return false;
 
-  i32 fixed_temperature = 0L;
-  u32 fixed_pressure = 0ul;
+  u8 data[2];
 
-#ifdef BME280
-  u32 fixed_humidity = 0ul;
-  if ( !readToLong( fixed_temperature, fixed_pressure, fixed_humidity ) )
+  // read Humidity
+  if ( !i2c.readBytes( (u8)Bmp280_Register::HumidityMsb, data, 2 ) )
     return false;
-#else
-  if ( !readToLong( fixed_temperature, fixed_pressure ) )
-    return false;
-#endif
 
-  temperature = (float)fixed_temperature  /  100.0f;
-  pressure    = (float)fixed_pressure     /  256.0f;
-#ifdef BME280
-  humidity    = (float)fixed_humidity     / 1024.0f;
-#endif
+  i32 adc_humidity = data[0] << 8 | data[1];
+
+  humidity = compensateHumidity( adc_humidity );
   return true;
 }
+#endif
+
+float Bmp280::readTemperature()
+{
+  if ( !is_valid )
+    return 0.0f;
+
+  i32 fixed_temperature = 0L;
+  if ( !readTemperatureToLong( fixed_temperature ) )
+    return cur_temperature;
+
+  cur_temperature = (float)fixed_temperature / 100.0f;
+  return cur_temperature;
+}
+
+float Bmp280::readPressure()
+{
+  if ( !is_valid )
+    return 0.0f;
+
+  u32 fixed_pressure = 0ul;
+  if ( !readPressureToLong( fixed_pressure ) )
+    return 0.0f;
+
+  float pressure = (float)fixed_pressure / 256.0f;
+  return pressure;
+}
+
+#ifdef BME280
+float Bmp280::readHumidity()
+{
+  if ( !is_valid )
+    return 0.0f;
+
+  if ( !useHumidity() )
+    return 0.0f;
+
+  u32 fixed_humidity = 0ul;
+  if ( !readHumidityToLong( fixed_humidity ) )
+    return 0.0f;
+
+  float humidity = (float)fixed_humidity / 1024.0f;
+  return humidity;
+}
+#endif
 
 float Bmp280::calcAltitude( float pressure )
 {

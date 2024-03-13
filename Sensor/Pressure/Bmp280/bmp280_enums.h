@@ -68,6 +68,7 @@ enum class Bmp280_Register : u8
 
   PressureMsb     = 0xf7,
   TemperatureMsb  = 0xfa,
+  HumidityMsb     = 0xfd,
 };
 
 #endif // USE_BMP280
