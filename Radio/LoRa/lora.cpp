@@ -180,10 +180,8 @@ void LoRa::initDioInterrupts()
   //u8 data = readByte( LoraRegisters::DioMapping1 );
   u8 data = 0b01111101;
 
-  //if ( is_implicit )
-  //  data |= 0b01; // ValidHeader on Dio3
-  //else
-  //  data |= 0b11; // ValidHeader is not needed
+  //if ( !is_implicit )
+  //  data |= 0b11; // ValidHeader is not needed for explicit mode (with standard header)
 
   writeByte( LoraRegisters::DioMapping1, data );
 }
