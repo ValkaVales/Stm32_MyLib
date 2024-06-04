@@ -39,7 +39,7 @@ u16 getRandWord( u16 to );
 #ifdef USE_MY_RANDOM_GENERATOR
 u16 getRandWord( u16 to );
 u16 getRandU16( u16 from, u16 to );
-u32 getRandU32_U16x10( u32 from, u32 to );
+u32 getRandU32_U16x10( u32 from, u32 to, u32 ratio );
 #endif
 
 i32 interpolate( i32 x, i32 x0, i32 x1, i32 to0, i32 to1 );

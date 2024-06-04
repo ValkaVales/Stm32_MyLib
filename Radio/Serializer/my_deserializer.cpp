@@ -139,9 +139,15 @@ i64 MyDeserializer::deserializeI64()
 {
   CheckValidRet( cur_pos + 8 <= buf_sz );
 
-  i64 data = *((i64*)buf);
+  u64 d1 = *((u32*)buf);
+  buf += 4;
+  i64 d2 = *((i32*)buf);
 
-  buf     += 8;
+  i64 data = d1 + (d2 << 32);
+
+  logg( "deserialized: %lld", data );
+
+  buf     += 4;//8
   cur_pos += 8;
 
   return data;
@@ -151,9 +157,13 @@ u64 MyDeserializer::deserializeU64()
 {
   CheckValidRet( cur_pos + 8 <= buf_sz );
 
-  u64 data = *((u64*)buf);
+  u64 d1 = *((u32*)buf);
+  buf += 4;
+  u64 d2 = *((u32*)buf);
 
-  buf     += 8;
+  u64 data = d1 + (d2 << 32);
+
+  buf     += 4;//8
   cur_pos += 8;
 
   return data;

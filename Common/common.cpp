@@ -31,11 +31,10 @@ u16 getRandU16( u16 from, u16 to )
   return from + getRandWord( to - from );
 }
 
-u32 getRandU32_U16x10( u32 from, u32 to )
+u32 getRandU32_U16x10( u32 from, u32 to, u32 ratio )
 {
-  const u32 RATIO = 10;
-  u32 r = getRandWord( (u16)((to - from) / RATIO) );
-  return from + r * RATIO;
+  u32 r = getRandWord( (u16)((to - from) / ratio) );
+  return from + r * ratio;
 }
 #endif
 

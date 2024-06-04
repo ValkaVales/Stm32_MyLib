@@ -88,6 +88,7 @@ public:
     , u16                 preamble
     , u8                  over_current_protection
     , bool                has_header
+    , bool                reset_lora = true
     );
 
   void startReceiving(); // should be called after init()
@@ -125,7 +126,7 @@ private:
   bool checkRxDone();
   void checkTxDone();
 
-  void initDioInterrupts();
+  void initDioInterrupts( bool disable_all = false );
 
   inline static bool hasFlag( u8 irq_flags, LoraIrqBits flag ) { return (irq_flags & (u8)flag); }
 

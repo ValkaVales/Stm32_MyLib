@@ -30,7 +30,8 @@ void LoRa::continueReceiving()
 void LoRa::checkStateFlags()
 {
   u32 prim = __get_PRIMASK(); // Read PRIMASK register, check interrupt status before disable them.
-  __disable_irq(); // Disable all interrupts
+  if ( !prim )      // if interrupts were enabled before...
+    __disable_irq(); // ...disable all interrupts
 
   StateFlags state_flags_copy = state_flags;
   state_flags = StateFlags::None;
@@ -104,7 +105,9 @@ bool LoRa::checkCurState()
   if ( !is_valid )
     return false;
 
+  //logg( "LoRa::checkCurState()   state %d", state );
   checkStateFlags(); // process TxDone or ValidHeader events
+  //logg( "  after checkStateFlags()   state %d", state );
 
   switch ( state )
   {

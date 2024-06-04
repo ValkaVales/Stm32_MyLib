@@ -85,11 +85,19 @@ void MySerializer::serializeU32( u32 data )
 
 void MySerializer::serializeI64( i64 data )
 {
+  //logg( "MySerializer::serializeI64( %lld )   cur_len %u  buf_sz %u", data, cur_len, buf_sz );
   MyAssert( cur_len + 8 <= buf_sz );
 
-  *((i64*)buf) = data;
+  //logg( "11" );
 
-  buf     += 8;
+  *((u32*)buf) = (u32)(data & 0xffffffff);
+  buf += 4;
+  data >>= 32;
+  *((i32*)buf) = (i32)(data);
+
+  //logg( "22" );
+
+  buf     += 4;//8
   cur_len += 8;
 }
 

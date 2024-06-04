@@ -76,6 +76,7 @@ LoraStatus LoRa::init(
     , u8                  over_current_protection
 
     , bool                has_header
+    , bool                reset_lora
     )
 {
   this->frequency        = frequency       ;
@@ -91,10 +92,13 @@ LoraStatus LoRa::init(
 
   spi.chipRelease();
 
-  reset();
+  if ( reset_lora )
+  {
+    reset();
 
-  // start SPI
-  spi.enableSPI_ifNotEnabled();
+    // start SPI
+    spi.enableSPI_ifNotEnabled();
+  }
 
   spi.chipSelect();
 
@@ -108,18 +112,22 @@ LoraStatus LoRa::init(
 
   // go to sleep mode
   setMode( LoraMode::SLEEP_MODE );
+  delayMicro( 1000 ); // for DEBUG
 
-  // first, read the OpMode register
-  u8 op_mode = readByte( LoraRegisters::OpMode );
+  if ( reset_lora )
+  {
+    // first, read the OpMode register
+    u8 op_mode = readByte( LoraRegisters::OpMode );
 
-  // Set LoRa mode
-  op_mode |= 0x80;
+    // Set LoRa mode
+    op_mode |= 0x80;
 
-  writeByte( LoraRegisters::OpMode, op_mode );
-  HAL_Delay( 1 );
+    writeByte( LoraRegisters::OpMode, op_mode );
+    HAL_Delay( 1 );
 
-  //op_mode &= ~0x40; // clear AccessSharedReg bit
-  //writeByte( LoraRegisters::OpMode, op_mode );
+    //op_mode &= ~0x40; // clear AccessSharedReg bit
+    //writeByte( LoraRegisters::OpMode, op_mode );
+  }
 
   //
   applyFrequency();
@@ -130,11 +138,14 @@ LoraStatus LoRa::init(
   //
   applySpreadingFactor_enableCRC_timeoutMSB( !is_implicit ); // disable payload CRC in implicit mode
 
-  // set Receiver Timeout Lsb
-  writeByte( LoraRegisters::SymbTimeoutLsb, 0xff ); // max timeout - only for RX_SINGLE mode
+  if ( reset_lora )
+  {
+    // set Receiver Timeout Lsb
+    writeByte( LoraRegisters::SymbTimeoutLsb, 0xff ); // max timeout - only for RX_SINGLE mode
 
-  // set Max payload length
-  writeByte( LoraRegisters::MaxPayloadLength, LORA_VALID_DATA_LEN );
+    // set Max payload length
+    writeByte( LoraRegisters::MaxPayloadLength, LORA_VALID_DATA_LEN );
+  }
 
   // set bandwidth, coding rate and explicit mode
   applyBandWidth_CodingRate_HeaderType();
@@ -144,11 +155,20 @@ LoraStatus LoRa::init(
   writeByte( LoraRegisters::PreambleLsb, preamble >> 0 );
 
   //
-  initDioInterrupts();
+  initDioInterrupts( true );
 
-  //
-  rx_base_addr = readByte( LoraRegisters::FiFoRxBaseAddr );
-  tx_base_addr = readByte( LoraRegisters::FiFoTxBaseAddr );
+  if ( reset_lora )
+  {
+    rx_base_addr = readByte( LoraRegisters::FiFoRxBaseAddr );
+    tx_base_addr = readByte( LoraRegisters::FiFoTxBaseAddr );
+  }
+
+  writeByte( LoraRegisters::IrqFlags, 0xff ); // Clear all IRQs
+
+  state       = State::Idle;
+  state_flags = StateFlags::None;
+
+  initDioInterrupts();
 
   // goto standby mode
   setMode( LoraMode::STANDBY_MODE );
@@ -170,7 +190,7 @@ LoraStatus LoRa::init(
   return LoraStatus::NOT_FOUND;
 }
 
-void LoRa::initDioInterrupts()
+void LoRa::initDioInterrupts( bool disable_all )
 {
   // DIO mapping:
   // - Dio0: TxDone       (01),
@@ -178,7 +198,9 @@ void LoRa::initDioInterrupts()
   // - Dio2: nothing      (11),
   // - Dio3: ValidHeader  (01)
   //u8 data = readByte( LoraRegisters::DioMapping1 );
-  u8 data = 0b01111101;
+  u8 data = disable_all
+      ? 0b11111111
+      : 0b01111101;
 
   //if ( !is_implicit )
   //  data |= 0b11; // ValidHeader is not needed for explicit mode (with standard header)
