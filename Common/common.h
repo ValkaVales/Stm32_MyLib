@@ -38,6 +38,8 @@ u16 getRandWord( u16 to );
 
 #ifdef USE_MY_RANDOM_GENERATOR
 u16 getRandWord( u16 to );
+u16 getRandU16( u16 from, u16 to );
+u32 getRandU32_U16x10( u32 from, u32 to );
 #endif
 
 i32 interpolate( i32 x, i32 x0, i32 x1, i32 to0, i32 to1 );
@@ -67,3 +69,7 @@ void constrain_lo_float ( float & value, float from );
 void constrain_hi_float ( float & value, float to );
 void constrain_float    ( float & value, float from, float to );
 */
+
+int charToInt( char c, int radix );
+char intToChar( u8 k, int radix );
+

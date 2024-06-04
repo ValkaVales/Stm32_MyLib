@@ -63,6 +63,46 @@ void MySerializer::serializeU16( u16 data )
   cur_len += 2;
 }
 
+void MySerializer::serializeI32( i32 data )
+{
+  MyAssert( cur_len + 4 <= buf_sz );
+
+  *((i32*)buf) = data;
+
+  buf     += 4;
+  cur_len += 4;
+}
+
+void MySerializer::serializeU32( u32 data )
+{
+  MyAssert( cur_len + 4 <= buf_sz );
+
+  *((u32*)buf) = data;
+
+  buf     += 4;
+  cur_len += 4;
+}
+
+void MySerializer::serializeI64( i64 data )
+{
+  MyAssert( cur_len + 8 <= buf_sz );
+
+  *((i64*)buf) = data;
+
+  buf     += 8;
+  cur_len += 8;
+}
+
+void MySerializer::serializeU64( u64 data )
+{
+  MyAssert( cur_len + 8 <= buf_sz );
+
+  *((u64*)buf) = data;
+
+  buf     += 8;
+  cur_len += 8;
+}
+
 void MySerializer::serializeFloat( float data )
 {
   MyAssert( cur_len + sizeof( float ) <= buf_sz );

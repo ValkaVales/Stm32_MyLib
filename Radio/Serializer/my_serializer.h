@@ -26,6 +26,10 @@ public:
   void serializeBool ( bool   data );
   void serializeI16  ( i16    data );
   void serializeU16  ( u16    data );
+  void serializeI32  ( i32    data );
+  void serializeU32  ( u32    data );
+  void serializeI64  ( i64    data );
+  void serializeU64  ( u64    data );
   void serializeFloat( float  data );
 
   void serializeString( u8 const * str );

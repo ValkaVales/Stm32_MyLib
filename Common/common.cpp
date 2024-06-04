@@ -1,5 +1,7 @@
 #include "common.h"
 #include "main.h"
+#include "my_string.h"
+#include "Dbg/dbg.h"
 
 
 #ifdef USE_SYSTEM_RANDOM_GENERATOR
@@ -22,6 +24,18 @@ u16 getRandWord( u16 to )
   last_rnd = (last_rnd * 100000037 + 5377289);
   last_rnd ^= last_rnd >> 15;
   return (u16)(last_rnd % to);
+}
+
+u16 getRandU16( u16 from, u16 to )
+{
+  return from + getRandWord( to - from );
+}
+
+u32 getRandU32_U16x10( u32 from, u32 to )
+{
+  const u32 RATIO = 10;
+  u32 r = getRandWord( (u16)((to - from) / RATIO) );
+  return from + r * RATIO;
 }
 #endif
 
@@ -56,97 +70,32 @@ void incIndex( u16 & idx, u16 arr_size )
     idx = 0;
 }
 
-/*
-//template<typename T>
-void constrain_lo( i16 & value, i16 from )
+
+int charToInt( char c, int radix )
 {
-  if ( value < from )
-    value = from;
+  if ( radix <= 10 )
+  {
+    MyAssertRet( isDigit( c ) );
+    return c - '0';
+  }
+
+  if ( isDigit( c ) )
+    return c - '0';
+
+  if ( isCharLowCase( c ) )
+    return c - 'a' + 10;
+
+  MyAssertRet( isCharUpperCase( c ) );
+  return c - 'A' + 10;
 }
 
-void constrain_lo_u( u16 & value, u16 from )
+char intToChar( u8 k, int radix )
 {
-  if ( value < from )
-    value = from;
+  MyAssertRet( k < radix );
+
+  if ( k < 10 )
+    return k + '0';
+
+  return k - 10 + 'A';
 }
 
-void constrain_lo_32( i32 & value, i32 from )
-{
-  if ( value < from )
-    value = from;
-}
-
-void constrain_lo_u32( u32 & value, u32 from )
-{
-  if ( value < from )
-    value = from;
-}
-
-void constrain_lo_float( float & value, float from )
-{
-  if ( value < from )
-    value = from;
-}
-
-//template<typename T>
-void constrain_hi( i16 & value, i16 to )
-{
-  if ( value > to )
-    value = to;
-}
-
-void constrain_hi_u( u16 & value, u16 to )
-{
-  if ( value > to )
-    value = to;
-}
-
-void constrain_hi_32( i32 & value, i32 to )
-{
-  if ( value > to )
-    value = to;
-}
-
-void constrain_hi_u32( u32 & value, u32 to )
-{
-  if ( value > to )
-    value = to;
-}
-
-void constrain_hi_float( float & value, float to )
-{
-  if ( value > to )
-    value = to;
-}
-
-//template<typename T>
-void constrain( i16 & value, i16 from, i16 to )
-{
-  constrain_lo( value, from );
-  constrain_hi( value, to );
-}
-
-void constrain_u( u16 & value, u16 from, u16 to )
-{
-  constrain_lo_u( value, from );
-  constrain_hi_u( value, to );
-}
-
-void constrain_32( i32 & value, i32 from, i32 to )
-{
-  constrain_lo_32( value, from );
-  constrain_hi_32( value, to );
-}
-
-void constrain_u32( u32 & value, u32 from, u32 to )
-{
-  constrain_lo_u32( value, from );
-  constrain_hi_u32( value, to );
-}
-
-void constrain_float( float & value, float from, float to )
-{
-  constrain_lo_float( value, from );
-  constrain_hi_float( value, to );
-}
-*/

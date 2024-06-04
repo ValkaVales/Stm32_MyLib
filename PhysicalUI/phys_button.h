@@ -14,5 +14,6 @@ public:
   ~PhysButton();
 
   bool read();
+  bool isPressed() const;
 };
 

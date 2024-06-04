@@ -32,6 +32,10 @@ public:
   bool   deserializeBool ();
   i16    deserializeI16  ();
   u16    deserializeU16  ();
+  i32    deserializeI32  ();
+  u32    deserializeU32  ();
+  i64    deserializeI64  ();
+  u64    deserializeU64  ();
   float  deserializeFloat();
 
   u16    deserializeString( u8 * str );

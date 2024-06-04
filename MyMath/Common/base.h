@@ -12,6 +12,20 @@
 #define RAD2DEG(x) ((x) * CONST_RAD2DEG)
 
 
+template <typename T>
+inline void minmax2( T a, T b, T& m, T& x )
+{
+  if ( a < b )
+  {
+    m = a;
+    x = b;
+  } else
+  {
+    m = b;
+    x = a;
+  }
+}
+
 inline bool eq( double a, double b, double e = EPSILON )
 {
   return fabs( a - b ) <= e;

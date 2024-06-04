@@ -26,4 +26,9 @@ bool PhysButton::read()
   return false;
 }
 
+bool PhysButton::isPressed() const
+{
+  bool res = but.read();
+  return res;
+}
 

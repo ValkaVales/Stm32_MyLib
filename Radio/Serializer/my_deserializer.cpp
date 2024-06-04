@@ -111,6 +111,54 @@ u16 MyDeserializer::deserializeU16()
   return data;
 }
 
+i32 MyDeserializer::deserializeI32()
+{
+  CheckValidRet( cur_pos + 4 <= buf_sz );
+
+  i32 data = *((i32*)buf);
+
+  buf     += 4;
+  cur_pos += 4;
+
+  return data;
+}
+
+u32 MyDeserializer::deserializeU32()
+{
+  CheckValidRet( cur_pos + 4 <= buf_sz );
+
+  u32 data = *((u32*)buf);
+
+  buf     += 4;
+  cur_pos += 4;
+
+  return data;
+}
+
+i64 MyDeserializer::deserializeI64()
+{
+  CheckValidRet( cur_pos + 8 <= buf_sz );
+
+  i64 data = *((i64*)buf);
+
+  buf     += 8;
+  cur_pos += 8;
+
+  return data;
+}
+
+u64 MyDeserializer::deserializeU64()
+{
+  CheckValidRet( cur_pos + 8 <= buf_sz );
+
+  u64 data = *((u64*)buf);
+
+  buf     += 8;
+  cur_pos += 8;
+
+  return data;
+}
+
 float MyDeserializer::deserializeFloat()
 {
   logg( "MyDeserializer::deserializeFloat()   cur_pos %u   buf_sz %u   sizeof(float) %u", cur_pos, buf_sz, sizeof( float ) );
