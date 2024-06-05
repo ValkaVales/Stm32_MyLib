@@ -133,6 +133,12 @@ void UiSelfScrollingText::redraw( bool force_redraw_bk )
   drawCurLineDelimiter( y + font_height );
 }
 
+void UiSelfScrollingText::clear()
+{
+  lines.clear();
+  redraw( true );
+}
+
 void UiSelfScrollingText::addTextLine( char const * s, bool should_redraw )
 {
   //logg( "UiSelfScrollingText::addTextLine( %s )", s );

@@ -80,6 +80,7 @@ public:
 
   void redraw( bool force_redraw_bk = false );
 
+  void clear();
   void addTextLine( char const * s, bool should_redraw = true );
 
 private:
