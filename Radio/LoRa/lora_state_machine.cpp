@@ -21,6 +21,8 @@ void LoRa::startReceiving()
 
 void LoRa::continueReceiving()
 {
+  //setMode( LoraMode::STANDBY_MODE );
+
   writeByte( LoraRegisters::FiFoAddrPtr, rx_base_addr );
   writeByte( LoraRegisters::PayloadLength, is_implicit ? LORA_DEFAULT_MAX_PAYLOAD_LENGTH : 0 );
 
@@ -105,9 +107,10 @@ bool LoRa::checkCurState()
   if ( !is_valid )
     return false;
 
+  //State was_state = state; // for DEBUG only
   //logg( "LoRa::checkCurState()   state %d", state );
   checkStateFlags(); // process TxDone or ValidHeader events
-  //logg( "  after checkStateFlags()   state %d", state );
+  //logg( "  was_state %d,    after checkStateFlags()   state %d", was_state, state );
 
   switch ( state )
   {
@@ -180,13 +183,15 @@ bool LoRa::checkFirstByteReceived() // Used only in Implicit mode
   }
 #endif
 
+  //logg( "checkFirstByteReceived()" );
+
   // read the first received byte
   writeByte( LoraRegisters::FiFoAddrPtr, rx_packet_start_addr );
   received_payload_length = readByte( LoraRegisters::FiFo );
   u8 second_length        = readByte( LoraRegisters::FiFo );
 
   second_length = ~second_length;
-  //!!logg( "   received_payload_length %d", received_payload_length );
+  logg( "   received_payload_length %d", received_payload_length );
 
   //
   if ( received_payload_length == 0
@@ -202,6 +207,8 @@ bool LoRa::checkFirstByteReceived() // Used only in Implicit mode
 
   // write this len to PayloadLength (to limit receiving bytes)
   u8 packet_len = LORA_MY_HEADER_SIZE + received_payload_length;
+  logg( "checkFirstByteReceived() packet_len %u", packet_len );
+
   //if ( cur_rx_addr < LORA_DEFAULT_MAX_PAYLOAD_LENGTH )
     writeByte( LoraRegisters::PayloadLength, packet_len );
 
@@ -244,7 +251,7 @@ bool LoRa::checkRxDone()
 
   writeByte( LoraRegisters::IrqFlags, irq_flags ); // Clear all IRQs
 
-  //!!logg( "checkRxDone()   rx_packet_start_addr %d   received_payload_length %d", rx_packet_start_addr, received_payload_length );
+  logg( "checkRxDone()   rx_packet_start_addr %d   received_payload_length %d", rx_packet_start_addr, received_payload_length );
 
   bool success = readPayload( irq_flags );
   //logg( "LoRa::checkRxDone(), after readPayload()   success %s", B2STR(success) );
