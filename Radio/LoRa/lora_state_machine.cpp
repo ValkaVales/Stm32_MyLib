@@ -110,12 +110,16 @@ bool LoRa::checkCurState()
   //State was_state = state; // for DEBUG only
   //logg( "LoRa::checkCurState()   state %d", state );
   checkStateFlags(); // process TxDone or ValidHeader events
-  //logg( "  was_state %d,    after checkStateFlags()   state %d", was_state, state );
+  //logg( "  was_state %d,    after checkStateFlags()   state %d  is_implicit %s", was_state, state, B2STR(is_implicit) );
 
   switch ( state )
   {
   case State::Idle:
+    return false;
+
   case State::Receiving:
+    if ( !is_implicit )
+      return checkRxDone();
     return false;
 
   case State::HeaderReceived:
@@ -232,7 +236,7 @@ void LoRa::checkTxDone()
     return;
   }
 
-  writeByte( LoraRegisters::IrqFlags, irq_flags ); // Clear all IRQs
+  writeByte( LoraRegisters::IrqFlags, 0xff );//irq_flags ); // Clear all IRQs
   //!!logg( "checkTxDone()" );
 
   onTxDone();
@@ -249,7 +253,7 @@ bool LoRa::checkRxDone()
     return false;
   }
 
-  writeByte( LoraRegisters::IrqFlags, irq_flags ); // Clear all IRQs
+  writeByte( LoraRegisters::IrqFlags, 0xff );//irq_flags ); // Clear all IRQs
 
   logg( "checkRxDone()   rx_packet_start_addr %d   received_payload_length %d", rx_packet_start_addr, received_payload_length );
 

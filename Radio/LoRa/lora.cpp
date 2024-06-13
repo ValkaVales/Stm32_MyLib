@@ -202,8 +202,8 @@ void LoRa::initDioInterrupts( bool disable_all )
       ? 0b11111111
       : 0b01111101;
 
-  //if ( !is_implicit )
-  //  data |= 0b11; // ValidHeader is not needed for explicit mode (with standard header)
+  if ( !is_implicit )
+    data |= 0b11; // ValidHeader is not needed for explicit mode (with standard header)
 
   writeByte( LoraRegisters::DioMapping1, data );
 }

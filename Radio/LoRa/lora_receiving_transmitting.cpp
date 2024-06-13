@@ -33,7 +33,7 @@ void LoRa::doTransmit()
 
   writeBytes( LoraRegisters::FiFo, buf_to_send.buf, buf_to_send.len );
 
-  //logg( "LoRa::doTransmit( len %d, buf '%s' )", buf_to_send.len, buf_to_send.buf );
+  //logg( "LoRa::doTransmit( len %u, buf '%s' )  tx_base_addr %u", buf_to_send.len, buf_to_send.buf, tx_base_addr );
 
   setMode( LoraMode::TRANSMIT_MODE );
   delayHundredsNano( 1 ); // TODO: maybe remove
@@ -131,7 +131,6 @@ ErrType LoRa::transmitRequest( u8 * data, u8 len, bool is_important )
     return ErrType::LORA_INVALID;
 
   //logg( "LoRa::transmitRequest( len %u, is_important %s )   state %d", len, B2STR(is_important), state );
-  //logg( "state %d", state );
 
   if ( len > LORA_VALID_DATA_LEN )
   {
