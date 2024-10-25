@@ -303,6 +303,12 @@ bool MyI2c::myMemRead( u8 mem_address, u8 * data, u16 len, u32 timeout )
 
       /*if ( MY_GET_FLAG( I2C_FLAG_BTF ) == SET )
       {
+        if ( i2c_hal->XferSize == 3U )
+        {
+          // Disable Acknowledge
+          CLEAR_BIT(hi2c->Instance->CR1, I2C_CR1_ACK);
+        }
+
         // Read data from DR
         *i2c_hal->pBuffPtr = (u8)MY_I2C->DR;
 
