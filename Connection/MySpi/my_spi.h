@@ -75,11 +75,14 @@ public:
     fastTransmitWord( data );
   }
 
+#ifdef USE_18BIT_COLOR
   void fastTransmitThreeBytes(
       u8 b1,
       u8 b2,
       u8 b3
       );
+#endif
+
 /*
   void sendData2Words(
       u16 data1,

@@ -52,8 +52,12 @@ void MyGraphics::runAllSpeedTests()
 #endif
 
 #ifdef USE_SCREEN_BUFFERING
+  u32 t01 = HAL_GetTick();
   fillScreen( COLOR_RED, is_buffered );
   FLUSH_FULL_SCREEN_BUFFER
+  u32 t02 = HAL_GetTick();
+  u32 dt0 = t02 - t01;
+  logg( "fillScreeen with buffering:             dt %lu ms", dt0 );
   HAL_Delay( 1000 );
 
   fillScreen( COLOR_GREEN, is_buffered );
@@ -67,7 +71,11 @@ void MyGraphics::runAllSpeedTests()
   fillScreen( COLOR_BLACK, is_buffered );
   FLUSH_FULL_SCREEN_BUFFER
 #else
+  u32 t01 = HAL_GetTick();
   fillScreen( COLOR_RED, is_buffered );
+  u32 t02 = HAL_GetTick();
+  u32 dt0 = t02 - t01;
+  logg( "fillScreeen without buffering:             dt %lu ms", dt0 );
   HAL_Delay( 1000 );
 
   fillScreen( COLOR_GREEN, is_buffered );

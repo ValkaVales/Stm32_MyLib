@@ -104,13 +104,26 @@ void MySpi::enableSPI_ifNotEnabled()
 
 void MySpi::fastTransmitByte( u8 data )
 {
-  // TODO: check in 16-bit mode
-  WAIT_AND_TRANSMIT_BYTE( data );
-  WAIT_BSY
+  static bool first_time = true;
+
+  if ( first_time )
+  {
+    // TODO: remove this HACK!
+    first_time = false;
+    HAL_SPI_Transmit( spi_hal, &data, 1, __SPI_MAX_DELAY__ );
+  } else
+  {
+    // TODO: check in 16-bit mode
+    WAIT_AND_TRANSMIT_BYTE( data );
+    WAIT_BSY
+  }
 }
 
 void MySpi::fastTransmitWord( u16 data )
 {
+  //HAL_SPI_Transmit( spi_hal, (u8*)&data, 2, __SPI_MAX_DELAY__ );
+
+
 #ifdef USE_SPI_16BIT
   WAIT_TXE
   MY_SPI->DR = data;
@@ -121,6 +134,7 @@ void MySpi::fastTransmitWord( u16 data )
   WAIT_BSY
 }
 
+#ifdef USE_18BIT_COLOR
 void MySpi::fastTransmitThreeBytes(
     u8 b1,
     u8 b2,
@@ -132,6 +146,8 @@ void MySpi::fastTransmitThreeBytes(
   WAIT_AND_TRANSMIT_BYTE( b3 );
   //???WAIT_BSY // TODO: check
 }
+#endif
+
 /*
 void MySpi::fastTransmit2Words( u16 data1, u16 data2 )
 {
@@ -151,6 +167,8 @@ void MySpi::fastTransmit2Words( u16 data1, u16 data2 )
 */
 void MySpi::fastTransmitWordsArray( u16 * data, u32 size )
 {
+  //HAL_SPI_Transmit( spi_hal, (u8*)data, size * 2, __SPI_MAX_DELAY__ );
+
 #ifdef USE_SPI_16BIT
   while ( size-- )
   {
@@ -179,6 +197,7 @@ void MySpi::fastTransmitOneWordAsArray( u16 data, u32 size )
 #else
   while ( size-- )
   {
+    //HAL_SPI_Transmit( spi_hal, (u8*)&data, 2, __SPI_MAX_DELAY__ );
     WAIT_AND_TRANSMIT_WORD_AS_2_BYTES( data );
   }
 #endif
@@ -192,6 +211,8 @@ void MySpi::sendDataArray(
     )
 {
   setDataMode();
+
+  //HAL_SPI_Transmit( spi_hal, data, data_sz, __SPI_MAX_DELAY__ );
 
   switch ( data_sz )
   {
@@ -218,6 +239,7 @@ void MySpi::sendDataArray(
     break;
   }
 }
+
 /*
 void MySpi::sendData2Words(
     u16 data1,
@@ -238,6 +260,9 @@ void MySpi::sendCommandAnd2BytesOfData(
   sendCommand( command );
   setDataMode();
 
+  //u8 data[2] = { data1, data2 };
+  //HAL_SPI_Transmit( spi_hal, data, 2, __SPI_MAX_DELAY__ );
+
   // TODO: check in 16-bit mode
   WAIT_AND_TRANSMIT_BYTE( data1 );
   WAIT_AND_TRANSMIT_BYTE( data2 );
@@ -254,7 +279,14 @@ void MySpi::sendCommandAnd4BytesOfData(
 {
   sendCommand( command );
   setDataMode();
-
+/*
+  u8 data[4];
+  data[0] = data1;
+  data[1] = data2;
+  data[2] = data3;
+  data[3] = data4;
+  HAL_SPI_Transmit( spi_hal, data, 4, __SPI_MAX_DELAY__ );
+*/
   // TODO: check in 16-bit mode
   WAIT_AND_TRANSMIT_BYTE( data1 );
   WAIT_AND_TRANSMIT_BYTE( data2 );
@@ -320,6 +352,7 @@ void MySpi::readBytesFromReg( u8 reg, u8 * buf, u16 len )
 void MySpi::writeByteToReg( u8 reg, u8 data )
 {
   chipSelect();
+  // TODO: speedup
   HAL_SPI_Transmit( spi_hal,  &reg, 1, __SPI_MAX_DELAY__ );
   HAL_SPI_Transmit( spi_hal, &data, 1, __SPI_MAX_DELAY__ );
   chipRelease();
@@ -328,6 +361,7 @@ void MySpi::writeByteToReg( u8 reg, u8 data )
 void MySpi::writeBytesToReg( u8 reg, u8 const * buf, u16 len )
 {
   chipSelect();
+  // TODO: speedup
   HAL_SPI_Transmit( spi_hal, &reg,   1, __SPI_MAX_DELAY__ );
   HAL_SPI_Transmit( spi_hal, (u8*)buf, len, __SPI_MAX_DELAY__ ); // const_cast
   chipRelease();
