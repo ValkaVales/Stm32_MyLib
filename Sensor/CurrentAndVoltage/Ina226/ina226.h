@@ -36,8 +36,8 @@ public:
   ~Ina226();
 
   void init();
-  void reset()
-  ;
+  void reset();
+
   void setCorrectionFactor( float corr );
   void setAverage( Ina226_AverageType ave_type );
   void setConversionTime( Ina226_ConversionTime shunt_conv_time, Ina226_ConversionTime bus_conv_time );
