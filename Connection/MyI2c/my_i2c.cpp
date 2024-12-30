@@ -15,6 +15,8 @@
 
 const u32 MY_I2C_DELAY = 3000;//HAL_MAX_DELAY;
 
+//extern UART_HandleTypeDef huart6;
+
 
 MyI2c::MyI2c( I2C_HandleTypeDef * i2c_hal, u8 device_address )
   : i2c_hal         ( i2c_hal )
@@ -30,12 +32,16 @@ MyI2c::~MyI2c()
 
 void MyI2c::enableI2c_ifNotEnabled()
 {
+  //HAL_UART_Transmit( &huart6, (const uint8_t *)"101\r\n", 5, 1000 );
+
   // Check if the I2C is already enabled
   if ((MY_I2C->CR1 & I2C_CR1_PE) != I2C_CR1_PE)
   {
+    //HAL_UART_Transmit( &huart6, (const uint8_t *)"102\r\n", 5, 1000 );
     // Enable I2C peripheral
     MY_I2C->CR1 |= I2C_CR1_PE;
     HAL_Delay( 100 );
+    //HAL_UART_Transmit( &huart6, (const uint8_t *)"103\r\n", 5, 1000 );
   }
 }
 
@@ -96,9 +102,10 @@ bool MyI2c::readWord( u8 mem_address, u16 & data )
 
 bool MyI2c::readTwoBytes( u8 mem_address, u8 * data )
 {
-  //HAL_StatusTypeDef ret = HAL_I2C_Mem_Read( i2c_hal, device_address, mem_address, 1, data, 2, MY_I2C_DELAY );
   return myMemRead( mem_address, data, 2, MY_I2C_DELAY );
+  //HAL_StatusTypeDef ret = HAL_I2C_Mem_Read( i2c_hal, device_address, mem_address, 1, data, 2, MY_I2C_DELAY );
   //logg( "MyI2c::readTwoBytes( dev %u, mem %u )   ret %u   data[0] %u   data[1] %u", device_address, mem_address,  ret,  data[0], data[1] );
+  //return ret == HAL_OK;
 }
 
 u8 MyI2c::readByteSimple( u8 mem_address )

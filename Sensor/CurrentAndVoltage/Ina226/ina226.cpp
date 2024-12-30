@@ -41,6 +41,7 @@ void Ina226::init()
   showConfRegister();
 
   writeWordToReg( INA226_CAL_REG, calibration_value );
+  //showConfRegister();
 
   logg( "1" );
 
@@ -445,10 +446,11 @@ void Ina226::writeWordToReg( u8 reg, u16 value ) // TODO: use i2c.writeWord
 u16 Ina226::readWordFromReg( u8 reg ) // TODO: use i2c.readWord
 {
   u8 buf[2] = { 0 };
+  //bool b = 
   i2c.readTwoBytes( reg, buf );
 
   u16 res = (((u16)buf[0]) << 8) + (u16)buf[1];
-  //logg( "buf[0] %u   buf[1] %u   res %u", buf[0], buf[1], res );
+  //logg( "b %s   buf[0] %u   buf[1] %u   res %u", B2STR(b), buf[0], buf[1], res );
 
   return res;
 
