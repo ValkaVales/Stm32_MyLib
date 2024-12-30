@@ -8,6 +8,7 @@
 #include "Sensor/MotionTracking/Compass/Hmc5883/hmc5883_consts.h"
 #include "Sensor/Distance/VL53L1/vl53l1_consts.h"
 #include "Sensor/Pressure/Bmp180/bmp180_consts.h"
+#include "Sensor/CurrentAndVoltage/Ina226/ina226_consts.h"
 #include "Display/LcdAndTouch/lcd_common_commands.h"
 
 
@@ -41,6 +42,7 @@ void MyI2c::scanAllAdresses( vector<u8> & addresses )
       case ADXL345_I2C_ADDRESS_2      : s = "ADXL345_2"       ; break;
       case SSD1306_I2C_ADDRESS        : s = "Ssd1306 LCD"     ; break;
       case BMP180_I2C_DEVICE_ADDRESS  : s = "Bmp180 or Bmp280"; break;
+      case INA226_ADDRESS             : s = "Ina226"          ; break;
       }
 
       addresses.push_back( i );
