@@ -38,7 +38,7 @@ private:
 
 #ifndef SHIFTING_GRAPH
   u16 cur_idx;
-  //u8  last_x;
+  //i16  last_x;
 #endif
 
   i16 * arr;
@@ -75,13 +75,13 @@ public:
 
   //void redrawEntireGraph( bool force_redraw_bk );
 
-  u8 addValueAndDraw( i16 value1, i16 value2 ); // returns last x
+  i16 addValueAndDraw( i16 value1, i16 value2 ); // returns last x
 
 private:
   void drawBk();
 
   //void drawGraph();
-  u8 drawOneValue( i16 x, i16 value1, i16 value2 );
+  i16 drawOneValue( i16 x, i16 value1, i16 value2 );
 
   //void drawMomentGraph( u16 const * moment_arr, u16 moment_count );
 };

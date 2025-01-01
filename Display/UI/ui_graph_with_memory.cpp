@@ -90,7 +90,7 @@ void UiGraphWithMemory::redrawEntireGraph( bool force_redraw_bk )
     gr.hollowRect( x0, y0, w, h, border_color, true );
 }
 */
-u8 UiGraphWithMemory::addValueAndDraw( i16 value1, i16 value2 )
+i16 UiGraphWithMemory::addValueAndDraw( i16 value1, i16 value2 )
 {
 #ifdef SHIFTING_GRAPH
   for ( u16 i = 1; i < w; ++i )
@@ -101,7 +101,7 @@ u8 UiGraphWithMemory::addValueAndDraw( i16 value1, i16 value2 )
   drawGraph();
 #else
   arr[cur_idx] = value1;
-  u8 last_x = drawOneValue( cur_idx, value1, value2 );
+  i16 last_x = drawOneValue( cur_idx, value1, value2 );
 
   if ( ++cur_idx >= w )
     cur_idx = 0;
@@ -125,7 +125,7 @@ void UiGraphWithMemory::drawGraph()
   }
 }
 */
-u8 UiGraphWithMemory::drawOneValue( i16 x, i16 value1, i16 value2 )
+i16 UiGraphWithMemory::drawOneValue( i16 x, i16 value1, i16 value2 )
 {
   i16 k1 = interpolate( value1, limit1_min, limit1_max, h, 0 );
   i16 k2 = interpolate( value2, limit2_min, limit2_max, h, 0 );
@@ -134,7 +134,7 @@ u8 UiGraphWithMemory::drawOneValue( i16 x, i16 value1, i16 value2 )
   i16 y2        = y0 + k2 - 1;
   i16 y_bottom  = y0 + h  - 1;
 
-  u8 last_x = (u8)(x0 + x);
+  i16 last_x = x0 + x;
 
 #ifdef USE_DISPLAY_SPI
   gr.vertLine( last_x, y0, y1      , bk_color, true );
@@ -151,6 +151,9 @@ u8 UiGraphWithMemory::drawOneValue( i16 x, i16 value1, i16 value2 )
 #ifdef USE_SCREEN_BUFFERING
   if ( x < w - 1 )
     gr.vertDottedBufferedLine( x0 + x + 1, y0, y_bottom, COLOR_ALMOSTWHITE );
+#else
+  if ( x < w - 1 )
+    gr.vertLine( x0 + x + 1, y0, y_bottom, COLOR_ALMOSTWHITE, false );
 #endif
 
   return last_x;

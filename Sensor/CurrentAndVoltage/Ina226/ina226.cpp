@@ -46,8 +46,9 @@ void Ina226::init()
   logg( "1" );
 
   setAverage        ( Ina226_AverageType    ::AVERAGE_1 );
-  setConversionTime ( Ina226_ConversionTime ::CONV_TIME_1100 );
+  setConversionTime ( Ina226_ConversionTime ::CONV_TIME_8244 );
   setMeasureMode    ( Ina226_MeasureMode    ::CONTINUOUS );
+  setResistorRange  ( 0.1f, 0.8f );
 
   logg( "Ina226::init() FINISHED" );
 }
