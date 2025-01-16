@@ -73,14 +73,13 @@ public:
       );
   ~UiGraphWithMemory();
 
-  //void redrawEntireGraph( bool force_redraw_bk );
+  void redrawEntireGraph( bool force_redraw_bk );
 
   i16 addValueAndDraw( i16 value1, i16 value2 ); // returns last x
 
 private:
   void drawBk();
 
-  //void drawGraph();
   i16 drawOneValue( i16 x, i16 value1, i16 value2 );
 
   //void drawMomentGraph( u16 const * moment_arr, u16 moment_count );

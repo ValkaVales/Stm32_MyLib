@@ -1,5 +1,6 @@
 #include "ui_graph_with_memory.h"
 #include "Common/common.h"
+#include "MyMath/Common/base.h"
 #include "Dbg/dbg.h"
 #include <memory.h>
 
@@ -64,6 +65,7 @@ UiGraphWithMemory::UiGraphWithMemory(
   MyAssert( limit1_min != limit1_max );
   MyAssert( limit2_min != limit2_max );
   MyAssert( w > 1 );
+  MyAssert( h > 1 );
 
   arr = new i16[w];
   memset( arr, 0, w * sizeof(i16) );
@@ -78,18 +80,25 @@ void UiGraphWithMemory::drawBk()
 {
   gr.fillRect( x0, y0, w, h, bk_color, true );
 }
-/*
+
 void UiGraphWithMemory::redrawEntireGraph( bool force_redraw_bk )
 {
   if ( force_redraw_bk )
     drawBk();
 
-  drawGraph();
+  i16 const * p = arr;
+  for ( u16 i = 0; i < w; ++i )
+  {
+    i16 value = *p++;
+    drawOneValue( (i16)i, value, 0 );
+  }
+
+  cur_idx = 0;
 
   if ( border_color != bk_color )
     gr.hollowRect( x0, y0, w, h, border_color, true );
 }
-*/
+
 i16 UiGraphWithMemory::addValueAndDraw( i16 value1, i16 value2 )
 {
 #ifdef SHIFTING_GRAPH
@@ -114,25 +123,17 @@ i16 UiGraphWithMemory::addValueAndDraw( i16 value1, i16 value2 )
 
   return last_x;
 }
-/*
-void UiGraphWithMemory::drawGraph()
-{
-  i16 const * p = arr;
-  for ( u16 i = 0; i < w; ++i )
-  {
-    i16 value = *p++;
-    drawOneValue( (i16)i, value, 0 );
-  }
-}
-*/
+
 i16 UiGraphWithMemory::drawOneValue( i16 x, i16 value1, i16 value2 )
 {
-  i16 k1 = interpolate( value1, limit1_min, limit1_max, h, 0 );
-  i16 k2 = interpolate( value2, limit2_min, limit2_max, h, 0 );
+  //i16 k1 = interpolate( value1, limit1_min, limit1_max, h, 0 );
+  //i16 k2 = interpolate( value2, limit2_min, limit2_max, h, 0 );
+  i16 k1 = lerp( value1, limit1_min, limit1_max, (i16)(h), (i16)0 );
+  i16 k2 = lerp( value2, limit2_min, limit2_max, (i16)(h), (i16)0 );
 
-  i16 y1        = y0 + k1 - 1;
-  i16 y2        = y0 + k2 - 1;
-  i16 y_bottom  = y0 + h  - 1;
+  i16 y1        = y0 + k1;
+  i16 y2        = y0 + k2;
+  i16 y_bottom  = y0 + h ;
 
   i16 last_x = x0 + x;
 
@@ -165,7 +166,8 @@ void UiGraphWithMemory::drawMomentGraph( u16 const * moment_arr, u16 moment_coun
   for ( u16 i = 0; i < moment_count; ++i )
   {
     i16 k = *p++;
-    i16 k1 = interpolate( k, 0, 4095, h, 0 );
+    //i16 k1 = interpolate( k, 0, 4095, h, 0 );
+    i16 k1 = lerp( k, 0, 4095, h, 0 );
 
     i16 x = x0 + i;// (i * w) / ARR_SIZE;
     i16 y = y0 + k1;

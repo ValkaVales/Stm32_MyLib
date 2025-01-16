@@ -44,6 +44,8 @@ UiGraphMomentary::UiGraphMomentary(
   , red_line_y ( red_line_y )
 {
   MyAssert( limit0 != limit1 );
+  MyAssert( w > 1 );
+  MyAssert( h > 1 );
 
   this->red_line_y = interpolate( red_line_y, limit0, limit1, 0, h-1 );
 }

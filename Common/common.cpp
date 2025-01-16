@@ -38,6 +38,7 @@ u32 getRandU32_fromU16_withRatio( u32 from, u32 to, u32 ratio )
 }
 #endif
 
+/*
 i32 interpolate( i32 x, i32 x0, i32 x1, i32 to0, i32 to1 ) // mapValue
 {
   if ( x1 == x0 )
@@ -45,6 +46,7 @@ i32 interpolate( i32 x, i32 x0, i32 x1, i32 to0, i32 to1 ) // mapValue
 
   return ((x - x0) * (to1 - to0)) / (x1 - x0) + to0;
 }
+*/
 
 //template <typename T>
 void sortArr( u16 * arr, u8 count )
