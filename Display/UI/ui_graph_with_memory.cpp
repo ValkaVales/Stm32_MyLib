@@ -34,6 +34,8 @@ UiGraphWithMemory::UiGraphWithMemory(
 #endif
     )
   : gr ( gr )
+  , is_buffered ( false )
+
   , x0 ( x )
   , y0 ( y )
   , w ( w )
@@ -138,10 +140,10 @@ i16 UiGraphWithMemory::drawOneValue( i16 x, i16 value1, i16 value2 )
   i16 last_x = x0 + x;
 
 #ifdef USE_DISPLAY_SPI
-  gr.vertLine( last_x, y0, y1      , bk_color, true );
-  gr.vertLine( last_x, y1, y_bottom, color1  , true );
+  gr.vertLine( last_x, y0, y1      , bk_color, is_buffered );
+  gr.vertLine( last_x, y1, y_bottom, color1  , is_buffered );
 
-  gr.drawPixel( last_x, y2, color2, true );
+  gr.drawPixel( last_x, y2, color2, is_buffered );
 #elif defined(USE_DISPLAY_I2C)
   gr.vertLine( last_x, y0, y_bottom, bk_color );
 

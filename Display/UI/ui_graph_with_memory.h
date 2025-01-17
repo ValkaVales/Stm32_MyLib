@@ -15,6 +15,8 @@ private:
   I2cGraphics & gr;
 #endif
 
+  bool is_buffered;
+
   i16 x0;
   i16 y0;
   i16 w;

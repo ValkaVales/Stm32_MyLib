@@ -1,6 +1,6 @@
 #pragma once
 
-#include "cyclic_array.h"
+#include "cyclic_array_base.h"
 
 
 class CyclicArrayFloat : public CyclycArrayBase

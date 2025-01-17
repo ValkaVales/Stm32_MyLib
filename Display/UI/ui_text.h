@@ -67,7 +67,7 @@ public:
       );
   ~UiText();
 
-  void redraw( bool force_redraw_bk = false );
+  void redraw( bool force_redraw_bk = false, bool force_redraw_text = false );
 
   inline i16 getX0() const { return x0; }
   inline i16 getY0() const { return y0; }

@@ -29,6 +29,8 @@ UIGraphScrollable::UIGraphScrollable(
 #endif
     )
   : gr ( gr )
+  , is_buffered ( false )
+
   , x0 ( x )
   , y0 ( y )
   , w ( w )
@@ -48,6 +50,8 @@ UIGraphScrollable::UIGraphScrollable(
 
   , scale_x ( MIN_ZOOM )
   , shift_x ( 0.0f )
+
+  , cursor_value ( 0.0f )
 {
   MyAssert( w > 1 );
   MyAssert( h > 1 );
@@ -101,7 +105,7 @@ void UIGraphScrollable::zoomOut( bool should_redraw )
 
 void UIGraphScrollable::shiftLeft( bool should_redraw )
 {
-  shift_x -= SHIFT_STEP / (scale_x - MIN_ZOOM + 0.1f);
+  shift_x -= SHIFT_STEP / scale_x;
   if ( shift_x < 0.0f )
     shift_x = 0.0f;
 
@@ -111,7 +115,7 @@ void UIGraphScrollable::shiftLeft( bool should_redraw )
 
 void UIGraphScrollable::shiftRight( bool should_redraw )
 {
-  shift_x += SHIFT_STEP / (scale_x - MIN_ZOOM + 0.1f);
+  shift_x += SHIFT_STEP / scale_x;
   if ( shift_x > 1.0f )
     shift_x = 1.0f;
 
@@ -121,7 +125,11 @@ void UIGraphScrollable::shiftRight( bool should_redraw )
 
 void UIGraphScrollable::redraw()
 {
-  float mapped_shift = 0.5f + (scale_x - MIN_ZOOM) * shift_x;
+  float xx = shift_x * scale_x - 0.5f;
+  float clipped_shift = xx;
+  toRange( clipped_shift, 0.0f, scale_x - MIN_ZOOM );
+
+  float mapped_shift = 0.5f + clipped_shift;
 
   u16 k1 = (u16)(data_size * ((mapped_shift - 0.5f) / scale_x));
   u16 k2 = (u16)(data_size * ((mapped_shift + 0.5f) / scale_x));
@@ -129,6 +137,18 @@ void UIGraphScrollable::redraw()
   u16 ds1 = (u16)(data_size - 1);
   toRange( k1, (u16)0, ds1 );
   toRange( k2, (u16)0, ds1 );
+
+  // draw cursor
+  i16 cursor_x = w / 2;
+  if ( isLess( xx, clipped_shift ) )
+    cursor_x = (i16)lerp( xx, clipped_shift - 0.5f, clipped_shift, 0.0f, (float)cursor_x );
+  else
+  if ( isGreater( xx, clipped_shift ) )
+    cursor_x = (i16)lerp( xx, clipped_shift, clipped_shift + 0.5f, (float)cursor_x, (float)w );
+
+  logg( "shift_x %0.2f  clipped_shift %0.2f  mapped_shift %0.2f  cursor_x %d", shift_x, clipped_shift, mapped_shift, cursor_x );
+  //if ( cursor_x < w - 1 )
+    gr.vertLine( cursor_x, y0, y0 + h, COLOR_YELLOW, is_buffered );
 
   // calc min&max values
   const float* p = data + k1;
@@ -170,6 +190,12 @@ void UIGraphScrollable::redraw()
       value /= (j2 - j1);
     }
 
+    if ( i == cursor_x )
+    {
+      cursor_value = value;
+      continue;
+    }
+
     i16 mapped_value = lerp( value, min_value, max_value, (float)(h), 0.0f );
     drawOneValue( (i16)i, mapped_value );
   }
@@ -183,8 +209,8 @@ void UIGraphScrollable::drawOneValue( i16 x, i16 mapped_value )
   i16 x1 = x0 + x;
 
 #ifdef USE_DISPLAY_SPI
-  gr.vertLine( x1, y0, y1      , bk_color, true );
-  gr.vertLine( x1, y1, y_bottom, color   , true );
+  gr.vertLine( x1, y0, y1      , bk_color, is_buffered );
+  gr.vertLine( x1, y1, y_bottom, color   , is_buffered );
 #elif defined(USE_DISPLAY_I2C)
   gr.vertLine( x1, y0, y_bottom, bk_color );
   gr.drawPixel( x1, y1, color );

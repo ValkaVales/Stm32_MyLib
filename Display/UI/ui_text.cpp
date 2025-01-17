@@ -87,20 +87,23 @@ void UiText::drawBk()
     gr.hollowRect ( x0, y0, w, h, border_color, isBuffered() );
 }
 
-void UiText::redraw( bool force_redraw_bk )
+void UiText::redraw( bool force_redraw_bk, bool force_redraw_text )
 {
   u8 new_str_len = strlen( str );
   if ( force_redraw_bk || new_str_len < was_str_len )
+  {
     drawBk();
+    force_redraw_text = true;
+  }
 
   was_str_len = new_str_len;
 
   //logg( "UiText::redraw( str '%s' )  was_str '%s'", str, was_str ? was_str : "NULL" );
 
 #ifdef USE_DISPLAY_SPI
-  rightest_x = gr.printInRect( x0, y0, w, h, color, bk_color, str, font, isBuffered(), scale, force_redraw_bk ? NULL : was_str );
+  rightest_x = gr.printInRect( x0, y0, w, h, color, bk_color, str, font, isBuffered(), scale, force_redraw_text ? NULL : was_str );
 #elif defined(USE_DISPLAY_I2C)
-  rightest_x = gr.printInRect( x0, y0, w, h, color, bk_color, str, font, true               , force_redraw_bk ? NULL : was_str );
+  rightest_x = gr.printInRect( x0, y0, w, h, color, bk_color, str, font, true               , force_redraw_text ? NULL : was_str );
 #endif
   underlineSymbol( symbol_underlined );
 

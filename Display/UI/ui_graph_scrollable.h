@@ -13,6 +13,8 @@ private:
   I2cGraphics & gr;
 #endif
 
+  bool is_buffered;
+
   i16 x0;
   i16 y0;
   i16 w;
@@ -32,6 +34,8 @@ private:
 
   float scale_x;
   float shift_x;
+
+  float cursor_value;
 
 public:
   UIGraphScrollable(
@@ -67,6 +71,8 @@ public:
 
   inline float curZoom () const { return scale_x; }
   inline float curShift() const { return shift_x; }
+
+  inline float cursorValue() const { return cursor_value; }
 
   void redraw();
 
