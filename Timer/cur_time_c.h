@@ -1,6 +1,14 @@
 #pragma once
 
+extern volatile uint32_t  cur_millisecond;
+extern volatile uint32_t  prev_microsecond;
+
 
 void initUsTimer( TIM_TypeDef * htim );
-void incMillisecondOnInterrupt();
+
+inline void incMillisecondOnInterrupt()
+{
+  ++cur_millisecond;
+}
+
 

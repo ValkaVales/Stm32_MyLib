@@ -3,7 +3,8 @@
 #include "main.h"
 #include "Common/types.h"
 
-extern "C" volatile u32 cur_millisecond;
+extern "C" volatile u32           cur_millisecond;
+extern "C" volatile u32           prev_microsecond;
 extern "C" volatile TIM_TypeDef * tim_us;
 
 
@@ -14,7 +15,12 @@ static inline volatile u32 curTick()
 
 static inline volatile u32 curMicrosecond()
 {
-  return cur_millisecond * 1000 + tim_us->CNT;
+  register u32 cur_microsecond = cur_millisecond * 1000 + tim_us->CNT;
+  if ( cur_microsecond < prev_microsecond && cur_microsecond + 1000 >= prev_microsecond )
+    cur_microsecond = prev_microsecond;
+
+  prev_microsecond = cur_microsecond;
+  return cur_microsecond;
 }
 
 static inline volatile u32 curMillisecond()
