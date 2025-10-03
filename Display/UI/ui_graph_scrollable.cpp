@@ -2,7 +2,7 @@
 #include "MyMath/Common/base.h"
 #include "Dbg/dbg.h"
 
-//#if defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)
+#if defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)
 
 const float MIN_ZOOM = 1.0f;
 const float MAX_ZOOM = 50.0f;
@@ -222,4 +222,4 @@ void UIGraphScrollable::drawBk()
   gr.fillRect( x0, y0, w, h, bk_color, true );
 }
 
-//#endif // defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)
+#endif // defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)

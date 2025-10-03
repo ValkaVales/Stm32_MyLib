@@ -2,7 +2,7 @@
 
 #include "graphics_include.h"
 
-//#if defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)
+#if defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)
 
 class UIGraphScrollable
 {
@@ -81,4 +81,4 @@ private:
   void drawOneValue( i16 x, i16 mapped_value );
 };
 
-//#endif // defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)
+#endif // defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)
