@@ -97,8 +97,10 @@ void UiGraphWithMemory::redrawEntireGraph( bool force_redraw_bk )
 
   cur_idx = 0;
 
+#ifdef USE_DISPLAY_SPI
   if ( border_color != bk_color )
     gr.hollowRect( x0, y0, w, h, border_color, true );
+#endif
 }
 
 i16 UiGraphWithMemory::addValueAndDraw( i16 value1, i16 value2 )

@@ -6,7 +6,7 @@ extern volatile uint32_t  prev_microsecond;
 
 void initUsTimer( TIM_TypeDef * htim );
 
-inline void incMillisecondOnInterrupt()
+static inline void incMillisecondOnInterrupt()
 {
   ++cur_millisecond;
 }

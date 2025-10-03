@@ -25,7 +25,7 @@ UIGraphScrollable::UIGraphScrollable(
     MyColor border_color
 #elif defined(USE_DISPLAY_I2C)
     I2cColor color,
-    I2cColor bk_color,
+    I2cColor bk_color
 #endif
     )
   : gr ( gr )
