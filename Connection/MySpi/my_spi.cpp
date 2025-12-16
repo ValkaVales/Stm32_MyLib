@@ -19,6 +19,7 @@ MySpi::MySpi(
   : spi_hal   ( spi_hal )
   , spi_ports ( spi_ports )
 {
+  logg( "MySpi::MySpi" );
 #ifdef DEBUG
   bool is_8bit_mode = spi_hal->Init.DataSize == SPI_DATASIZE_8BIT;
 #endif
@@ -33,18 +34,24 @@ MySpi::MySpi(
 MySpi::~MySpi()
 {
 }
-
+/*
 void MySpi::setSpeedFast()
 {
   // TODO: based on STM32G4, which is clocked at 164MHz. support other chips.
+//#ifdef STM32H7
+//#else
   MODIFY_REG( MY_SPI->CR1, SPI_CR1_BR, SPI_BAUDRATEPRESCALER_4 ); // 8 or 4
+//#endif
 }
 void MySpi::setSpeedSlow()
 {
   // TODO: based on STM32G4, which is clocked at 164..170MHz. support other chips.
+//#ifdef STM32H7
+//#else
   MODIFY_REG( MY_SPI->CR1, SPI_CR1_BR, SPI_BAUDRATEPRESCALER_128 );
+//#endif
 }
-
+*/
 void MySpi::transmitDMA( u32 size, u16 * buf )
 {
   HAL_StatusTypeDef res = HAL_SPI_Transmit_DMA( spi_hal, (u8 *)buf, size * 2 );
@@ -72,14 +79,29 @@ void MySpi::slowTransmitWord( u16 data ) // Just for DEBUG
 }
 */
 
-#define WAIT_TXE  while ( !(MY_SPI->SR & SPI_FLAG_TXE) ) {}
-#define WAIT_BSY  while (   MY_SPI->SR & SPI_FLAG_BSY  ) {}  //delayMicro( 1 );
-//#define WAIT_BSY  while ( !(MY_SPI->SR & SPI_SR_TXE)   ) {}  // This is slightly faster than waiting for BSY. It works on ST7789 display. TODO: check on other SPI devices.
 
+#ifdef STM32H7
+#define WAIT_TXE  while ( !(MY_SPI->SR & SPI_SR_TXP) ) {}
+#define WAIT_BSY  while (   MY_SPI->SR & SPI_SR_EOT  ) {}
+
+#define TRANSMIT_BYTE(data)  (MY_SPI->TXDR = (uint8_t)(data))
+#define TRANSMIT_BYTE1(data) (MY_SPI->TXDR = (uint8_t)(data))
+#define TRANSMIT_BYTE2(data) (MY_SPI->TXDR = (uint8_t)((data) >> 8))
+
+#define TRANSMIT_WORD(data) MY_SPI->TXDR = data
+
+//#define RECEIVE_BYTE() ((uint8_t)MY_SPI->RXDR)
+#else
+#define WAIT_TXE  while ( !(MY_SPI->SR & SPI_FLAG_TXE) ) {}
+#define WAIT_BSY  while (   MY_SPI->SR & SPI_FLAG_BSY  ) {}
 
 #define TRANSMIT_BYTE( data) *((__IO u8 *)&MY_SPI->DR) = data
 #define TRANSMIT_BYTE1(data) *((__IO u8 *)&MY_SPI->DR) = (u8) (data)
 #define TRANSMIT_BYTE2(data) *((__IO u8 *)&MY_SPI->DR) = (u8)((data) >> 8)
+
+#define TRANSMIT_WORD(data) MY_SPI->DR = data
+#endif // STM32H7
+
 
 #define WAIT_AND_TRANSMIT_BYTE(data) \
     WAIT_TXE \
@@ -126,7 +148,7 @@ void MySpi::fastTransmitWord( u16 data )
 
 #ifdef USE_SPI_16BIT
   WAIT_TXE
-  MY_SPI->DR = data;
+  TRANSMIT_WORD( data );
 #else
   WAIT_AND_TRANSMIT_WORD_AS_2_BYTES( data );
 #endif
@@ -153,10 +175,10 @@ void MySpi::fastTransmit2Words( u16 data1, u16 data2 )
 {
 #ifdef USE_SPI_16BIT
   WAIT_TXE
-  MY_SPI->DR = data1;
+  TRANSMIT_WORD( data1 );
 
   WAIT_TXE
-  MY_SPI->DR = data2;
+  TRANSMIT_WORD( data2 );
 #else
   WAIT_AND_TRANSMIT_WORD_AS_2_BYTES( data1 );
   WAIT_AND_TRANSMIT_WORD_AS_2_BYTES( data2 );
@@ -173,7 +195,7 @@ void MySpi::fastTransmitWordsArray( u16 * data, u32 size )
   while ( size-- )
   {
     WAIT_TXE
-    MY_SPI->DR = *data++;
+    TRANSMIT_WORD( *data++ );
   }
 #else
   while ( size-- )
@@ -192,7 +214,7 @@ void MySpi::fastTransmitOneWordAsArray( u16 data, u32 size )
   while ( size-- )
   {
     WAIT_TXE
-    MY_SPI->DR = data;
+    TRANSMIT_WORD( data );
   }
 #else
   while ( size-- )
@@ -231,7 +253,8 @@ void MySpi::sendDataArray(
     while ( i-- )
     {
       WAIT_TXE
-      *((__IO u8 *)&MY_SPI->DR) = *p++;
+      TRANSMIT_BYTE( *p++ );
+      //*((__IO u8 *)&MY_SPI->DR) = *p++;
     }
     WAIT_BSY
 

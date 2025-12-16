@@ -18,8 +18,8 @@ public:
       );
   ~MySpi();
 
-  void setSpeedFast();
-  void setSpeedSlow();
+  //void setSpeedFast();
+  //void setSpeedSlow();
 
   //inline SPI_HandleTypeDef * getSpiHal() { return spi_hal; } // TODO: remove
 
