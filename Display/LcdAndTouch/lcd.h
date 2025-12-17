@@ -198,7 +198,7 @@ private:
   void commandWithData( u16 command, u16 data );
 #endif
 
-  static Vector2i  calcScreenSize( LcdType lcd_type, ScreenOrientation orientation );
+  static Vector2i calcScreenSize( LcdType lcd_type, ScreenOrientation orientation );
   static u8       screenRotation( LcdType lcd_type, ScreenOrientation orientation );
 
   ScanDirection scanDirectionFromCurOrientation();
