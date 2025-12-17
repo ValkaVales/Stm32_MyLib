@@ -5,6 +5,8 @@
 
 #ifdef USE_SPI
 
+#define USE_SLOW_HAL_SPI
+
 class MySpi
 {
 private:
@@ -51,12 +53,24 @@ public:
   inline void backLightOff() { spi_ports.backLightOff(); }
 
   // ------------------------------------------------------------------------------
-  void fastTransmitWord( u16 data );
+  inline void transmitWord( u16 data )
+  {
+#ifdef USE_SLOW_HAL_SPI
+    slowTransmitWord( data );
+#else
+    fastTransmitWord( data );
+#endif
+  }
 
   void fastTransmitWordsArray     ( u16 * data, u32 size );
   void fastTransmitOneWordAsArray ( u16   data, u32 size );
 
   //
+#ifdef USE_SLOW_HAL_SPI
+  void sendCommand ( u8 command );
+  void sendDataByte( u8 data );
+  void sendDataWord( u16 data );
+#else
   inline void sendCommand( u8 command )
   {
     setCommandMode();
@@ -74,14 +88,15 @@ public:
     setDataMode();
     fastTransmitWord( data );
   }
+#endif // USE_SLOW_HAL_SPI
 
 #ifdef USE_18BIT_COLOR
-  void fastTransmitThreeBytes(
+  void transmitThreeBytes(
       u8 b1,
       u8 b2,
       u8 b3
       );
-#endif
+#endif // USE_18BIT_COLOR
 
 /*
   void sendData2Words(
@@ -120,10 +135,22 @@ public:
 
 
 private:
-  //void slowTransmitByte   ( u8  data );
-  //void slowTransmitWord   ( u16 data );
+#ifdef USE_SLOW_HAL_SPI
+  void slowTransmitByte( u8  data );
+  void slowTransmitWord( u16 data );
+#else
+  void fastTransmitByte( u8  data );
+  void fastTransmitWord( u16 data );
 
-  void fastTransmitByte   ( u8  data );
+#ifdef USE_18BIT_COLOR
+  void fastTransmitThreeBytes(
+      u8 b1,
+      u8 b2,
+      u8 b3
+      );
+#endif // USE_18BIT_COLOR
+#endif // USE_SLOW_HAL_SPI
+
   //void fastTransmit2Words ( u16 data1, u16 data2 );
 };
 

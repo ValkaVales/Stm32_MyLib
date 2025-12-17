@@ -196,7 +196,7 @@ void MyGraphics::send18bitPixelDirect( MyColor color )
   g = (g * 255) / 63;
   b = (b * 255) / 31;
 
-  spi.fastTransmitThreeBytes( r, g, b );
+  spi.transmitThreeBytes( r, g, b );
 }
 #endif
 
@@ -691,7 +691,7 @@ void MyGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
 #ifdef USE_18BIT_COLOR
         send18bitPixelDirect( color );
 #else
-        spi.fastTransmitWord( color );
+        spi.transmitWord( color );
 #endif
       }
     }
