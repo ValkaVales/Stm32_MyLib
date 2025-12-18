@@ -5,7 +5,11 @@
 
 #ifdef USE_SPI
 
-#define USE_SLOW_HAL_SPI
+//#define USE_SLOW_HAL_SPI
+
+#ifdef STM32H7
+#define H7_SPI_SUPPORT
+#endif
 
 class MySpi
 {
@@ -58,7 +62,7 @@ public:
 #ifdef USE_SLOW_HAL_SPI
     slowTransmitWord( data );
 #else
-    fastTransmitWord( data );
+    fastTransmitWord_helper( data );
 #endif
   }
 
@@ -66,7 +70,7 @@ public:
   void fastTransmitOneWordAsArray ( u16   data, u32 size );
 
   //
-#ifdef USE_SLOW_HAL_SPI
+#if defined(USE_SLOW_HAL_SPI) || defined(H7_SPI_SUPPORT)
   void sendCommand ( u8 command );
   void sendDataByte( u8 data );
   void sendDataWord( u16 data );
@@ -74,19 +78,19 @@ public:
   inline void sendCommand( u8 command )
   {
     setCommandMode();
-    fastTransmitByte( command );
+    fastTransmitByte_helper( command );
   }
 
   inline void sendDataByte( u8 data )
   {
     setDataMode();
-    fastTransmitByte( data );
+    fastTransmitByte_helper( data );
   }
 
   inline void sendDataWord( u16 data )
   {
     setDataMode();
-    fastTransmitWord( data );
+    fastTransmitWord_helper( data );
   }
 #endif // USE_SLOW_HAL_SPI
 
@@ -139,8 +143,8 @@ private:
   void slowTransmitByte( u8  data );
   void slowTransmitWord( u16 data );
 #else
-  void fastTransmitByte( u8  data );
-  void fastTransmitWord( u16 data );
+  void fastTransmitByte_helper( u8  data );
+  void fastTransmitWord_helper( u16 data );
 
 #ifdef USE_18BIT_COLOR
   void fastTransmitThreeBytes(

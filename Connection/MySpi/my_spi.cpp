@@ -73,7 +73,7 @@ void MySpi::waitForDMAtransmit()
 
 #ifdef STM32H7
 #define WAIT_TXE  while ( !(MY_SPI->SR & SPI_SR_TXP) ) {}
-#define WAIT_BSY  while (   MY_SPI->SR & SPI_SR_EOT  ) {}
+#define WAIT_BSY  while ( !(MY_SPI->SR & SPI_SR_EOT) ) {}
 
 #define TRANSMIT_BYTE(data)  (MY_SPI->TXDR = (uint8_t)(data))
 #define TRANSMIT_BYTE1(data) (MY_SPI->TXDR = (uint8_t)(data))
@@ -127,32 +127,12 @@ void MySpi::slowTransmitWord( u16 data )
 {
   HAL_SPI_Transmit( spi_hal, (const u8*)&data, 2, __SPI_MAX_DELAY__ );
 }
-
-void MySpi::sendCommand( u8 command )
-{
-  setCommandMode();
-  HAL_SPI_Transmit( spi_hal, &command, 1, __SPI_MAX_DELAY__ );
-  //fastTransmitByte( command );
-}
-
-void MySpi::sendDataByte( u8 data )
-{
-  setDataMode();
-  HAL_SPI_Transmit( spi_hal, &data, 1, __SPI_MAX_DELAY__ );
-  //fastTransmitByte( data );
-}
-
-void MySpi::sendDataWord( u16 data )
-{
-  setDataMode();
-  HAL_SPI_Transmit( spi_hal, (const u8*)&data, 2, __SPI_MAX_DELAY__ );
-  //fastTransmitWord( data );
-}
-
 #else // USE_SLOW_HAL_SPI
 
-void MySpi::fastTransmitByte( u8 data )
+void MySpi::fastTransmitByte_helper( u8 data )
 {
+  // TODO!!!
+/*
   static bool first_time = true;
 
   if ( first_time )
@@ -161,6 +141,7 @@ void MySpi::fastTransmitByte( u8 data )
     first_time = false;
     HAL_SPI_Transmit( spi_hal, &data, 1, __SPI_MAX_DELAY__ );
   } else
+*/
   {
     // TODO: check in 16-bit mode
     WAIT_AND_TRANSMIT_BYTE( data );
@@ -215,6 +196,47 @@ void MySpi::transmitThreeBytes(
 #endif // USE_18BIT_COLOR
 
 
+#ifdef H7_SPI_SUPPORT
+#define CS chipSelect()
+#define CR chipRelease()
+#else
+#define CS ((void)0)
+#define CR ((void)0)
+#endif
+
+#if defined(USE_SLOW_HAL_SPI) || defined(H7_SPI_SUPPORT)
+
+void MySpi::sendCommand( u8 command )
+{
+  CS;
+  setCommandMode();
+  HAL_SPI_Transmit( spi_hal, &command, 1, __SPI_MAX_DELAY__ );
+  //fastTransmitByte_helper( command );
+  CR;
+}
+
+void MySpi::sendDataByte( u8 data )
+{
+  CS;
+  setDataMode();
+  HAL_SPI_Transmit( spi_hal, &data, 1, __SPI_MAX_DELAY__ );
+  //fastTransmitByte_helper( data );
+  CR;
+}
+
+void MySpi::sendDataWord( u16 data )
+{
+  CS;
+  setDataMode();
+  HAL_SPI_Transmit( spi_hal, (const u8*)&data, 2, __SPI_MAX_DELAY__ );
+  //fastTransmitWord_helper( data );
+  CR;
+}
+
+#endif // defined(USE_SLOW_HAL_SPI) || defined(H7_SPI_SUPPORT)
+
+
+
 /*
 void MySpi::fastTransmit2Words( u16 data1, u16 data2 )
 {
@@ -234,9 +256,13 @@ void MySpi::fastTransmit2Words( u16 data1, u16 data2 )
 */
 void MySpi::fastTransmitWordsArray( u16 * data, u32 size )
 {
-#ifdef USE_SLOW_HAL_SPI
+  CS;
+
+//#ifdef USE_SLOW_HAL_SPI
+#if true
   HAL_SPI_Transmit( spi_hal, (const u8*)data, size * 2, __SPI_MAX_DELAY__ );
 #else
+
 #ifdef USE_SPI_16BIT
   while ( size-- )
   {
@@ -253,17 +279,23 @@ void MySpi::fastTransmitWordsArray( u16 * data, u32 size )
 
   WAIT_BSY
 #endif // USE_SLOW_HAL_SPI
+
+  CR;
 }
 
 void MySpi::fastTransmitOneWordAsArray( u16 data, u32 size )
 {
-#ifdef USE_SLOW_HAL_SPI
+//#ifdef USE_SLOW_HAL_SPI
+#if true
   while ( size-- )
   {
+    CS;
     HAL_SPI_Transmit( spi_hal, (const u8*)&data, 2, __SPI_MAX_DELAY__ );
+    CR;
   }
 #else
 
+  //CS;
 #ifdef USE_SPI_16BIT
   while ( size-- )
   {
@@ -278,7 +310,75 @@ void MySpi::fastTransmitOneWordAsArray( u16 data, u32 size )
 #endif // USE_SPI_16BIT
 
   WAIT_BSY
+  //CR;
 #endif // USE_SLOW_HAL_SPI
+}
+
+static void SPI_CloseTransfer(SPI_HandleTypeDef *hspi)
+{
+  uint32_t itflag = hspi->Instance->SR;
+
+  __HAL_SPI_CLEAR_EOTFLAG(hspi);
+  __HAL_SPI_CLEAR_TXTFFLAG(hspi);
+
+  /* Disable SPI peripheral */
+  __HAL_SPI_DISABLE(hspi);
+
+  /* Disable ITs */
+  __HAL_SPI_DISABLE_IT(hspi, (SPI_IT_EOT | SPI_IT_TXP | SPI_IT_RXP | SPI_IT_DXP | SPI_IT_UDR | SPI_IT_OVR | \
+                              SPI_IT_FRE | SPI_IT_MODF));
+
+  /* Disable Tx DMA Request */
+  CLEAR_BIT(hspi->Instance->CFG1, SPI_CFG1_TXDMAEN | SPI_CFG1_RXDMAEN);
+
+  /* Report UnderRun error for non RX Only communication */
+  if (hspi->State != HAL_SPI_STATE_BUSY_RX)
+  {
+    if ((itflag & SPI_FLAG_UDR) != 0UL)
+    {
+      SET_BIT(hspi->ErrorCode, HAL_SPI_ERROR_UDR);
+      __HAL_SPI_CLEAR_UDRFLAG(hspi);
+    }
+  }
+
+  /* Report OverRun error for non TX Only communication */
+  if (hspi->State != HAL_SPI_STATE_BUSY_TX)
+  {
+    if ((itflag & SPI_FLAG_OVR) != 0UL)
+    {
+      SET_BIT(hspi->ErrorCode, HAL_SPI_ERROR_OVR);
+      __HAL_SPI_CLEAR_OVRFLAG(hspi);
+    }
+
+#if (USE_SPI_CRC != 0UL)
+    /* Check if CRC error occurred */
+    if (hspi->Init.CRCCalculation == SPI_CRCCALCULATION_ENABLE)
+    {
+      if ((itflag & SPI_FLAG_CRCERR) != 0UL)
+      {
+        SET_BIT(hspi->ErrorCode, HAL_SPI_ERROR_CRC);
+        __HAL_SPI_CLEAR_CRCERRFLAG(hspi);
+      }
+    }
+#endif /* USE_SPI_CRC */
+  }
+
+  /* SPI Mode Fault error interrupt occurred -------------------------------*/
+  if ((itflag & SPI_FLAG_MODF) != 0UL)
+  {
+    SET_BIT(hspi->ErrorCode, HAL_SPI_ERROR_MODF);
+    __HAL_SPI_CLEAR_MODFFLAG(hspi);
+  }
+
+  /* SPI Frame error interrupt occurred ------------------------------------*/
+  if ((itflag & SPI_FLAG_FRE) != 0UL)
+  {
+    SET_BIT(hspi->ErrorCode, HAL_SPI_ERROR_FRE);
+    __HAL_SPI_CLEAR_FREFLAG(hspi);
+  }
+
+  hspi->TxXferCount = (uint16_t)0UL;
+  hspi->RxXferCount = (uint16_t)0UL;
 }
 
 void MySpi::sendDataArray(
@@ -286,20 +386,40 @@ void MySpi::sendDataArray(
     u8 data[]
     )
 {
+  CS;
+
   setDataMode();
 
 #ifdef USE_SLOW_HAL_SPI
   HAL_SPI_Transmit( spi_hal, data, data_sz, __SPI_MAX_DELAY__ );
 #else
 
+  /* Set the transaction information */
+  spi_hal->State       = HAL_SPI_STATE_BUSY_TX;
+  spi_hal->ErrorCode   = HAL_SPI_ERROR_NONE;
+  spi_hal->pTxBuffPtr  = data;
+  spi_hal->TxXferSize  = data_sz;
+  spi_hal->TxXferCount = data_sz;
+
+  /*Init field not used in handle to zero */
+  spi_hal->pRxBuffPtr  = NULL;
+  spi_hal->RxXferSize  = (uint16_t) 0UL;
+  spi_hal->RxXferCount = (uint16_t) 0UL;
+  spi_hal->TxISR       = NULL;
+  spi_hal->RxISR       = NULL;
+
+  MODIFY_REG( spi_hal->Instance->CR2, SPI_CR2_TSIZE, data_sz );
+  __HAL_SPI_ENABLE( spi_hal );
+  SET_BIT( spi_hal->Instance->CR1, SPI_CR1_CSTART );
+
   switch ( data_sz )
   {
   case 1:
-    fastTransmitByte( *data );
+    fastTransmitByte_helper( *data );
     break;
 
   case 2:
-    fastTransmitWord( *data );
+    fastTransmitWord_helper( *data );
     break;
 
   default:
@@ -316,7 +436,14 @@ void MySpi::sendDataArray(
     //HAL_SPI_Transmit( spi_hal, data, data_sz, __SPI_MAX_DELAY__ );
     break;
   }
+
+  SPI_CloseTransfer( spi_hal );
+
+  spi_hal->State = HAL_SPI_STATE_READY;
+
 #endif // USE_SLOW_HAL_SPI
+
+  CR;
 }
 
 /*
@@ -337,9 +464,12 @@ void MySpi::sendCommandAnd2BytesOfData(
     )
 {
   sendCommand( command );
+
+  CS;
   setDataMode();
 
-#ifdef USE_SLOW_HAL_SPI
+//#ifdef USE_SLOW_HAL_SPI
+#if true
   const u8 data[2] = { data1, data2 };
   HAL_SPI_Transmit( spi_hal, data, 2, __SPI_MAX_DELAY__ );
 #else
@@ -348,6 +478,8 @@ void MySpi::sendCommandAnd2BytesOfData(
   WAIT_AND_TRANSMIT_BYTE( data2 );
   WAIT_BSY
 #endif
+
+  CR;
 }
 
 void MySpi::sendCommandAnd4BytesOfData(
@@ -359,9 +491,12 @@ void MySpi::sendCommandAnd4BytesOfData(
     )
 {
   sendCommand( command );
+
+  CS;
   setDataMode();
 
-#ifdef USE_SLOW_HAL_SPI
+//#ifdef USE_SLOW_HAL_SPI
+#if true
   const u8 data[4] = { data1, data2, data3, data4 };
   HAL_SPI_Transmit( spi_hal, data, 4, __SPI_MAX_DELAY__ );
 #else
@@ -372,6 +507,8 @@ void MySpi::sendCommandAnd4BytesOfData(
   WAIT_AND_TRANSMIT_BYTE( data4 );
   WAIT_BSY
 #endif // USE_SLOW_HAL_SPI
+
+  CR;
 }
 
 void MySpi::sendAndReceive(
@@ -380,7 +517,9 @@ void MySpi::sendAndReceive(
     u8 rx_data[]
     )
 {
+  CS;
   HAL_SPI_TransmitReceive( spi_hal, tx_data, rx_data, data_sz, __SPI_MAX_DELAY__ );
+  CR;
 }
 
 u8 MySpi::readByteFromReg( u8 reg )
