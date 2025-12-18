@@ -284,22 +284,22 @@ void MySpi::fastTransmit2Words( u16 data1, u16 data2 )
 #ifndef USE_SLOW_HAL_SPI
 static void SPI_CloseTransfer(SPI_HandleTypeDef *hspi)
 {
-  uint32_t itflag = hspi->Instance->SR;
-
   __HAL_SPI_CLEAR_EOTFLAG(hspi);
   __HAL_SPI_CLEAR_TXTFFLAG(hspi);
 
-  /* Disable SPI peripheral */
+  // Disable SPI peripheral
   __HAL_SPI_DISABLE(hspi);
 
-  /* Disable ITs */
+  // Disable ITs
   __HAL_SPI_DISABLE_IT(hspi, (SPI_IT_EOT | SPI_IT_TXP | SPI_IT_RXP | SPI_IT_DXP | SPI_IT_UDR | SPI_IT_OVR | \
                               SPI_IT_FRE | SPI_IT_MODF));
 
-  /* Disable Tx DMA Request */
+  // Disable Tx DMA Request
   CLEAR_BIT(hspi->Instance->CFG1, SPI_CFG1_TXDMAEN | SPI_CFG1_RXDMAEN);
+/*
+  uint32_t itflag = hspi->Instance->SR;
 
-  /* Report UnderRun error for non RX Only communication */
+  // Report UnderRun error for non RX Only communication
   if (hspi->State != HAL_SPI_STATE_BUSY_RX)
   {
     if ((itflag & SPI_FLAG_UDR) != 0UL)
@@ -309,7 +309,7 @@ static void SPI_CloseTransfer(SPI_HandleTypeDef *hspi)
     }
   }
 
-  /* Report OverRun error for non TX Only communication */
+  // Report OverRun error for non TX Only communication
   if (hspi->State != HAL_SPI_STATE_BUSY_TX)
   {
     if ((itflag & SPI_FLAG_OVR) != 0UL)
@@ -319,7 +319,7 @@ static void SPI_CloseTransfer(SPI_HandleTypeDef *hspi)
     }
 
 #if (USE_SPI_CRC != 0UL)
-    /* Check if CRC error occurred */
+    // Check if CRC error occurred
     if (hspi->Init.CRCCalculation == SPI_CRCCALCULATION_ENABLE)
     {
       if ((itflag & SPI_FLAG_CRCERR) != 0UL)
@@ -328,44 +328,51 @@ static void SPI_CloseTransfer(SPI_HandleTypeDef *hspi)
         __HAL_SPI_CLEAR_CRCERRFLAG(hspi);
       }
     }
-#endif /* USE_SPI_CRC */
+#endif // USE_SPI_CRC
   }
 
-  /* SPI Mode Fault error interrupt occurred -------------------------------*/
+  // SPI Mode Fault error interrupt occurred
   if ((itflag & SPI_FLAG_MODF) != 0UL)
   {
     SET_BIT(hspi->ErrorCode, HAL_SPI_ERROR_MODF);
     __HAL_SPI_CLEAR_MODFFLAG(hspi);
   }
 
-  /* SPI Frame error interrupt occurred ------------------------------------*/
+  // SPI Frame error interrupt occurred
   if ((itflag & SPI_FLAG_FRE) != 0UL)
   {
     SET_BIT(hspi->ErrorCode, HAL_SPI_ERROR_FRE);
     __HAL_SPI_CLEAR_FREFLAG(hspi);
   }
-
+*/
   hspi->TxXferCount = (uint16_t)0UL;
   hspi->RxXferCount = (uint16_t)0UL;
 }
 #endif // USE_SLOW_HAL_SPI
 
-void MySpi::startSpiTransfer( u16 frame_size ) // u8 const * data,
+void MySpi::initSpiTransfers_notUsedFields()
 {
 #ifdef H7_SPI_SUPPORT
-  /* Set the transaction information */
-  spi_hal->State       = HAL_SPI_STATE_BUSY_TX;
   spi_hal->ErrorCode   = HAL_SPI_ERROR_NONE;
-  spi_hal->pTxBuffPtr  = NULL;//data;
-  spi_hal->TxXferSize  = frame_size;
-  spi_hal->TxXferCount = frame_size;
+  spi_hal->pTxBuffPtr  = NULL;
 
-  /*Init field not used in handle to zero */
   spi_hal->pRxBuffPtr  = NULL;
   spi_hal->RxXferSize  = (uint16_t) 0UL;
   spi_hal->RxXferCount = (uint16_t) 0UL;
   spi_hal->TxISR       = NULL;
   spi_hal->RxISR       = NULL;
+#endif
+}
+
+void MySpi::startSpiTransfer( u16 frame_size ) // u8 const * data,
+{
+#ifdef H7_SPI_SUPPORT
+  // Set the transaction information
+  spi_hal->State       = HAL_SPI_STATE_BUSY_TX;
+  //spi_hal->ErrorCode   = HAL_SPI_ERROR_NONE;
+  //spi_hal->pTxBuffPtr  = NULL;//data;
+  spi_hal->TxXferSize  = frame_size;
+  spi_hal->TxXferCount = frame_size;
 
   MODIFY_REG( spi_hal->Instance->CR2, SPI_CR2_TSIZE, frame_size );
   __HAL_SPI_ENABLE( spi_hal );
@@ -375,7 +382,6 @@ void MySpi::startSpiTransfer( u16 frame_size ) // u8 const * data,
 
 void MySpi::finishSpiTransfer()
 {
-  //while ((__HAL_SPI_GET_FLAG(spi_hal, SPI_FLAG_EOT) ? SET : RESET) == RESET) {}
   WAIT_BSY
 
 #ifdef H7_SPI_SUPPORT
@@ -385,7 +391,7 @@ void MySpi::finishSpiTransfer()
 #endif
 }
 
-void MySpi::fastTransmitWordsArray( u16 * data, u32 size ) // NOT used yet. TODO: optimize!
+void MySpi::fastTransmitWordsArray( u16 * data, u32 size ) // NOT used yet. TODO: implement for STM32H7
 {
   CS;
 
@@ -476,6 +482,7 @@ void MySpi::fastTransmitOneWordAsArray( u16 data, u32 data_sz )
     fastTransmitOneWordAsArray_frameHelper( data, frame_size );
   }
 #else
+
   while ( data_sz-- )
   {
     WAIT_AND_TRANSMIT_WORD_AS_2_BYTES( data );

@@ -85,6 +85,7 @@ void MyGraphics::flushBufferUsingDMA()
   u32 block_sz;
 
   spi.selectLcd();
+  spi.initSpiTransfers_notUsedFields();
 
   //
   u16 * pp = screen_buf;
@@ -357,6 +358,7 @@ void MyGraphics::drawLine(
 #endif
 
   spi.selectLcd();
+  spi.initSpiTransfers_notUsedFields();
 
   register i16 curx = x0;
   register i16 cury = y0;
@@ -458,6 +460,8 @@ void MyGraphics::fillRectDirect(
     MyColor color
     )
 {
+  //logg( "fillRectDirect" );
+
   // verify we have something within screen dimensions to be drawn
   if ( !clipRect( x, y, w, h, false ) )
     return;
@@ -471,8 +475,11 @@ void MyGraphics::fillRectDirect(
 
   // select target region
   spi.selectLcd();
+  spi.initSpiTransfers_notUsedFields();
+
   lcd.setWindow( x, y, (x + w - 1), (y + h - 1) );
 
+  spi.selectLcd();
   spi.setDataMode();
 
 #ifdef USE_18BIT_COLOR
@@ -572,6 +579,8 @@ void MyGraphics::drawBitmapDirect(
 
   // select target region
   spi.selectLcd();
+  spi.initSpiTransfers_notUsedFields();
+
   lcd.setWindow( x, y, (x + w - 1), (y + h - 1) );
 
   spi.setDataMode();
@@ -590,7 +599,7 @@ void MyGraphics::drawBitmapDirect(
 #ifdef USE_18BIT_COLOR
       send18bitPixelDirect( color );
 #else
-      spi.fastTransmitWord( color );
+      spi.transmitWord_noWait( color );
 #endif
 */
 //  }
@@ -655,6 +664,7 @@ void MyGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
 
   // select target region
   spi.selectLcd();
+  spi.initSpiTransfers_notUsedFields();
 
   lcd.setWindow(
       attr.origin_x,
@@ -663,6 +673,7 @@ void MyGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
       attr.origin_y + h - 1
       );
 
+  spi.selectLcd();
   spi.setDataMode();
 
 #ifdef USE_DIGITS_SUB_BUFFERING
@@ -678,6 +689,16 @@ void MyGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
 #endif
   {
 
+    u16 bytes_count = h * w *
+#ifdef USE_18BIT_COLOR
+        3
+#else
+        2
+#endif
+        ;
+
+    spi.startSpiTransfer( bytes_count );
+
     for ( u16 yi = 0; yi < h; ++yi )
     {
       u32 gl = (u32)attr.font->glyph[shift + (yi / scale)];
@@ -691,10 +712,12 @@ void MyGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
 #ifdef USE_18BIT_COLOR
         send18bitPixelDirect( color );
 #else
-        spi.transmitWord( color );
+        spi.transmitWord_noWait( color );
 #endif
       }
     }
+
+    spi.finishSpiTransfer();
   }
 
   spi.releaseLcd();

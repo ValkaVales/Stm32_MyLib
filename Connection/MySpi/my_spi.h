@@ -57,6 +57,7 @@ public:
   inline void backLightOff() { spi_ports.backLightOff(); }
 
   // ------------------------------------------------------------------------------
+  void initSpiTransfers_notUsedFields();
   void startSpiTransfer( u16 data_sz ); // u8 const * data,
   void finishSpiTransfer();
 
@@ -69,7 +70,7 @@ public:
 #endif
   }
 
-  void fastTransmitWordsArray     ( u16 * data, u32 size );
+  void fastTransmitWordsArray     ( u16 * data, u32 size ); // NOT used yet. NOT implemented for STM32H7 !!
   void fastTransmitOneWordAsArray ( u16   data, u32 size );
 
   //
