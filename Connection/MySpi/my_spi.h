@@ -57,12 +57,15 @@ public:
   inline void backLightOff() { spi_ports.backLightOff(); }
 
   // ------------------------------------------------------------------------------
-  inline void transmitWord( u16 data )
+  void startSpiTransfer( u16 data_sz ); // u8 const * data,
+  void finishSpiTransfer();
+
+  inline void transmitWord_noWait( u16 data )
   {
 #ifdef USE_SLOW_HAL_SPI
     slowTransmitWord( data );
 #else
-    fastTransmitWord_helper( data );
+    fastTransmitWord_noBusyWait( data );
 #endif
   }
 
@@ -139,12 +142,16 @@ public:
 
 
 private:
+#ifndef USE_SLOW_HAL_SPI
+  void fastTransmitOneWordAsArray_frameHelper( u16 data, u16 frame_size );
+#endif
+
 #ifdef USE_SLOW_HAL_SPI
   void slowTransmitByte( u8  data );
   void slowTransmitWord( u16 data );
 #else
-  void fastTransmitByte_helper( u8  data );
-  void fastTransmitWord_helper( u16 data );
+  void fastTransmitByte_noBusyWait( u8  data );
+  void fastTransmitWord_noBusyWait( u16 data );
 
 #ifdef USE_18BIT_COLOR
   void fastTransmitThreeBytes(
