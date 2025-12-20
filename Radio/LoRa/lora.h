@@ -4,6 +4,7 @@
 #include "lora_enums.h"
 #include "Connection/MySpi/my_spi.h"
 
+// DO NOT use this class. Use LoRa2
 
 #ifdef USE_LORA
 

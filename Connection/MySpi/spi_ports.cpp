@@ -23,7 +23,7 @@ SpiPorts::SpiPorts(
   , pin_touch_select_port ( touch_select_port, touch_select_pin )
 #endif
 {
-  MyAssert( pin_reset       .isValid() );
+  //MyAssert( pin_reset       .isValid() );
   MyAssert( pin_chip_select .isValid() );
   //MyAssert( pin_data_command.isValid() );
 

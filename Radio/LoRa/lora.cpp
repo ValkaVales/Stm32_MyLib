@@ -112,7 +112,7 @@ LoraStatus LoRa::init(
 
   // go to sleep mode
   setMode( LoraMode::SLEEP_MODE );
-  delayMicro( 1000 ); // for DEBUG
+  delayMicro( 1000 ); // for DEBUG // TODO!!!
 
   if ( reset_lora )
   {
