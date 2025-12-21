@@ -74,6 +74,10 @@ public:
 */
 
 private:
+  static u8 calcCrc( u8 const *data, u8 length_bits );
+  static u8 calcCrc2( u32 data18 );
+  static u8 calcCrc3( u32 data18 );
+
   //i32 readEncoderCount();
   //void updateRPMFilter( float new_rpm );
 };
