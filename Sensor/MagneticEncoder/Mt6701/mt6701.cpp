@@ -66,18 +66,13 @@ u8 Mt6701::calcCrc( u32 data18 )
 }
 
 
-i16 Mt6701::readAngle()
+float Mt6701::readAngle()
 {
-  const u16 MT6701_TIMEOUT = 50;
+  //const u16 MT6701_TIMEOUT = 50;
   const u8 BYTES_COUNT = 3;
 
   u8 buf[BYTES_COUNT];
-
-  SPI_HandleTypeDef * hspi = spi.getSpiHal();
-
-  spi.chipSelect();
-  HAL_SPI_Receive( hspi, buf, BYTES_COUNT, MT6701_TIMEOUT );
-  spi.chipRelease();
+  spi.readBytes( buf, BYTES_COUNT );
 
   HAL_Delay(1);
 
@@ -103,7 +98,7 @@ i16 Mt6701::readAngle()
     logg( "Mt6701::readAngle()   mag_status_2 %d   angle %d   angle_f %0.3f", mag_status_2, angle, angle_f );
   }
 
-  return angle;
+  return angle_f;
 }
 
 

@@ -27,7 +27,7 @@ public:
   //void setSpeedFast();
   //void setSpeedSlow();
 
-  //inline SPI_HandleTypeDef * getSpiHal() { return spi_hal; } // TODO: remove
+  //inline SPI_HandleTypeDef * getSpiHal() { return spi_hal; } // for DEBUG only
 
   void transmitDMA( u32 size, u16 * buf );
   void waitForDMAtransmit();
@@ -79,6 +79,7 @@ public:
   void sendDataByte( u8 data );
   void sendDataWord( u16 data );
 #else
+  TODO
   inline void sendCommand( u8 command )
   {
     setCommandMode();
@@ -136,10 +137,11 @@ public:
       );
 
   //
-  u8    readByteFromReg ( u8 reg );
-  void  readBytesFromReg( u8 reg, u8 * buf, u16 len );
-  void  writeByteToReg  ( u8 reg, u8 data );
-  void  writeBytesToReg ( u8 reg, u8 const * buf, u16 len );
+  u8   readByteFromReg ( u8 reg );
+  void readBytesFromReg( u8 reg, u8 * buf, u16 len );
+  void readBytes       (         u8 * buf, u16 len );
+  void writeByteToReg  ( u8 reg, u8 data );
+  void writeBytesToReg ( u8 reg, u8 const * buf, u16 len );
 
 
 private:

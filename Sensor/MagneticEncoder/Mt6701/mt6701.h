@@ -56,7 +56,7 @@ public:
 
   ~Mt6701();
 
-  i16 readAngle();
+  float readAngle();
 
 /*
   void updateEncoderCount();
