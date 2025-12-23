@@ -155,6 +155,15 @@ void MyGraphics::flushBufferUsingDMA()
 */
 
 
+void MyGraphics::flushEntireScreenUsingDMA()
+{
+  do
+  {
+    flushBufferUsingDMA();
+    waitForPreviousDMA();
+  } while ( !isEntireScreen_transmittedToDMA() );
+}
+
 void MyGraphics::flushBufferUsingDMA()
 {
   //u16 BLOCKS_COUNT = buf_size / spi_buf_size;

@@ -12,6 +12,50 @@
 #define MY_SPI spi_hal->Instance
 
 
+// ---------------------------------------------------------------------------------------
+#ifndef USE_SLOW_HAL_SPI
+
+#ifdef STM32H7
+#define WAIT_TXE  while ( !(MY_SPI->SR & SPI_SR_TXP) ) {}
+//while (!__HAL_SPI_GET_FLAG(spi_hal, SPI_FLAG_TXP)) {}
+
+#define WAIT_BSY  while ( !(MY_SPI->SR & SPI_SR_EOT) ) {}
+//while ((__HAL_SPI_GET_FLAG(spi_hal, SPI_FLAG_EOT) ? SET : RESET) == RESET) {}
+
+
+#define TRANSMIT_BYTE( data) *((__IO u8 *)&MY_SPI->TXDR) = data
+#define TRANSMIT_BYTE1(data) *((__IO u8 *)&MY_SPI->TXDR) = (u8) (data)
+#define TRANSMIT_BYTE2(data) *((__IO u8 *)&MY_SPI->TXDR) = (u8)((data) >> 8)
+
+#define TRANSMIT_WORD(data) MY_SPI->TXDR = data
+
+//#define RECEIVE_BYTE() ((u8)MY_SPI->RXDR)
+#else
+#define WAIT_TXE  while ( !(MY_SPI->SR & SPI_FLAG_TXE) ) {}
+#define WAIT_BSY  while (   MY_SPI->SR & SPI_FLAG_BSY  ) {}
+
+#define TRANSMIT_BYTE( data) *((__IO u8 *)&MY_SPI->DR) = data
+#define TRANSMIT_BYTE1(data) *((__IO u8 *)&MY_SPI->DR) = (u8) (data)
+#define TRANSMIT_BYTE2(data) *((__IO u8 *)&MY_SPI->DR) = (u8)((data) >> 8)
+
+#define TRANSMIT_WORD(data) MY_SPI->DR = data
+#endif // STM32H7
+
+
+#define WAIT_AND_TRANSMIT_BYTE(data) \
+    WAIT_TXE \
+    TRANSMIT_BYTE( data )
+
+#define WAIT_AND_TRANSMIT_WORD_AS_2_BYTES(data) \
+    WAIT_TXE \
+    TRANSMIT_BYTE1( data ); \
+    WAIT_TXE \
+    TRANSMIT_BYTE2( data )
+
+#endif // USE_SLOW_HAL_SPI
+// ---------------------------------------------------------------------------------------
+
+
 MySpi::MySpi(
     SPI_HandleTypeDef * spi_hal,
     SpiPorts & spi_ports
@@ -80,51 +124,11 @@ void MySpi::waitForDMAtransmit()
 
   //logg( "MySpi::waitForDMAtransmit()   FINISHED" );
 
-  //while ( __HAL_SPI_GET_FLAG( hspi, SPI_FLAG_BSY ) )
-  //{}
+  //WAIT_BSY
+
+  while ( __HAL_SPI_GET_FLAG( spi_hal, SPI_FLAG_EOT ) )
+  {}
 }
-
-
-#ifndef USE_SLOW_HAL_SPI
-
-#ifdef STM32H7
-#define WAIT_TXE  while ( !(MY_SPI->SR & SPI_SR_TXP) ) {}
-//while (!__HAL_SPI_GET_FLAG(spi_hal, SPI_FLAG_TXP)) {}
-
-#define WAIT_BSY  while ( !(MY_SPI->SR & SPI_SR_EOT) ) {}
-//while ((__HAL_SPI_GET_FLAG(spi_hal, SPI_FLAG_EOT) ? SET : RESET) == RESET) {}
-
-
-#define TRANSMIT_BYTE( data) *((__IO u8 *)&MY_SPI->TXDR) = data
-#define TRANSMIT_BYTE1(data) *((__IO u8 *)&MY_SPI->TXDR) = (u8) (data)
-#define TRANSMIT_BYTE2(data) *((__IO u8 *)&MY_SPI->TXDR) = (u8)((data) >> 8)
-
-#define TRANSMIT_WORD(data) MY_SPI->TXDR = data
-
-//#define RECEIVE_BYTE() ((u8)MY_SPI->RXDR)
-#else
-#define WAIT_TXE  while ( !(MY_SPI->SR & SPI_FLAG_TXE) ) {}
-#define WAIT_BSY  while (   MY_SPI->SR & SPI_FLAG_BSY  ) {}
-
-#define TRANSMIT_BYTE( data) *((__IO u8 *)&MY_SPI->DR) = data
-#define TRANSMIT_BYTE1(data) *((__IO u8 *)&MY_SPI->DR) = (u8) (data)
-#define TRANSMIT_BYTE2(data) *((__IO u8 *)&MY_SPI->DR) = (u8)((data) >> 8)
-
-#define TRANSMIT_WORD(data) MY_SPI->DR = data
-#endif // STM32H7
-
-
-#define WAIT_AND_TRANSMIT_BYTE(data) \
-    WAIT_TXE \
-    TRANSMIT_BYTE( data )
-
-#define WAIT_AND_TRANSMIT_WORD_AS_2_BYTES(data) \
-    WAIT_TXE \
-    TRANSMIT_BYTE1( data ); \
-    WAIT_TXE \
-    TRANSMIT_BYTE2( data )
-
-#endif // USE_SLOW_HAL_SPI
 
 
 void MySpi::enableSPI_ifNotEnabled()

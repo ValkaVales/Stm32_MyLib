@@ -46,6 +46,7 @@ public:
 
 #ifdef USE_SCREEN_BUFFERING
   void flushBufferUsingDMA();
+  void flushEntireScreenUsingDMA();
   bool isPreviousDmaTransmitted() const;
   void waitForPreviousDMA();
   bool isEntireScreen_transmittedToDMA() const { return cur_dma_block_idx == 0; }
