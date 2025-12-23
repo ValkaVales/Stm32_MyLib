@@ -8,6 +8,12 @@
 
 #ifdef USE_DISPLAY_SPI
 
+#ifdef USE_SCREEN_BUFFERING
+const u16 BUF_ELEMENT_SIZE = 2; // sizeof(u16)
+#endif
+
+//__attribute__((aligned(32))) u16 screen_buf[0xffff];
+
 MyGraphics::MyGraphics(
       LcdAndTouch & lcd
 #ifdef USE_DIGITS_SUB_BUFFERING
@@ -28,6 +34,7 @@ MyGraphics::MyGraphics(
   , max_height_for_buffered ( 0 )
   , buf_size                ( 0 )
   , screen_buf              ( NULL )
+  , cur_dma_block_idx       ( 0 )
 #endif
 
 #ifdef USE_DIGITS_SUB_BUFFERING
@@ -37,9 +44,10 @@ MyGraphics::MyGraphics(
 {
 #ifdef USE_SCREEN_BUFFERING
   calcMaxBufferedHeight();
-  screen_buf = new u16[buf_size];
+  //screen_buf = new u16[buf_size];
+  screen_buf = (u16*)::operator new[]( buf_size * BUF_ELEMENT_SIZE, std::align_val_t(32) );
+  logg( "screen_buf is created (buf_size %u)    screen_buf %p   align %u", buf_size, screen_buf, (unsigned)((uintptr_t)screen_buf & 31u) );
 
-  logg( "screen_buf is created (buf_size %u)", buf_size );
 #endif
 
 #ifdef USE_DIGITS_SUB_BUFFERING
@@ -73,54 +81,121 @@ MyGraphics::~MyGraphics()
 #endif
 
 #ifdef USE_SCREEN_BUFFERING
-  delete [] screen_buf;
+  //delete [] screen_buf;
+  ::operator delete[]( screen_buf, std::align_val_t(32) );
 #endif
 }
 
 #ifdef USE_SCREEN_BUFFERING
-void MyGraphics::flushBufferUsingDMA()
+/*
+static void clearDCache( const void* addr, size_t len )
 {
-  static bool first_half = true;
+  // 32-bytes aligning
+  uintptr_t a = (uintptr_t)addr;
+  uintptr_t start = a & ~((uintptr_t)31);
+  uintptr_t end   = (a + len + 31) & ~((uintptr_t)31);
 
-  u32 block_sz;
-
-  spi.selectLcd();
-  spi.initSpiTransfers_notUsedFields();
-
-  //
-  u16 * pp = screen_buf;
-
-  if ( max_height_for_buffered <= buf_height_for_spi ) // do not need to split the buffer to two parts
+  if ( end <= start )
   {
-    //logg( "flush entire screen.  buf_size %u   screen_size.width %d   max_height_for_buffered %u", buf_size, screen_size.width, max_height_for_buffered );
-    lcd.setWindow( 0, 0, screen_size.width - 1, max_height_for_buffered - 1 );
-    block_sz = buf_size;
-  } else
-  {
-    if ( first_half )
-    {
-      lcd.setWindow( 0, 0, screen_size.width - 1, buf_height_for_spi - 1 );
-      block_sz = spi_buf_size;
-    } else
-    {
-      lcd.setWindow( 0, buf_height_for_spi, screen_size.width - 1, max_height_for_buffered - 1 );
-
-      pp += spi_buf_size;
-      block_sz = buf_size - spi_buf_size;
-    }
-
-    first_half = !first_half;
+    logErr( "clearDCache( addr %x, len %u )   end < start   (%x < %x)", addr, len, end, start );
+    return;
   }
 
-  spi.setDataMode();
-  spi.transmitDMA( block_sz, pp );
+  i32 real_len = 3200;//1999;//1980;//end - start;
+  logg( "clearDCache( addr %x, len %u )   a %x   start %x   end %x   real_len %d", addr, len, a, start, end, real_len );
 
+  HAL_Delay( 1000 );
+
+  SCB_CleanDCache_by_Addr( (u32*)start, real_len );
+  __DSB();
+  __ISB();
+
+  logg( "clearDCache()  FINISHED." );
+}
+*/
+volatile uint8_t spi_tx_done = 1;
+
+void HAL_SPI_TxCpltCallback( SPI_HandleTypeDef *hspi )
+{
+  if ( hspi->Instance == SPI2 )
+  {
+    spi_tx_done = 1;
+  }
+}
+
+static inline void spiWaitTxDone( SPI_HandleTypeDef* hspi )
+{
+  while ( !spi_tx_done )
+  {}
+
+  // важно: DMA завершился, но SPI мог ещё допередавать
+  //while ( __HAL_SPI_GET_FLAG( hspi, SPI_FLAG_BSY ) )
+  //{}
+}
+/*
+void MyGraphics::flushBufferUsingDMA()
+{
+  u32 sz = min2( spi_buf_size, buf_size );
+
+  logg( "flushBufferUsingDMA()  sz %u", sz );
+
+  //!!clearDCache( screen_buf, sz * BUF_ELEMENT_SIZE );
+
+  //spi.selectLcd();
+  spi.initSpiTransfers_notUsedFields();
+  lcd.setWindow( 0, 0, screen_size.width - 1, max_height_for_buffered - 1 );
+  //lcd.setWindow( 100, 100, 100, 100 );//screen_size.width - 1, 10 );
+  //spi.releaseLcd();
+
+  spi.selectLcd();
+  spi.setDataMode();
+  spi.transmitDMA( (u8 const*)screen_buf, sz * BUF_ELEMENT_SIZE );
+  //!!spi.releaseLcd();
+}
+*/
+
+
+void MyGraphics::flushBufferUsingDMA()
+{
+  //u16 BLOCKS_COUNT = buf_size / spi_buf_size;
+  u16 BLOCKS_COUNT = (max_height_for_buffered + buf_height_for_spi - 1) / buf_height_for_spi;
+
+  //
+  u16 * pp = screen_buf + cur_dma_block_idx * spi_buf_size;
+
+  u16 y1 = cur_dma_block_idx * buf_height_for_spi;
+  u16 y2 = min2( max_height_for_buffered, y1 + buf_height_for_spi );
+
+  u32 block_sz = (y2 - y1) * screen_size.width;
+
+  //logg( "flushBufferUsingDMA()   cur_dma_block_idx %u   BLOCKS_COUNT %u   block_sz %u   y1 %u   y2 %u", cur_dma_block_idx, BLOCKS_COUNT, block_sz, y1, y2 );
+
+  if ( ++cur_dma_block_idx >= BLOCKS_COUNT )
+    cur_dma_block_idx = 0;
+
+  spi.initSpiTransfers_notUsedFields();
+  lcd.setWindow( 0, y1, screen_size.width - 1, y2 - 1 );
+
+  spi.selectLcd();
+  spi.setDataMode();
+  spi.transmitDMA( (u8 const*)pp, block_sz * BUF_ELEMENT_SIZE );
+  //spi.releaseLcd();
+
+  //spi.selectLcd();
+  //spi.waitForDMAtransmit();
+  //spi.releaseLcd();
   //!!??spi.releaseLcd();
+}
+
+bool MyGraphics::isPreviousDmaTransmitted() const
+{
+  return spi.isPreviousDmaTransmitted();
 }
 
 void MyGraphics::waitForPreviousDMA()
 {
   spi.waitForDMAtransmit();
+  spi.releaseLcd();
 }
 #endif
 
@@ -1058,11 +1133,13 @@ void scroll( u16 pixels )
 */
 
 #ifdef USE_SCREEN_BUFFERING
+#define ALIGN_32(x) (((x) + 31) & ~31)
+
 void MyGraphics::calcMaxBufferedHeight()
 {
   max_height_for_buffered = min2( screen_size.height, MAX_BUFFERED_HEIGHT );
 
-  u16 h_spi = MAX_SPI_TX_FILL_SIZE / screen_size.width;
+  u16 h_spi = MAX_SPI_TX_FILL_SIZE / (screen_size.width * BUF_ELEMENT_SIZE);
   buf_height_for_spi = min2( screen_size.height, h_spi );
 
   buf_size     = screen_size.width * max_height_for_buffered;
@@ -1070,6 +1147,10 @@ void MyGraphics::calcMaxBufferedHeight()
 
   logg( "max_height_for_buffered %u   buf_size     %u", max_height_for_buffered, buf_size     );
   logg( "buf_height_for_spi      %u   spi_buf_size %u", buf_height_for_spi     , spi_buf_size );
+
+  buf_size = ALIGN_32(buf_size);
+
+  logg( "buf_size after ALIGN_32:  %u (0x%x)", buf_size, buf_size );
 }
 #endif
 

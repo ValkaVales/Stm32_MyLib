@@ -4,7 +4,7 @@
 #include "Config/the_lib_config.hpp"
 
 
-const u32 MAX_SPI_TX_FILL_SIZE  = 32768U; // Because of u16 size in HAL_SPI_Transmit_DMA function and structures
+const u32 MAX_SPI_TX_FILL_SIZE  = 0xffffu; // Because of u16 size in HAL_SPI_Transmit_DMA function and structures
 
 
 #ifdef USE_DIGITS_SUB_BUFFERING

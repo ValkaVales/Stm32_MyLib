@@ -53,20 +53,35 @@ void MySpi::setSpeedSlow()
 //#endif
 }
 */
-void MySpi::transmitDMA( u32 size, u16 * buf )
+void MySpi::transmitDMA( u8 const * buf, u16 size_in_bytes )
 {
-  HAL_StatusTypeDef res = HAL_SPI_Transmit_DMA( spi_hal, (u8 *)buf, size * 2 );
+  //logg( "MySpi::transmitDMA( size_in_bytes %d )", size_in_bytes );
+
+  HAL_StatusTypeDef res = HAL_SPI_Transmit_DMA( spi_hal, buf, size_in_bytes );
   if ( res != HAL_OK )
     logg( "transmitDMA()  ERROR res %d", res );
 
   //HAL_DMA_GetState( spi.getSpiHal()->hdmatx );
+  //logg( "MySpi::transmitDMA() FINISHED" );
+}
+
+bool MySpi::isPreviousDmaTransmitted() const
+{
+  return HAL_DMA_STATE_BUSY != HAL_DMA_GetState( spi_hal->hdmatx );
 }
 
 void MySpi::waitForDMAtransmit()
 {
+  //logg( "MySpi::waitForDMAtransmit()   STARTED" );
+
   // TODO: do not use HAL
   while ( HAL_DMA_STATE_BUSY == HAL_DMA_GetState( spi_hal->hdmatx ) )
     ;
+
+  //logg( "MySpi::waitForDMAtransmit()   FINISHED" );
+
+  //while ( __HAL_SPI_GET_FLAG( hspi, SPI_FLAG_BSY ) )
+  //{}
 }
 
 
@@ -665,6 +680,13 @@ void MySpi::readBytesFromReg( u8 reg, u8 * buf, u16 len )
 #endif
 }
 
+void MySpi::readBytes( u8 * buf, u16 len )
+{
+  chipSelect();
+  HAL_SPI_Receive( spi_hal, buf, len, __SPI_MAX_DELAY__ );
+  chipRelease();
+}
+
 void MySpi::writeByteToReg( u8 reg, u8 data )
 {
   chipSelect();
@@ -682,6 +704,7 @@ void MySpi::writeBytesToReg( u8 reg, u8 const * buf, u16 len )
   HAL_SPI_Transmit( spi_hal, (const u8*)buf, len, __SPI_MAX_DELAY__ ); // const_cast
   chipRelease();
 }
+
 
 #endif // USE_SPI
 

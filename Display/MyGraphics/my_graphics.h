@@ -19,8 +19,9 @@ private:
 
 #ifdef USE_SCREEN_BUFFERING
   u16 max_height_for_buffered;
-  u16 buf_size;
+  u32 buf_size;
   u16 * screen_buf; // default DMA TX buffer
+  u8 cur_dma_block_idx;
 #endif
 
 #ifdef USE_DIGITS_SUB_BUFFERING
@@ -45,7 +46,9 @@ public:
 
 #ifdef USE_SCREEN_BUFFERING
   void flushBufferUsingDMA();
+  bool isPreviousDmaTransmitted() const;
   void waitForPreviousDMA();
+  bool isEntireScreen_transmittedToDMA() const { return cur_dma_block_idx == 0; }
 #endif
 
   inline void drawPixel(

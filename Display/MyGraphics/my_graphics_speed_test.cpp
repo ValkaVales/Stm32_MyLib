@@ -17,10 +17,11 @@ extern "C" {
 
 
 #define FLUSH_FULL_SCREEN_BUFFER \
+  do \
+  { \
     flushBufferUsingDMA(); \
     waitForPreviousDMA(); \
-    flushBufferUsingDMA(); \
-    waitForPreviousDMA();
+  } while ( !isEntireScreen_transmittedToDMA() );
 
 
 static u16 randColor()

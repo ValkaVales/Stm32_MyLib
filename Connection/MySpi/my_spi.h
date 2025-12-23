@@ -29,7 +29,8 @@ public:
 
   //inline SPI_HandleTypeDef * getSpiHal() { return spi_hal; } // for DEBUG only
 
-  void transmitDMA( u32 size, u16 * buf );
+  void transmitDMA( u8 const * buf, u16 size_in_bytes );
+  bool isPreviousDmaTransmitted() const;
   void waitForDMAtransmit();
 
   void enableSPI_ifNotEnabled();
