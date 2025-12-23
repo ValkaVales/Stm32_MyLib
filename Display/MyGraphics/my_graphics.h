@@ -20,7 +20,9 @@ private:
 #ifdef USE_SCREEN_BUFFERING
   u16 max_height_for_buffered;
   u32 buf_size;
+#ifndef USE_STATIC_SCREEN_BUF_NOT_DYNAMICALLY_ALLOCATED
   u16 * screen_buf; // default DMA TX buffer
+#endif
   u8 cur_dma_block_idx;
 #endif
 

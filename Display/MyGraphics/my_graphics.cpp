@@ -12,7 +12,9 @@
 const u16 BUF_ELEMENT_SIZE = 2; // sizeof(u16)
 #endif
 
-//__attribute__((aligned(32))) u16 screen_buf[0xffff];
+#ifdef USE_STATIC_SCREEN_BUF_NOT_DYNAMICALLY_ALLOCATED
+__attribute__((section(".sram4"), aligned(32))) static u16 screen_buf[320*240]; // TODO!! for DEBUG only!
+#endif
 
 MyGraphics::MyGraphics(
       LcdAndTouch & lcd
@@ -33,9 +35,11 @@ MyGraphics::MyGraphics(
 #ifdef USE_SCREEN_BUFFERING
   , max_height_for_buffered ( 0 )
   , buf_size                ( 0 )
+#ifndef USE_STATIC_SCREEN_BUF_NOT_DYNAMICALLY_ALLOCATED
   , screen_buf              ( NULL )
-  , cur_dma_block_idx       ( 0 )
 #endif
+  , cur_dma_block_idx       ( 0 )
+#endif // USE_SCREEN_BUFFERING
 
 #ifdef USE_DIGITS_SUB_BUFFERING
   , font3_buf               ( NULL )
@@ -44,11 +48,12 @@ MyGraphics::MyGraphics(
 {
 #ifdef USE_SCREEN_BUFFERING
   calcMaxBufferedHeight();
+#ifndef USE_STATIC_SCREEN_BUF_NOT_DYNAMICALLY_ALLOCATED
   //screen_buf = new u16[buf_size];
   screen_buf = (u16*)::operator new[]( buf_size * BUF_ELEMENT_SIZE, std::align_val_t(32) );
-  logg( "screen_buf is created (buf_size %u)    screen_buf %p   align %u", buf_size, screen_buf, (unsigned)((uintptr_t)screen_buf & 31u) );
-
 #endif
+  logg( "screen_buf is created (buf_size %u)    screen_buf %p   align %u", buf_size, screen_buf, (unsigned)((uintptr_t)screen_buf & 31u) );
+#endif // USE_SCREEN_BUFFERING
 
 #ifdef USE_DIGITS_SUB_BUFFERING
   u16 sz = FONT_BUFFERED_CHARS_COUNT * FONT3_CHAR_SIZE;
@@ -81,9 +86,11 @@ MyGraphics::~MyGraphics()
 #endif
 
 #ifdef USE_SCREEN_BUFFERING
+#ifndef USE_STATIC_SCREEN_BUF_NOT_DYNAMICALLY_ALLOCATED
   //delete [] screen_buf;
   ::operator delete[]( screen_buf, std::align_val_t(32) );
 #endif
+#endif // USE_SCREEN_BUFFERING
 }
 
 #ifdef USE_SCREEN_BUFFERING
@@ -181,6 +188,15 @@ void MyGraphics::flushBufferUsingDMA()
 
   if ( ++cur_dma_block_idx >= BLOCKS_COUNT )
     cur_dma_block_idx = 0;
+
+/*
+  if ( SCB->CCR & SCB_CCR_DC_Msk )
+    logg( "D-cache enabled" );
+  else
+    logg( "D-cache disabled" );
+*/
+
+  SCB_CleanDCache_by_Addr( (u32*)screen_buf, buf_size*2 );
 
   spi.initSpiTransfers_notUsedFields();
   lcd.setWindow( 0, y1, screen_size.width - 1, y2 - 1 );
