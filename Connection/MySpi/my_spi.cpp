@@ -20,7 +20,7 @@
 //while (!__HAL_SPI_GET_FLAG(spi_hal, SPI_FLAG_TXP)) {}
 
 #define WAIT_BSY  while ( !(MY_SPI->SR & SPI_SR_EOT) ) {}
-//while ((__HAL_SPI_GET_FLAG(spi_hal, SPI_FLAG_EOT) ? SET : RESET) == RESET) {}
+//while ( __HAL_SPI_GET_FLAG( spi_hal, SPI_FLAG_EOT ) ) {} // TODO!!! CHECK this
 
 
 #define TRANSMIT_BYTE( data) *((__IO u8 *)&MY_SPI->TXDR) = data
@@ -124,10 +124,8 @@ void MySpi::waitForDMAtransmit()
 
   //logg( "MySpi::waitForDMAtransmit()   FINISHED" );
 
-  //WAIT_BSY
-
-  while ( __HAL_SPI_GET_FLAG( spi_hal, SPI_FLAG_EOT ) )
-  {}
+  WAIT_BSY
+  //while ( __HAL_SPI_GET_FLAG( spi_hal, SPI_FLAG_EOT ) ) {}
 }
 
 
@@ -180,6 +178,37 @@ void MySpi::fastTransmitWord_noBusyWait( u16 data )
 #else
   WAIT_AND_TRANSMIT_WORD_AS_2_BYTES( data );
 #endif
+}
+
+void MySpi::fastTransmitByte_withBusyWait( u8 data )
+{
+  // TODO!!!
+/*
+  static bool first_time = true;
+
+  if ( first_time )
+  {
+    // TODO: remove this HACK!
+    first_time = false;
+    HAL_SPI_Transmit( spi_hal, &data, 1, __SPI_MAX_DELAY__ );
+  } else
+*/
+  {
+    // TODO: check in 16-bit mode
+    WAIT_AND_TRANSMIT_BYTE( data );
+    WAIT_BSY
+  }
+}
+
+void MySpi::fastTransmitWord_withBusyWait( u16 data )
+{
+#ifdef USE_SPI_16BIT
+  WAIT_TXE
+  TRANSMIT_WORD( data );
+#else
+  WAIT_AND_TRANSMIT_WORD_AS_2_BYTES( data );
+#endif
+  WAIT_BSY
 }
 
 #ifdef USE_18BIT_COLOR
@@ -300,7 +329,7 @@ void MySpi::fastTransmit2Words( u16 data1, u16 data2 )
 */
 
 
-#ifndef USE_SLOW_HAL_SPI
+#if !defined(USE_SLOW_HAL_SPI) && defined(STM32H7)
 static void SPI_CloseTransfer(SPI_HandleTypeDef *hspi)
 {
   __HAL_SPI_CLEAR_EOTFLAG(hspi);

@@ -80,23 +80,22 @@ public:
   void sendDataByte( u8 data );
   void sendDataWord( u16 data );
 #else
-  TODO
   inline void sendCommand( u8 command )
   {
     setCommandMode();
-    fastTransmitByte_helper( command );
+    fastTransmitByte_withBusyWait( command );
   }
 
   inline void sendDataByte( u8 data )
   {
     setDataMode();
-    fastTransmitByte_helper( data );
+    fastTransmitByte_withBusyWait( data );
   }
 
   inline void sendDataWord( u16 data )
   {
     setDataMode();
-    fastTransmitWord_helper( data );
+    fastTransmitWord_withBusyWait( data );
   }
 #endif // USE_SLOW_HAL_SPI
 
@@ -149,6 +148,9 @@ private:
 #ifndef USE_SLOW_HAL_SPI
   void fastTransmitOneWordAsArray_frameHelper( u16 data, u16 frame_size );
 #endif
+
+  void fastTransmitByte_withBusyWait( u8  data );
+  void fastTransmitWord_withBusyWait( u16 data );
 
 #ifdef USE_SLOW_HAL_SPI
   void slowTransmitByte( u8  data );
