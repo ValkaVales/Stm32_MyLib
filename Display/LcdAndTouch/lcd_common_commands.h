@@ -7,7 +7,7 @@
 
 
 #define CMD_SOFTWARE_RESET          0x01
-#define CMD_PIXEL_FORMAT            0x3A  // COLMOD
+#define CMD_PIXEL_FORMAT            0x3A  // COLMOD, COLOR_MODE
 #define CMD_EXIT_SLEEP              0x11
 #define CMD_NORMAL_DISPLAY_ON       0x13
 
@@ -38,15 +38,16 @@
 
 
 // Rarely used, but common for some displays
-#define CMD_FRAME_RATE_CONTROL_IN_PARTIAL_MODE 0xB3
+#define CMD_FRAME_RATE_CONTROL_1    0xB1 // In Normal mode
+#define CMD_FRAME_RATE_CONTROL_2    0xB2 // In IDLE mode
+#define CMD_FRAME_RATE_CONTROL_3    0xB3 // In PARTIAL mode
+#define CMD_INVERSION_CONTROL       0xB4
 
 #define CMD_POWER_CONTROL_1         0XC0
 #define CMD_POWER_CONTROL_2         0XC1
 #define CMD_POWER_CONTROL_3         0XC2
 #define CMD_POWER_CONTROL_4         0XC3
 #define CMD_POWER_CONTROL_5         0XC4
-#define CMD_POWER_CONTROL_6         0XC5 // VCOM
+#define CMD_POWER_CONTROL_6         0XC5 // VCOM (VCOMH/VCOML)
 
-#define CMD_FRAME_RATE              0xB1
-#define CMD_INVERSION_CONTROL       0xB4
 

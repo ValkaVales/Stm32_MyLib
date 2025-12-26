@@ -87,7 +87,7 @@ void LcdAndTouch::init_Ili9341()
   }
 /*
   // Frame ratio control. Standard RGB color
-  spi.sendCommand( CMD_FRAME_RATE );
+  spi.sendCommand( CMD_FRAME_RATE_CONTROL_1 );
   {
     u8 data[] = { 0x00, 0x18 };
     spi.sendDataArray( sizeof( data ), data );

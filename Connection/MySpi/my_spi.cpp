@@ -1,7 +1,5 @@
 #include "my_spi.h"
 #include "Dbg/dbg.h"
-#include "Timer/cur_time.h"
-#include "MyMath/Common/base.h"
 #include "my_spi_common_defines.h"
 
 #ifdef USE_SPI

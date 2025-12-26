@@ -1,5 +1,6 @@
 #include "my_spi.h"
 #include "my_spi_common_defines.h"
+#include "MyMath/Common/base.h"
 
 
 #ifdef USE_SPI
@@ -45,15 +46,6 @@ void MySpi::startSpiTransfer_rectBlock( u16 w, u16 h )
   startSpiTransfer( bytes_count );
 }
 
-void MySpi::finishSpiTransfer()
-{
-  WAIT_BSY
-
-  closeTransferH7( spi_hal );
-
-  spi_hal->State = HAL_SPI_STATE_READY;
-}
-
 
 #ifndef USE_SLOW_HAL_SPI
 void MySpi::sendCommand( u8 command )
@@ -97,8 +89,19 @@ void MySpi::sendDataWord( u16 data )
   CR;
 }
 
+void MySpi::finishSpiTransfer()
+{
+  WAIT_BSY
+
+  closeTransferH7();
+
+  spi_hal->State = HAL_SPI_STATE_READY;
+}
+
 void MySpi::closeTransferH7()
 {
+  SPI_HandleTypeDef * hspi = spi_hal;
+
   __HAL_SPI_CLEAR_EOTFLAG(hspi);
   __HAL_SPI_CLEAR_TXTFFLAG(hspi);
 

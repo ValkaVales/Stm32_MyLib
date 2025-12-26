@@ -19,21 +19,21 @@ void LcdAndTouch::init_St7735()
   HAL_Delay( 500 ); // Do we need this command?
 
   // Frame Rate Control (In Normal mode)
-  spi.sendCommand( CMD_FRAME_RATE );
+  spi.sendCommand( CMD_FRAME_RATE_CONTROL_1 );
   {
     u8 data[] = { 0x01, 0x2C, 0x2D };
     spi.sendDataArray( sizeof( data ), data );
   }
 
   // Frame Rate Control (In Idle mode)
-  spi.sendCommand( 0xB2 );
+  spi.sendCommand( CMD_FRAME_RATE_CONTROL_2 );
   {
     u8 data[] = { 0x01, 0x2C, 0x2D };
     spi.sendDataArray( sizeof( data ), data );
   }
 
   // Frame Rate Control  (In Partial mode)
-  spi.sendCommand( CMD_FRAME_RATE_CONTROL_IN_PARTIAL_MODE );
+  spi.sendCommand( CMD_FRAME_RATE_CONTROL_3 );
   {
     u8 data[] = { 0x01, 0x2C, 0x2D,
                   0x01, 0x2C, 0x2D };
@@ -105,7 +105,7 @@ void LcdAndTouch::init_St7735()
   // Set Color Mode
   spi.sendCommand( CMD_PIXEL_FORMAT );
   {
-    u8 data[] = { 0x05 }; // 16-bit color
+    u8 data[] = { 0x05 }; // 16-bit color (RBG565)
     spi.sendDataArray( sizeof( data ), data );
   }
 

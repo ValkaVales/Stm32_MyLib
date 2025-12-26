@@ -82,7 +82,7 @@ void LcdAndTouch::init_Ili9488()
 
   commandWithData( CMD_PIXEL_FORMAT, 0x66 );      // Interface Pixel Format: 18 bit
   commandWithData( 0XB0, 0x80 );                  // Interface Mode Control: NOT USE SDO
-  commandWithData( CMD_FRAME_RATE, 0xA0 );        // Frame rate: 60Hz
+  commandWithData( CMD_FRAME_RATE_CONTROL_1, 0xA0 );        // Frame rate: 60Hz
   commandWithData( CMD_INVERSION_CONTROL, 0x02 ); // Display Inversion Control: 2-dot
 
   spi.sendCommand( 0XB6 ); //Display Function Control  RGB/MCU Interface Control
