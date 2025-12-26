@@ -149,7 +149,7 @@ void MyGraphics::flushBufferUsingDMA()
   //!!clearDCache( screen_buf, sz * BUF_ELEMENT_SIZE );
 
   //spi.selectLcd();
-  spi.initSpiTransfers_notUsedFields();
+  INIT_SPI_NOT_USED_FIELDS;
   lcd.setWindow( 0, 0, screen_size.width - 1, max_height_for_buffered - 1 );
   //lcd.setWindow( 100, 100, 100, 100 );//screen_size.width - 1, 10 );
   //spi.releaseLcd();
@@ -198,7 +198,7 @@ void MyGraphics::flushBufferUsingDMA()
 
   SCB_CleanDCache_by_Addr( (u32*)screen_buf, buf_size*2 );
 
-  spi.initSpiTransfers_notUsedFields();
+  INIT_SPI_NOT_USED_FIELDS;
   lcd.setWindow( 0, y1, screen_size.width - 1, y2 - 1 );
 
   spi.selectLcd();
@@ -458,7 +458,7 @@ void MyGraphics::drawLine(
 #endif
 
   spi.selectLcd();
-  spi.initSpiTransfers_notUsedFields();
+  INIT_SPI_NOT_USED_FIELDS;
 
   register i16 curx = x0;
   register i16 cury = y0;
@@ -575,7 +575,7 @@ void MyGraphics::fillRectDirect(
 
   // select target region
   spi.selectLcd();
-  spi.initSpiTransfers_notUsedFields();
+  INIT_SPI_NOT_USED_FIELDS;
 
   lcd.setWindow( x, y, (x + w - 1), (y + h - 1) );
 
@@ -679,7 +679,7 @@ void MyGraphics::drawBitmapDirect(
 
   // select target region
   spi.selectLcd();
-  spi.initSpiTransfers_notUsedFields();
+  INIT_SPI_NOT_USED_FIELDS;
 
   lcd.setWindow( x, y, (x + w - 1), (y + h - 1) );
 
@@ -764,7 +764,7 @@ void MyGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
 
   // select target region
   spi.selectLcd();
-  spi.initSpiTransfers_notUsedFields();
+  INIT_SPI_NOT_USED_FIELDS;
 
   lcd.setWindow(
       attr.origin_x,
@@ -789,15 +789,7 @@ void MyGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
 #endif
   {
 
-    u16 bytes_count = h * w *
-#ifdef USE_18BIT_COLOR
-        3
-#else
-        2
-#endif
-        ;
-
-    spi.startSpiTransfer( bytes_count );
+    START_SPI_TRANSFER_RECT( w, h );
 
     for ( u16 yi = 0; yi < h; ++yi )
     {

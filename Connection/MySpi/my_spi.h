@@ -9,6 +9,13 @@
 
 #ifdef STM32H7
 #define H7_SPI_SUPPORT
+#define INIT_SPI_NOT_USED_FIELDS         spi.initSpiTransfers_notUsedFields()
+//#define START_SPI_TRANSFER(bytes_count)  spi.startSpiTransfer( bytes_count )
+#define START_SPI_TRANSFER_RECT(w,h)     spi.startSpiTransfer_rectBlock( w, h )
+#else
+#define INIT_SPI_NOT_USED_FIELDS
+//#define START_SPI_TRANSFER(bytes_count)
+#define START_SPI_TRANSFER_RECT(w,h)
 #endif
 
 class MySpi
@@ -23,9 +30,6 @@ public:
       SpiPorts & spi_ports
       );
   ~MySpi();
-
-  //void setSpeedFast();
-  //void setSpeedSlow();
 
   //inline SPI_HandleTypeDef * getSpiHal() { return spi_hal; } // for DEBUG only
 
@@ -58,8 +62,11 @@ public:
   inline void backLightOff() { spi_ports.backLightOff(); }
 
   // ------------------------------------------------------------------------------
+#ifdef H7_SPI_SUPPORT
   void initSpiTransfers_notUsedFields();
   void startSpiTransfer( u16 data_sz ); // u8 const * data,
+  void startSpiTransfer_rectBlock( u16 w, u16 h );
+#endif
   void finishSpiTransfer();
 
   inline void transmitWord_noWait( u16 data )
@@ -107,12 +114,6 @@ public:
       );
 #endif // USE_18BIT_COLOR
 
-/*
-  void sendData2Words(
-      u16 data1,
-      u16 data2
-      );
-*/
   void sendCommandAnd2BytesOfData(
       u8 command,
       u8 data1,
@@ -145,10 +146,6 @@ public:
 
 
 private:
-#ifndef USE_SLOW_HAL_SPI
-  void fastTransmitOneWordAsArray_frameHelper( u16 data, u16 frame_size );
-#endif
-
   void fastTransmitByte_withBusyWait( u8  data );
   void fastTransmitWord_withBusyWait( u16 data );
 
@@ -168,7 +165,10 @@ private:
 #endif // USE_18BIT_COLOR
 #endif // USE_SLOW_HAL_SPI
 
-  //void fastTransmit2Words ( u16 data1, u16 data2 );
+#if defined(H7_SPI_SUPPORT) && !defined(USE_SLOW_HAL_SPI)
+  void closeTransferH7();
+  void fastTransmitOneWordAsArray_frameHelperH7( u16 data, u16 frame_size );
+#endif
 };
 
 #endif // USE_SPI
