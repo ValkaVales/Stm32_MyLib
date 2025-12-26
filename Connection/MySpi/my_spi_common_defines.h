@@ -19,7 +19,7 @@
 // ---------------------------------------------------------------------------------------
 #ifndef USE_SLOW_HAL_SPI
 
-#ifdef STM32H7
+#ifdef H7_SPI_SUPPORT
 #define WAIT_TXE  while ( !(MY_SPI->SR & SPI_SR_TXP) ) {}
 //while (!__HAL_SPI_GET_FLAG(spi_hal, SPI_FLAG_TXP)) {}
 
@@ -33,7 +33,7 @@
 #define TRANSMIT_WORD(data) MY_SPI->TXDR = data
 
 //#define RECEIVE_BYTE() ((u8)MY_SPI->RXDR)
-#else // STM32H7
+#else // H7_SPI_SUPPORT
 #define WAIT_TXE  while ( !(MY_SPI->SR & SPI_FLAG_TXE) ) {}
 #define WAIT_BSY  while (   MY_SPI->SR & SPI_FLAG_BSY  ) {}
 
@@ -42,7 +42,7 @@
 #define TRANSMIT_BYTE2(data) *((__IO u8 *)&MY_SPI->DR) = (u8)((data) >> 8)
 
 #define TRANSMIT_WORD(data) MY_SPI->DR = data
-#endif // STM32H7
+#endif // H7_SPI_SUPPORT
 
 
 #define WAIT_AND_TRANSMIT_BYTE(data) \
