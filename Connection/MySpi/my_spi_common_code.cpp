@@ -56,8 +56,7 @@ void MySpi::waitForDMAtransmit()
 
   //logg( "MySpi::waitForDMAtransmit()   FINISHED" );
 
-  WAIT_BSY
-  //while ( __HAL_SPI_GET_FLAG( spi_hal, SPI_FLAG_EOT ) ) {}
+  //!!WAIT_NOT_BSY
 }
 
 

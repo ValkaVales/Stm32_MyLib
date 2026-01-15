@@ -175,6 +175,7 @@ void MyGraphics::runAllSpeedTests()
 #endif
 
     showTestResults( is_buffered, dt_lines, dt_hollow_circles, dt_filled_circles, dt_hollow_rects, dt_filled_rects, dt_texts, N2, N2, N2, N, N3, N2 );
+    FLUSH_FULL_SCREEN_BUFFER
     HAL_Delay( 8000 );
   }
 }

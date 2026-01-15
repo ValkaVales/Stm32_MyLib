@@ -23,8 +23,8 @@
 #define WAIT_TXE  while ( !(MY_SPI->SR & SPI_SR_TXP) ) {}
 //while (!__HAL_SPI_GET_FLAG(spi_hal, SPI_FLAG_TXP)) {}
 
-#define WAIT_BSY  while ( !(MY_SPI->SR & SPI_SR_EOT) ) {}
-//while ( __HAL_SPI_GET_FLAG( spi_hal, SPI_FLAG_EOT ) ) {} // TODO!!! CHECK this
+#define WAIT_BSY      while ( !(MY_SPI->SR & SPI_SR_EOT) ) {}
+//#define WAIT_NOT_BSY  while (  (MY_SPI->SR & SPI_SR_EOT) ) {}
 
 #define TRANSMIT_BYTE( data) *((__IO u8 *)&MY_SPI->TXDR) = data
 #define TRANSMIT_BYTE1(data) *((__IO u8 *)&MY_SPI->TXDR) = (u8) (data)
