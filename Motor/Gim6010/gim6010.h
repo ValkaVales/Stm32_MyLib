@@ -17,20 +17,22 @@ public:
   ~Gim6010();
 
   void init();
-  //void reset();
+  void reset();
 
   void stop();
 
   // --------------------------------------- States
-  void setStateIdle();
-  void setStateClosedLoop();
+  void setStateIdle(); // motor disable
+  void setStateClosedLoop(); // motor enable
 
   // --------------------------------------- Modes
   void setModeVelocity();
   void setModePosition();
 
   //
-  void setVelocity( float vel, float torque_ff );
+  void setAngle   ( float angle, float velocity_ff, float torque_ff ); // setPosition
+  void setVelocity( float vel  , float torque_ff );
+  void setTorque  ( float torque_nm );
 
   //
   void readOneData();
