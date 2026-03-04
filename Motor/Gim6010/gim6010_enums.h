@@ -4,8 +4,8 @@
 enum class Gim6010_AxisState : u8
 {
   IDLE                       = 1,
-  //MOTOR_CALIBRATION          = 4,
-  //ENCODER_OFFSET_CALIBRATION = 7,
+  MOTOR_CALIBRATION          = 4,
+  ENCODER_OFFSET_CALIBRATION = 7,
   CLOSED_LOOP_CONTROL        = 8,
 };
 

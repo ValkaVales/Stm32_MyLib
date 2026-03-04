@@ -4,6 +4,9 @@
 
 #define USE_MY_CAN
 #include "Connection/MyCan/my_can.h"
+#include "gim6010_enums.h"
+
+const u32 DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT = 30000;
 
 
 class Gim6010
@@ -11,19 +14,26 @@ class Gim6010
 private:
   MyCan & can;
   u8 node_id;
+  float angle_addon;
+  bool is_inverted;
 
 public:
-  Gim6010( MyCan & can, u8 node_id );
+  Gim6010( MyCan & can, u8 node_id, float angle_addon = 0.0f, bool is_inverted = false );
   ~Gim6010();
 
-  void init();
   void reset();
 
   void stop();
 
+  bool waitForState( Gim6010_AxisState const & needed_state, u32 timeout = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
+  void waitForDuration( u32 duration );
+
   // --------------------------------------- States
   void setStateIdle(); // motor disable
   void setStateClosedLoop(); // motor enable
+
+  void calibrateMotor();
+  void calibrateEncoder();
 
   // --------------------------------------- Modes
   void setModeVelocity();
@@ -35,9 +45,13 @@ public:
   void setTorque  ( float torque_nm );
 
   //
-  void readOneData();
+  void readAllData();
 
 private:
+  bool readAxisState_fromHeartBeat( Gim6010_AxisState & axis_state );
+  bool readOneFrame_checkAxisState( Gim6010_AxisState & axis_state );
+
+  void readOneFrame_andLog();
 };
 
 //!!#endif // USE_GIM6010

@@ -95,7 +95,8 @@ float Mt6701::readAngle()
   {
     //logg( "Mt6701::readAngle()   [%02x,%02x,%02x]   crc %02d  calculated: %d %d %d (%d %d %d)  mag_status %x (%d, tracking_lost %s)   angle %d   angle_f %0.3f",
     //    b0, b1, b2, crc, calculated_crc, calculated_crc2, calculated_crc3, calc_crc1, calc_crc3, calc_crc4, mag_status, stat, B2STR(tracking_lost), angle, angle_f );
-    logg( "Mt6701::readAngle()   mag_status_2 %d   angle %d   angle_f %0.3f", mag_status_2, angle, angle_f );
+
+    //!!logg( "Mt6701::readAngle()   mag_status_2 %d   angle %d   angle_f %0.3f", mag_status_2, angle, angle_f );
   }
 
   return angle_f;

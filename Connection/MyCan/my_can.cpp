@@ -28,6 +28,30 @@ void MyCan::start_acceptAll() // Accept-all filter for Standard IDs into FIFO0
   HAL_FDCAN_Start(&hfdcan);
 }
 
+#if 0
+HAL_StatusTypeDef MyCan::sendStd( u8 node_id, u8 command, const u8* data, u8 len )
+{
+  u16 id = calcID(node_id, command);
+
+  u8 b[8] = {0};
+
+  if ( data && len )
+    memcpy( b, data, (len > 8) ? 8 : len );
+
+  FDCAN_TxHeaderTypeDef txh = {0};
+
+  txh.Identifier          = id;
+  txh.IdType              = FDCAN_STANDARD_ID;
+  txh.TxFrameType         = FDCAN_DATA_FRAME;
+  txh.FDFormat            = FDCAN_CLASSIC_CAN;
+  txh.BitRateSwitch       = FDCAN_BRS_OFF;
+  txh.ErrorStateIndicator = FDCAN_ESI_ACTIVE;
+  txh.TxEventFifoControl  = FDCAN_NO_TX_EVENTS;
+  txh.DataLength          = FDCAN_DLC_BYTES_8;
+
+  return HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan, &txh, b);
+}
+#else
 HAL_StatusTypeDef MyCan::sendStd( u8 node_id, u8 command, u8 const * data, u8 len )
 {
   u16 id = calcID( node_id, command );
@@ -48,6 +72,7 @@ HAL_StatusTypeDef MyCan::sendStd( u8 node_id, u8 command, u8 const * data, u8 le
 
   return HAL_FDCAN_AddMessageToTxFifoQ( &hfdcan, &txh, (u8*)data );
 }
+#endif
 
 HAL_StatusTypeDef MyCan::sendTwoU32( u8 node_id, u8 command, u32 d1, u32 d2 )
 {

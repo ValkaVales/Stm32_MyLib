@@ -10,11 +10,11 @@
 
 #ifdef USE_SCREEN_BUFFERING
 const u16 BUF_ELEMENT_SIZE = 2; // sizeof(u16)
-#endif
 
 #ifdef USE_STATIC_SCREEN_BUF_NOT_DYNAMICALLY_ALLOCATED
 __attribute__((section(".sram4"), aligned(32))) static u16 screen_buf[320*240]; // TODO!! for DEBUG only!
 #endif
+#endif // USE_SCREEN_BUFFERING
 
 MyGraphics::MyGraphics(
       LcdAndTouch & lcd

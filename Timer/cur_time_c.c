@@ -2,7 +2,7 @@
 
 
 volatile uint32_t       cur_millisecond   = 0ul;
-volatile uint32_t       prev_microsecond  = 0ul;
+//volatile uint32_t       prev_microsecond  = 0ul;
 volatile TIM_TypeDef *  tim_us = 0ul;
 
 

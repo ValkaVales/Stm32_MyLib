@@ -1,7 +1,7 @@
 #pragma once
 
 extern volatile uint32_t  cur_millisecond;
-extern volatile uint32_t  prev_microsecond;
+//extern volatile uint32_t  prev_microsecond;
 
 
 void initUsTimer( TIM_TypeDef * htim );
