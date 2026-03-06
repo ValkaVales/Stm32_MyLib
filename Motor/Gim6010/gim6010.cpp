@@ -23,7 +23,7 @@ void Gim6010::reset()
 {
   logg( "Gim6010::reset()" );
   can.sendStd( node_id, (u8)Gim6010_Command::CLEAR_ERRORS, NULL, 0 );
-  HAL_Delay( 50 );
+  HAL_Delay( 10 );
 
   setStateIdle();
   setVelocity( 0.0f, 0.0f );
@@ -149,14 +149,14 @@ void Gim6010::setModeVelocity()
 {
   logg( "Gim6010::setModeVelocity()" );
   can.sendTwoU32( node_id, (u8)Gim6010_Command::SET_CONTROLLER_MODE, (u32)Gim6010_ControlMode::VELOCITY_CONTROL, (u32)Gim6010_InputMode::PASSTHROUGH );
-  HAL_Delay( 50 );
+  HAL_Delay( 10 );
 }
 
 void Gim6010::setModePosition()
 {
   logg( "Gim6010::setModePosition()" );
   can.sendTwoU32( node_id, (u8)Gim6010_Command::SET_CONTROLLER_MODE, (u32)Gim6010_ControlMode::POSITION_CONTROL, (u32)Gim6010_InputMode::PASSTHROUGH ); // POS_FILTER
-  HAL_Delay( 50 );
+  HAL_Delay( 10 );
 }
 
 // ------------------------------------------------------------------------------
