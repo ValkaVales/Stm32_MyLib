@@ -11,8 +11,9 @@ enum class Gim6010_AxisState : u8
 
 enum class Gim6010_Command : u8
 {
-  HEARTBEAT             = 0x01,
-  GET_ENCODER_ESTIMATES = 0x09,
+  HEARTBEAT               = 0x01,
+  GET_ENCODER_ESTIMATES   = 0x09,
+  GET_BUS_VOLTAGE_CURRENT = 0x17,
 
   STOP                  = 0x02,
   SET_AXIS_STATE        = 0x07,

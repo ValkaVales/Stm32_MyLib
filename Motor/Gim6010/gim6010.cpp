@@ -144,6 +144,20 @@ void Gim6010::waitForDuration( u32 duration )
   }
 }
 
+
+// ------------------------------------------------------------------------------
+void Gim6010::requestEncoderEstimates()
+{
+  can.sendStd( node_id, (u8)Gim6010_Command::GET_ENCODER_ESTIMATES, nullptr, 0, true );
+  //HAL_Delay( 10 );
+}
+
+void Gim6010::requestBusVoltageCurrent()
+{
+  can.sendStd( node_id, (u8)Gim6010_Command::GET_BUS_VOLTAGE_CURRENT, nullptr, 0, true );
+  //HAL_Delay( 10 );
+}
+
 // ------------------------------------------------------------------------------
 void Gim6010::setModeVelocity()
 {
@@ -360,33 +374,41 @@ void Gim6010::readOneFrame_andLog()
   u8 cmd_id  = (u8)(rxh.Identifier & 0x1F);
   u8 node_id = (u8)(rxh.Identifier >> 5);
 
-  if ( node_id == this->node_id && cmd_id == (u8)Gim6010_Command::GET_ENCODER_ESTIMATES )
+  if ( node_id != this->node_id ) // TODO!!
+    return;
+
+  if ( cmd_id == (u8)Gim6010_Command::GET_ENCODER_ESTIMATES )
   {
     float pos, vel;
     memcpy( &pos, &data[0], 4 );
     memcpy( &vel, &data[4], 4 );
-    logg( "========= Encoder:  pos %.3f turns   vel %.4f turns/s", pos, vel );
+    logg( "Encoder:  pos %.3f turns   vel %.4f turns/s", pos, vel );
   } else
-  if ( node_id == this->node_id && cmd_id == (u8)Gim6010_Command::HEARTBEAT )
+  if ( cmd_id == (u8)Gim6010_Command::HEARTBEAT )
   {
     u32 axis_err = (u32)data[0] | ((u32)data[1]<<8) | ((u32)data[2]<<16) | ((u32)data[3]<<24);
     u8  axis_state = data[4];
-    logg( "HB:  state %u   axis_err 0x%08lX", axis_state, axis_err );
+    //!!logg( "HB:  state %u   axis_err 0x%08lX", axis_state, axis_err );
+  } else
+  if ( cmd_id == (u8)Gim6010_Command::GET_BUS_VOLTAGE_CURRENT )
+  {
+    float vbus, ibus;
+    memcpy( &vbus, &data[0], 4 );
+    memcpy( &ibus, &data[4], 4 );
+    logg( "Bus: V=%.2fV I=%.2fA", vbus, ibus );
   } else
   {
-/*
     logg( "RX ID=0x%03lX (node_id %d, cmd_id %d)  DATA=%02X %02X %02X %02X %02X %02X %02X %02X",
            rxh.Identifier,
            node_id,
            cmd_id,
            data[0],data[1],data[2],data[3],data[4],data[5],data[6],data[7]);
-*/
   }
 }
 
 void Gim6010::readAllData()
 {
-/*
+#if 0
   while ( true )
   {
     int cnt = HAL_FDCAN_GetRxFifoFillLevel( can.getHandle(), FDCAN_RX_FIFO0 );
@@ -395,9 +417,10 @@ void Gim6010::readAllData()
     logg( "cnt %d", cnt );
     readOneFrame_andLog();
   }
-*/
+#else
   while ( HAL_FDCAN_GetRxFifoFillLevel( can.getHandle(), FDCAN_RX_FIFO0 ) > 0 )
     readOneFrame_andLog();
+#endif
 }
 
 

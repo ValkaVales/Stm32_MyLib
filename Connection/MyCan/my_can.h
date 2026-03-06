@@ -17,7 +17,7 @@ public:
   inline FDCAN_HandleTypeDef * getHandle() { return &hfdcan; }
 
   void start_acceptAll(); // Accept-all filter for Standard IDs into FIFO0
-  HAL_StatusTypeDef sendStd( u8 node_id, u8 command, u8 const * data, u8 len );
+  HAL_StatusTypeDef sendStd( u8 node_id, u8 command, u8 const * data, u8 len, bool is_remote_frame = false );
 
   HAL_StatusTypeDef sendTwoU32( u8 node_id, u8 command, u32 d1, u32 d2 );
   HAL_StatusTypeDef sendU32   ( u8 node_id, u8 command, u32 d );

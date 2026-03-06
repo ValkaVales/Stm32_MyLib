@@ -29,6 +29,10 @@ public:
   bool waitForPos( float needed_pos, u32 timeout = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
   void waitForDuration( u32 duration );
 
+  // --------------------------------------- Requests
+  void requestEncoderEstimates();
+  void requestBusVoltageCurrent();
+
   // --------------------------------------- States
   void setStateIdle(); // motor disable
   void setStateClosedLoop(); // motor enable
