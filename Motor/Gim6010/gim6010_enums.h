@@ -24,7 +24,7 @@ enum class Gim6010_Command : u8
   SET_LIMITS            = 0x0F,
 
   CLEAR_ERRORS          = 0x18,
-  SAVE_CONFIGURATION    = 0x1F,
+  //SAVE_CONFIGURATION    = 0x1F,
 };
 
 

@@ -21,8 +21,17 @@ Gim6010::~Gim6010()
 
 void Gim6010::reset()
 {
+  logg( "Gim6010::reset()" );
   can.sendStd( node_id, (u8)Gim6010_Command::CLEAR_ERRORS, NULL, 0 );
-  HAL_Delay( 10 );
+  HAL_Delay( 50 );
+
+  setStateIdle();
+/*
+  const float velocity_limit = 0.5f; // turns/sec
+  const float current_limit  = 4.0f; // A
+
+  can.sendTwoFloats( node_id, (u8)Gim6010_Command::SET_LIMITS, velocity_limit, current_limit );
+*/
 }
 
 bool Gim6010::waitForState( Gim6010_AxisState const & needed_state, u32 timeout )
@@ -64,6 +73,46 @@ bool Gim6010::waitForState( Gim6010_AxisState const & needed_state, u32 timeout 
   }
 }
 
+bool Gim6010::waitForPos( float needed_pos, u32 timeout )
+{
+  logg( "-----------------------------------------" );
+  logg( "Gim6010::waitForPos( needed_pos %0.3f )", needed_pos );
+  u32 t0    = HAL_GetTick();
+  u32 t_end = t0 + timeout;
+
+  bool is_overflow = t_end < t0;
+
+  while ( true )
+  {
+    u32 t = HAL_GetTick();
+
+    if ( t > t_end )
+    {
+      if ( !is_overflow || t < t0 )
+      {
+        logg( "TIMEOUT!! returning false" );
+        return false;
+      }
+    }
+
+    HAL_Delay( 1 );
+
+    float pos;
+    if ( !readPos( pos ) )
+      continue;
+
+    logg( "  pos %0.3f", pos );
+    const float EPSILON = 0.00001f;;
+
+    if ( fabs( pos - needed_pos ) <= EPSILON )
+    {
+      u32 dt = t - t0;
+      logg( "needed pos achieved! returning true   total time: %ds %dms\n", dt/1000, dt%1000 );
+      return true;
+    }
+  }
+}
+
 void Gim6010::waitForDuration( u32 duration )
 {
   logg( "-----------------------------------------" );
@@ -86,29 +135,31 @@ void Gim6010::waitForDuration( u32 duration )
       }
     }
 
-    HAL_Delay( 1 );
+    HAL_Delay( 100 );
 
-    Gim6010_AxisState state;
-    readAxisState_fromHeartBeat( state );
+    readAllData();
   }
 }
 
 // ------------------------------------------------------------------------------
 void Gim6010::setModeVelocity()
 {
+  logg( "Gim6010::setModeVelocity()" );
   can.sendTwoU32( node_id, (u8)Gim6010_Command::SET_CONTROLLER_MODE, (u32)Gim6010_ControlMode::VELOCITY_CONTROL, (u32)Gim6010_InputMode::PASSTHROUGH );
-  HAL_Delay( 10 );
+  HAL_Delay( 50 );
 }
 
 void Gim6010::setModePosition()
 {
-  can.sendTwoU32( node_id, (u8)Gim6010_Command::SET_CONTROLLER_MODE, (u32)Gim6010_ControlMode::POSITION_CONTROL, (u32)Gim6010_InputMode::POS_FILTER );
-  HAL_Delay( 10 );
+  logg( "Gim6010::setModePosition()" );
+  can.sendTwoU32( node_id, (u8)Gim6010_Command::SET_CONTROLLER_MODE, (u32)Gim6010_ControlMode::POSITION_CONTROL, (u32)Gim6010_InputMode::PASSTHROUGH ); // POS_FILTER
+  HAL_Delay( 50 );
 }
 
 // ------------------------------------------------------------------------------
 void Gim6010::setStateIdle() // motor disable
 {
+  logg( "Gim6010::setStateIdle()" );
   can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::IDLE );
   waitForState( Gim6010_AxisState::IDLE );
 }
@@ -131,7 +182,7 @@ void Gim6010::calibrateEncoder()
 {
   logg( "Gim6010::calibrateEncoder()" );
   can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::ENCODER_OFFSET_CALIBRATION );
-  waitForState( Gim6010_AxisState::ENCODER_OFFSET_CALIBRATION );
+  waitForState( Gim6010_AxisState::ENCODER_OFFSET_CALIBRATION, 500 );
   waitForState( Gim6010_AxisState::IDLE );
 }
 
@@ -158,12 +209,17 @@ void Gim6010::setAngle( float angle, float velocity_ff, float torque_ff )
   MyCan::packLE_i16( &b[6], torque_ff_int );
 
   can.sendStd( node_id, (u8)Gim6010_Command::SET_INPUT_POS, b, 8 );
+
+  //!!waitForPos( angle );
+
+  //can.sendFloat( node_id, (u8)Gim6010_Command::SET_INPUT_POS, angle );
 }
 
 void Gim6010::setVelocity( float vel, float torque_ff )
 {
-  logg( "setVelocity( %0.2f )", vel );
+  logg( "----------------------------- setVelocity( %0.2f )", vel );
   can.sendTwoFloats( node_id, (u8)Gim6010_Command::SET_INPUT_VEL, vel, torque_ff );
+  //can.sendFloat( node_id, (u8)Gim6010_Command::SET_INPUT_VEL, vel );
 }
 
 void Gim6010::setTorque( float torque_nm )
@@ -173,12 +229,15 @@ void Gim6010::setTorque( float torque_nm )
 
 void Gim6010::stop()
 {
+  setVelocity( 0.0f, 0.0f );
+/*
   const u8 TRY_COUNT = 3;
   for ( u8 i = 0; i < TRY_COUNT; i++ )
   {
     setVelocity( 0.0f, 0.0f );
     HAL_Delay( 20 );
   }
+*/
 }
 
 bool Gim6010::readAxisState_fromHeartBeat( Gim6010_AxisState & axis_state )
@@ -188,6 +247,20 @@ bool Gim6010::readAxisState_fromHeartBeat( Gim6010_AxisState & axis_state )
   while ( HAL_FDCAN_GetRxFifoFillLevel( can.getHandle(), FDCAN_RX_FIFO0 ) > 0 )
   {
     if ( readOneFrame_checkAxisState( axis_state ) )
+      return true;
+  }
+
+  return false;
+}
+
+bool Gim6010::readPos( float & pos )
+{
+  //logg( "----- Gim6010::readAxisState_fromHeartBeat()" );
+
+  while ( HAL_FDCAN_GetRxFifoFillLevel( can.getHandle(), FDCAN_RX_FIFO0 ) > 0 )
+  {
+    float vel;
+    if ( readOneFramePos( pos, vel ) )
       return true;
   }
 
@@ -234,6 +307,40 @@ bool Gim6010::readOneFrame_checkAxisState( Gim6010_AxisState & axis_state )
 
   return true;
 }
+
+bool Gim6010::readOneFramePos( float & pos, float & vel )
+{
+  FDCAN_RxHeaderTypeDef rxh;
+  u8 data[8] = {0};
+
+  HAL_StatusTypeDef res = HAL_FDCAN_GetRxMessage( can.getHandle(), FDCAN_RX_FIFO0, &rxh, data );
+  if ( res != HAL_OK )
+  {
+    logErr( "HAL_FDCAN_GetRxMessage() returned %d", res );
+    return false;
+  }
+
+  u8 cmd_id  = (u8)(rxh.Identifier & 0x1F);
+  u8 node_id = (u8)(rxh.Identifier >> 5);
+
+  //logg( " cmd_id %u   node_id %u", cmd_id, node_id );
+
+  if ( node_id != this->node_id )
+    return false;
+
+  if ( cmd_id != (u8)Gim6010_Command::GET_ENCODER_ESTIMATES )
+  {
+    //logErr( "bad cmd_id   %d", cmd_id );
+    return false;
+  }
+
+  memcpy( &pos, &data[0], 4 );
+  memcpy( &vel, &data[4], 4 );
+  logg( "========= Encoder:  pos %.3f turns   vel %.4f turns/s", pos, vel );
+
+  return true;
+}
+
 
 void Gim6010::readOneFrame_andLog()
 {

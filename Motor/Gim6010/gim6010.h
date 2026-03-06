@@ -26,6 +26,7 @@ public:
   void stop();
 
   bool waitForState( Gim6010_AxisState const & needed_state, u32 timeout = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
+  bool waitForPos( float needed_pos, u32 timeout = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
   void waitForDuration( u32 duration );
 
   // --------------------------------------- States
@@ -49,7 +50,10 @@ public:
 
 private:
   bool readAxisState_fromHeartBeat( Gim6010_AxisState & axis_state );
+  bool readPos( float & pos );
+
   bool readOneFrame_checkAxisState( Gim6010_AxisState & axis_state );
+  bool readOneFramePos( float & pos, float & vel );
 
   void readOneFrame_andLog();
 };
