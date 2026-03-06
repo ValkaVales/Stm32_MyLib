@@ -26,6 +26,9 @@ void Gim6010::reset()
   HAL_Delay( 50 );
 
   setStateIdle();
+  setVelocity( 0.0f, 0.0f );
+  //setAngle( 0.0f, 0.0f, 0.0f );
+
 /*
   const float velocity_limit = 0.5f; // turns/sec
   const float current_limit  = 4.0f; // A
