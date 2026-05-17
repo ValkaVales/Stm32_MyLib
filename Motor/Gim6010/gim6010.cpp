@@ -2,6 +2,7 @@
 #include "Dbg/dbg.h"
 #include "gim6010_consts.h"
 #include "Dbg/dbg.h"
+#include <MotorState/motor_state.h>
 #include <string.h>  // for memcpy (TODO)
 
 
@@ -46,6 +47,10 @@ bool Gim6010::waitForState( Gim6010_AxisState const & needed_state, u32 timeout 
 
   bool is_overflow = t_end < t0;
 
+  u8 motor_id = node_id - 1;
+  //MotorState * motor = motors_snapshot[motor_id];
+  MotorState * motor = motors + motor_id;
+
   while ( true )
   {
     u32 t = HAL_GetTick();
@@ -59,13 +64,15 @@ bool Gim6010::waitForState( Gim6010_AxisState const & needed_state, u32 timeout 
       }
     }
 
-    HAL_Delay( 1 );
+    HAL_Delay( 100 );
 
-    Gim6010_AxisState state;
-    if ( !readAxisState_fromHeartBeat( state ) )
-      continue;
+    //takeOneMotorSnapshot( motor_id );
+    Gim6010_AxisState state = (Gim6010_AxisState)motor->heartbeat.axis_state;
 
-    //logg( "  state %d", (u8)state );
+    //if ( !readAxisState_fromHeartBeat( state ) )
+    //  continue;
+
+    logg( "  state %d", (u8)state );
 
     if ( state == needed_state )
     {
@@ -85,6 +92,10 @@ bool Gim6010::waitForPos( float needed_pos, u32 timeout )
 
   bool is_overflow = t_end < t0;
 
+  u8 motor_id = node_id - 1;
+  //MotorState * motor = motors_snapshot[motor_id];
+  MotorState * motor = motors + motor_id;
+
   while ( true )
   {
     u32 t = HAL_GetTick();
@@ -100,9 +111,8 @@ bool Gim6010::waitForPos( float needed_pos, u32 timeout )
 
     HAL_Delay( 1 );
 
-    float pos;
-    if ( !readPos( pos ) )
-      continue;
+    //takeOneMotorSnapshot( motor_id );
+    float pos = motor->encoder.pos;
 
     logg( "  pos %0.3f", pos );
     const float EPSILON = 0.00001f;;
@@ -140,18 +150,19 @@ void Gim6010::waitForDuration( u32 duration )
 
     HAL_Delay( 100 );
 
-    readAllData();
+    //!!readAllData();
   }
 }
 
 
 // ------------------------------------------------------------------------------
+/*
 void Gim6010::requestEncoderEstimates()
 {
   can.sendStd( node_id, (u8)Gim6010_Command::GET_ENCODER_ESTIMATES, nullptr, 0, true );
   //HAL_Delay( 10 );
 }
-
+*/
 void Gim6010::requestBusVoltageCurrent()
 {
   can.sendStd( node_id, (u8)Gim6010_Command::GET_BUS_VOLTAGE_CURRENT, nullptr, 0, true );
@@ -257,6 +268,23 @@ void Gim6010::stop()
 */
 }
 
+
+void Gim6010::logMotorState()
+{
+  u8 motor_id = node_id - 1;
+
+  MotorState const & motor = motors_snapshot[motor_id];
+
+  takeOneMotorSnapshot( motor_id );
+  u32 err = motor.heartbeat.axis_error;
+  Gim6010_AxisState state = (Gim6010_AxisState)motor.heartbeat.axis_state;
+  float pos = motor.encoder.pos;
+  float vel = motor.encoder.vel;
+
+  logg( "motor_id %d  err %lu  state %d   pos %0.4f   vel %0.4f", motor_id, err, state, pos, vel );
+}
+
+/*
 bool Gim6010::readAxisState_fromHeartBeat( Gim6010_AxisState & axis_state )
 {
   //logg( "----- Gim6010::readAxisState_fromHeartBeat()" );
@@ -299,7 +327,7 @@ bool Gim6010::readOneFrame_checkAxisState( Gim6010_AxisState & axis_state )
   u8 cmd_id  = (u8)(rxh.Identifier & 0x1F);
   u8 node_id = (u8)(rxh.Identifier >> 5);
 
-  //logg( " cmd_id %u   node_id %u", cmd_id, node_id );
+  logg( " cmd_id %u   node_id %u", cmd_id, node_id );
 
   if ( node_id != this->node_id )
     return false;
@@ -386,8 +414,8 @@ void Gim6010::readOneFrame_andLog()
   } else
   if ( cmd_id == (u8)Gim6010_Command::HEARTBEAT )
   {
-    u32 axis_err = (u32)data[0] | ((u32)data[1]<<8) | ((u32)data[2]<<16) | ((u32)data[3]<<24);
-    u8  axis_state = data[4];
+    //u32 axis_err = (u32)data[0] | ((u32)data[1]<<8) | ((u32)data[2]<<16) | ((u32)data[3]<<24);
+    //u8  axis_state = data[4];
     //!!logg( "HB:  state %u   axis_err 0x%08lX", axis_state, axis_err );
   } else
   if ( cmd_id == (u8)Gim6010_Command::GET_BUS_VOLTAGE_CURRENT )
@@ -406,6 +434,7 @@ void Gim6010::readOneFrame_andLog()
   }
 }
 
+
 void Gim6010::readAllData()
 {
 #if 0
@@ -422,6 +451,6 @@ void Gim6010::readAllData()
     readOneFrame_andLog();
 #endif
 }
-
+*/
 
 //!!#endif // USE_GIM6010

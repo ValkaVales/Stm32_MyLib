@@ -30,7 +30,7 @@ public:
   void waitForDuration( u32 duration );
 
   // --------------------------------------- Requests
-  void requestEncoderEstimates();
+  //void requestEncoderEstimates();
   void requestBusVoltageCurrent();
 
   // --------------------------------------- States
@@ -50,16 +50,17 @@ public:
   void setTorque  ( float torque_nm );
 
   //
-  void readAllData();
+  void logMotorState();
+  //void readAllData();
 
 private:
-  bool readAxisState_fromHeartBeat( Gim6010_AxisState & axis_state );
-  bool readPos( float & pos );
+  //bool readAxisState_fromHeartBeat( Gim6010_AxisState & axis_state );
+  //bool readPos( float & pos );
 
-  bool readOneFrame_checkAxisState( Gim6010_AxisState & axis_state );
-  bool readOneFramePos( float & pos, float & vel );
+  //bool readOneFrame_checkAxisState( Gim6010_AxisState & axis_state );
+  //bool readOneFramePos( float & pos, float & vel );
 
-  void readOneFrame_andLog();
+  //void readOneFrame_andLog();
 };
 
 //!!#endif // USE_GIM6010

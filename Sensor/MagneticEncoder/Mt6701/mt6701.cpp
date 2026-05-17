@@ -82,7 +82,7 @@ float Mt6701::readAngle()
   u8  mag_status = (w >>  6) & 0x0F;    // Bits  9:6  -  4 bits
   u8  crc        =  w        & 0x3F;    // Bits  5:0  -  6 bits
 
-  u8 mag_status_2 = mag_status & 0x03; // 0 - NORMAL, 1 - magnetic filed is too BIG, 2 - magnetic field is too LOW
+  //u8 mag_status_2 = mag_status & 0x03; // 0 - NORMAL, 1 - magnetic filed is too BIG, 2 - magnetic field is too LOW
   bool tracking_lost = (mag_status & 0x08) != 0u;
 
   u32 data18 = ((u32)angle << 4) | (u32)mag_status;
