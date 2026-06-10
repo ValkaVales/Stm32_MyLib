@@ -22,7 +22,7 @@ Gim6010::~Gim6010()
 
 void Gim6010::reset()
 {
-  logg( "Gim6010::reset()" );
+  logg( "Gim6010::reset()  node_id %d", node_id );
   can.sendStd( node_id, (u8)Gim6010_Command::CLEAR_ERRORS, NULL, 0 );
   HAL_Delay( 10 );
 
@@ -41,7 +41,7 @@ void Gim6010::reset()
 bool Gim6010::waitForState( Gim6010_AxisState const & needed_state, u32 timeout )
 {
   logg( "-----------------------------------------" );
-  logg( "Gim6010::waitForState( %d )", (u8)needed_state );
+  logg( "Gim6010::waitForState( %d )  node_id %d", (u8)needed_state, node_id );
   u32 t0    = HAL_GetTick();
   u32 t_end = t0 + timeout;
 
@@ -72,7 +72,7 @@ bool Gim6010::waitForState( Gim6010_AxisState const & needed_state, u32 timeout 
     //if ( !readAxisState_fromHeartBeat( state ) )
     //  continue;
 
-    logg( "  state %d", (u8)state );
+    logg( "  node_id %d   state %d", node_id, (u8)state );
 
     if ( state == needed_state )
     {
@@ -86,7 +86,7 @@ bool Gim6010::waitForState( Gim6010_AxisState const & needed_state, u32 timeout 
 bool Gim6010::waitForPos( float needed_pos, u32 timeout )
 {
   logg( "-----------------------------------------" );
-  logg( "Gim6010::waitForPos( needed_pos %0.3f )", needed_pos );
+  logg( "Gim6010::waitForPos( needed_pos %0.3f )  node_id %d", needed_pos, node_id );
   u32 t0    = HAL_GetTick();
   u32 t_end = t0 + timeout;
 
@@ -129,7 +129,7 @@ bool Gim6010::waitForPos( float needed_pos, u32 timeout )
 void Gim6010::waitForDuration( u32 duration )
 {
   logg( "-----------------------------------------" );
-  logg( "Gim6010::waitForDuration( %d )", duration );
+  logg( "Gim6010::waitForDuration( %d )   node_id %d", duration, node_id );
   u32 t0    = HAL_GetTick();
   u32 t_end = t0 + duration;
 
@@ -172,14 +172,14 @@ void Gim6010::requestBusVoltageCurrent()
 // ------------------------------------------------------------------------------
 void Gim6010::setModeVelocity()
 {
-  logg( "Gim6010::setModeVelocity()" );
+  logg( "Gim6010::setModeVelocity()  node_id %d", node_id );
   can.sendTwoU32( node_id, (u8)Gim6010_Command::SET_CONTROLLER_MODE, (u32)Gim6010_ControlMode::VELOCITY_CONTROL, (u32)Gim6010_InputMode::PASSTHROUGH );
   HAL_Delay( 10 );
 }
 
 void Gim6010::setModePosition()
 {
-  logg( "Gim6010::setModePosition()" );
+  logg( "Gim6010::setModePosition()  node_id %d", node_id );
   can.sendTwoU32( node_id, (u8)Gim6010_Command::SET_CONTROLLER_MODE, (u32)Gim6010_ControlMode::POSITION_CONTROL, (u32)Gim6010_InputMode::PASSTHROUGH ); // POS_FILTER
   HAL_Delay( 10 );
 }
@@ -187,20 +187,21 @@ void Gim6010::setModePosition()
 // ------------------------------------------------------------------------------
 void Gim6010::setStateIdle() // motor disable
 {
-  logg( "Gim6010::setStateIdle()" );
+  logg( "Gim6010::setStateIdle()  node_id %d", node_id );
   can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::IDLE );
   waitForState( Gim6010_AxisState::IDLE );
 }
 
 void Gim6010::setStateClosedLoop() // motor enable
 {
+  logg( "Gim6010::setStateClosedLoop()  node_id %d", node_id );
   can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::CLOSED_LOOP_CONTROL );
   waitForState( Gim6010_AxisState::CLOSED_LOOP_CONTROL );
 }
 
 void Gim6010::calibrateMotor()
 {
-  logg( "Gim6010::calibrateMotor()" );
+  logg( "Gim6010::calibrateMotor()  node_id %d", node_id );
   can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::MOTOR_CALIBRATION );
   waitForState( Gim6010_AxisState::MOTOR_CALIBRATION, 500 );
   waitForState( Gim6010_AxisState::IDLE );
@@ -208,9 +209,17 @@ void Gim6010::calibrateMotor()
 
 void Gim6010::calibrateEncoder()
 {
-  logg( "Gim6010::calibrateEncoder()" );
+  logg( "Gim6010::calibrateEncoder()  node_id %d", node_id );
   can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::ENCODER_OFFSET_CALIBRATION );
   waitForState( Gim6010_AxisState::ENCODER_OFFSET_CALIBRATION, 500 );
+  waitForState( Gim6010_AxisState::IDLE );
+}
+
+void Gim6010::calibrateEncoderIndex()
+{
+  logg( "Gim6010::calibrateEncoderIndex()  node_id %d", node_id );
+  can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::ENCODER_INDEX_SEARCH );
+  waitForState( Gim6010_AxisState::ENCODER_INDEX_SEARCH, 500 );
   waitForState( Gim6010_AxisState::IDLE );
 }
 
@@ -218,7 +227,7 @@ void Gim6010::calibrateEncoder()
 // ------------------------------------------------------------------------------
 void Gim6010::setAngle( float angle, float velocity_ff, float torque_ff )
 {
-  logg( "Gim6010::setAngle( %0.3f )", angle );
+  logg( "Gim6010::setAngle( %0.3f )   node_id %d", angle, node_id );
 
   if ( is_inverted )
     angle = -angle;
@@ -245,7 +254,7 @@ void Gim6010::setAngle( float angle, float velocity_ff, float torque_ff )
 
 void Gim6010::setVelocity( float vel, float torque_ff )
 {
-  logg( "----------------------------- setVelocity( %0.2f )", vel );
+  logg( "----------------------------- setVelocity( %0.2f )  node_id %d", vel, node_id );
   can.sendTwoFloats( node_id, (u8)Gim6010_Command::SET_INPUT_VEL, vel, torque_ff );
   //can.sendFloat( node_id, (u8)Gim6010_Command::SET_INPUT_VEL, vel );
 }
@@ -257,6 +266,7 @@ void Gim6010::setTorque( float torque_nm )
 
 void Gim6010::stop()
 {
+  logg( "Gim6010::stop()  node_id %d", node_id );
   setVelocity( 0.0f, 0.0f );
 /*
   const u8 TRY_COUNT = 3;
@@ -281,7 +291,7 @@ void Gim6010::logMotorState()
   float pos = motor.encoder.pos;
   float vel = motor.encoder.vel;
 
-  logg( "motor_id %d  err %lu  state %d   pos %0.4f   vel %0.4f", motor_id, err, state, pos, vel );
+  logg( "motor_id %d (node_id %d)   err %lu  state %d   pos %0.4f   vel %0.4f", motor_id, node_id, err, state, pos, vel );
 }
 
 /*

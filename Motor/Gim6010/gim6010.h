@@ -39,6 +39,7 @@ public:
 
   void calibrateMotor();
   void calibrateEncoder();
+  void calibrateEncoderIndex();
 
   // --------------------------------------- Modes
   void setModeVelocity();
