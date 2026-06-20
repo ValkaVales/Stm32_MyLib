@@ -3,17 +3,21 @@
 #include "gim6010_consts.h"
 #include "Dbg/dbg.h"
 #include <MotorState/motor_state.h>
+#include <Common/common.h>
 #include <string.h>  // for memcpy (TODO)
 
 
 //!!#ifdef USE_GIM6010
 
-Gim6010::Gim6010( MyCan & can, u8 node_id, float angle_addon, bool is_inverted )
+Gim6010::Gim6010( MyCan & can, u8 node_id, float gear_ratio, float angle_addon, bool is_inverted )
   : can         ( can )
   , node_id     ( node_id )
+  , gear_ratio  ( gear_ratio )
   , angle_addon ( angle_addon )
   , is_inverted ( is_inverted )
+  , mode        ( Gim6010_ControlMode::POSITION_CONTROL )
 {
+  MyAssert( gear_ratio >= 1 && gear_ratio <= 50 );
 }
 
 Gim6010::~Gim6010()
@@ -29,48 +33,30 @@ void Gim6010::reset()
   setStateIdle();
   setVelocity( 0.0f, 0.0f );
   //setAngle( 0.0f, 0.0f, 0.0f );
+}
 
-/*
-  const float velocity_limit = 0.5f; // turns/sec
-  const float current_limit  = 4.0f; // A
-
-  can.sendTwoFloats( node_id, (u8)Gim6010_Command::SET_LIMITS, velocity_limit, current_limit );
-*/
+void Gim6010::setLimits( float velocity_limit_turns_s, float current_limit_A )
+{
+  can.sendTwoFloats( node_id, (u8)Gim6010_Command::SET_LIMITS, velocity_limit_turns_s, current_limit_A );
+  HAL_Delay( 5 );
 }
 
 bool Gim6010::waitForState( Gim6010_AxisState const & needed_state, u32 timeout )
 {
   logg( "-----------------------------------------" );
   logg( "Gim6010::waitForState( %d )  node_id %d", (u8)needed_state, node_id );
-  u32 t0    = HAL_GetTick();
-  u32 t_end = t0 + timeout;
-
-  bool is_overflow = t_end < t0;
 
   u8 motor_id = node_id - 1;
-  //MotorState * motor = motors_snapshot[motor_id];
-  MotorState * motor = motors + motor_id;
+  MotorState const & motor = motors_snapshot[motor_id];
 
-  while ( true )
+  u32 t0 = HAL_GetTick();
+  while ( (HAL_GetTick() - t0) < timeout )
   {
+    HAL_Delay( 100 );
     u32 t = HAL_GetTick();
 
-    if ( t > t_end )
-    {
-      if ( !is_overflow || t < t0 )
-      {
-        logg( "TIMEOUT!! returning false" );
-        return false;
-      }
-    }
-
-    HAL_Delay( 100 );
-
-    //takeOneMotorSnapshot( motor_id );
-    Gim6010_AxisState state = (Gim6010_AxisState)motor->heartbeat.axis_state;
-
-    //if ( !readAxisState_fromHeartBeat( state ) )
-    //  continue;
+    takeOneMotorSnapshot( motor_id );
+    Gim6010_AxisState state = (Gim6010_AxisState)motor.heartbeat.axis_state;
 
     logg( "  node_id %d   state %d", node_id, (u8)state );
 
@@ -81,77 +67,64 @@ bool Gim6010::waitForState( Gim6010_AxisState const & needed_state, u32 timeout 
       return true;
     }
   }
+
+  logg( "Timeout, returning false" );
+  return false;
 }
 
-bool Gim6010::waitForPos( float needed_pos, u32 timeout )
+bool Gim6010::waitForTargetAngle( float pos_tolerance_deg, float velocity_tolerance, u32 timeout )
 {
   logg( "-----------------------------------------" );
-  logg( "Gim6010::waitForPos( needed_pos %0.3f )  node_id %d", needed_pos, node_id );
-  u32 t0    = HAL_GetTick();
-  u32 t_end = t0 + timeout;
+  logg( "Gim6010::waitForTargetAngle( pos_tolerance_deg %0.3f, velocity_tolerance %0.3f )  node_id %d  has_target %s  target_pos_turns %0.3f", pos_tolerance_deg, velocity_tolerance, node_id, B2STR(has_target), target_pos_turns );
 
-  bool is_overflow = t_end < t0;
+  if ( !has_target )
+    return false;
+
+  float target_turns  = target_pos_turns;
+  float pos_tolerance_turns = pos_tolerance_deg * (gear_ratio / 360.0f);
 
   u8 motor_id = node_id - 1;
-  //MotorState * motor = motors_snapshot[motor_id];
-  MotorState * motor = motors + motor_id;
+  MotorState const & motor = motors_snapshot[motor_id];
 
-  while ( true )
+  u32 t0 = HAL_GetTick();
+
+  while ( (HAL_GetTick() - t0) < timeout )
   {
+    HAL_Delay( 1 );
     u32 t = HAL_GetTick();
 
-    if ( t > t_end )
-    {
-      if ( !is_overflow || t < t0 )
-      {
-        logg( "TIMEOUT!! returning false" );
-        return false;
-      }
-    }
+    takeOneMotorSnapshot( motor_id );
 
-    HAL_Delay( 1 );
+    if ( t - motor.encoder.last_t > 200 ) // no new data from encoder
+      continue;
 
-    //takeOneMotorSnapshot( motor_id );
-    float pos = motor->encoder.pos;
+    float pos = motor.encoder.pos;
+    float vel = motor.encoder.vel;
 
-    logg( "  pos %0.3f", pos );
-    const float EPSILON = 0.00001f;;
+    logg( "  pos %0.3f  vel %0.3f", pos, vel );
 
-    if ( fabs( pos - needed_pos ) <= EPSILON )
+    if ( fabsf( pos - target_turns ) <= pos_tolerance_turns &&
+         fabsf( vel ) <= velocity_tolerance )
     {
       u32 dt = t - t0;
       logg( "needed pos achieved! returning true   total time: %ds %dms\n", dt/1000, dt%1000 );
       return true;
     }
   }
+
+  logg( "Timeout, returning false" );
+  return false;
 }
 
 void Gim6010::waitForDuration( u32 duration )
 {
   logg( "-----------------------------------------" );
   logg( "Gim6010::waitForDuration( %d )   node_id %d", duration, node_id );
-  u32 t0    = HAL_GetTick();
-  u32 t_end = t0 + duration;
 
-  bool is_overflow = t_end < t0;
+  u32 t0 = HAL_GetTick();
 
-  while ( true )
-  {
-    u32 t = HAL_GetTick();
-
-    if ( t > t_end )
-    {
-      if ( !is_overflow || t < t0 )
-      {
-        logg( "Timeout, returning" );
-        return;
-      }
-    }
-
-    HAL_Delay( 100 );
-
-    //!!readAllData();
-  }
+  while ( (HAL_GetTick() - t0) < duration )
+    HAL_Delay( 10 );
 }
 
 
@@ -172,14 +145,23 @@ void Gim6010::requestBusVoltageCurrent()
 // ------------------------------------------------------------------------------
 void Gim6010::setModeVelocity()
 {
-  logg( "Gim6010::setModeVelocity()  node_id %d", node_id );
+  logg( "Gim6010::setModeVelocity()  node_id %d  mode %d", node_id, mode );
+
+  mode = Gim6010_ControlMode::VELOCITY_CONTROL;
+
   can.sendTwoU32( node_id, (u8)Gim6010_Command::SET_CONTROLLER_MODE, (u32)Gim6010_ControlMode::VELOCITY_CONTROL, (u32)Gim6010_InputMode::PASSTHROUGH );
   HAL_Delay( 10 );
 }
 
 void Gim6010::setModePosition()
 {
-  logg( "Gim6010::setModePosition()  node_id %d", node_id );
+  logg( "Gim6010::setModePosition()  node_id %d  mode %d", node_id, mode );
+
+  //if ( isModePosition() )
+  //  return;
+
+  mode = Gim6010_ControlMode::POSITION_CONTROL;
+
   can.sendTwoU32( node_id, (u8)Gim6010_Command::SET_CONTROLLER_MODE, (u32)Gim6010_ControlMode::POSITION_CONTROL, (u32)Gim6010_InputMode::PASSTHROUGH ); // POS_FILTER
   HAL_Delay( 10 );
 }
@@ -225,19 +207,104 @@ void Gim6010::calibrateEncoderIndex()
 
 
 // ------------------------------------------------------------------------------
+bool Gim6010::isInClosedLoop()
+{
+  u8 motor_id = node_id - 1;
+
+  takeOneMotorSnapshot( motor_id );
+  MotorState const & m = motors_snapshot[motor_id];
+
+  // заодно проверяем свежесть heartbeat — иначе состояние устарело/мотор offline
+  u32 age = HAL_GetTick() - m.heartbeat.last_t;
+  if ( age > 300 )  // мс; heartbeat обычно ~10 Гц
+    return false;
+
+  return m.heartbeat.axis_state == (u8)Gim6010_AxisState::CLOSED_LOOP_CONTROL;
+}
+
+bool Gim6010::checkIsAlive( u32 timeout_ms )
+{
+  u8 motor_id = node_id - 1;
+  takeOneMotorSnapshot( motor_id );
+  MotorState const & m = motors_snapshot[motor_id];
+
+  u32  age    = HAL_GetTick() - m.heartbeat.last_t;
+  bool online = age < timeout_ms;
+  bool fault  = m.heartbeat.axis_error != 0;
+
+  if ( !online )
+  {
+    logErr( "node_id %d OFFLINE (age %lu ms)", node_id, age );
+    return false;
+  }
+
+  if ( fault )
+  {
+    logErr( "node_id %d FAULT, err 0x%08lX", node_id, m.heartbeat.axis_error );
+    //stop();   // или setStateIdle() + clear_errors + повторный arming
+    return false;
+  }
+
+  return true;
+}
+
+bool Gim6010::checkIsOnline( u32 timeout_ms )
+{
+  u8 motor_id = node_id - 1;
+
+  takeOneMotorSnapshot( motor_id );
+  MotorState const & m = motors_snapshot[motor_id];
+
+  // та же беззнаковая (wrap-safe) разность, что и в таймаутах.
+  // На старте last_t == 0 => age большой => false, пока не придёт первый heartbeat — это правильно.
+  u32 age = HAL_GetTick() - m.heartbeat.last_t;
+  return age < timeout_ms;
+}
+
+bool Gim6010::checkHasFault()
+{
+  u8 motor_id = node_id - 1;
+
+  takeOneMotorSnapshot( motor_id );
+  return motors_snapshot[motor_id].heartbeat.axis_error != 0;
+}
+
+u32 Gim6010::getAxisError()
+{
+  u8 motor_id = node_id - 1;
+
+  takeOneMotorSnapshot( motor_id );
+  return motors_snapshot[motor_id].heartbeat.axis_error;
+}
+
+float Gim6010::angleToMotorTurns( float angle_deg ) const
+{
+  if ( is_inverted )
+    angle_deg = -angle_deg;
+
+  angle_deg += angle_addon;
+  return angle_deg * (gear_ratio / 360.0f);
+}
+
+// ------------------------------------------------------------------------------
 void Gim6010::setAngle( float angle, float velocity_ff, float torque_ff )
 {
   logg( "Gim6010::setAngle( %0.3f )   node_id %d", angle, node_id );
 
-  if ( is_inverted )
-    angle = -angle;
+  if ( !isModePosition() )
+  {
+    logErr( "Not in POSITION_CONTROL!  mode %d", mode );
+    return;
+  }
 
-  angle += angle_addon;
-  angle *= 4.0f / 180.0f;
+  float target_turns = angleToMotorTurns( angle );
+
+  target_pos_turns = target_turns;
+  has_target       = true;
 
   uint8_t b[8];
 
-  MyCan::packLE_f32( &b[0], angle );
+  MyCan::packLE_f32( &b[0], target_turns );
 
   i16 vel_ff_int    = (i16)(velocity_ff * 1000);
   i16 torque_ff_int = (i16)(torque_ff   * 1000);
@@ -246,15 +313,18 @@ void Gim6010::setAngle( float angle, float velocity_ff, float torque_ff )
   MyCan::packLE_i16( &b[6], torque_ff_int );
 
   can.sendStd( node_id, (u8)Gim6010_Command::SET_INPUT_POS, b, 8 );
-
-  //!!waitForPos( angle );
-
-  //can.sendFloat( node_id, (u8)Gim6010_Command::SET_INPUT_POS, angle );
 }
 
 void Gim6010::setVelocity( float vel, float torque_ff )
 {
-  logg( "----------------------------- setVelocity( %0.2f )  node_id %d", vel, node_id );
+  logg( "Gim6010::setVelocity( %0.2f )  node_id %d", vel, node_id );
+
+  if ( !isModeVelocity() )
+  {
+    logErr( "Not in VELOCITY_CONTROL!  mode %d", mode );
+    return;
+  }
+
   can.sendTwoFloats( node_id, (u8)Gim6010_Command::SET_INPUT_VEL, vel, torque_ff );
   //can.sendFloat( node_id, (u8)Gim6010_Command::SET_INPUT_VEL, vel );
 }
@@ -264,18 +334,17 @@ void Gim6010::setTorque( float torque_nm )
   can.sendFloat( node_id, (u8)Gim6010_Command::SET_INPUT_TORQUE, torque_nm );
 }
 
-void Gim6010::stop()
+void Gim6010::stopSpeed()
 {
-  logg( "Gim6010::stop()  node_id %d", node_id );
-  setVelocity( 0.0f, 0.0f );
-/*
-  const u8 TRY_COUNT = 3;
-  for ( u8 i = 0; i < TRY_COUNT; i++ )
+  logg( "Gim6010::stopSpeed()  node_id %d", node_id );
+
+  if ( !isModeVelocity() )
   {
-    setVelocity( 0.0f, 0.0f );
-    HAL_Delay( 20 );
+    logErr( "Not in VELOCITY_CONTROL!  mode %d", mode );
+    return;
   }
-*/
+
+  setVelocity( 0.0f, 0.0f );
 }
 
 

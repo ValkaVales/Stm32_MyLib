@@ -14,19 +14,26 @@ class Gim6010
 private:
   MyCan & can;
   u8 node_id;
+  float gear_ratio;
   float angle_addon;
   bool is_inverted;
 
+  Gim6010_ControlMode mode;
+
+  float target_pos_turns = 0.0f; // последняя заданная цель (в оборотах мотора)
+  bool  has_target       = false;
+
 public:
-  Gim6010( MyCan & can, u8 node_id, float angle_addon = 0.0f, bool is_inverted = false );
+  Gim6010( MyCan & can, u8 node_id, float gear_ratio, float angle_addon, bool is_inverted = false );
   ~Gim6010();
 
   void reset();
 
-  void stop();
+  void setLimits( float velocity_limit_turns_s, float current_limit_A );
 
   bool waitForState( Gim6010_AxisState const & needed_state, u32 timeout = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
-  bool waitForPos( float needed_pos, u32 timeout = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
+  bool waitForTargetAngle( float pos_tolerance_deg, float velocity_tolerance, u32 timeout = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
+  //bool waitForPos( float needed_pos, u32 timeout = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
   void waitForDuration( u32 duration );
 
   // --------------------------------------- Requests
@@ -50,11 +57,26 @@ public:
   void setVelocity( float vel  , float torque_ff );
   void setTorque  ( float torque_nm );
 
+  void stopSpeed();
+
+  //
+  bool isModePosition() const { return mode == Gim6010_ControlMode::POSITION_CONTROL; }
+  bool isModeVelocity() const { return mode == Gim6010_ControlMode::VELOCITY_CONTROL; }
+
+  bool checkIsAlive ( u32 timeout_ms = 300 );
+  bool checkIsOnline( u32 timeout_ms = 300 );
+  bool checkHasFault();
+  u32  getAxisError();
+
   //
   void logMotorState();
   //void readAllData();
 
 private:
+  bool isInClosedLoop();
+
+  float angleToMotorTurns( float angle_deg ) const;
+
   //bool readAxisState_fromHeartBeat( Gim6010_AxisState & axis_state );
   //bool readPos( float & pos );
 
