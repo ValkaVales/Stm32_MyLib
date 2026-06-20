@@ -16,6 +16,7 @@ enum class Gim6010_Command : u8
 {
   HEARTBEAT               = 0x01,
   GET_ENCODER_ESTIMATES   = 0x09,
+  GET_IQ                  = 0x14,
   GET_BUS_VOLTAGE_CURRENT = 0x17,
 
   STOP                  = 0x02,
@@ -44,4 +45,32 @@ enum class Gim6010_InputMode : u8
   VEL_RAMP     = 2,
   POS_FILTER   = 3,
 };
+
+
+enum class HomingDetect
+{
+  VELOCITY,
+  CURRENT,
+  BOTH
+};
+
+
+struct HomingConfig
+{
+  HomingDetect detect     = HomingDetect::BOTH;
+  float stop_angle_deg    = 0.0f;   // known angle of the JOINT at the Stopper position (from mechanics)
+  float homing_dir        = +1.0f;  // +1 / -1 — Which way should I go to the Stopper
+  float homing_vel        = 0.5f;   // MOTOR RPM, slow
+  float push_current_A    = 0.5f;   // LOW stop current (soft contact)
+  float run_current_A     = 6.0f;   // normal current after homing
+  float run_vel_limit     = 4.0f;   // normal vel_limit after (motor RPM)
+  float stall_vel         = 0.1f;   // threshold "STOP" (motor RPM)
+  float stall_current_A   = 0.4f;   // should be ~80% from push_current_A
+  u32   stall_dwell_ms    = 200;    // How long should I hold my STOP to recognize the Stopper?
+  u32   startup_ms        = 300;    // grace period for acceleration at the beginning
+  float max_travel_turns  = 30.0f;  // Protection: the motor spun so much without stopping -> abort
+  float index_phase_turns = 0.0f;   // index phase (should be calibrated once)
+  u32   timeout           = 45000;
+};
+
 

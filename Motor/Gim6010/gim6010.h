@@ -6,7 +6,7 @@
 #include "Connection/MyCan/my_can.h"
 #include "gim6010_enums.h"
 
-const u32 DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT = 30000;
+const u32 DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT = 10000;
 
 
 class Gim6010
@@ -28,6 +28,7 @@ public:
   ~Gim6010();
 
   void reset();
+  bool homeToHardStop( HomingConfig const & cfg );
 
   void setLimits( float velocity_limit_turns_s, float current_limit_A );
 
@@ -39,6 +40,7 @@ public:
   // --------------------------------------- Requests
   //void requestEncoderEstimates();
   void requestBusVoltageCurrent();
+  void requestIq();
 
   // --------------------------------------- States
   void setStateIdle(); // motor disable
@@ -53,8 +55,8 @@ public:
   void setModePosition();
 
   //
-  void setAngle   ( float angle, float velocity_ff, float torque_ff ); // setPosition
-  void setVelocity( float vel  , float torque_ff );
+  void setAngle   ( float angle, float velocity_ff = 0.0f, float torque_ff = 0.0f ); // setPosition
+  void setVelocity( float vel  , float torque_ff = 0.0f );
   void setTorque  ( float torque_nm );
 
   void stopSpeed();

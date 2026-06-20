@@ -1,7 +1,6 @@
 #include "gim6010.h"
 #include "Dbg/dbg.h"
 #include "gim6010_consts.h"
-#include "Dbg/dbg.h"
 #include <MotorState/motor_state.h>
 #include <Common/common.h>
 #include <string.h>  // for memcpy (TODO)
@@ -31,8 +30,8 @@ void Gim6010::reset()
   HAL_Delay( 10 );
 
   setStateIdle();
-  setVelocity( 0.0f, 0.0f );
-  //setAngle( 0.0f, 0.0f, 0.0f );
+  //stopSpeed();
+  //setAngle( 0.0f );
 }
 
 void Gim6010::setLimits( float velocity_limit_turns_s, float current_limit_A )
@@ -142,6 +141,11 @@ void Gim6010::requestBusVoltageCurrent()
   //HAL_Delay( 10 );
 }
 
+void Gim6010::requestIq()
+{
+  can.sendStd( node_id, (u8)Gim6010_Command::GET_IQ, nullptr, 0, true );
+}
+
 // ------------------------------------------------------------------------------
 void Gim6010::setModeVelocity()
 {
@@ -202,6 +206,7 @@ void Gim6010::calibrateEncoderIndex()
   logg( "Gim6010::calibrateEncoderIndex()  node_id %d", node_id );
   can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::ENCODER_INDEX_SEARCH );
   waitForState( Gim6010_AxisState::ENCODER_INDEX_SEARCH, 500 );
+  HAL_Delay( 6000 );
   waitForState( Gim6010_AxisState::IDLE );
 }
 
