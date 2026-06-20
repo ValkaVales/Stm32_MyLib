@@ -33,7 +33,7 @@ public:
   void setLimits( float velocity_limit_turns_s, float current_limit_A );
 
   bool waitForState( Gim6010_AxisState const & needed_state, u32 timeout = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
-  bool waitForTargetAngle( float pos_tolerance_deg, float velocity_tolerance, u32 timeout = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
+  bool waitForTargetAngle( float pos_tolerance_deg = 1.0f, float velocity_tolerance = 0.1f, u32 timeout = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
   //bool waitForPos( float needed_pos, u32 timeout = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
   void waitForDuration( u32 duration );
 

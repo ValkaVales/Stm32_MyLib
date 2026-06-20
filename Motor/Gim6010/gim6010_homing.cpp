@@ -24,6 +24,7 @@ bool Gim6010::homeToHardStop( HomingConfig const & cfg )
   MotorState const & m = motors_snapshot[motor_id];
   takeOneMotorSnapshot( motor_id );
   float start_pos = m.encoder.pos;
+  float stop_pos = start_pos;
 
   setVelocity( cfg.homing_dir * cfg.homing_vel );
 
@@ -31,12 +32,13 @@ bool Gim6010::homeToHardStop( HomingConfig const & cfg )
   u32  stall_since = 0;    // 0 => not in stop position
   bool has_moved   = false;
   bool iq_seen     = false;
+  bool ok          = false;
 
   u32 last_iq_request_time = 0;
 
   while ( (HAL_GetTick() - t0) < cfg.timeout )
   {
-    HAL_Delay( 2 );
+    HAL_Delay( 10 );
     u32 now = HAL_GetTick();
 
     if ( need_current && (now - last_iq_request_time) > 10 )
@@ -50,12 +52,12 @@ bool Gim6010::homeToHardStop( HomingConfig const & cfg )
     if ( now - m.encoder.last_t > 50 ) // no fresh encoder data
       continue;
 
-    if ( m.heartbeat.axis_error != 0 ) // fault during homing
+    // fault during homing?
+    if ( m.heartbeat.axis_state != (u8)Gim6010_AxisState::CLOSED_LOOP_CONTROL
+      || m.heartbeat.axis_error != 0 )
     {
-      logErr( "homing: fault 0x%08lX", m.heartbeat.axis_error );
-      stopSpeed();
-      setLimits( cfg.run_vel_limit, cfg.run_current_A );
-      return false;
+      logErr( "homing: axis dropped.  state %d  err 0x%08lX", m.heartbeat.axis_state, m.heartbeat.axis_error );
+      break;
     }
 
     float pos = m.encoder.pos;
@@ -66,20 +68,11 @@ bool Gim6010::homeToHardStop( HomingConfig const & cfg )
     if ( fabsf( pos - start_pos ) > cfg.max_travel_turns ) // stopper not found
     {
       logErr( "homing: max travel exceeded, stop not found" );
-      stopSpeed();
-      setLimits( cfg.run_vel_limit, cfg.run_current_A );
-      return false;
+      break;
     }
-
-    //if ( (now - t0) < cfg.startup_ms )
-    //  continue;
 
     if ( fabsf( vel ) > cfg.stall_vel )
-    {
       has_moved = true;
-      //stall_since = 0;
-      //continue;
-    }
 
     // Current freshness + protection against "current not coming"
     bool iq_is_fresh = (now - m.iq.last_t) <= 50;
@@ -90,9 +83,7 @@ bool Gim6010::homeToHardStop( HomingConfig const & cfg )
     if ( need_current && !iq_seen && (now - t0) > cfg.startup_ms )
     {
       logErr( "homing: no Iq data (enable iq_rate_ms or use VELOCITY detect)" );
-      stopSpeed();
-      setLimits( cfg.run_vel_limit, cfg.run_current_A );
-      return false;
+      break;
     }
 
     if ( (now - t0) < cfg.startup_ms )
@@ -126,29 +117,46 @@ bool Gim6010::homeToHardStop( HomingConfig const & cfg )
     if ( now - stall_since < cfg.stall_dwell_ms )
       continue;
 
-    // ---------- the Stopper found
-    stopSpeed();
-    float stop_pos = pos;
+    // candidate for Stopper - but lets check that we actually traveled the path
+    stop_pos = pos;
+    if ( fabsf( stop_pos - start_pos ) < cfg.min_travel_turns )
+    {
+      // This is NOT the stopper: the motor does not move (low current/fault/mechanics)
+      logErr( "homing: stalled too close to start (%.3f turns) -- motor not moving",
+              fabsf( stop_pos - start_pos ) );
+      break;
+    }
 
-    // snap to the nearest index (1 index = 1 motor revolution)
-    float snapped = roundf( stop_pos - cfg.index_phase_turns ) + cfg.index_phase_turns;
-
-    // Calculate angle_addon so that setAngle(stop_angle_deg) == snapped
-    float sign = is_inverted ? -1.0f : 1.0f;
-    angle_addon = snapped * (360.0f / gear_ratio) - sign * cfg.stop_angle_deg;
-
-    logg( "homing OK:  stop_pos %0.4f  snapped %0.4f  addon %0.3f  Iq %.2f", stop_pos, snapped, angle_addon, m.iq.measured );
-
-    setLimits( cfg.run_vel_limit, cfg.run_current_A ); // normal limits
-    setModePosition();
-    setAngle( cfg.stop_angle_deg ); // hold the Stopper position
-    return true;
+    // the Stopper found!
+    ok = true;
+    break;
   }
 
   stopSpeed();
-  setLimits( cfg.run_vel_limit, cfg.run_current_A );
-  //setModePosition();
-  logErr( "homing: timeout" );
-  return false;
+  if ( !ok )
+  {
+    setLimits( cfg.run_vel_limit, cfg.run_current_A );
+    logErr( "homing: FAILED" );
+    return false;
+  }
+
+  // Stopper confirmed, calculating the zero position
+  // snap to the nearest index (1 index = 1 motor revolution)
+  float snapped = roundf( stop_pos - cfg.index_phase_turns ) + cfg.index_phase_turns;
+
+  // Calculate angle_addon so that setAngle(stop_angle_deg) == snapped
+  float sign  = is_inverted ? -1.0f : 1.0f;
+  angle_addon = snapped * (360.0f / gear_ratio) - sign * cfg.stop_angle_deg;
+
+  logg( "homing OK:  stop_pos %0.4f  snapped %0.4f  addon %0.3f  Iq %.2f", stop_pos, snapped, angle_addon, m.iq.measured );
+
+  // ВАЖНО: первый ход после хоуминга — на НИЗКОМ vel_limit, не на полном.
+  setLimits( cfg.post_home_vel_limit, cfg.run_current_A );
+  setModePosition();
+  setAngle( cfg.stop_angle_deg ); // hold the Stopper position
+
+  waitForTargetAngle();
+  setLimits( cfg.run_vel_limit, cfg.run_current_A ); // normal limits
+  return true;
 }
 

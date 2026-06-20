@@ -144,6 +144,7 @@ void Gim6010::requestBusVoltageCurrent()
 void Gim6010::requestIq()
 {
   can.sendStd( node_id, (u8)Gim6010_Command::GET_IQ, nullptr, 0, true );
+  //HAL_Delay( 10 );
 }
 
 // ------------------------------------------------------------------------------
@@ -206,7 +207,7 @@ void Gim6010::calibrateEncoderIndex()
   logg( "Gim6010::calibrateEncoderIndex()  node_id %d", node_id );
   can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::ENCODER_INDEX_SEARCH );
   waitForState( Gim6010_AxisState::ENCODER_INDEX_SEARCH, 500 );
-  HAL_Delay( 6000 );
+  //HAL_Delay( 6000 );
   waitForState( Gim6010_AxisState::IDLE );
 }
 
