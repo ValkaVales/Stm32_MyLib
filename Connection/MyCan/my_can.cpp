@@ -1,10 +1,17 @@
 #include "my_can.h"
+#include "MotorState/motor_state.h"
+#include "Dbg/dbg.h"
 #include <string.h>  // for memcpy (TODO)
 
 //#ifdef USE_MY_CAN
 
 MyCan::MyCan( FDCAN_HandleTypeDef & hfdcan )
   : hfdcan ( hfdcan )
+
+  , tx_ok         ( 0UL )
+  , tx_bad_params ( 0UL )
+  , tx_fail       ( 0UL )
+  , tx_fifo_full  ( 0UL )
 {
 }
 
@@ -13,7 +20,7 @@ MyCan::~MyCan()
 }
 
 
-void MyCan::start_acceptAll() // Accept-all filter for Standard IDs into FIFO0
+bool MyCan::start_acceptAll() // Accept-all filter for Standard IDs into FIFO0
 {
   FDCAN_FilterTypeDef f = {0};
   f.IdType       = FDCAN_STANDARD_ID;
@@ -22,10 +29,121 @@ void MyCan::start_acceptAll() // Accept-all filter for Standard IDs into FIFO0
   f.FilterConfig = FDCAN_FILTER_TO_RXFIFO0;
   f.FilterID1    = 0x000;   // ID
   f.FilterID2    = 0x000;   // MASK 0 => accept all
-  HAL_FDCAN_ConfigFilter( &hfdcan, &f );
 
-  // Start FDCAN
-  HAL_FDCAN_Start(&hfdcan);
+  if ( HAL_FDCAN_ConfigFilter( &hfdcan, &f ) != HAL_OK )
+    return false;
+
+  if ( HAL_FDCAN_Start( &hfdcan ) != HAL_OK )
+    return false;
+
+  return true;
+}
+
+void MyCan::activateNotification()
+{
+  //HAL_FDCAN_ActivateNotification( &hfdcan, FDCAN_IT_RX_FIFO0_NEW_MESSAGE, 0 );
+
+  HAL_FDCAN_ActivateNotification(
+    &hfdcan,
+    FDCAN_IT_RX_FIFO0_NEW_MESSAGE |
+    FDCAN_IT_RX_FIFO0_FULL |
+    FDCAN_IT_RX_FIFO0_MESSAGE_LOST |
+    FDCAN_IT_ERROR_WARNING |
+    FDCAN_IT_ERROR_PASSIVE |
+    FDCAN_IT_BUS_OFF |
+    FDCAN_IT_ARB_PROTOCOL_ERROR |
+    FDCAN_IT_DATA_PROTOCOL_ERROR,
+    0
+  );
+}
+
+void MyCan::checkCanHealth( u32 max_delay )
+{
+  CanStatistics& cs = can_statistics;
+
+  logg( "checkCanHealth  irq %lu  frame %lu   tx_ok %lu  hb %lu  enc %lu  vc %lu  iq %lu  (ignored %lu  bad len %lu  mot bad id %lu)"
+      , cs.rx_irq_count
+      , cs.rx_frame_count
+
+      , tx_ok
+      , cs.rx_heartbeats_count
+      , cs.rx_encoder_estimates_count
+      , cs.rx_volage_current_count
+      , cs.rx_iq_count
+
+      , cs.rx_ignored_count
+      , cs.rx_bad_len_count
+      , cs.rx_motor_bad_id
+      );
+
+  cs.rx_irq_count               = 0UL;
+  cs.rx_frame_count             = 0UL;
+
+  cs.rx_heartbeats_count        = 0UL;
+  cs.rx_encoder_estimates_count = 0UL;
+  cs.rx_volage_current_count    = 0UL;
+  cs.rx_iq_count                = 0UL;
+
+  cs.rx_ignored_count           = 0UL;
+  cs.rx_bad_len_count           = 0UL;
+  cs.rx_motor_bad_id            = 0UL;
+
+
+  if ( tx_fail || tx_fifo_full || tx_bad_params )
+  {
+    logg( "\nMyCan::checkCanHealth()  tx_ok %lu  tx_bad_params %lu  tx_fail %lu  tx_fifo_full %lu", tx_ok, tx_bad_params, tx_fail, tx_fifo_full );
+    tx_bad_params = 0UL;
+    tx_fail       = 0UL;
+    tx_fifo_full  = 0UL;
+  }
+  tx_ok = 0UL;
+
+  if ( cs.it_fifo_full
+    || cs.it_msg_lost
+    || cs.it_error_warning
+    || cs.it_error_passive
+    || cs.it_bus_off
+    || cs.it_arb_protocol
+    || cs.it_data_protocol
+    || cs.hal_error_code
+    )
+  {
+    logg( "\nMyCan::checkCanHealth()  it_fifo_full %lu  it_msg_lost %lu  it_error_warning %lu  it_error_passive %lu  it_bus_off %lu  it_arb_protocol %lu  it_data_protocol %lu  hal_error_code %lu"
+        , cs.it_fifo_full
+        , cs.it_msg_lost
+        , cs.it_error_warning
+        , cs.it_error_passive
+        , cs.it_bus_off
+        , cs.it_arb_protocol
+        , cs.it_data_protocol
+        , cs.hal_error_code
+        );
+
+    cs.it_fifo_full     = 0UL;
+    cs.it_msg_lost      = 0UL;
+    cs.it_error_warning = 0UL;
+    cs.it_error_passive = 0UL;
+    cs.it_bus_off       = 0UL;
+    cs.it_arb_protocol  = 0UL;
+    cs.it_data_protocol = 0UL;
+    cs.hal_error_code   = 0UL;
+  }
+
+  FDCAN_ProtocolStatusTypeDef ps;
+  HAL_FDCAN_GetProtocolStatus( &hfdcan, &ps );
+
+  bool is_dead = ps.BusOff
+      || (HAL_GetTick() - cs.last_rx_tick > max_delay);
+
+  if ( is_dead )
+  {
+    logg( "\nMyCan::checkCanHealth()  CAN bus error!  ps.BusOff %lu  dt %lu", ps.BusOff, HAL_GetTick() - can_statistics.last_rx_tick );
+
+    HAL_FDCAN_Stop( &hfdcan );
+    HAL_FDCAN_Start( &hfdcan );
+    activateNotification();
+    cs.last_rx_tick = HAL_GetTick();
+  }
 }
 
 #if 0
@@ -54,7 +172,22 @@ HAL_StatusTypeDef MyCan::sendStd( u8 node_id, u8 command, const u8* data, u8 len
 #else
 HAL_StatusTypeDef MyCan::sendStd( u8 node_id, u8 command, u8 const * data, u8 len, bool is_remote_frame )
 {
+  if ( node_id > 0x3F || command > 0x1F || len > 8 )
+  {
+    ++tx_bad_params;
+    return HAL_ERROR;
+  }
+
+  if ( HAL_FDCAN_GetTxFifoFreeLevel( &hfdcan ) == 0 )
+  {
+    ++tx_fifo_full;
+    return HAL_BUSY;
+  }
+
   u16 id = calcID( node_id, command );
+
+  static u8 empty[8] = {0};
+  u8 * payload = data ? (u8*)data : empty;
 
   FDCAN_TxHeaderTypeDef txh = {0};
 
@@ -66,11 +199,20 @@ HAL_StatusTypeDef MyCan::sendStd( u8 node_id, u8 command, u8 const * data, u8 le
   txh.ErrorStateIndicator = FDCAN_ESI_ACTIVE;
   txh.TxEventFifoControl  = FDCAN_NO_TX_EVENTS;
 
-  txh.DataLength = (len == 8) ? FDCAN_DLC_BYTES_8 :
-                   (len == 4) ? FDCAN_DLC_BYTES_4 :
-                                FDCAN_DLC_BYTES_0;
+  txh.DataLength = (u32)(FDCAN_DLC_BYTES_0 + len);
 
-  return HAL_FDCAN_AddMessageToTxFifoQ( &hfdcan, &txh, (u8*)data );
+  //txh.DataLength = (len == 8) ? FDCAN_DLC_BYTES_8 :
+  //                 (len == 4) ? FDCAN_DLC_BYTES_4 :
+  //                              FDCAN_DLC_BYTES_0;
+
+  HAL_StatusTypeDef st = HAL_FDCAN_AddMessageToTxFifoQ( &hfdcan, &txh, payload );
+
+  if ( st == HAL_OK )
+    ++tx_ok;
+  else
+    ++tx_fail;
+
+  return st;
 }
 #endif
 

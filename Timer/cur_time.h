@@ -17,10 +17,14 @@ static inline volatile u32 curMicrosecond()
 {
   u32 ms, cnt;
 
+  uint32_t primask = __get_PRIMASK();
   __disable_irq();
+
   ms  = cur_millisecond;
   cnt = TIM3->CNT;
-  __enable_irq();
+
+  //__enable_irq();
+  __set_PRIMASK( primask );
 
   return ms*1000u + cnt;
 /*

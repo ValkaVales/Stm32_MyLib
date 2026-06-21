@@ -10,13 +10,20 @@ class MyCan
 private:
   FDCAN_HandleTypeDef & hfdcan;
 
+  u32 tx_ok;
+  u32 tx_bad_params;
+  u32 tx_fail;
+  u32 tx_fifo_full;
+
 public:
   MyCan( FDCAN_HandleTypeDef & hfdcan );
   ~MyCan();
 
   inline FDCAN_HandleTypeDef * getHandle() { return &hfdcan; }
 
-  void start_acceptAll(); // Accept-all filter for Standard IDs into FIFO0
+  bool start_acceptAll(); // Accept-all filter for Standard IDs into FIFO0
+  void checkCanHealth( u32 max_delay = 300 );
+
   HAL_StatusTypeDef sendStd( u8 node_id, u8 command, u8 const * data, u8 len, bool is_remote_frame = false );
 
   HAL_StatusTypeDef sendTwoU32( u8 node_id, u8 command, u32 d1, u32 d2 );
@@ -35,6 +42,8 @@ private:
   {
     return (((u16)id) << 5) | (u16)(cmd_id & 0x1F);
   }
+
+  void activateNotification();
 };
 
 //#endif // USE_MY_CAN

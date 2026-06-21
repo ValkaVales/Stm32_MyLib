@@ -78,6 +78,8 @@ void logBuf( const char * buf0, u16 len )
   buf2[i++] = 0;
 
   dbg->trace( buf2 );
+
+  delete[] buf2;
 }
 
 Dbg::Dbg( UART_HandleTypeDef * huart )
