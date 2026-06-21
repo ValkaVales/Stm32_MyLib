@@ -4,6 +4,8 @@
 #define EPSILON   1E-8f
 
 const float PI           = 3.141592653589793f;
+const float PI_DIV_2     = PI * 0.5f;
+const float PI_MUL_2     = PI * 2.0f;
 const float COS_OF_1DIV2 = 0.877582561890372f;
 
 const float SQRT2        = 1.414213562373095f;

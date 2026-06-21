@@ -37,7 +37,7 @@ public:
   float*       operator[]( u8 i );
   float* const operator[]( u8 i ) const;
 
-  inline double get( int j, int i ) const { return m[j * dimy + i]; }
+  inline float get( int j, int i ) const { return m[j * dimy + i]; }
 
   void operator= ( Matrix const& other );
 

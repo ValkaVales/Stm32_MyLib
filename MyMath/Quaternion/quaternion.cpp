@@ -29,21 +29,7 @@ Quaternion::Quaternion( Quaternion const& q )
 Quaternion::~Quaternion()
 {
 }
-/*
-float Quaternion::getAngle() const
-{
-  if ( abs( s ) > COS_OF_1DIV2 )
-  {
-    float a = 2.0 * asin( v.length() );
-    if ( s < 0.0 )
-      return PI * 2.0 - a;
 
-    return a;
-  }
-
-  return 2.0 * acos( s );
-}
-*/
 Quaternion Quaternion::getConjugate() const
 {
   return Quaternion( s, -v );

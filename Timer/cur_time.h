@@ -4,7 +4,6 @@
 #include "Common/types.h"
 
 extern "C" volatile u32           cur_millisecond;
-//extern "C" volatile u32           prev_microsecond;
 extern "C" volatile TIM_TypeDef * tim_us;
 
 
@@ -23,18 +22,9 @@ static inline volatile u32 curMicrosecond()
   ms  = cur_millisecond;
   cnt = TIM3->CNT;
 
-  //__enable_irq();
   __set_PRIMASK( primask );
 
   return ms*1000u + cnt;
-/*
-  register u32 cur_microsecond = cur_millisecond * 1000 + tim_us->CNT;
-  if ( cur_microsecond < prev_microsecond && cur_microsecond + 1000 >= prev_microsecond )
-    cur_microsecond = prev_microsecond;
-
-  prev_microsecond = cur_microsecond;
-  return cur_microsecond;
-*/
 }
 
 static inline volatile u32 curMillisecond()
@@ -55,10 +45,6 @@ static inline volatile uint8_t timeIsSmaller( u32 t_now, u32 t_start, u32 t_fini
 
 static inline void delayMicro( volatile u32 us )
 {
-  //micros *= (SystemCoreClock / 1000000) / 5;
-  //while ( micros-- )
-  //  ;
-
   u32 start = curMicrosecond();
   while ( (u32)(curMicrosecond() - start) < us )
   {

@@ -26,42 +26,42 @@ inline void minmax2( T a, T b, T& m, T& x )
   }
 }
 
-inline bool eq( double a, double b, double e = EPSILON )
+inline bool eq( float a, float b, float e = EPSILON )
 {
   return fabs( a - b ) <= e;
 }
 
-inline bool ge( double a, double b, double e = EPSILON )
+inline bool ge( float a, float b, float e = EPSILON )
 {
   return a >= b - e;
 }
 
-inline bool le( double a, double b, double e = EPSILON )
+inline bool le( float a, float b, float e = EPSILON )
 {
   return a <= b + e;
 }
 
-inline bool isGreater( double a, double b, double e = EPSILON )
+inline bool isGreater( float a, float b, float e = EPSILON )
 {
   return a > b + e;
 }
 
-inline bool isLess( double a, double b, double e = EPSILON )
+inline bool isLess( float a, float b, float e = EPSILON )
 {
   return a < b - e;
 }
 
-inline bool inRange( double a, double b, double c, double e = EPSILON )
+inline bool inRange( float a, float b, float c, float e = EPSILON )
 {
   return ge( a, b ) && le( a, c );
 }
 
-inline bool isZero( double a, double e = EPSILON )
+inline bool isZero( float a, float e = EPSILON )
 {
   return fabs( a ) <= e;
 }
 
-inline bool isOne( double a, double e = EPSILON )
+inline bool isOne( float a, float e = EPSILON )
 {
   return fabs( a - 1.0 ) <= e;
 }
@@ -72,12 +72,12 @@ inline T sqr( T x )
   return x * x;
 }
 /*
-inline bool between01( double a, double e = EPSILON )
+inline bool between01( float a, float e = EPSILON )
 {
   return a >= -e && a <= 1.0 + e;
 }
 
-inline bool between01sqr( double a, double norm_sqr, double e )
+inline bool between01sqr( float a, float norm_sqr, float e )
 {
   e = sqr( e ) / norm_sqr;
 
@@ -90,7 +90,7 @@ inline bool between01sqr( double a, double norm_sqr, double e )
   return true;
 }
 
-inline bool between0A( double a, double A, double e = EPSILON )
+inline bool between0A( float a, float A, float e = EPSILON )
 {
   return inRange( a, 0, A, e );
 }
@@ -146,4 +146,17 @@ inline T lerp( T v, T v_min, T v_max, T out_min, T out_max )
   float ratio = ((float)v - v_min) / ((float)v_max - v_min);
   return out_min + (T)(ratio * (out_max - out_min));
 }
+
+template <typename T>
+inline bool checkAngle180( T angle, T e = EPSILON )
+{
+  return ge( angle, -PI ) && le( angle, PI );
+}
+
+float wrap01( float x );
+
+float normalizeAnglePi( float angle_rad );
+float angleDelta( float from, float to );
+float angleDistance( float a, float b );
+
 

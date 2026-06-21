@@ -1,18 +1,25 @@
 #include "gim6010.h"
 #include "Dbg/dbg.h"
 #include "gim6010_consts.h"
-#include <MotorState/motor_state.h>
 #include <Common/common.h>
-#include <string.h>  // for memcpy (TODO)
+#include <MyMath/Common/base.h>
+#include <memory.h> // for memcpy
 
 
 //!!#ifdef USE_GIM6010
 
-Gim6010::Gim6010( MyCan & can, u8 node_id, float gear_ratio, float angle_addon, bool is_inverted )
+#include <MotorState/motor_state.h>
+
+Gim6010::Gim6010( MyCan & can, u8 node_id, float max_velocity, float max_torque, float gear_ratio, float angle_addon, bool is_inverted )
   : can         ( can )
   , node_id     ( node_id )
+
+  , max_velocity( max_velocity )
+  , max_torque  ( max_torque )
+
   , gear_ratio  ( gear_ratio )
   , angle_addon ( angle_addon )
+
   , is_inverted ( is_inverted )
   , mode        ( Gim6010_ControlMode::POSITION_CONTROL )
 {
@@ -45,7 +52,7 @@ bool Gim6010::waitForState( Gim6010_AxisState const & needed_state, u32 timeout 
   logg( "-----------------------------------------" );
   logg( "Gim6010::waitForState( %d )  node_id %d", (u8)needed_state, node_id );
 
-  u8 motor_id = node_id - 1;
+  u8 motor_id = motorId();
   MotorState const & motor = motors_snapshot[motor_id];
 
   u32 t0 = HAL_GetTick();
@@ -82,7 +89,7 @@ bool Gim6010::waitForTargetAngle( float pos_tolerance_deg, float velocity_tolera
   float target_turns  = target_pos_turns;
   float pos_tolerance_turns = pos_tolerance_deg * (gear_ratio / 360.0f);
 
-  u8 motor_id = node_id - 1;
+  u8 motor_id = motorId();
   MotorState const & motor = motors_snapshot[motor_id];
 
   u32 t0 = HAL_GetTick();
@@ -218,7 +225,7 @@ void Gim6010::calibrateEncoderIndex()
 // ------------------------------------------------------------------------------
 bool Gim6010::isInClosedLoop()
 {
-  u8 motor_id = node_id - 1;
+  u8 motor_id = motorId();
 
   takeOneMotorSnapshot( motor_id );
   MotorState const & m = motors_snapshot[motor_id];
@@ -233,7 +240,7 @@ bool Gim6010::isInClosedLoop()
 
 bool Gim6010::checkIsAlive( u32 timeout_ms )
 {
-  u8 motor_id = node_id - 1;
+  u8 motor_id = motorId();
   takeOneMotorSnapshot( motor_id );
   MotorState const & m = motors_snapshot[motor_id];
 
@@ -259,7 +266,7 @@ bool Gim6010::checkIsAlive( u32 timeout_ms )
 
 bool Gim6010::checkIsOnline( u32 timeout_ms )
 {
-  u8 motor_id = node_id - 1;
+  u8 motor_id = motorId();
 
   takeOneMotorSnapshot( motor_id );
   MotorState const & m = motors_snapshot[motor_id];
@@ -272,7 +279,7 @@ bool Gim6010::checkIsOnline( u32 timeout_ms )
 
 bool Gim6010::checkHasFault()
 {
-  u8 motor_id = node_id - 1;
+  u8 motor_id = motorId();
 
   takeOneMotorSnapshot( motor_id );
   return motors_snapshot[motor_id].heartbeat.axis_error != 0;
@@ -280,13 +287,13 @@ bool Gim6010::checkHasFault()
 
 u32 Gim6010::getAxisError()
 {
-  u8 motor_id = node_id - 1;
+  u8 motor_id = motorId();
 
   takeOneMotorSnapshot( motor_id );
   return motors_snapshot[motor_id].heartbeat.axis_error;
 }
 
-float Gim6010::angleToMotorTurns( float angle_deg ) const
+float Gim6010::angleDegToMotorTurns( float angle_deg ) const
 {
   if ( is_inverted )
     angle_deg = -angle_deg;
@@ -296,9 +303,14 @@ float Gim6010::angleToMotorTurns( float angle_deg ) const
 }
 
 // ------------------------------------------------------------------------------
-void Gim6010::setAngle( float angle, float velocity_ff, float torque_ff )
+void Gim6010::setAngleRad( float angle_rad, float velocity_ff, float torque_ff )
 {
-  logg( "Gim6010::setAngle( %0.3f )   node_id %d", angle, node_id );
+  setAngleDeg( RAD2DEG(angle_rad), velocity_ff, torque_ff );
+}
+
+void Gim6010::setAngleDeg( float angle_deg, float velocity_ff, float torque_ff )
+{
+  logg( "Gim6010::setAngleDeg( %0.3f )   node_id %d", angle_deg, node_id );
 
   if ( !isModePosition() )
   {
@@ -306,7 +318,7 @@ void Gim6010::setAngle( float angle, float velocity_ff, float torque_ff )
     return;
   }
 
-  float target_turns = angleToMotorTurns( angle );
+  float target_turns = angleDegToMotorTurns( angle_deg );
 
   target_pos_turns = target_turns;
   has_target       = true;
@@ -359,7 +371,7 @@ void Gim6010::stopSpeed()
 
 void Gim6010::logMotorState()
 {
-  u8 motor_id = node_id - 1;
+  u8 motor_id = motorId();
 
   MotorState const & motor = motors_snapshot[motor_id];
 

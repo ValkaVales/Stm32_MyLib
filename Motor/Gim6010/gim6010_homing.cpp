@@ -1,5 +1,8 @@
 #include "gim6010.h"
 #include "Dbg/dbg.h"
+
+//!!#ifdef USE_GIM6010
+
 #include <MotorState/motor_state.h>
 
 
@@ -153,10 +156,11 @@ bool Gim6010::homeToHardStop( HomingConfig const & cfg )
   // ВАЖНО: первый ход после хоуминга — на НИЗКОМ vel_limit, не на полном.
   setLimits( cfg.post_home_vel_limit, cfg.run_current_A );
   setModePosition();
-  setAngle( cfg.stop_angle_deg ); // hold the Stopper position
+  setAngleDeg( cfg.stop_angle_deg ); // hold the Stopper position
 
   waitForTargetAngle();
   setLimits( cfg.run_vel_limit, cfg.run_current_A ); // normal limits
   return true;
 }
 
+//!!#endif // USE_GIM6010

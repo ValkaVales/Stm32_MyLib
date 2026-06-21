@@ -1,9 +1,10 @@
 #include "my_can.h"
-#include "MotorState/motor_state.h"
 #include "Dbg/dbg.h"
 #include <string.h>  // for memcpy (TODO)
 
-//#ifdef USE_MY_CAN
+#ifdef USE_MY_CAN
+
+#include "MotorState/motor_state.h"
 
 MyCan::MyCan( FDCAN_HandleTypeDef & hfdcan )
   : hfdcan ( hfdcan )
@@ -30,11 +31,28 @@ bool MyCan::start_acceptAll() // Accept-all filter for Standard IDs into FIFO0
   f.FilterID1    = 0x000;   // ID
   f.FilterID2    = 0x000;   // MASK 0 => accept all
 
-  if ( HAL_FDCAN_ConfigFilter( &hfdcan, &f ) != HAL_OK )
+  if ( HAL_OK != HAL_FDCAN_ConfigFilter( &hfdcan, &f ) )
+  {
+    logErr( "HAL_FDCAN_ConfigFilter() failed" );
     return false;
+  }
 
-  if ( HAL_FDCAN_Start( &hfdcan ) != HAL_OK )
+  if ( HAL_OK != HAL_FDCAN_ConfigGlobalFilter( &hfdcan,
+      FDCAN_REJECT,         // non-matching standard
+      FDCAN_REJECT,         // non-matching extended
+      FDCAN_REJECT_REMOTE,  // remote standard
+      FDCAN_REJECT_REMOTE   // remote extended
+      ) )
+  {
+    logErr( "HAL_FDCAN_ConfigGlobalFilter() failed" );
     return false;
+  }
+
+  if ( HAL_OK != HAL_FDCAN_Start( &hfdcan ) )
+  {
+    logErr( "HAL_FDCAN_ConfigGlobalFilter() failed" );
+    return false;
+  }
 
   return true;
 }
@@ -77,27 +95,19 @@ void MyCan::checkCanHealth( u32 max_delay )
       , cs.rx_motor_bad_id
       );
 
-  //cs.rx_irq_count               = 0UL;
-  //cs.rx_frame_count             = 0UL;
-
-  //cs.rx_heartbeats_count        = 0UL;
-  //cs.rx_encoder_estimates_count = 0UL;
-  //cs.rx_volage_current_count    = 0UL;
-  //cs.rx_iq_count                = 0UL;
-
-  //cs.rx_ignored_count           = 0UL;
-  //cs.rx_bad_len_count           = 0UL;
-  //cs.rx_motor_bad_id            = 0UL;
-
-
   if ( tx_fail || tx_fifo_full || tx_bad_params )
   {
-    logg( "\nMyCan::checkCanHealth()  tx_ok %lu  tx_bad_params %lu  tx_fail %lu  tx_fifo_full %lu", tx_ok, tx_bad_params, tx_fail, tx_fifo_full );
+    logErr( "MyCan::checkCanHealth()  tx_ok %lu  tx_bad_params %lu  tx_fail %lu  tx_fifo_full %lu", tx_ok, tx_bad_params, tx_fail, tx_fifo_full );
     tx_bad_params = 0UL;
     tx_fail       = 0UL;
     tx_fifo_full  = 0UL;
   }
   tx_ok = 0UL;
+
+  if ( cs.hal_error_code )
+  {
+    logErr( "MyCan::checkCanHealth()  hal_error_code %lu", cs.hal_error_code );
+  }
 
   if ( cs.it_fifo_full
     || cs.it_msg_lost
@@ -106,10 +116,9 @@ void MyCan::checkCanHealth( u32 max_delay )
     || cs.it_bus_off
     || cs.it_arb_protocol
     || cs.it_data_protocol
-    || cs.hal_error_code
     )
   {
-    logg( "\nMyCan::checkCanHealth()  it_fifo_full %lu  it_msg_lost %lu  it_error_warning %lu  it_error_passive %lu  it_bus_off %lu  it_arb_protocol %lu  it_data_protocol %lu  hal_error_code %lu"
+    logErr( "MyCan::checkCanHealth()  it_fifo_full %lu  it_msg_lost %lu  it_error_warning %lu  it_error_passive %lu  it_bus_off %lu  it_arb_protocol %lu  it_data_protocol %lu"
         , cs.it_fifo_full
         , cs.it_msg_lost
         , cs.it_error_warning
@@ -117,17 +126,7 @@ void MyCan::checkCanHealth( u32 max_delay )
         , cs.it_bus_off
         , cs.it_arb_protocol
         , cs.it_data_protocol
-        , cs.hal_error_code
         );
-
-    //cs.it_fifo_full     = 0UL;
-    //cs.it_msg_lost      = 0UL;
-    //cs.it_error_warning = 0UL;
-    //cs.it_error_passive = 0UL;
-    //cs.it_bus_off       = 0UL;
-    //cs.it_arb_protocol  = 0UL;
-    //cs.it_data_protocol = 0UL;
-    //cs.hal_error_code   = 0UL;
   }
 
   FDCAN_ProtocolStatusTypeDef ps;
@@ -138,7 +137,7 @@ void MyCan::checkCanHealth( u32 max_delay )
 
   if ( is_dead )
   {
-    logg( "\nMyCan::checkCanHealth()  CAN bus error!  ps.BusOff %lu  dt %lu", ps.BusOff, HAL_GetTick() - can_statistics.last_rx_tick );
+    logErr( "MyCan::checkCanHealth()  CAN bus error!  ps.BusOff %lu  dt %lu", ps.BusOff, HAL_GetTick() - can_statistics.last_rx_tick );
 
     HAL_FDCAN_Stop( &hfdcan );
     HAL_FDCAN_Start( &hfdcan );
@@ -279,4 +278,4 @@ void MyCan::packLE_f32( u8 *dst, float f )
   memcpy( dst, &f, 4 );
 }
 
-//#endif // USE_MY_CAN
+#endif // USE_MY_CAN

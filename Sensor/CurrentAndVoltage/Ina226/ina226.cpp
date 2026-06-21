@@ -40,7 +40,7 @@ void Ina226::init()
   HAL_Delay( 100 );
   showConfRegister();
 
-  writeWordToReg( INA226_CAL_REG, calibration_value );
+  writeWordToReg( INA226_CALIBRATION_REG, calibration_value );
   //showConfRegister();
 
   logg( "1" );
@@ -55,12 +55,12 @@ void Ina226::init()
 
 void Ina226::reset()
 {
-  writeWordToReg( INA226_CONF_REG, INA226_RST );
+  writeWordToReg( INA226_CONFIG_REG, INA226_RESET );
 }
 
 void Ina226::showConfRegister()
 {
-  u16 conf_reg = readWordFromReg( INA226_CONF_REG );
+  u16 conf_reg = readWordFromReg( INA226_CONFIG_REG );
   logg( "conf_reg %u   %x", conf_reg, conf_reg );
 }
 
@@ -69,24 +69,24 @@ void Ina226::setCorrectionFactor( float corr )
 {
   corr_factor = corr;
   calibration_value = (u16)(calibration_value * corr_factor);
-  writeWordToReg( INA226_CAL_REG, calibration_value );
+  writeWordToReg( INA226_CALIBRATION_REG, calibration_value );
 }
 
 void Ina226::setAverage( Ina226_AverageType ave_type )
 {
   average_type = ave_type;
 
-  u16 conf_reg = readWordFromReg( INA226_CONF_REG );
+  u16 conf_reg = readWordFromReg( INA226_CONFIG_REG );
 
   conf_reg &= ~0x0E00;
   conf_reg |= (u16)average_type;
 
-  writeWordToReg( INA226_CONF_REG, conf_reg );
+  writeWordToReg( INA226_CONFIG_REG, conf_reg );
 }
 
 void Ina226::setConversionTime( Ina226_ConversionTime shunt_conv_time, Ina226_ConversionTime bus_conv_time )
 {
-  u16 conf_reg = readWordFromReg( INA226_CONF_REG );
+  u16 conf_reg = readWordFromReg( INA226_CONFIG_REG );
 
   conf_reg &= ~0x01C0;
   conf_reg &= ~0x0038;
@@ -97,7 +97,7 @@ void Ina226::setConversionTime( Ina226_ConversionTime shunt_conv_time, Ina226_Co
   mask = ((u16)bus_conv_time) << 6;
   conf_reg |= mask;
 
-  writeWordToReg( INA226_CONF_REG, conf_reg );
+  writeWordToReg( INA226_CONFIG_REG, conf_reg );
 }
 
 void Ina226::setConversionTime( Ina226_ConversionTime convTime )
@@ -109,12 +109,12 @@ void Ina226::setMeasureMode( Ina226_MeasureMode mode )
 {
   measure_mode = mode;
 
-  u16 conf_reg = readWordFromReg( INA226_CONF_REG );
+  u16 conf_reg = readWordFromReg( INA226_CONFIG_REG );
 
   conf_reg &= ~0x0007;
   conf_reg |= (u16)measure_mode;
 
-  writeWordToReg( INA226_CONF_REG, conf_reg );
+  writeWordToReg( INA226_CONFIG_REG, conf_reg );
 }
 /*
 void Ina226::setCurrentRange( Ina226_CurrentRange range )
@@ -135,7 +135,7 @@ void Ina226::setResistorRange( float resistor, float current_range )
   current_divider_mA  =  1.0f / current_lsb_in_mA;
   power_multiplier_mW = 25.0f * current_lsb_in_mA;
 
-  writeWordToReg( INA226_CAL_REG, calibration_value );
+  writeWordToReg( INA226_CALIBRATION_REG, calibration_value );
 }
 
 float Ina226::getShuntVoltage_V()
@@ -145,13 +145,13 @@ float Ina226::getShuntVoltage_V()
 
 float Ina226::getShuntVoltage_mV()
 {
-  i16 val = (i16)readWordFromReg( INA226_SHUNT_REG );
+  i16 val = (i16)readWordFromReg( INA226_SHUNT_VOLTAGE_REG );
   return val * 0.0025f * corr_factor;
 }
 
 float Ina226::getBusVoltage_V()
 {
-  u16 val = readWordFromReg( INA226_BUS_REG );
+  u16 val = readWordFromReg( INA226_BUS_VOLTAGE_REG );
   return val * 0.00125f;
 }
 
@@ -168,7 +168,7 @@ float Ina226::getCurrent_A()
 
 float Ina226::getBusPower()
 {
-  u16 val = readWordFromReg( INA226_PWR_REG );
+  u16 val = readWordFromReg( INA226_POWER_REG );
   return val * power_multiplier_mW;
 }
 
@@ -191,19 +191,19 @@ void Ina226::startSingleMeasurementNoWait()
 {
   clearConvReadyFlag();
 
-  u16 val = readWordFromReg( INA226_CONF_REG );
-  writeWordToReg( INA226_CONF_REG, val );        // Starts conversion
+  u16 val = readWordFromReg( INA226_CONFIG_REG );
+  writeWordToReg( INA226_CONFIG_REG, val );        // Starts conversion
 }
 
 void Ina226::powerDown()
 {
-  conf_reg_copy = readWordFromReg( INA226_CONF_REG );
+  conf_reg_copy = readWordFromReg( INA226_CONFIG_REG );
   setMeasureMode( Ina226_MeasureMode::POWER_DOWN );
 }
 
 void Ina226::powerUp()
 {
-  writeWordToReg( INA226_CONF_REG, conf_reg_copy );
+  writeWordToReg( INA226_CONFIG_REG, conf_reg_copy );
   HAL_Delay( 40 );
 }
 

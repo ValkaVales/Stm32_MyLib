@@ -1,5 +1,8 @@
 #pragma once
 
+#include "main.h"
+#include "Config/the_lib_config.hpp"
+
 //!!#ifdef USE_GIM6010
 
 #define USE_MY_CAN
@@ -14,8 +17,13 @@ class Gim6010
 private:
   MyCan & can;
   u8 node_id;
+
+  float max_velocity;
+  float max_torque;
+
   float gear_ratio;
   float angle_addon;
+
   bool is_inverted;
 
   Gim6010_ControlMode mode;
@@ -24,8 +32,10 @@ private:
   bool  has_target       = false;
 
 public:
-  Gim6010( MyCan & can, u8 node_id, float gear_ratio, float angle_addon, bool is_inverted = false );
+  Gim6010( MyCan & can, u8 node_id, float max_velocity, float max_torque, float gear_ratio, float angle_addon, bool is_inverted = false );
   ~Gim6010();
+
+  inline u8 motorId() const { return node_id - 1; }
 
   void reset();
   bool homeToHardStop( HomingConfig const & cfg );
@@ -55,8 +65,9 @@ public:
   void setModePosition();
 
   //
-  void setAngle   ( float angle, float velocity_ff = 0.0f, float torque_ff = 0.0f ); // setPosition
-  void setVelocity( float vel  , float torque_ff = 0.0f );
+  void setAngleDeg( float angle_deg, float velocity_ff = 0.0f, float torque_ff = 0.0f ); // setPosition
+  void setAngleRad( float angle_rad, float velocity_ff = 0.0f, float torque_ff = 0.0f ); // setPosition
+  void setVelocity( float vel      , float torque_ff = 0.0f );
   void setTorque  ( float torque_nm );
 
   void stopSpeed();
@@ -77,7 +88,7 @@ public:
 private:
   bool isInClosedLoop();
 
-  float angleToMotorTurns( float angle_deg ) const;
+  float angleDegToMotorTurns( float angle_deg ) const;
 
   //bool readAxisState_fromHeartBeat( Gim6010_AxisState & axis_state );
   //bool readPos( float & pos );
