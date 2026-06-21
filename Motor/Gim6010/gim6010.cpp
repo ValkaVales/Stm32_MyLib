@@ -100,7 +100,7 @@ bool Gim6010::waitForTargetAngle( float pos_tolerance_deg, float velocity_tolera
     float pos = motor.encoder.pos;
     float vel = motor.encoder.vel;
 
-    logg( "  pos %0.3f  vel %0.3f", pos, vel );
+    //logg( "  pos %0.3f  vel %0.3f", pos, vel );
 
     if ( fabsf( pos - target_turns ) <= pos_tolerance_turns &&
          fabsf( vel ) <= velocity_tolerance )
