@@ -59,7 +59,8 @@ void MyCan::activateNotification()
 
 void MyCan::checkCanHealth( u32 max_delay )
 {
-  CanStatistics& cs = can_statistics;
+  CanStatistics& cs = can_statistics_snapshot;
+  takeCanStatisticsSnapshot();
 
   logg( "checkCanHealth  irq %lu  frame %lu   tx_ok %lu  hb %lu  enc %lu  vc %lu  iq %lu  (ignored %lu  bad len %lu  mot bad id %lu)"
       , cs.rx_irq_count
@@ -76,17 +77,17 @@ void MyCan::checkCanHealth( u32 max_delay )
       , cs.rx_motor_bad_id
       );
 
-  cs.rx_irq_count               = 0UL;
-  cs.rx_frame_count             = 0UL;
+  //cs.rx_irq_count               = 0UL;
+  //cs.rx_frame_count             = 0UL;
 
-  cs.rx_heartbeats_count        = 0UL;
-  cs.rx_encoder_estimates_count = 0UL;
-  cs.rx_volage_current_count    = 0UL;
-  cs.rx_iq_count                = 0UL;
+  //cs.rx_heartbeats_count        = 0UL;
+  //cs.rx_encoder_estimates_count = 0UL;
+  //cs.rx_volage_current_count    = 0UL;
+  //cs.rx_iq_count                = 0UL;
 
-  cs.rx_ignored_count           = 0UL;
-  cs.rx_bad_len_count           = 0UL;
-  cs.rx_motor_bad_id            = 0UL;
+  //cs.rx_ignored_count           = 0UL;
+  //cs.rx_bad_len_count           = 0UL;
+  //cs.rx_motor_bad_id            = 0UL;
 
 
   if ( tx_fail || tx_fifo_full || tx_bad_params )
@@ -119,14 +120,14 @@ void MyCan::checkCanHealth( u32 max_delay )
         , cs.hal_error_code
         );
 
-    cs.it_fifo_full     = 0UL;
-    cs.it_msg_lost      = 0UL;
-    cs.it_error_warning = 0UL;
-    cs.it_error_passive = 0UL;
-    cs.it_bus_off       = 0UL;
-    cs.it_arb_protocol  = 0UL;
-    cs.it_data_protocol = 0UL;
-    cs.hal_error_code   = 0UL;
+    //cs.it_fifo_full     = 0UL;
+    //cs.it_msg_lost      = 0UL;
+    //cs.it_error_warning = 0UL;
+    //cs.it_error_passive = 0UL;
+    //cs.it_bus_off       = 0UL;
+    //cs.it_arb_protocol  = 0UL;
+    //cs.it_data_protocol = 0UL;
+    //cs.hal_error_code   = 0UL;
   }
 
   FDCAN_ProtocolStatusTypeDef ps;

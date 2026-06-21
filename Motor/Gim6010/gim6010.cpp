@@ -73,8 +73,8 @@ bool Gim6010::waitForState( Gim6010_AxisState const & needed_state, u32 timeout 
 
 bool Gim6010::waitForTargetAngle( float pos_tolerance_deg, float velocity_tolerance, u32 timeout )
 {
-  logg( "-----------------------------------------" );
-  logg( "Gim6010::waitForTargetAngle( pos_tolerance_deg %0.3f, velocity_tolerance %0.3f )  node_id %d  has_target %s  target_pos_turns %0.3f", pos_tolerance_deg, velocity_tolerance, node_id, B2STR(has_target), target_pos_turns );
+  //logg( "-----------------------------------------" );
+  //logg( "Gim6010::waitForTargetAngle( pos_tolerance_deg %0.3f, velocity_tolerance %0.3f )  node_id %d  has_target %s  target_pos_turns %0.3f", pos_tolerance_deg, velocity_tolerance, node_id, B2STR(has_target), target_pos_turns );
 
   if ( !has_target )
     return false;
@@ -86,6 +86,8 @@ bool Gim6010::waitForTargetAngle( float pos_tolerance_deg, float velocity_tolera
   MotorState const & motor = motors_snapshot[motor_id];
 
   u32 t0 = HAL_GetTick();
+  float pos = 0.0f;
+  float vel = 0.0f;
 
   while ( (HAL_GetTick() - t0) < timeout )
   {
@@ -97,21 +99,22 @@ bool Gim6010::waitForTargetAngle( float pos_tolerance_deg, float velocity_tolera
     if ( t - motor.encoder.last_t > 200 ) // no new data from encoder
       continue;
 
-    float pos = motor.encoder.pos;
-    float vel = motor.encoder.vel;
+    pos = motor.encoder.pos;
+    vel = motor.encoder.vel;
 
     //logg( "  pos %0.3f  vel %0.3f", pos, vel );
 
     if ( fabsf( pos - target_turns ) <= pos_tolerance_turns &&
          fabsf( vel ) <= velocity_tolerance )
     {
-      u32 dt = t - t0;
-      logg( "needed pos achieved! returning true   total time: %ds %dms\n", dt/1000, dt%1000 );
+      //u32 dt = t - t0;
+      //logg( "needed pos achieved! returning true   total time: %ds %dms", dt/1000, dt%1000 );
       return true;
     }
   }
 
-  logg( "Timeout, returning false" );
+  logg( "Gim6010::waitForTargetAngle( pos_tolerance_deg %0.3f, velocity_tolerance %0.3f )  node_id %d  has_target %s  target_turns %0.3f  pos %0.3f  vel %0.3f", pos_tolerance_deg, velocity_tolerance, node_id, B2STR(has_target), target_turns, pos, vel );
+  logg( "  Timeout, returning false" );
   return false;
 }
 
