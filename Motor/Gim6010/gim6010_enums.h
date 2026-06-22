@@ -35,6 +35,7 @@ enum class Gim6010_Command : u8
 
 enum class Gim6010_ControlMode : u8
 {
+  UNKNOWN          = 0,
   VELOCITY_CONTROL = 2,
   POSITION_CONTROL = 3,
 };
@@ -57,23 +58,24 @@ enum class HomingDetect
 
 struct HomingConfig
 {
-  HomingDetect detect       = HomingDetect::BOTH;
-  float stop_angle_deg      = 0.0f;   // known angle of the JOINT at the Stopper position (from mechanics)
-  float homing_dir          = +1.0f;  // +1 / -1 — Which way should I go to the Stopper
-  float homing_vel          = 0.8f;   // MOTOR RPM, slow
-  float push_current_A      = 0.5f;   // LOW stop current (soft contact)
-  float run_current_A       = 6.0f;   // normal current after homing
-  float run_vel_limit       = 4.0f;   // normal vel_limit after (motor RPM)
-  float post_home_vel_limit = 1.0f;
-  float stall_vel           = 0.1f;   // threshold "STOP" (motor RPM)
-  float stall_current_A     = 0.4f;   // should be ~80% from push_current_A
-  u32   stall_dwell_ms      = 200;    // How long should I hold my STOP to recognize the Stopper?
-  u32   startup_ms          = 300;    // grace period for acceleration at the beginning
+  HomingDetect detect             = HomingDetect::BOTH;
+  float stop_angle_deg            = 0.0f;   // known angle of the JOINT at the Stopper position (from mechanics)
+  float homing_dir                = +1.0f;  // +1 / -1 — Which way should I go to the Stopper
+  float homing_velocity_deg_s     = 15.0f;  // Output shaft velocity, slow
+  float push_current_A            = 0.5f;   // LOW stop current (soft contact)
+  float run_current_A             = 6.0f;   // normal current after homing
 
-  float min_travel_turns    = 2.0f;
-  float max_travel_turns    = 30.0f;  // Protection: the motor spun so much without stopping -> abort
-  float index_phase_turns   = 0.0f;   // index phase (should be calibrated once)
-  u32   timeout             = 45000;
+  float run_velocity_limit_deg_s        = 120.0f;   // normal vel_limit after (output shaft velocity)
+  float post_home_velocity_limit_deg_s  =  40.0f;
+  float stall_velocity_deg_s            =   4.0f;   // threshold "STOP" (output shaft velocity)
+  float stall_current_A           = 0.4f;   // should be ~80% from push_current_A
+  u32   stall_dwell_ms            = 200;    // How long should I hold my STOP to recognize the Stopper?
+  u32   startup_ms                = 300;    // grace period for acceleration at the beginning
+
+  float min_travel_deg            =   10.0f;
+  float max_travel_deg            = 1200.0f;  // Protection: the motor spun so much without stopping -> abort
+  float index_phase_motor_turns   = 0.0f;   // index phase (should be calibrated once)
+  u32   timeout                   = 45000;
 };
 
 

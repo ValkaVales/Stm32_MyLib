@@ -3,7 +3,7 @@
 #include "main.h"
 #include "Config/the_lib_config.hpp"
 
-#ifdef USE_MY_CAN
+//!!#ifdef USE_MY_CAN
 
 #include "Common/types.h"
 #include "main.h"
@@ -50,4 +50,4 @@ private:
   void activateNotification();
 };
 
-#endif // USE_MY_CAN
+//!!#endif // USE_MY_CAN

@@ -6,7 +6,8 @@
 //!!#ifdef USE_GIM6010
 
 #define USE_MY_CAN
-#include "Connection/MyCan/my_can.h"
+#include <Connection/MyCan/my_can.h>
+#include <MotorState/motor_state.h>
 #include "gim6010_enums.h"
 
 const u32 DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT = 10000;
@@ -18,21 +19,22 @@ private:
   MyCan & can;
   u8 node_id;
 
-  float max_velocity;
-  float max_torque;
+  float max_velocity_deg_s;
+  float max_output_torque_Nm;
 
   float gear_ratio;
-  float angle_addon;
+  float angle_addon_deg;
 
   bool is_inverted;
 
   Gim6010_ControlMode mode;
 
-  float target_pos_turns = 0.0f; // последняя заданная цель (в оборотах мотора)
-  bool  has_target       = false;
+  //float target_pos_turns; // последняя заданная цель (в оборотах мотора)
+  float target_angle_deg;
+  bool  has_target;
 
 public:
-  Gim6010( MyCan & can, u8 node_id, float max_velocity, float max_torque, float gear_ratio, float angle_addon, bool is_inverted = false );
+  Gim6010( MyCan & can, u8 node_id, float max_velocity_deg_s, float max_output_torque_Nm, float gear_ratio, float angle_addon_deg, bool is_inverted = false );
   ~Gim6010();
 
   inline u8 motorId() const { return node_id - 1; }
@@ -40,11 +42,11 @@ public:
   void reset();
   bool homeToHardStop( HomingConfig const & cfg );
 
-  void setLimits( float velocity_limit_turns_s, float current_limit_A );
+  void setLimitsDeg( float velocity_limit_deg_s, float current_limit_A );
 
-  bool waitForState( Gim6010_AxisState const & needed_state, u32 timeout = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
-  bool waitForTargetAngle( float pos_tolerance_deg = 1.0f, float velocity_tolerance = 0.1f, u32 timeout = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
-  //bool waitForPos( float needed_pos, u32 timeout = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
+  bool waitForState( Gim6010_AxisState const & needed_state, u32 timeout_ms = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
+  bool waitForTargetAngle( float pos_tolerance_deg = 1.0f, float velocity_tolerance_deg_s = 5.0f, u32 timeout_ms = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
+  //bool waitForPos( float needed_pos, u32 timeout_ms = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
   void waitForDuration( u32 duration );
 
   // --------------------------------------- Requests
@@ -65,12 +67,25 @@ public:
   void setModePosition();
 
   //
-  void setAngleDeg( float angle_deg, float velocity_ff = 0.0f, float torque_ff = 0.0f ); // setPosition
-  void setAngleRad( float angle_rad, float velocity_ff = 0.0f, float torque_ff = 0.0f ); // setPosition
-  void setVelocity( float vel      , float torque_ff = 0.0f );
-  void setTorque  ( float torque_nm );
+  void setAngleDeg( float angle_deg, float velocity_ff_deg_s = 0.0f, float output_torque_ff_nm  = 0.0f ); // setPosition
+  void setAngleRad( float angle_rad, float velocity_ff_rad_s = 0.0f, float output_torque_ff_nm  = 0.0f ); // setPosition
+  void setVelocityDeg( float velocity_deg_s, float output_torque_ff_nm = 0.0f );
+  void setVelocityRad( float velocity_rad_s, float output_torque_ff_nm = 0.0f );
+  void setOutputTorque( float output_torque_nm );
 
-  void stopSpeed();
+  void stopVelocity();
+
+  //
+  float curPosDeg() const;
+  float curPosRad() const;
+
+  float curVelocityDegPerSec() const;
+  float curVelocityRadPerSec() const;
+
+  float motorTurnsToJointRad( float motor_turns ) const;
+
+  //!!float positionDegFromState( MotorState const& state ) const;
+  //!!float velocityDegFromState( MotorState const& state ) const;
 
   //
   bool isModePosition() const { return mode == Gim6010_ControlMode::POSITION_CONTROL; }
@@ -88,7 +103,19 @@ public:
 private:
   bool isInClosedLoop();
 
-  float angleDegToMotorTurns( float angle_deg ) const;
+  //float angleDegToMotorTurns( float angle_deg ) const;
+  float jointAngleDegToMotorTurns( float angle_deg ) const;
+  float motorTurnsToJointAngleDeg( float motor_turns ) const;
+
+  float jointVelocityDegToMotorTurnsPerSec( float velocity_deg_s ) const;
+  float motorTurnsPerSecToJointVelocityDeg( float motor_turns_s ) const;
+
+  float outputTorqueToMotorTorque( float output_torque_nm ) const;
+
+  float clampJointVelocityDeg( float velocity_deg_s ) const;
+  float clampOutputTorque( float output_torque_nm ) const;
+
+  float curPosTurns() const;
 
   //bool readAxisState_fromHeartBeat( Gim6010_AxisState & axis_state );
   //bool readPos( float & pos );
@@ -97,6 +124,8 @@ private:
   //bool readOneFramePos( float & pos, float & vel );
 
   //void readOneFrame_andLog();
+
+  static i16 packFloat_to_Milli_I16( float value );
 };
 
 //!!#endif // USE_GIM6010

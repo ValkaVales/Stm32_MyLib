@@ -2,7 +2,7 @@
 #include "Dbg/dbg.h"
 #include <string.h>  // for memcpy (TODO)
 
-#ifdef USE_MY_CAN
+//#ifdef USE_MY_CAN
 
 #include "MotorState/motor_state.h"
 
@@ -54,6 +54,7 @@ bool MyCan::start_acceptAll() // Accept-all filter for Standard IDs into FIFO0
     return false;
   }
 
+  activateNotification();
   return true;
 }
 
@@ -77,8 +78,8 @@ void MyCan::activateNotification()
 
 void MyCan::checkCanHealth( u32 max_delay )
 {
-  CanStatistics& cs = can_statistics_snapshot;
   takeCanStatisticsSnapshot();
+  CanStatistics& cs = can_statistics_snapshot;
 
   logg( "checkCanHealth  irq %lu  frame %lu   tx_ok %lu  hb %lu  enc %lu  vc %lu  iq %lu  (ignored %lu  bad len %lu  mot bad id %lu)"
       , cs.rx_irq_count
@@ -137,12 +138,13 @@ void MyCan::checkCanHealth( u32 max_delay )
 
   if ( is_dead )
   {
-    logErr( "MyCan::checkCanHealth()  CAN bus error!  ps.BusOff %lu  dt %lu", ps.BusOff, HAL_GetTick() - can_statistics.last_rx_tick );
+    logErr( "MyCan::checkCanHealth()  CAN bus error!   ps.BusOff %lu   dt %lu", ps.BusOff, HAL_GetTick() - cs.last_rx_tick );
 
-    HAL_FDCAN_Stop( &hfdcan );
+    HAL_FDCAN_Stop ( &hfdcan );
     HAL_FDCAN_Start( &hfdcan );
     activateNotification();
-    cs.last_rx_tick = HAL_GetTick();
+
+    setLastRxTick( HAL_GetTick() );
   }
 }
 
@@ -199,7 +201,21 @@ HAL_StatusTypeDef MyCan::sendStd( u8 node_id, u8 command, u8 const * data, u8 le
   txh.ErrorStateIndicator = FDCAN_ESI_ACTIVE;
   txh.TxEventFifoControl  = FDCAN_NO_TX_EVENTS;
 
-  txh.DataLength = (u32)(FDCAN_DLC_BYTES_0 + len);
+  static const u32 DLC_BY_LENGTH[9] =
+  {
+    FDCAN_DLC_BYTES_0,
+    FDCAN_DLC_BYTES_1,
+    FDCAN_DLC_BYTES_2,
+    FDCAN_DLC_BYTES_3,
+    FDCAN_DLC_BYTES_4,
+    FDCAN_DLC_BYTES_5,
+    FDCAN_DLC_BYTES_6,
+    FDCAN_DLC_BYTES_7,
+    FDCAN_DLC_BYTES_8
+  };
+
+  txh.DataLength = DLC_BY_LENGTH[len];
+  //txh.DataLength = (u32)(FDCAN_DLC_BYTES_0 + len);
 
   //txh.DataLength = (len == 8) ? FDCAN_DLC_BYTES_8 :
   //                 (len == 4) ? FDCAN_DLC_BYTES_4 :
@@ -278,4 +294,4 @@ void MyCan::packLE_f32( u8 *dst, float f )
   memcpy( dst, &f, 4 );
 }
 
-#endif // USE_MY_CAN
+//#endif // USE_MY_CAN
