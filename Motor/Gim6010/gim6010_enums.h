@@ -78,6 +78,7 @@ struct HomingConfig
   u32   timeout                   = 45000;
 };
 
+/*
 struct HardStopProbeConfig
 {
   HomingDetect detect = HomingDetect::BOTH;
@@ -118,5 +119,5 @@ struct HardStopProbeResult
   float search_travel_deg    = 0.0f;
   float measured_current_A   = 0.0f;
 };
-
+*/
 

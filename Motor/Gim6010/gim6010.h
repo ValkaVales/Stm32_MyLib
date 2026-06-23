@@ -44,7 +44,13 @@ public:
 
   bool reset();
   bool homeToHardStop( HomingConfig const & cfg );
-  bool probeHardStop( HardStopProbeConfig const& cfg, HardStopProbeResult& out_result );
+  //bool probeHardStop( HardStopProbeConfig const& cfg, HardStopProbeResult& out_result );
+
+  // Gently pushes the joint to the mechanical stop in the 'dir' direction (+1/-1 in JOINT SPACE) at the low current limit push_current_A and returns the joint angle (deg) measured at the stop.
+  // Does not change angle_addon_deg — the current zero/reference frame is preserved.
+  // At the output, the motor is stopped (velocity mode, 0), and the standard limits are restored.
+  bool findJointStopDeg( HomingConfig const & cfg, float dir, float & out_stop_angle_deg );
+
 
   bool setLimitsDeg( float velocity_limit_deg_s, float current_limit_A );
 
@@ -112,6 +118,12 @@ public:
 
 private:
   bool isInClosedLoop();
+
+  // General soft stop detection engine, used by both homeToHardStop() and findJointStopDeg().
+  // Drives in the direction of the joint 'dir', detects the stop, and returns the encoder position (motor RPM) at the moment of contact.
+  // The input must be a closed loop. The output is the motor in velocity mode, command 0.
+  // Restoring limits/mode is the responsibility of the caller.
+  bool driveToHardStop( HomingConfig const & cfg, float dir, float & out_stop_pos_turns );
 
   //float angleDegToMotorTurns( float angle_deg ) const;
   float jointAngleDegToMotorTurns( float angle_deg ) const;
