@@ -8,6 +8,9 @@
 
 //!!#ifdef USE_GIM6010
 
+#include <MotorState/motor_state.h>
+
+
 Gim6010::Gim6010( MyCan & can, u8 node_id, float max_velocity_deg_s, float max_output_torque_Nm, float gear_ratio, float angle_addon_deg, bool is_inverted )
   : can         ( can )
   , node_id     ( node_id )
@@ -362,16 +365,6 @@ float Gim6010::curVelocityDegPerSec() const
 float Gim6010::curVelocityRadPerSec() const
 {
   return DEG2RAD( curVelocityDegPerSec() );
-}
-
-float Gim6010::motorTurnsToJointRad( float motor_turns ) const
-{
-  float angle_deg = motor_turns * (360.0f / gear_ratio) - angle_addon_deg;
-
-  if ( is_inverted )
-    angle_deg = -angle_deg;
-
-  return DEG2RAD( angle_deg );
 }
 
 // ------------------------------------------------------------------------------

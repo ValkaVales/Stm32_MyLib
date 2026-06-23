@@ -45,6 +45,11 @@ float Gim6010::motorTurnsToJointAngleDeg( float motor_turns ) const
     :  angle_deg;
 }
 
+float Gim6010::motorTurnsToJointRad( float motor_turns ) const
+{
+  return DEG2RAD( motorTurnsToJointAngleDeg( motor_turns ) );
+}
+
 float Gim6010::jointVelocityDegToMotorTurnsPerSec( float velocity_deg_s ) const
 {
   if ( is_inverted )

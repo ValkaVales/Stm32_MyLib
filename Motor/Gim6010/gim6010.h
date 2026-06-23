@@ -7,7 +7,6 @@
 
 #define USE_MY_CAN
 #include <Connection/MyCan/my_can.h>
-#include <MotorState/motor_state.h>
 #include "gim6010_enums.h"
 
 const u32 DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT = 10000;
