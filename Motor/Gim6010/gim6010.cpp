@@ -21,6 +21,10 @@ Gim6010::Gim6010( MyCan & can, u8 node_id, float max_velocity_deg_s, float max_o
   , gear_ratio      ( gear_ratio )
   , angle_addon_deg ( angle_addon_deg )
 
+  , has_angle_limits( false )
+  , min_angle_deg   ( 0.0f )
+  , max_angle_deg   ( 0.0f )
+
   , is_inverted ( is_inverted )
   , mode        ( Gim6010_ControlMode::UNKNOWN )
 
@@ -62,7 +66,28 @@ bool Gim6010::setLimitsDeg( float velocity_limit_deg_s, float current_limit_A )
 
   HAL_StatusTypeDef res = can.sendTwoFloats( node_id, (u8)Gim6010_Command::SET_LIMITS, motor_velocity_limit_turns_s, current_limit_A );
   HAL_Delay( 5 );
-  return res;
+  return HAL_OK == res;
+}
+
+void Gim6010::setAngleLimitsDeg( float new_min_angle_deg, float new_max_angle_deg )
+{
+  MyAssert( new_max_angle_deg > new_min_angle_deg );
+
+  min_angle_deg = new_min_angle_deg;
+  max_angle_deg = new_max_angle_deg;
+  has_angle_limits = true;
+
+  logg(
+    "Gim6010::setAngleLimitsDeg() node_id %d [%0.2f, %0.2f] deg",
+    node_id,
+    min_angle_deg,
+    max_angle_deg
+  );
+}
+
+void Gim6010::clearAngleLimits()
+{
+  has_angle_limits = false;
 }
 
 bool Gim6010::waitForState( Gim6010_AxisState const & needed_state, u32 timeout_ms )
@@ -381,6 +406,22 @@ bool Gim6010::setAngleDeg( float angle_deg, float velocity_ff_deg_s, float outpu
   {
     logErr( "Not in POSITION_CONTROL!  mode %d", mode );
     return false;
+  }
+
+  if ( has_angle_limits )
+  {
+    const float requested_angle_deg = angle_deg;
+    toRange( angle_deg, min_angle_deg, max_angle_deg );
+
+    if ( fabsf(requested_angle_deg - angle_deg) > 0.001f )
+    {
+      logErr(
+        "setAngleDeg: node_id %d target %0.2f clamped to %0.2f deg",
+        node_id,
+        requested_angle_deg,
+        angle_deg
+      );
+    }
   }
 
   toRange( velocity_ff_deg_s  , -max_velocity_deg_s  , max_velocity_deg_s   );

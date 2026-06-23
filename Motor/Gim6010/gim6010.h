@@ -24,6 +24,10 @@ private:
   float gear_ratio;
   float angle_addon_deg;
 
+  bool  has_angle_limits;
+  float min_angle_deg;
+  float max_angle_deg;
+
   bool is_inverted;
 
   Gim6010_ControlMode mode;
@@ -40,9 +44,16 @@ public:
 
   bool reset();
   bool homeToHardStop( HomingConfig const & cfg );
+  bool probeHardStop( HardStopProbeConfig const& cfg, HardStopProbeResult& out_result );
 
   bool setLimitsDeg( float velocity_limit_deg_s, float current_limit_A );
 
+  // Software position limits in joint coordinates. Position commands are clamped.
+  void setAngleLimitsDeg( float min_angle_deg, float max_angle_deg );
+  void clearAngleLimits();
+  bool hasAngleLimits() const { return has_angle_limits; }
+
+  //
   bool waitForState( Gim6010_AxisState const & needed_state, u32 timeout_ms = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
   bool waitForTargetAngle( float pos_tolerance_deg = 1.0f, float velocity_tolerance_deg_s = 5.0f, u32 timeout_ms = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
   //bool waitForPos( float needed_pos, u32 timeout_ms = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );

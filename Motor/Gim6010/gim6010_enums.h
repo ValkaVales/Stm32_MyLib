@@ -78,4 +78,45 @@ struct HomingConfig
   u32   timeout                   = 45000;
 };
 
+struct HardStopProbeConfig
+{
+  HomingDetect detect = HomingDetect::BOTH;
+
+  // Direction is specified in JOINT coordinates, after taking is_inverted into account.
+  // -1 searches for the lower angle limit, +1 searches for the upper angle limit.
+  float direction = +1.0f;
+
+  float search_velocity_deg_s = 5.0f;
+  float search_current_A       = 0.5f;
+
+  float normal_velocity_limit_deg_s = 120.0f;
+  float normal_current_A             = 10.0f;
+
+  float stall_velocity_deg_s = 1.0f;
+  float stall_current_A      = 0.35f;
+  u32   stall_dwell_ms       = 250;
+  u32   startup_ms           = 300;
+
+  // Before searching, move slightly away from the expected stop. This makes
+  // the procedure work even when it starts with the joint already touching it.
+  float pre_release_deg        = 2.0f;
+  float release_after_stop_deg = 5.0f;
+  float release_velocity_deg_s = 5.0f;
+  float release_current_A      = 0.5f;
+  u32   release_timeout_ms     = 5000;
+
+  float min_search_travel_deg = 1.0f;
+  float max_search_travel_deg = 220.0f;
+  u32   timeout_ms            = 60000;
+};
+
+
+struct HardStopProbeResult
+{
+  float stop_motor_turns    = 0.0f;
+  float stop_joint_angle_deg = 0.0f;
+  float search_travel_deg    = 0.0f;
+  float measured_current_A   = 0.0f;
+};
+
 
