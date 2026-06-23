@@ -83,12 +83,13 @@ public:
   bool stopVelocity();
 
   //
-  float curPosDeg() const;
-  float curPosRad() const;
+  float curPosDeg( bool take_snapshot ) const;
+  float curPosRad( bool take_snapshot ) const;
 
-  float curVelocityDegPerSec() const;
-  float curVelocityRadPerSec() const;
+  float curVelocityDegPerSec( bool take_snapshot ) const;
+  float curVelocityRadPerSec( bool take_snapshot ) const;
 
+  //
   float motorTurnsToJointRad( float motor_turns ) const;
 
   //!!float positionDegFromState( MotorState const& state ) const;
@@ -128,7 +129,7 @@ private:
   float clampJointVelocityDeg( float velocity_deg_s ) const;
   float clampOutputTorque( float output_torque_nm ) const;
 
-  float curPosTurns() const;
+  float curPosTurns( bool take_snapshot ) const;
 
   //bool readAxisState_fromHeartBeat( Gim6010_AxisState & axis_state );
   //bool readPos( float & pos );

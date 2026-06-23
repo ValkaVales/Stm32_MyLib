@@ -302,37 +302,41 @@ u32 Gim6010::getAxisError()
 }
 
 // ------------------------------------------------------------------------------
-float Gim6010::curPosTurns() const
+float Gim6010::curPosTurns( bool take_snapshot ) const
 {
   u8 motor_id = motorId();
-  takeOneMotorSnapshot( motor_id );
+  if ( take_snapshot )
+    takeOneMotorSnapshot( motor_id );
+
   return motors_snapshot[motor_id].encoder.pos;
 }
 
-float Gim6010::curPosDeg() const
+float Gim6010::curPosDeg( bool take_snapshot ) const
 {
   const u8 motor_id = motorId();
-  takeOneMotorSnapshot( motor_id );
+  if ( take_snapshot )
+    takeOneMotorSnapshot( motor_id );
 
   return motorTurnsToJointAngleDeg( motors_snapshot[motor_id].encoder.pos );
 }
 
-float Gim6010::curPosRad() const
+float Gim6010::curPosRad( bool take_snapshot ) const
 {
-  return DEG2RAD( curPosDeg() );
+  return DEG2RAD( curPosDeg( take_snapshot ) );
 }
 
-float Gim6010::curVelocityDegPerSec() const
+float Gim6010::curVelocityDegPerSec( bool take_snapshot ) const
 {
   const u8 motor_id = motorId();
-  takeOneMotorSnapshot( motor_id );
+  if ( take_snapshot )
+    takeOneMotorSnapshot( motor_id );
 
   return motorTurnsPerSecToJointVelocityDeg( motors_snapshot[motor_id].encoder.vel );
 }
 
-float Gim6010::curVelocityRadPerSec() const
+float Gim6010::curVelocityRadPerSec( bool take_snapshot ) const
 {
-  return DEG2RAD( curVelocityDegPerSec() );
+  return DEG2RAD( curVelocityDegPerSec( take_snapshot ) );
 }
 
 // ------------------------------------------------------------------------------
