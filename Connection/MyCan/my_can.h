@@ -26,7 +26,9 @@ public:
   inline FDCAN_HandleTypeDef * getHandle() { return &hfdcan; }
 
   bool start_acceptAll(); // Accept-all filter for Standard IDs into FIFO0
-  void checkCanHealth( u32 max_delay = 300 );
+  void checkCanHealth( u32 max_delay_ms = 200, u8 motor_id_to_log = 255 );
+
+  void delayWithCANlogs( u32 duration_ms, u32 time_between_health_checks = 1000 );
 
   HAL_StatusTypeDef sendStd( u8 node_id, u8 command, u8 const * data, u8 len, bool is_remote_frame = false );
 

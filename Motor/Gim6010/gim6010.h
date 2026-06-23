@@ -39,15 +39,15 @@ public:
 
   inline u8 motorId() const { return node_id - 1; }
 
-  void reset();
+  bool reset();
   bool homeToHardStop( HomingConfig const & cfg );
 
-  void setLimitsDeg( float velocity_limit_deg_s, float current_limit_A );
+  bool setLimitsDeg( float velocity_limit_deg_s, float current_limit_A );
 
   bool waitForState( Gim6010_AxisState const & needed_state, u32 timeout_ms = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
   bool waitForTargetAngle( float pos_tolerance_deg = 1.0f, float velocity_tolerance_deg_s = 5.0f, u32 timeout_ms = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
   //bool waitForPos( float needed_pos, u32 timeout_ms = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
-  void waitForDuration( u32 duration );
+  //void waitForDuration( u32 duration );
 
   // --------------------------------------- Requests
   //void requestEncoderEstimates();
@@ -55,25 +55,25 @@ public:
   void requestIq();
 
   // --------------------------------------- States
-  void setStateIdle(); // motor disable
-  void setStateClosedLoop(); // motor enable
+  bool setStateIdle(); // motor disable
+  bool setStateClosedLoop(); // motor enable
 
-  void calibrateMotor();
-  void calibrateEncoder();
-  void calibrateEncoderIndex();
+  bool calibrateMotor();
+  bool calibrateEncoder();
+  bool calibrateEncoderIndex();
 
   // --------------------------------------- Modes
-  void setModeVelocity();
-  void setModePosition();
+  bool setModeVelocity();
+  bool setModePosition();
 
   //
-  void setAngleDeg( float angle_deg, float velocity_ff_deg_s = 0.0f, float output_torque_ff_nm  = 0.0f ); // setPosition
-  void setAngleRad( float angle_rad, float velocity_ff_rad_s = 0.0f, float output_torque_ff_nm  = 0.0f ); // setPosition
-  void setVelocityDeg( float velocity_deg_s, float output_torque_ff_nm = 0.0f );
-  void setVelocityRad( float velocity_rad_s, float output_torque_ff_nm = 0.0f );
-  void setOutputTorque( float output_torque_nm );
+  bool setAngleDeg( float angle_deg, float velocity_ff_deg_s = 0.0f, float output_torque_ff_nm  = 0.0f ); // setPosition
+  bool setAngleRad( float angle_rad, float velocity_ff_rad_s = 0.0f, float output_torque_ff_nm  = 0.0f ); // setPosition
+  bool setVelocityDeg( float velocity_deg_s, float output_torque_ff_nm = 0.0f );
+  bool setVelocityRad( float velocity_rad_s, float output_torque_ff_nm = 0.0f );
+  bool setOutputTorque( float output_torque_nm );
 
-  void stopVelocity();
+  bool stopVelocity();
 
   //
   float curPosDeg() const;

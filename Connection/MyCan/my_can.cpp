@@ -1,5 +1,6 @@
 #include "my_can.h"
-#include "Dbg/dbg.h"
+#include <Dbg/dbg.h>
+#include <Common/common.h>
 #include <string.h>  // for memcpy (TODO)
 
 //#ifdef USE_MY_CAN
@@ -54,7 +55,7 @@ bool MyCan::start_acceptAll() // Accept-all filter for Standard IDs into FIFO0
     return false;
   }
 
-  activateNotification();
+  //activateNotification(); // already called in main.cpp
   return true;
 }
 
@@ -76,7 +77,21 @@ void MyCan::activateNotification()
   );
 }
 
-void MyCan::checkCanHealth( u32 max_delay )
+void MyCan::delayWithCANlogs( u32 duration_ms, u32 time_between_health_checks )
+{
+  logg( "-----------------------------------------" );
+  logg( "delayWithCANlogs( %d )", duration_ms );
+
+  u32 t0 = HAL_GetTick();
+
+  while ( (HAL_GetTick() - t0) < duration_ms )
+  {
+    HAL_Delay( time_between_health_checks );
+    checkCanHealth( min2( 200, time_between_health_checks ) );
+  }
+}
+
+void MyCan::checkCanHealth( u32 max_delay_ms, u8 motor_id_to_log )
 {
   takeCanStatisticsSnapshot();
   CanStatistics& cs = can_statistics_snapshot;
@@ -96,6 +111,19 @@ void MyCan::checkCanHealth( u32 max_delay )
       , cs.rx_motor_bad_id
       );
 
+  if ( motor_id_to_log < MOTORS_COUNT )
+  {
+    //takeOneMotorSnapshot( motor_id_to_log );
+    MotorState const & motor = motors_snapshot[motor_id_to_log];
+    logg( "  motor_id %d  state %u  err %lu  pos %0.3f  vel %0.3f"
+        , motor_id_to_log
+        , motor.heartbeat.axis_state
+        , motor.heartbeat.axis_error
+        , motor.encoder.pos
+        , motor.encoder.vel
+        );
+  }
+
   if ( tx_fail || tx_fifo_full || tx_bad_params )
   {
     logErr( "MyCan::checkCanHealth()  tx_ok %lu  tx_bad_params %lu  tx_fail %lu  tx_fifo_full %lu", tx_ok, tx_bad_params, tx_fail, tx_fifo_full );
@@ -105,9 +133,10 @@ void MyCan::checkCanHealth( u32 max_delay )
   }
   tx_ok = 0UL;
 
-  if ( cs.hal_error_code )
+  for ( uint8_t i = 0; i < HAL_ERROR_CODES_TO_SAVE_COUNT; ++i )
   {
-    logErr( "MyCan::checkCanHealth()  hal_error_code %lu", cs.hal_error_code );
+    if ( cs.hal_error_code[i] )
+      logErr( "MyCan::checkCanHealth()  hal_error_code %lx  (count %lu)", cs.hal_error_code[i], cs.hal_error_code_count[i] );
   }
 
   if ( cs.it_fifo_full
@@ -134,7 +163,7 @@ void MyCan::checkCanHealth( u32 max_delay )
   HAL_FDCAN_GetProtocolStatus( &hfdcan, &ps );
 
   bool is_dead = ps.BusOff
-      || (HAL_GetTick() - cs.last_rx_tick > max_delay);
+      || (HAL_GetTick() - cs.last_rx_tick > max_delay_ms);
 
   if ( is_dead )
   {
@@ -226,7 +255,10 @@ HAL_StatusTypeDef MyCan::sendStd( u8 node_id, u8 command, u8 const * data, u8 le
   if ( st == HAL_OK )
     ++tx_ok;
   else
+  {
     ++tx_fail;
+    logErr( "MyCan::sendStd() FAILED  st %lx", st );
+  }
 
   return st;
 }
