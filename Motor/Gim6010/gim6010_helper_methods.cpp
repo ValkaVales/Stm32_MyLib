@@ -1,5 +1,4 @@
 #include "gim6010.h"
-#include "gim6010_consts.h"
 #include <Dbg/dbg.h>
 #include <Common/common.h>
 #include <MyMath/Common/base.h>
@@ -8,7 +7,8 @@
 
 //!!#ifdef USE_GIM6010
 
-//#include <MotorState/motor_state.h>
+#include <MotorState/motor_state.h>
+
 
 i16 Gim6010::packFloat_to_Milli_I16( float value )
 {
@@ -16,16 +16,6 @@ i16 Gim6010::packFloat_to_Milli_I16( float value )
   return static_cast<i16>( roundf(value * 1000.0f) );
 }
 
-/*
-float Gim6010::angleDegToMotorTurns( float angle_deg ) const
-{
-  if ( is_inverted )
-    angle_deg = -angle_deg;
-
-  angle_deg += angle_addon;
-  return angle_deg * (gear_ratio / 360.0f);
-}
-*/
 float Gim6010::jointAngleDegToMotorTurns( float angle_deg ) const
 {
   if ( is_inverted )
@@ -75,6 +65,22 @@ float Gim6010::outputTorqueToMotorTorque( float output_torque_nm ) const
     output_torque_nm = -output_torque_nm;
 
   return output_torque_nm / (gear_ratio * GEAR_EFFICIENCY);
+}
+
+
+void Gim6010::logMotorState()
+{
+  u8 motor_id = motorId();
+
+  takeOneMotorSnapshot( motor_id );
+  MotorState const & motor = motors_snapshot[motor_id];
+
+  u32 err = motor.heartbeat.axis_error;
+  Gim6010_AxisState state = (Gim6010_AxisState)motor.heartbeat.axis_state;
+  float pos = motor.encoder.pos;
+  float vel = motor.encoder.vel;
+
+  logg( "motor_id %d (node_id %d)   err %lu  state %d   pos %0.4f   vel %0.4f", motor_id, node_id, err, state, pos, vel );
 }
 
 //!!#endif // USE_GIM6010

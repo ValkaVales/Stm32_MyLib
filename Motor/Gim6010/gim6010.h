@@ -44,7 +44,6 @@ public:
 
   bool reset();
   bool homeToHardStop( HomingConfig const & cfg );
-  //bool probeHardStop( HardStopProbeConfig const& cfg, HardStopProbeResult& out_result );
 
   // Gently pushes the joint to the mechanical stop in the 'dir' direction (+1/-1 in JOINT SPACE) at the low current limit push_current_A and returns the joint angle (deg) measured at the stop.
   // Does not change angle_addon_deg — the current zero/reference frame is preserved.
@@ -54,19 +53,11 @@ public:
 
   bool setLimitsDeg( float velocity_limit_deg_s, float current_limit_A );
 
-  // Software position limits in joint coordinates. Position commands are clamped.
-  //void setAngleLimitsDeg( float min_angle_deg, float max_angle_deg );
-  //void clearAngleLimits();
-  //bool hasAngleLimits() const { return has_angle_limits; }
-
   //
   bool waitForState( Gim6010_AxisState const & needed_state, u32 timeout_ms = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
   bool waitForTargetAngle( float pos_tolerance_deg = 1.0f, float velocity_tolerance_deg_s = 5.0f, u32 timeout_ms = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
-  //bool waitForPos( float needed_pos, u32 timeout_ms = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
-  //void waitForDuration( u32 duration );
 
   // --------------------------------------- Requests
-  //void requestEncoderEstimates();
   void requestBusVoltageCurrent();
   void requestIq();
 

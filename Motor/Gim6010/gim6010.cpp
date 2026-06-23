@@ -1,5 +1,4 @@
 #include "gim6010.h"
-#include "gim6010_consts.h"
 #include <Dbg/dbg.h>
 #include <Common/common.h>
 #include <MyMath/Common/base.h>
@@ -21,14 +20,9 @@ Gim6010::Gim6010( MyCan & can, u8 node_id, float max_velocity_deg_s, float max_o
   , gear_ratio      ( gear_ratio )
   , angle_addon_deg ( angle_addon_deg )
 
-  //, has_angle_limits( false )
-  //, min_angle_deg   ( 0.0f )
-  //, max_angle_deg   ( 0.0f )
-
   , is_inverted ( is_inverted )
   , mode        ( Gim6010_ControlMode::UNKNOWN )
 
-  //, target_pos_turns  ( 0.0f )
   , target_angle_deg  ( 0.0f )
   , has_target        ( false )
 {
@@ -69,29 +63,6 @@ bool Gim6010::setLimitsDeg( float velocity_limit_deg_s, float current_limit_A )
   return HAL_OK == res;
 }
 
-/*
-void Gim6010::setAngleLimitsDeg( float new_min_angle_deg, float new_max_angle_deg )
-{
-  MyAssert( new_max_angle_deg > new_min_angle_deg );
-
-  min_angle_deg = new_min_angle_deg;
-  max_angle_deg = new_max_angle_deg;
-  has_angle_limits = true;
-
-  logg(
-    "Gim6010::setAngleLimitsDeg() node_id %d [%0.2f, %0.2f] deg",
-    node_id,
-    min_angle_deg,
-    max_angle_deg
-  );
-}
-
-void Gim6010::clearAngleLimits()
-{
-  has_angle_limits = false;
-}
-*/
-
 bool Gim6010::waitForState( Gim6010_AxisState const & needed_state, u32 timeout_ms )
 {
   logg( "-----------------------------------------" );
@@ -125,14 +96,10 @@ bool Gim6010::waitForState( Gim6010_AxisState const & needed_state, u32 timeout_
 
 bool Gim6010::waitForTargetAngle( float pos_tolerance_deg, float velocity_tolerance_deg_s, u32 timeout_ms )
 {
-  //logg( "-----------------------------------------" );
-  //logg( "Gim6010::waitForTargetAngle( pos_tolerance_deg %0.3f, velocity_tolerance_deg_s %0.3f )  node_id %d  has_target %s  target_pos_turns %0.3f", pos_tolerance_deg, velocity_tolerance_deg_s, node_id, B2STR(has_target), target_pos_turns );
+  //logg( "Gim6010::waitForTargetAngle( pos_tolerance_deg %0.3f, velocity_tolerance_deg_s %0.3f )  node_id %d  has_target %s  target_angle_deg %0.3f", pos_tolerance_deg, velocity_tolerance_deg_s, node_id, B2STR(has_target), target_angle_deg );
 
   if ( !has_target )
     return false;
-
-  //float target_turns  = target_pos_turns;
-  //float pos_tolerance_turns = pos_tolerance_deg * (gear_ratio / 360.0f);
 
   u8 motor_id = motorId();
   MotorState const & motor = motors_snapshot[motor_id];
@@ -154,15 +121,8 @@ bool Gim6010::waitForTargetAngle( float pos_tolerance_deg, float velocity_tolera
     if ( t - motor.encoder.last_t > 200 ) // no new data from encoder
       continue;
 
-    //float pos = motor.encoder.pos;
-    //float vel = motor.encoder.vel;
-
-    //can.checkCanHealth( 200,  motor_id );
-
     position_deg    = motorTurnsToJointAngleDeg         ( motor.encoder.pos );
     velocity_deg_s  = motorTurnsPerSecToJointVelocityDeg( motor.encoder.vel );
-
-    //logg( "  pos %0.3f  vel %0.3f", pos, vel );
 
     if ( fabsf( position_deg - target_angle_deg ) <= pos_tolerance_deg
       && fabsf( velocity_deg_s ) <= velocity_tolerance_deg_s )
@@ -178,43 +138,24 @@ bool Gim6010::waitForTargetAngle( float pos_tolerance_deg, float velocity_tolera
   return false;
 }
 
-/*
-void Gim6010::waitForDuration( u32 duration )
-{
-  logg( "-----------------------------------------" );
-  logg( "Gim6010::waitForDuration( %d )   node_id %d", duration, node_id );
-
-  u32 t0 = HAL_GetTick();
-
-  while ( (HAL_GetTick() - t0) < duration )
-    HAL_Delay( 10 );
-}
-*/
-
 // ------------------------------------------------------------------------------
-/*
-void Gim6010::requestEncoderEstimates()
-{
-  can.sendStd( node_id, (u8)Gim6010_Command::GET_ENCODER_ESTIMATES, nullptr, 0, true );
-  //HAL_Delay( 10 );
-}
-*/
 void Gim6010::requestBusVoltageCurrent()
 {
   can.sendStd( node_id, (u8)Gim6010_Command::GET_BUS_VOLTAGE_CURRENT, nullptr, 0, true );
-  //HAL_Delay( 10 );
 }
 
 void Gim6010::requestIq()
 {
   can.sendStd( node_id, (u8)Gim6010_Command::GET_IQ, nullptr, 0, true );
-  //HAL_Delay( 10 );
 }
 
 // ------------------------------------------------------------------------------
 bool Gim6010::setModeVelocity()
 {
   logg( "Gim6010::setModeVelocity()  node_id %d  mode %d", node_id, mode );
+
+  if ( isModeVelocity() )
+    return true;
 
   mode = Gim6010_ControlMode::VELOCITY_CONTROL;
 
@@ -227,8 +168,8 @@ bool Gim6010::setModePosition()
 {
   logg( "Gim6010::setModePosition()  node_id %d  mode %d", node_id, mode );
 
-  //if ( isModePosition() )
-  //  return;
+  if ( isModePosition() )
+    return true;
 
   mode = Gim6010_ControlMode::POSITION_CONTROL;
 
@@ -288,9 +229,9 @@ bool Gim6010::isInClosedLoop()
   if ( m.heartbeat.last_t == 0 )
     return false;
 
-  // заодно проверяем свежесть heartbeat — иначе состояние устарело/мотор offline
+  // At the same time, we check the freshness of the heartbeat - otherwise the status is outdated/the engine is offline
   u32 age = HAL_GetTick() - m.heartbeat.last_t;
-  if ( age > 300 )  // мс; heartbeat обычно ~10 Гц
+  if ( age > 300 )  // ms; heartbeat is usually ~10 Hz
     return false;
 
   return m.heartbeat.axis_state == (u8)Gim6010_AxisState::CLOSED_LOOP_CONTROL;
@@ -321,6 +262,7 @@ bool Gim6010::checkIsAlive( u32 timeout_ms )
   if ( fault )
   {
     logErr( "node_id %d FAULT, err 0x%08lX", node_id, m.heartbeat.axis_error );
+    // TODO:
     //stop();   // или setStateIdle() + clear_errors + повторный arming
     return false;
   }
@@ -338,8 +280,7 @@ bool Gim6010::checkIsOnline( u32 timeout_ms )
   if ( m.heartbeat.last_t == 0 )
     return false;
 
-  // та же беззнаковая (wrap-safe) разность, что и в таймаутах.
-  // На старте last_t == 0 => age большой => false, пока не придёт первый heartbeat — это правильно.
+  // At the start, last_t == 0 => age large => false, until the first heartbeat arrives - this is correct.
   u32 age = HAL_GetTick() - m.heartbeat.last_t;
   return age < timeout_ms;
 }
@@ -409,23 +350,6 @@ bool Gim6010::setAngleDeg( float angle_deg, float velocity_ff_deg_s, float outpu
     logErr( "Not in POSITION_CONTROL!  mode %d", mode );
     return false;
   }
-/*
-  if ( has_angle_limits )
-  {
-    const float requested_angle_deg = angle_deg;
-    toRange( angle_deg, min_angle_deg, max_angle_deg );
-
-    if ( fabsf(requested_angle_deg - angle_deg) > 0.001f )
-    {
-      logErr(
-        "setAngleDeg: node_id %d target %0.2f clamped to %0.2f deg",
-        node_id,
-        requested_angle_deg,
-        angle_deg
-      );
-    }
-  }
-*/
 
   toRange( velocity_ff_deg_s  , -max_velocity_deg_s  , max_velocity_deg_s   );
   toRange( output_torque_ff_nm, -max_output_torque_Nm, max_output_torque_Nm );
@@ -434,7 +358,6 @@ bool Gim6010::setAngleDeg( float angle_deg, float velocity_ff_deg_s, float outpu
   const float velocity_ff_motor_turns_s = jointVelocityDegToMotorTurnsPerSec( velocity_ff_deg_s );
   const float torque_ff_motor_nm        = outputTorqueToMotorTorque         ( output_torque_ff_nm );
 
-  //target_pos_turns = target_turns;
   target_angle_deg = angle_deg;
   has_target       = true;
 
@@ -493,22 +416,6 @@ bool Gim6010::stopVelocity()
   }
 
   return setVelocityDeg( 0.0f, 0.0f );
-}
-
-
-void Gim6010::logMotorState()
-{
-  u8 motor_id = motorId();
-
-  takeOneMotorSnapshot( motor_id );
-  MotorState const & motor = motors_snapshot[motor_id];
-
-  u32 err = motor.heartbeat.axis_error;
-  Gim6010_AxisState state = (Gim6010_AxisState)motor.heartbeat.axis_state;
-  float pos = motor.encoder.pos;
-  float vel = motor.encoder.vel;
-
-  logg( "motor_id %d (node_id %d)   err %lu  state %d   pos %0.4f   vel %0.4f", motor_id, node_id, err, state, pos, vel );
 }
 
 

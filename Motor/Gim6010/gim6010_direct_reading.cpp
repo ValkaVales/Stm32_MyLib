@@ -1,5 +1,4 @@
 #include "gim6010.h"
-#include "gim6010_consts.h"
 #include <Dbg/dbg.h>
 #include <Common/common.h>
 #include <MyMath/Common/base.h>
@@ -8,6 +7,12 @@
 //!!#ifdef USE_GIM6010
 
 /*
+void Gim6010::requestEncoderEstimates()
+{
+  can.sendStd( node_id, (u8)Gim6010_Command::GET_ENCODER_ESTIMATES, nullptr, 0, true );
+  //HAL_Delay( 10 );
+}
+
 bool Gim6010::readAxisState_fromHeartBeat( Gim6010_AxisState & axis_state )
 {
   //logg( "----- Gim6010::readAxisState_fromHeartBeat()" );

@@ -165,7 +165,7 @@ bool Gim6010::homeToHardStop( HomingConfig const & cfg )
 
   logg( "homing OK:  stop_pos %0.3f  snapped %0.4f  addon %0.2f", stop_pos, snapped, angle_addon_deg );
 
-  // ВАЖНО: первый ход после хоуминга — на НИЗКОМ vel_limit, не на полном.
+  // IMPORTANT: the first move after homing is on LOW vel_limit, not full.
   setLimitsDeg( cfg.post_home_velocity_limit_deg_s, cfg.run_current_A );
   setModePosition();
   setAngleDeg( cfg.stop_angle_deg ); // hold the Stopper position
@@ -183,7 +183,7 @@ bool Gim6010::findJointStopDeg( HomingConfig const & cfg, float dir, float & out
   float stop_pos = 0.0f;
   bool ok = driveToHardStop( cfg, dir, stop_pos );
 
-  // штатные лимиты восстанавливаем в любом случае (упор/неудача)
+  // We will restore the standard limits in any case (stubborn/unsuccessful)
   setLimitsDeg( cfg.run_velocity_limit_deg_s, cfg.run_current_A );
 
   if ( !ok )
@@ -192,7 +192,7 @@ bool Gim6010::findJointStopDeg( HomingConfig const & cfg, float dir, float & out
     return false;
   }
 
-  // НЕ трогаем angle_addon_deg: измеряем угол в ТЕКУЩЕЙ системе отсчёта
+  // DO NOT touch angle_addon_deg: measure the angle in the CURRENT reference frame
   out_stop_angle_deg = motorTurnsToJointAngleDeg( stop_pos );
 
   logg( "findJointStopDeg OK:  node_id %d  dir %+0.0f  stop_angle %0.2f deg", node_id, dir, out_stop_angle_deg );
