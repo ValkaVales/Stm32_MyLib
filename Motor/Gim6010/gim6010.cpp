@@ -21,9 +21,9 @@ Gim6010::Gim6010( MyCan & can, u8 node_id, float max_velocity_deg_s, float max_o
   , gear_ratio      ( gear_ratio )
   , angle_addon_deg ( angle_addon_deg )
 
-  , has_angle_limits( false )
-  , min_angle_deg   ( 0.0f )
-  , max_angle_deg   ( 0.0f )
+  //, has_angle_limits( false )
+  //, min_angle_deg   ( 0.0f )
+  //, max_angle_deg   ( 0.0f )
 
   , is_inverted ( is_inverted )
   , mode        ( Gim6010_ControlMode::UNKNOWN )
@@ -69,6 +69,7 @@ bool Gim6010::setLimitsDeg( float velocity_limit_deg_s, float current_limit_A )
   return HAL_OK == res;
 }
 
+/*
 void Gim6010::setAngleLimitsDeg( float new_min_angle_deg, float new_max_angle_deg )
 {
   MyAssert( new_max_angle_deg > new_min_angle_deg );
@@ -89,6 +90,7 @@ void Gim6010::clearAngleLimits()
 {
   has_angle_limits = false;
 }
+*/
 
 bool Gim6010::waitForState( Gim6010_AxisState const & needed_state, u32 timeout_ms )
 {
@@ -407,7 +409,7 @@ bool Gim6010::setAngleDeg( float angle_deg, float velocity_ff_deg_s, float outpu
     logErr( "Not in POSITION_CONTROL!  mode %d", mode );
     return false;
   }
-
+/*
   if ( has_angle_limits )
   {
     const float requested_angle_deg = angle_deg;
@@ -423,6 +425,7 @@ bool Gim6010::setAngleDeg( float angle_deg, float velocity_ff_deg_s, float outpu
       );
     }
   }
+*/
 
   toRange( velocity_ff_deg_s  , -max_velocity_deg_s  , max_velocity_deg_s   );
   toRange( output_torque_ff_nm, -max_output_torque_Nm, max_output_torque_Nm );

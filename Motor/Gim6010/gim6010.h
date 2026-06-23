@@ -24,9 +24,9 @@ private:
   float gear_ratio;
   float angle_addon_deg;
 
-  bool  has_angle_limits;
-  float min_angle_deg;
-  float max_angle_deg;
+  //bool  has_angle_limits;
+  //float min_angle_deg;
+  //float max_angle_deg;
 
   bool is_inverted;
 
@@ -55,9 +55,9 @@ public:
   bool setLimitsDeg( float velocity_limit_deg_s, float current_limit_A );
 
   // Software position limits in joint coordinates. Position commands are clamped.
-  void setAngleLimitsDeg( float min_angle_deg, float max_angle_deg );
-  void clearAngleLimits();
-  bool hasAngleLimits() const { return has_angle_limits; }
+  //void setAngleLimitsDeg( float min_angle_deg, float max_angle_deg );
+  //void clearAngleLimits();
+  //bool hasAngleLimits() const { return has_angle_limits; }
 
   //
   bool waitForState( Gim6010_AxisState const & needed_state, u32 timeout_ms = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
