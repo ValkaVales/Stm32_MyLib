@@ -23,8 +23,10 @@ Gim6010::Gim6010( MyCan & can, u8 node_id, float max_velocity_deg_s, float max_o
   , is_inverted ( is_inverted )
   , mode        ( Gim6010_ControlMode::UNKNOWN )
 
-  , target_angle_deg  ( 0.0f )
-  , has_target        ( false )
+  , target_angle_deg      ( 0.0f )
+  , target_velocity_deg_s ( 0.0f )
+  , has_target_angle      ( false )
+  , has_target_velocity   ( false )
 {
   MyAssert( node_id >= 1 );
   MyAssert( motorId() < MOTORS_COUNT );
@@ -98,7 +100,7 @@ bool Gim6010::waitForTargetAngle( float pos_tolerance_deg, float velocity_tolera
 {
   //logg( "Gim6010::waitForTargetAngle( pos_tolerance_deg %0.3f, velocity_tolerance_deg_s %0.3f )  node_id %d  has_target %s  target_angle_deg %0.3f", pos_tolerance_deg, velocity_tolerance_deg_s, node_id, B2STR(has_target), target_angle_deg );
 
-  if ( !has_target )
+  if ( !has_target_angle )
     return false;
 
   u8 motor_id = motorId();
@@ -133,8 +135,8 @@ bool Gim6010::waitForTargetAngle( float pos_tolerance_deg, float velocity_tolera
     }
   }
 
-  logg( "Gim6010::waitForTargetAngle( pos_tolerance_deg %0.3f, velocity_tolerance_deg_s %0.3f )  TIMEOUT  node_id %d  has_target %s  target_angle_deg %0.3f  position_deg %0.3f  velocity_deg_s %0.3f",
-      pos_tolerance_deg, velocity_tolerance_deg_s, node_id, B2STR(has_target), target_angle_deg, position_deg, velocity_deg_s );
+  logg( "Gim6010::waitForTargetAngle( pos_tolerance_deg %0.3f, velocity_tolerance_deg_s %0.3f )  TIMEOUT  node_id %d  has_target_angle %s  target_angle_deg %0.3f  position_deg %0.3f  velocity_deg_s %0.3f",
+      pos_tolerance_deg, velocity_tolerance_deg_s, node_id, B2STR(has_target_angle), target_angle_deg, position_deg, velocity_deg_s );
   return false;
 }
 
@@ -158,6 +160,8 @@ bool Gim6010::setModeVelocity()
     return true;
 
   mode = Gim6010_ControlMode::VELOCITY_CONTROL;
+  has_target_angle    = false;
+  has_target_velocity = false;
 
   HAL_StatusTypeDef res = can.sendTwoU32( node_id, (u8)Gim6010_Command::SET_CONTROLLER_MODE, (u32)Gim6010_ControlMode::VELOCITY_CONTROL, (u32)Gim6010_InputMode::PASSTHROUGH );
   HAL_Delay( 5 );
@@ -172,6 +176,8 @@ bool Gim6010::setModePosition()
     return true;
 
   mode = Gim6010_ControlMode::POSITION_CONTROL;
+  has_target_angle    = false;
+  has_target_velocity = false;
 
   HAL_StatusTypeDef res = can.sendTwoU32( node_id, (u8)Gim6010_Command::SET_CONTROLLER_MODE, (u32)Gim6010_ControlMode::POSITION_CONTROL, (u32)Gim6010_InputMode::PASSTHROUGH ); // POS_FILTER
   HAL_Delay( 5 );
@@ -182,6 +188,9 @@ bool Gim6010::setModePosition()
 bool Gim6010::setStateIdle() // motor disable
 {
   logg( "Gim6010::setStateIdle()  node_id %d", node_id );
+  has_target_angle    = false;
+  has_target_velocity = false;
+
   can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::IDLE );
   return waitForState( Gim6010_AxisState::IDLE );
 }
@@ -189,6 +198,9 @@ bool Gim6010::setStateIdle() // motor disable
 bool Gim6010::setStateClosedLoop() // motor enable
 {
   logg( "Gim6010::setStateClosedLoop()  node_id %d", node_id );
+  has_target_angle    = false;
+  has_target_velocity = false;
+
   can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::CLOSED_LOOP_CONTROL );
   return waitForState( Gim6010_AxisState::CLOSED_LOOP_CONTROL );
 }
@@ -196,6 +208,9 @@ bool Gim6010::setStateClosedLoop() // motor enable
 bool Gim6010::calibrateMotor()
 {
   logg( "Gim6010::calibrateMotor()  node_id %d", node_id );
+  has_target_angle    = false;
+  has_target_velocity = false;
+
   can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::MOTOR_CALIBRATION );
   if ( !waitForState( Gim6010_AxisState::MOTOR_CALIBRATION, 500 ) ) return false;
   return waitForState( Gim6010_AxisState::IDLE );
@@ -204,6 +219,9 @@ bool Gim6010::calibrateMotor()
 bool Gim6010::calibrateEncoder()
 {
   logg( "Gim6010::calibrateEncoder()  node_id %d", node_id );
+  has_target_angle    = false;
+  has_target_velocity = false;
+
   can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::ENCODER_OFFSET_CALIBRATION );
   if ( !waitForState( Gim6010_AxisState::ENCODER_OFFSET_CALIBRATION, 500 ) ) return false;
   return waitForState( Gim6010_AxisState::IDLE );
@@ -212,6 +230,9 @@ bool Gim6010::calibrateEncoder()
 bool Gim6010::calibrateEncoderIndex()
 {
   logg( "Gim6010::calibrateEncoderIndex()  node_id %d", node_id );
+  has_target_angle    = false;
+  has_target_velocity = false;
+
   can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::ENCODER_INDEX_SEARCH );
   if ( !waitForState( Gim6010_AxisState::ENCODER_INDEX_SEARCH, 500 ) ) return false;
   return waitForState( Gim6010_AxisState::IDLE );
@@ -355,6 +376,9 @@ bool Gim6010::setAngleDeg( float angle_deg, float velocity_ff_deg_s, float outpu
     return false;
   }
 
+  if ( eq( angle_deg, target_angle_deg ) )
+    return true;
+
   toRange( velocity_ff_deg_s  , -max_velocity_deg_s  , max_velocity_deg_s   );
   toRange( output_torque_ff_nm, -max_output_torque_Nm, max_output_torque_Nm );
 
@@ -363,7 +387,7 @@ bool Gim6010::setAngleDeg( float angle_deg, float velocity_ff_deg_s, float outpu
   const float torque_ff_motor_nm        = outputTorqueToMotorTorque         ( output_torque_ff_nm );
 
   target_angle_deg = angle_deg;
-  has_target       = true;
+  has_target_angle = true;
 
   u8 b[8];
 
@@ -394,6 +418,12 @@ bool Gim6010::setVelocityDeg( float velocity_deg_s, float output_torque_ff_nm )
   }
 
   toRange( velocity_deg_s, -max_velocity_deg_s, max_velocity_deg_s );
+
+  if ( eq( velocity_deg_s, target_velocity_deg_s ) )
+    return true;
+
+  target_velocity_deg_s = velocity_deg_s;
+  has_target_velocity   = true;
 
   const float motor_velocity_turns_s  = jointVelocityDegToMotorTurnsPerSec( velocity_deg_s );
   const float motor_torque_ff_nm      = outputTorqueToMotorTorque         ( output_torque_ff_nm );

@@ -32,9 +32,10 @@ private:
 
   Gim6010_ControlMode mode;
 
-  //float target_pos_turns; // последняя заданная цель (в оборотах мотора)
   float target_angle_deg;
-  bool  has_target;
+  float target_velocity_deg_s;
+  bool  has_target_angle;
+  bool  has_target_velocity;
 
 public:
   Gim6010( MyCan & can, u8 node_id, float max_velocity_deg_s, float max_output_torque_Nm, float gear_ratio, float angle_addon_deg, bool is_inverted = false );
