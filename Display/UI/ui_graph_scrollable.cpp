@@ -141,10 +141,10 @@ void UIGraphScrollable::redraw()
   // draw cursor
   i16 cursor_x = w / 2;
   if ( isLess( xx, clipped_shift ) )
-    cursor_x = (i16)lerp( xx, clipped_shift - 0.5f, clipped_shift, 0.0f, (float)cursor_x );
+    cursor_x = (i16)remapNumber( xx, clipped_shift - 0.5f, clipped_shift, 0.0f, (float)cursor_x );
   else
   if ( isGreater( xx, clipped_shift ) )
-    cursor_x = (i16)lerp( xx, clipped_shift, clipped_shift + 0.5f, (float)cursor_x, (float)w );
+    cursor_x = (i16)remapNumber( xx, clipped_shift, clipped_shift + 0.5f, (float)cursor_x, (float)w );
 
   logg( "shift_x %0.2f  clipped_shift %0.2f  mapped_shift %0.2f  cursor_x %d", shift_x, clipped_shift, mapped_shift, cursor_x );
   //if ( cursor_x < w - 1 )
@@ -174,8 +174,8 @@ void UIGraphScrollable::redraw()
   // draw
   for ( u16 i = 0; i < w; ++i )
   {
-    u16 j1 = lerp(       i     , (u16)0, (u16)w, k1, k2 );
-    u16 j2 = lerp( (u16)(i + 1), (u16)0, (u16)w, k1, k2 );
+    u16 j1 = remapNumber(       i     , (u16)0, (u16)w, k1, k2 );
+    u16 j2 = remapNumber( (u16)(i + 1), (u16)0, (u16)w, k1, k2 );
 
     float value;
     if ( j2 <= j1 )
@@ -196,7 +196,7 @@ void UIGraphScrollable::redraw()
       continue;
     }
 
-    i16 mapped_value = lerp( value, min_value, max_value, (float)(h), 0.0f );
+    i16 mapped_value = remapNumber( value, min_value, max_value, (float)(h), 0.0f );
     drawOneValue( (i16)i, mapped_value );
   }
 }

@@ -132,8 +132,8 @@ i16 UiGraphWithMemory::drawOneValue( i16 x, i16 value1, i16 value2 )
 {
   //i16 k1 = interpolate( value1, limit1_min, limit1_max, h, 0 );
   //i16 k2 = interpolate( value2, limit2_min, limit2_max, h, 0 );
-  i16 k1 = lerp( value1, limit1_min, limit1_max, (i16)(h), (i16)0 );
-  i16 k2 = lerp( value2, limit2_min, limit2_max, (i16)(h), (i16)0 );
+  i16 k1 = remapNumber( value1, limit1_min, limit1_max, (i16)(h), (i16)0 );
+  i16 k2 = remapNumber( value2, limit2_min, limit2_max, (i16)(h), (i16)0 );
 
   i16 y1        = y0 + k1;
   i16 y2        = y0 + k2;
@@ -171,7 +171,7 @@ void UiGraphWithMemory::drawMomentGraph( u16 const * moment_arr, u16 moment_coun
   {
     i16 k = *p++;
     //i16 k1 = interpolate( k, 0, 4095, h, 0 );
-    i16 k1 = lerp( k, 0, 4095, h, 0 );
+    i16 k1 = remapNumber( k, 0, 4095, h, 0 );
 
     i16 x = x0 + i;// (i * w) / ARR_SIZE;
     i16 y = y0 + k1;

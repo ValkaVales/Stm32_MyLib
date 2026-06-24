@@ -32,8 +32,6 @@ public:
 
   void normalize();
 
-  Vector2i xyToVector2i() const;
-
   void operator += ( Vector3f const & v );
   void operator -= ( Vector3f const & v );
   void operator *= ( float d );
@@ -51,5 +49,11 @@ public:
   //
   float    operator *  ( Vector3f const & v ) const;
   Vector3f crossProduct( Vector3f const & v ) const;
+
+  //
+  static Vector3f lerpVectors( Vector3f const& a, Vector3f const& b, float t );
+
+  //
+  Vector2i xyToVector2i() const;
 };
 

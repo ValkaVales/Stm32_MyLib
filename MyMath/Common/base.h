@@ -132,6 +132,12 @@ inline void toRange( T & val, T min_val, T max_val )
   if ( val > max_val )
     val = max_val;
 }
+
+inline void to01range( float & val )
+{
+  toRange( val, 0.0f, 1.0f );
+}
+
 /*
 template <class T>
 inline void getMinMax( T v1, T v2, T & min_v, T & max_v )
@@ -141,19 +147,26 @@ inline void getMinMax( T v1, T v2, T & min_v, T & max_v )
 }
 */
 template <class T>
-inline T lerp( T v, T v_min, T v_max, T out_min, T out_max )
+inline T remapNumber( T v, T v_min, T v_max, T out_min, T out_max )
 {
   float ratio = ((float)v - v_min) / ((float)v_max - v_min);
   return out_min + (T)(ratio * (out_max - out_min));
 }
+
+template <class T>
+inline T lerpNumber( T a, T b, T t ) // t = 0.0 ... 1.0
+{
+  return a + t * (b - a);
+}
+
+float fractionalPart      ( float x );
+float fractionalPartSigned( float x );
 
 template <typename T>
 inline bool checkAngle180( T angle, T e = EPSILON )
 {
   return ge( angle, -PI ) && le( angle, PI );
 }
-
-float wrap01( float x );
 
 float normalizeAnglePi( float angle_rad );
 float angleDelta( float from, float to );

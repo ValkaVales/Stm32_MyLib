@@ -195,6 +195,16 @@ Vector3f Vector3f::crossProduct( Vector3f const & v ) const
 }
 
 // -------------------------------------------------------------------------
+Vector3f Vector3f::lerpVectors( Vector3f const& a, Vector3f const& b, float t )
+{
+  return Vector3f(
+    a.x + (b.x - a.x) * t,
+    a.y + (b.y - a.y) * t,
+    a.z + (b.z - a.z) * t
+  );
+}
+
+// -------------------------------------------------------------------------
 Vector2i Vector3f::xyToVector2i() const
 {
   return Vector2i( (int)x, (int)y );

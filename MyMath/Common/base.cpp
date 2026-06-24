@@ -3,7 +3,7 @@
 #include <Dbg/dbg.h>
 
 
-float wrap01( float x )
+float fractionalPart( float x )
 {
   x -= floorf( x );
 
@@ -11,6 +11,16 @@ float wrap01( float x )
     x += 1.0f;
 
   return x;
+}
+
+float fractionalPartSigned( float x )
+{
+  x = fmod( x + 0.5f, 1.0f );
+
+  if ( x < 0.0f )
+    x += 1.0f;
+
+  return x - 0.5f;
 }
 
 float normalizeAnglePi( float angle )
