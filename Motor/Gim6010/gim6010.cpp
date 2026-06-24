@@ -98,7 +98,7 @@ bool Gim6010::waitForState( Gim6010_AxisState const & needed_state, u32 timeout_
 
 bool Gim6010::waitForTargetAngle( float pos_tolerance_deg, float velocity_tolerance_deg_s, u32 timeout_ms )
 {
-  //logg( "Gim6010::waitForTargetAngle( pos_tolerance_deg %0.3f, velocity_tolerance_deg_s %0.3f )  node_id %d  has_target %s  target_angle_deg %0.3f", pos_tolerance_deg, velocity_tolerance_deg_s, node_id, B2STR(has_target), target_angle_deg );
+  //logg( "Gim6010::waitForTargetAngle( pos_tolerance_deg %0.3f, velocity_tolerance_deg_s %0.3f )  node_id %d  has_target_angle %s  target_angle_deg %0.3f", pos_tolerance_deg, velocity_tolerance_deg_s, node_id, B2STR(has_target_angle), target_angle_deg );
 
   if ( !has_target_angle )
     return false;
@@ -368,7 +368,7 @@ bool Gim6010::setAngleRad( float angle_rad, float velocity_ff_rad_s, float outpu
 
 bool Gim6010::setAngleDeg( float angle_deg, float velocity_ff_deg_s, float output_torque_ff_nm )
 {
-  //logg( "Gim6010::setAngleDeg( %0.3f )   node_id %d", angle_deg, node_id );
+  //logg( "Gim6010::setAngleDeg( %0.2f )   target_angle_deg %0.2f  node_id %d", angle_deg, target_angle_deg, node_id );
 
   if ( !isModePosition() )
   {
@@ -376,7 +376,7 @@ bool Gim6010::setAngleDeg( float angle_deg, float velocity_ff_deg_s, float outpu
     return false;
   }
 
-  if ( eq( angle_deg, target_angle_deg ) )
+  if ( has_target_angle && eq( angle_deg, target_angle_deg ) )
     return true;
 
   toRange( velocity_ff_deg_s  , -max_velocity_deg_s  , max_velocity_deg_s   );
@@ -419,7 +419,7 @@ bool Gim6010::setVelocityDeg( float velocity_deg_s, float output_torque_ff_nm )
 
   toRange( velocity_deg_s, -max_velocity_deg_s, max_velocity_deg_s );
 
-  if ( eq( velocity_deg_s, target_velocity_deg_s ) )
+  if ( has_target_velocity && eq( velocity_deg_s, target_velocity_deg_s ) )
     return true;
 
   target_velocity_deg_s = velocity_deg_s;
