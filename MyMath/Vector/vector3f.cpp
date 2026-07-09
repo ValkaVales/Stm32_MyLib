@@ -10,7 +10,7 @@ Vector3f::Vector3f()
 {
 }
 
-Vector3f::Vector3f( float x, float y, float z )
+Vector3f::Vector3f( Real x, Real y, Real z )
   : x ( x )
   , y ( y )
   , z ( z )
@@ -31,14 +31,14 @@ void Vector3f::reset()
   z = 0.0;
 }
 
-void Vector3f::set( float x, float y, float z )
+void Vector3f::set( Real x, Real y, Real z )
 {
   this->x = x;
   this->y = y;
   this->z = z;
 }
 
-bool Vector3f::isEqual( Vector3f const & v, float eps ) const
+bool Vector3f::isEqual( Vector3f const & v, Real eps ) const
 {
   return
     eq( x, v.x, eps ) &&
@@ -46,22 +46,22 @@ bool Vector3f::isEqual( Vector3f const & v, float eps ) const
     eq( z, v.z, eps );
 }
 
-float Vector3f::length() const
+Real Vector3f::length() const
 {
   return sqrt( lengthSqr() );
 }
 
-float Vector3f::lengthSqr() const
+Real Vector3f::lengthSqr() const
 {
   return sqr( x ) + sqr( y ) + sqr( z );
 }
 
-float Vector3f::distTo( Vector3f const & v ) const
+Real Vector3f::distTo( Vector3f const & v ) const
 {
   return sqrt( distToSqr( v ) );
 }
 
-float Vector3f::distToSqr( Vector3f const & v ) const
+Real Vector3f::distToSqr( Vector3f const & v ) const
 {
   return
       sqr( v.x - x )
@@ -70,14 +70,14 @@ float Vector3f::distToSqr( Vector3f const & v ) const
     ;
 }
 
-float Vector3f::cosPhiBetween( Vector3f const & v ) const
+Real Vector3f::cosPhiBetween( Vector3f const & v ) const
 {
-  float len1 =   length();
-  float len2 = v.length();
+  Real len1 =   length();
+  Real len2 = v.length();
 
   MyAssertRet( !isZero( len1 ) && !isZero( len2 ) );
 
-  float dot_product = (*this) * v;
+  Real dot_product = (*this) * v;
   return dot_product / (len1 * len2);
 }
 
@@ -88,7 +88,7 @@ bool Vector3f::isZeroVector() const
 
 void Vector3f::normalize()
 {
-  float len = length();
+  Real len = length();
   MyAssert( !isZero( len ) );
   /*if ( isZero(len) )
   {
@@ -118,14 +118,14 @@ void Vector3f::operator -= ( Vector3f const & v )
   z -= v.z;
 }
 
-void Vector3f::operator *= ( float d )
+void Vector3f::operator *= ( Real d )
 {
   x *= d;
   y *= d;
   z *= d;
 }
 
-void Vector3f::operator /= ( float d )
+void Vector3f::operator /= ( Real d )
 {
   MyAssert( !isZero( d ) );
   x /= d;
@@ -158,7 +158,7 @@ Vector3f Vector3f::operator - ( Vector3f const & v ) const
   );
 }
 
-Vector3f Vector3f::operator * ( float d ) const
+Vector3f Vector3f::operator * ( Real d ) const
 {
   return Vector3f(
     x * d,
@@ -167,7 +167,7 @@ Vector3f Vector3f::operator * ( float d ) const
   );
 }
 
-Vector3f Vector3f::operator / ( float d ) const
+Vector3f Vector3f::operator / ( Real d ) const
 {
   //!!MyAssert( !isZero( d ) );
   return Vector3f(
@@ -178,7 +178,7 @@ Vector3f Vector3f::operator / ( float d ) const
 }
 
 // -------------------------------------------------------------------------
-float Vector3f::operator * ( Vector3f const & v ) const
+Real Vector3f::operator * ( Vector3f const & v ) const
 {
   return x * v.x
        + y * v.y
@@ -195,7 +195,7 @@ Vector3f Vector3f::crossProduct( Vector3f const & v ) const
 }
 
 // -------------------------------------------------------------------------
-Vector3f Vector3f::lerpVectors( Vector3f const& a, Vector3f const& b, float t )
+Vector3f Vector3f::lerpVectors( Vector3f const& a, Vector3f const& b, Real t )
 {
   return Vector3f(
     a.x + (b.x - a.x) * t,

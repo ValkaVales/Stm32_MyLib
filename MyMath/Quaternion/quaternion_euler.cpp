@@ -3,14 +3,14 @@
 #include "Dbg/dbg.h"
 
 
-void Quaternion::fromEulerAnglesDeg( float roll, float pitch, float yaw )
+void Quaternion::fromEulerAnglesDeg( Real roll, Real pitch, Real yaw )
 {
   fromEulerAngles( DEG2RAD(roll), DEG2RAD(pitch), DEG2RAD(yaw) );
 }
 
-void Quaternion::fromEulerAngles( float roll, float pitch, float yaw )
+void Quaternion::fromEulerAngles( Real roll, Real pitch, Real yaw )
 {
-  const float COEFF = 0.5f;
+  const Real COEFF = 0.5f;
 
   roll  *= COEFF;
   pitch *= COEFF;
@@ -20,13 +20,13 @@ void Quaternion::fromEulerAngles( float roll, float pitch, float yaw )
   // Second, rotate around X axis (pitch)
   // Third , rotate around Z axis (yaw)
 
-  float cos_x = cosf( pitch );
-  float cos_y = cosf( roll  );
-  float cos_z = cosf( yaw   );
+  Real cos_x = cosf( pitch );
+  Real cos_y = cosf( roll  );
+  Real cos_z = cosf( yaw   );
 
-  float sin_x = sinf( pitch );
-  float sin_y = sinf( roll  );
-  float sin_z = sinf( yaw   );
+  Real sin_x = sinf( pitch );
+  Real sin_y = sinf( roll  );
+  Real sin_z = sinf( yaw   );
 
   s = cos_x * cos_y * cos_z + sin_x * sin_y * sin_z;
 
@@ -37,26 +37,26 @@ void Quaternion::fromEulerAngles( float roll, float pitch, float yaw )
   MyAssert( eq( length(), 1.0f, 1e-7f ) );
 }
 
-void Quaternion::toEulerAngles( float & roll, float & pitch, float & yaw ) const
+void Quaternion::toEulerAngles( Real & roll, Real & pitch, Real & yaw ) const
 {
-  float x = v.x;
-  float y = v.y;
-  float z = v.z;
+  Real x = v.x;
+  Real y = v.y;
+  Real z = v.z;
 
-  float s2 = s * s;
-  float x2 = x * x;
-  float y2 = y * y;
-  float z2 = z * z;
+  Real s2 = s * s;
+  Real x2 = x * x;
+  Real y2 = y * y;
+  Real z2 = z * z;
 
-  float t0 = 2.0f * (s * y + x * z);
-  float t1 = s2 + x2 - z2 - y2;
+  Real t0 = 2.0f * (s * y + x * z);
+  Real t1 = s2 + x2 - z2 - y2;
   roll = atan2f( t0, t1 );
 
-  float t2 = 2.0f * (s * x + z * y);
-  float t3 = s2 - x2 - z2 + y2;
+  Real t2 = 2.0f * (s * x + z * y);
+  Real t3 = s2 - x2 - z2 + y2;
   pitch = atan2f( t2, t3 );
 
-  float t4 = 2.0f * (s * z - x * y);
+  Real t4 = 2.0f * (s * z - x * y);
   toRange( t4, -1.0f, 1.0f );
   yaw = asinf( t4 );
 }

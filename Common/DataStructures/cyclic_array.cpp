@@ -7,8 +7,8 @@
 /*
 volatile void fakeCyclicArrayFunc()
 {
-  CyclicArray<u16>   ca1( 1 );
-  CyclicArray<float> ca2( 1 );
+  CyclicArray<u16>  ca1( 1 );
+  CyclicArray<Real> ca2( 1 );
 
   ca2.push( 0.0f );
   ca2.pop();

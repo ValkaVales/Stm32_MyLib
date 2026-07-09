@@ -23,18 +23,18 @@ void Quaternion::rotateByRotationQuaternion( Quaternion const& rotation_quaterni
   normalize();
 }
 
-void Quaternion::rotateByAngularSpeedVector( Vector3f const& angular_speed, float dt )
+void Quaternion::rotateByAngularSpeedVector( Vector3f const& angular_speed, Real dt )
 {
   // Convert angular speed into a quaternion, which represent the rotation increment
   Quaternion delta_rotation( 1.0f, angular_speed * (dt / 2.0f) );
   rotateByRotationQuaternion( delta_rotation );
 }
 
-Quaternion Quaternion::calcRotationQuaternion( Vector3f const& normal, float angle )
+Quaternion Quaternion::calcRotationQuaternion( Vector3f const& normal, Real angle )
 {
-  float a2 = angle / 2.0f; // div 2, because later in rotateVector3() we actually rotate it twice.
-  float cosa = cosf( a2 );
-  float sina = sinf( a2 );
+  Real a2 = angle / 2.0f; // div 2, because later in rotateVector3() we actually rotate it twice.
+  Real cosa = cosf( a2 );
+  Real sina = sinf( a2 );
 
   return Quaternion( cosa, normal * sina );
 }
@@ -44,7 +44,7 @@ Quaternion Quaternion::calcRotationFromVectorToVector( Vector3f const& v0, Vecto
   // Based on Stan Melax's article in Game Programming Gems, 1 article
   Quaternion res;
 
-  float cos_theta = v0 * v1;
+  Real cos_theta = v0 * v1;
   if ( ge( cos_theta, 1.0f ) ) // If dot == 1, vectors are the same
   {
     res.setIdentity();
@@ -75,7 +75,7 @@ Quaternion Quaternion::calcRotationFromVectorToVector( Vector3f const& v0, Vecto
   }
 
   //
-  float s = sqrtf( (1 + cos_theta) * 2.0f );
+  Real s = sqrtf( (1 + cos_theta) * 2.0f );
   Vector3f axis2 = v0.crossProduct( v1 ) / s;
 
   res.s = s * 0.5f;

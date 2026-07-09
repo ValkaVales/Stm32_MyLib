@@ -11,6 +11,6 @@ public:
 
 public:
   Segment3F();
-  Segment3F( float x1, float y1, float z1,  float x2, float y2, float z2 );
+  Segment3F( Real x1, Real y1, Real z1,  Real x2, Real y2, Real z2 );
 };
 

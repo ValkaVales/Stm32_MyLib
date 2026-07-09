@@ -4,7 +4,7 @@
 #include "Dbg/dbg.h"
 #include <stdio.h> // for sprintf
 
-const float MATRIX_EPSILON = 1e-7f;
+const Real MATRIX_EPSILON = 1e-7f;
 
 
 Matrix::Matrix( u8 dimy, u8 dimx, char const * name )
@@ -16,7 +16,7 @@ Matrix::Matrix( u8 dimy, u8 dimx, char const * name )
 {
   MyAssert( dimx >= 1 && dimy >= 1 );
 
-  m = new float[dimx * dimy];
+  m = new Real[dimx * dimy];
 }
 
 Matrix::Matrix( Matrix const& other )
@@ -26,7 +26,7 @@ Matrix::Matrix( Matrix const& other )
   , size  ( other.size )
   , name  ( NULL )
 {
-  m = new float[size];
+  m = new Real[size];
   for ( u16 i = 0; i < size; ++i )
     m[i] = other.m[i];
 }
@@ -42,7 +42,7 @@ void Matrix::makeAllZero()
     m[i] = 0.0f;
 }
 
-void Matrix::makeAllValue( float v )
+void Matrix::makeAllValue( Real v )
 {
   for ( u16 i = 0; i < size; ++i )
     m[i] = v;
@@ -76,7 +76,7 @@ void Matrix::show()
 
     for ( u8 i = 0; i < dimx; ++i )
     {
-      float v = (*this)[j][i];
+      Real v = (*this)[j][i];
       snprintf( buf2, LEN2, "%0.2f  ", v );
       my_strncat( buf1, LEN1, buf2, LEN2 );
     }
@@ -127,13 +127,13 @@ void Matrix::operator-=( Matrix const & other )
     m[i] -= other.m[i];
 }
 
-void Matrix::operator*=( float d )
+void Matrix::operator*=( Real d )
 {
   for ( u16 i = 0; i < size; ++i )
     m[i] *= d;
 }
 
-void Matrix::operator/=( float d )
+void Matrix::operator/=( Real d )
 {
   MyAssert( !isZero( d ) );
 
@@ -159,14 +159,14 @@ Matrix Matrix::operator-( Matrix const& other ) const
   return res;
 }
 
-Matrix Matrix::operator*( float v ) const
+Matrix Matrix::operator*( Real v ) const
 {
   Matrix res = *this;
   res *= v;
   return res;
 }
 
-Matrix Matrix::operator/( float v ) const
+Matrix Matrix::operator/( Real v ) const
 {
   Matrix res = *this;
   res /= v;
@@ -186,7 +186,7 @@ Matrix Matrix::operator*( Matrix const & other ) const
   {
     for ( u8 j = 0; j < dimy; ++j )
     {
-      float s = 0;
+      Real s = 0;
       for ( u8 k = 0; k < dimx; ++k )
         s += (*this)[j][k] * other[k][i];
 
@@ -210,13 +210,13 @@ Matrix Matrix::transpose() const
 }
 
 
-float* Matrix::operator[]( u8 i )
+Real* Matrix::operator[]( u8 i )
 {
   MyAssertRet( i >= 0 && i < dimx );
   return m + i * dimy;
 }
 
-float* const Matrix::operator[]( u8 i ) const
+Real* const Matrix::operator[]( u8 i ) const
 {
   MyAssertRet( i >= 0 && i < dimx );
   return m + i * dimy;

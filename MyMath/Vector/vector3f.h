@@ -7,26 +7,26 @@
 class Vector3f
 {
 public:
-  float x;
-  float y;
-  float z;
+  Real x;
+  Real y;
+  Real z;
 
 public:
   Vector3f();
-  Vector3f( float x, float y, float z );
+  Vector3f( Real x, Real y, Real z );
   Vector3f( Vector3f const& v );
 
   void reset();
-  void set( float x, float y, float z );
+  void set( Real x, Real y, Real z );
 
-  bool isEqual( Vector3f const & v, float eps = EPSILON ) const;
+  bool isEqual( Vector3f const & v, Real eps = EPSILON ) const;
 
-  float length   () const;
-  float lengthSqr() const;
+  Real length   () const;
+  Real lengthSqr() const;
 
-  float distTo        ( Vector3f const & v ) const;
-  float distToSqr     ( Vector3f const & v ) const;
-  float cosPhiBetween ( Vector3f const & v ) const;
+  Real distTo        ( Vector3f const & v ) const;
+  Real distToSqr     ( Vector3f const & v ) const;
+  Real cosPhiBetween ( Vector3f const & v ) const;
 
   bool isZeroVector() const;
 
@@ -34,8 +34,8 @@ public:
 
   void operator += ( Vector3f const & v );
   void operator -= ( Vector3f const & v );
-  void operator *= ( float d );
-  void operator /= ( float d );
+  void operator *= ( Real d );
+  void operator /= ( Real d );
 
   // unary operator
   Vector3f operator - () const;
@@ -43,15 +43,15 @@ public:
   // binary operators
   Vector3f operator + ( Vector3f const & v ) const;
   Vector3f operator - ( Vector3f const & v ) const;
-  Vector3f operator * ( float d ) const;
-  Vector3f operator / ( float d ) const;
+  Vector3f operator * ( Real d ) const;
+  Vector3f operator / ( Real d ) const;
 
   //
-  float    operator *  ( Vector3f const & v ) const;
+  Real    operator *  ( Vector3f const & v ) const;
   Vector3f crossProduct( Vector3f const & v ) const;
 
   //
-  static Vector3f lerpVectors( Vector3f const& a, Vector3f const& b, float t );
+  static Vector3f lerpVectors( Vector3f const& a, Vector3f const& b, Real t );
 
   //
   Vector2i xyToVector2i() const;

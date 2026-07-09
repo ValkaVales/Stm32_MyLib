@@ -90,7 +90,7 @@ void Pid::setTunings( PidType Kp, PidType Ki, PidType Kd )
 */
 
 
-PidController::PidController( float param_p, float param_v, float param_a, float param_i, float max_error, float max_delta_error, float max_i_sum )
+PidController::PidController( Real param_p, Real param_v, Real param_a, Real param_i, Real max_error, Real max_delta_error, Real max_i_sum )
   : param_p ( param_p )
   , param_v ( param_v )
   , param_a ( param_a )
@@ -112,13 +112,13 @@ PidController::~PidController()
 {
 }
 
-float PidController::calc( float cur_value, float desired_value, float dt )
+Real PidController::calc( Real cur_value, Real desired_value, Real dt )
 {
-  float x = cur_value - desired_value;
+  Real x = cur_value - desired_value;
   //toRange( x, -max_error, max_error );
 
-  float v = x - x1;
-  float a = (x - 2*x1 + x2);
+  Real v = x - x1;
+  Real a = (x - 2*x1 + x2);
 
   if ( iterations_left_to_init > 0 )
   {

@@ -8,13 +8,13 @@ Quaternion::Quaternion()
 {
 }
 
-Quaternion::Quaternion( float s, Vector3f const & v )
+Quaternion::Quaternion( Real s, Vector3f const & v )
   : s ( s )
   , v ( v )
 {
 }
 
-Quaternion::Quaternion( float s, float x, float y, float z )
+Quaternion::Quaternion( Real s, Real x, Real y, Real z )
   : s ( s )
   , v ( x, y, z )
 {
@@ -42,19 +42,19 @@ Quaternion Quaternion::getInverse() const
   return q;
 }
 
-float Quaternion::length() const
+Real Quaternion::length() const
 {
   return sqrt( lengthSqr() );
 }
 
-float Quaternion::lengthSqr() const
+Real Quaternion::lengthSqr() const
 {
   return sqr( s ) + v.lengthSqr();
 }
 
 void Quaternion::normalize()
 {
-  float len = length();
+  Real len = length();
   //logg( "Quaternion::normalize()   len %0.4f", len );
   MyAssert( !isZero( len ) );
 
@@ -64,7 +64,7 @@ void Quaternion::normalize()
 
 void Quaternion::normalizeSqr() // used only in the getInverse() method!
 {
-  float len_sqr = lengthSqr();
+  Real len_sqr = lengthSqr();
   MyAssert( !isZero( len_sqr ) );
 
   s /= len_sqr;
@@ -77,17 +77,17 @@ void Quaternion::setIdentity()
   v.set( 0.0, 0.0, 0.0 );
 }
 
-float Quaternion::cosPhiBetween( Quaternion const & q ) const
+Real Quaternion::cosPhiBetween( Quaternion const & q ) const
 {
-  float len1 =   length();
-  float len2 = q.length();
+  Real len1 =   length();
+  Real len2 = q.length();
 
   MyAssertRet( !isZero( len1 ) && !isZero( len2 ) );
 
   return dotProduct( q ) / (len1 * len2);
 }
 
-bool Quaternion::isEqual( Quaternion const& q, float epsilon ) const
+bool Quaternion::isEqual( Quaternion const& q, Real epsilon ) const
 {
   return eq( s, q.s, epsilon ) &&
     v.isEqual( q.v, epsilon );

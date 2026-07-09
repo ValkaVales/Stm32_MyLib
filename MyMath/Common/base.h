@@ -26,42 +26,42 @@ inline void minmax2( T a, T b, T& m, T& x )
   }
 }
 
-inline bool eq( float a, float b, float e = EPSILON )
+inline bool eq( Real a, Real b, Real e = EPSILON )
 {
   return fabs( a - b ) <= e;
 }
 
-inline bool ge( float a, float b, float e = EPSILON )
+inline bool ge( Real a, Real b, Real e = EPSILON )
 {
   return a >= b - e;
 }
 
-inline bool le( float a, float b, float e = EPSILON )
+inline bool le( Real a, Real b, Real e = EPSILON )
 {
   return a <= b + e;
 }
 
-inline bool isGreater( float a, float b, float e = EPSILON )
+inline bool isGreater( Real a, Real b, Real e = EPSILON )
 {
   return a > b + e;
 }
 
-inline bool isLess( float a, float b, float e = EPSILON )
+inline bool isLess( Real a, Real b, Real e = EPSILON )
 {
   return a < b - e;
 }
 
-inline bool inRange( float a, float b, float c, float e = EPSILON )
+inline bool inRange( Real a, Real b, Real c, Real e = EPSILON )
 {
   return ge( a, b ) && le( a, c );
 }
 
-inline bool isZero( float a, float e = EPSILON )
+inline bool isZero( Real a, Real e = EPSILON )
 {
   return fabs( a ) <= e;
 }
 
-inline bool isOne( float a, float e = EPSILON )
+inline bool isOne( Real a, Real e = EPSILON )
 {
   return fabs( a - 1.0 ) <= e;
 }
@@ -72,12 +72,12 @@ inline T sqr( T x )
   return x * x;
 }
 /*
-inline bool between01( float a, float e = EPSILON )
+inline bool between01( Real a, Real e = EPSILON )
 {
   return a >= -e && a <= 1.0 + e;
 }
 
-inline bool between01sqr( float a, float norm_sqr, float e )
+inline bool between01sqr( Real a, Real norm_sqr, Real e )
 {
   e = sqr( e ) / norm_sqr;
 
@@ -90,7 +90,7 @@ inline bool between01sqr( float a, float norm_sqr, float e )
   return true;
 }
 
-inline bool between0A( float a, float A, float e = EPSILON )
+inline bool between0A( Real a, Real A, Real e = EPSILON )
 {
   return inRange( a, 0, A, e );
 }
@@ -133,7 +133,7 @@ inline void toRange( T & val, T min_val, T max_val )
     val = max_val;
 }
 
-inline void to01range( float & val )
+inline void to01range( Real & val )
 {
   toRange( val, 0.0f, 1.0f );
 }
@@ -149,7 +149,7 @@ inline void getMinMax( T v1, T v2, T & min_v, T & max_v )
 template <class T>
 inline T remapNumber( T v, T v_min, T v_max, T out_min, T out_max )
 {
-  float ratio = ((float)v - v_min) / ((float)v_max - v_min);
+  Real ratio = ((Real)v - v_min) / ((Real)v_max - v_min);
   return out_min + (T)(ratio * (out_max - out_min));
 }
 
@@ -159,8 +159,8 @@ inline T lerpNumber( T a, T b, T t ) // t = 0.0 ... 1.0
   return a + t * (b - a);
 }
 
-float fractionalPart      ( float x );
-float fractionalPartSigned( float x );
+Real fractionalPart      ( Real x );
+Real fractionalPartSigned( Real x );
 
 template <typename T>
 inline bool checkAngle180( T angle, T e = EPSILON )
@@ -168,8 +168,8 @@ inline bool checkAngle180( T angle, T e = EPSILON )
   return ge( angle, -PI ) && le( angle, PI );
 }
 
-float normalizeAnglePi( float angle_rad );
-float angleDelta( float from, float to );
-float angleDistance( float a, float b );
+Real normalizeAnglePi( Real angle_rad );
+Real angleDelta( Real from, Real to );
+Real angleDistance( Real a, Real b );
 
 

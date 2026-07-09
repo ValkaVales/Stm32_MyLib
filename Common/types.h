@@ -2,6 +2,7 @@
 
 #include "stdint.h"
 
+typedef float Real;
 
 typedef int8_t i8;
 typedef int16_t i16;

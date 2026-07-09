@@ -3,7 +3,7 @@
 #include <Dbg/dbg.h>
 
 
-float fractionalPart( float x )
+Real fractionalPart( Real x )
 {
   x -= floorf( x );
 
@@ -13,7 +13,7 @@ float fractionalPart( float x )
   return x;
 }
 
-float fractionalPartSigned( float x )
+Real fractionalPartSigned( Real x )
 {
   x = fmod( x + 0.5f, 1.0f );
 
@@ -23,7 +23,7 @@ float fractionalPartSigned( float x )
   return x - 0.5f;
 }
 
-float normalizeAnglePi( float angle )
+Real normalizeAnglePi( Real angle )
 {
   angle = fmodf( angle + PI, PI_MUL_2 );
 
@@ -47,14 +47,14 @@ float normalizeAnglePi( float angle )
 
 // Кратчайшая разница между углами.
 // Результат в диапазоне [-pi; +pi]
-float angleDelta( float from, float to )
+Real angleDelta( Real from, Real to )
 {
   return normalizeAnglePi( to - from );
 }
 
 // Расстояние между углами.
 // Результат в диапазоне [0; pi]
-float angleDistance( float a, float b )
+Real angleDistance( Real a, Real b )
 {
   return fabsf( angleDelta( a, b ) );
 }

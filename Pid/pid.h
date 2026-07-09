@@ -38,25 +38,25 @@ private:
 class PidController
 {
 private:
-  float param_p;
-  float param_v;
-  float param_a;
-  float param_i;
+  Real param_p;
+  Real param_v;
+  Real param_a;
+  Real param_i;
 
-  float max_error;
-  float max_delta_error;
-  float max_i_sum;
+  Real max_error;
+  Real max_delta_error;
+  Real max_i_sum;
 
-  float integral_sum;
-  float x1; // prev x
-  float x2; // prev-prev x
+  Real integral_sum;
+  Real x1; // prev x
+  Real x2; // prev-prev x
 
   u8 iterations_left_to_init;
 
 public:
-  PidController( float param_p, float param_v, float param_a, float param_i, float max_error, float max_delta_error, float max_i_sum );
+  PidController( Real param_p, Real param_v, Real param_a, Real param_i, Real max_error, Real max_delta_error, Real max_i_sum );
   ~PidController();
 
-  float calc( float cur_value, float desired_value, float dt );
+  Real calc( Real cur_value, Real desired_value, Real dt );
 };
 

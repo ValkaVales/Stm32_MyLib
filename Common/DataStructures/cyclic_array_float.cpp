@@ -8,8 +8,8 @@ CyclicArrayFloat::CyclicArrayFloat( u16 size )
   , data            ( NULL )
   , total_sum       ( 0 )
 {
-  data = new float[size];
-  memset( data, 0, sizeof( float ) * size );
+  data = new Real[size];
+  memset( data, 0, sizeof( Real ) * size );
 }
 
 CyclicArrayFloat::~CyclicArrayFloat()
@@ -17,11 +17,11 @@ CyclicArrayFloat::~CyclicArrayFloat()
   delete[] data;
 }
 
-void CyclicArrayFloat::push( float elem )
+void CyclicArrayFloat::push( Real elem )
 {
   if ( isFull() )
   {
-    float oldest = data[startIdx()];
+    Real oldest = data[startIdx()];
     total_sum -= oldest;
   }
 
@@ -31,18 +31,18 @@ void CyclicArrayFloat::push( float elem )
   elemPushed();
 }
 
-float CyclicArrayFloat::pop()
+Real CyclicArrayFloat::pop()
 {
   MyAssertRet( !isEmpty() );
 
-  float res = data[startIdx()];
+  Real res = data[startIdx()];
   total_sum -= res;
 
   elemPoped();
   return res;
 }
 
-float CyclicArrayFloat::get( u16 idx ) const
+Real CyclicArrayFloat::get( u16 idx ) const
 {
   MyAssertRet( idx < curCount() );
 

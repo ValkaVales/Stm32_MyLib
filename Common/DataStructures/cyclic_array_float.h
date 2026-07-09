@@ -6,18 +6,18 @@
 class CyclicArrayFloat : public CyclycArrayBase
 {
 private:
-  float * data;
-  float total_sum;
+  Real * data;
+  Real total_sum;
 
 public:
   CyclicArrayFloat( u16 size );
   ~CyclicArrayFloat();
 
-  void push( float elem );
-  float pop();
-  float get( u16 idx ) const;
+  void push( Real elem );
+  Real pop();
+  Real get( u16 idx ) const;
 
-  inline float totalSum  () const { return total_sum; }
-  inline float getAverage() const { return total_sum / curCount(); }
+  inline Real totalSum  () const { return total_sum; }
+  inline Real getAverage() const { return total_sum / curCount(); }
 };
 

@@ -65,9 +65,9 @@ void constrain_lo_u32 ( u32 & value, u32 from );
 void constrain_hi_u32 ( u32 & value, u32 to );
 void constrain_u32    ( u32 & value, u32 from, u32 to );
 
-void constrain_lo_float ( float & value, float from );
-void constrain_hi_float ( float & value, float to );
-void constrain_float    ( float & value, float from, float to );
+void constrain_lo_float ( Real & value, Real from );
+void constrain_hi_float ( Real & value, Real to );
+void constrain_float    ( Real & value, Real from, Real to );
 */
 
 int charToInt( char c, int radix );

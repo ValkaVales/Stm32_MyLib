@@ -18,14 +18,14 @@ Quaternion & Quaternion::operator -= ( Quaternion const & q )
   return *this;
 }
 
-Quaternion & Quaternion::operator *= ( float d )
+Quaternion & Quaternion::operator *= ( Real d )
 {
   s *= d;
   v *= d;
   return *this;
 }
 
-Quaternion & Quaternion::operator /= ( float d )
+Quaternion & Quaternion::operator /= ( Real d )
 {
   //!!MyAssert( !isZero( d ) );
   s /= d;
@@ -56,7 +56,7 @@ Quaternion Quaternion::operator - ( Quaternion const & q ) const
   );
 }
 
-Quaternion Quaternion::operator * ( float d ) const
+Quaternion Quaternion::operator * ( Real d ) const
 {
   return Quaternion(
     s * d,
@@ -64,7 +64,7 @@ Quaternion Quaternion::operator * ( float d ) const
   );
 }
 
-Quaternion Quaternion::operator / ( float d ) const
+Quaternion Quaternion::operator / ( Real d ) const
 {
   //!!MyAssert( !isZero( d ) );
   return Quaternion(
@@ -74,7 +74,7 @@ Quaternion Quaternion::operator / ( float d ) const
 }
 
 // -------------------------------------------------------------------------- products
-float Quaternion::dotProduct( Quaternion const & q ) const
+Real Quaternion::dotProduct( Quaternion const & q ) const
 {
   return s * q.s + v * q.v;
 }

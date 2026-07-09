@@ -18,8 +18,8 @@ Matrix Matrix::inverse2x2() const
 
   MyAssertRet2( dimx == 2 && dimy == 2, res );
 
-  float determinant = m[0] * m[3] - m[1] * m[2];
-  float invd = 1.0 / determinant;
+  Real determinant = m[0] * m[3] - m[1] * m[2];
+  Real invd = 1.0 / determinant;
 
   res.m[0] =  m[3] * invd,
   res.m[1] = -m[1] * invd,
@@ -35,12 +35,12 @@ Matrix Matrix::inverse3x3() const
 
   MyAssertRet2( dimx == 3 && dimy == 3, res );
 
-  float determinant =
+  Real determinant =
     get(0,0) * (get(1,1) * get(2,2) - get(2,1) * get(1,2))
    -get(1,0) * (get(0,1) * get(2,2) - get(2,1) * get(0,2))
    +get(2,0) * (get(0,1) * get(1,2) - get(1,1) * get(0,2));
 
-  float invd = 1.0f / determinant;
+  Real invd = 1.0f / determinant;
 
   res[0][0] =  (get(1,1) * get(2,2) - get(2,1) * get(1,2)) * invd;
   res[1][0] = -(get(1,0) * get(2,2) - get(2,0) * get(1,2)) * invd;

@@ -4,18 +4,18 @@
 
 Quaternion Quaternion::calcJacobian( Vector3f const& acc ) const // acc - acceleration
 {
-  float s2 =   s * 2.0;
-  float x2 = v.x * 2.0;
-  float y2 = v.y * 2.0;
-  float z2 = v.z * 2.0;
+  Real s2 =   s * 2.0;
+  Real x2 = v.x * 2.0;
+  Real y2 = v.y * 2.0;
+  Real z2 = v.z * 2.0;
 
-  float x4 = x2 * 2.0;
-  float y4 = y2 * 2.0;
+  Real x4 = x2 * 2.0;
+  Real y4 = y2 * 2.0;
 
   // calc objective function
-  float fx =       x2 * v.z - s2 * v.y - acc.x;
-  float fy =       s2 * v.x + y2 * v.z - acc.y;
-  float fz = 1.0 - x2 * v.x - y2 * v.y - acc.z;
+  Real fx =       x2 * v.z - s2 * v.y - acc.x;
+  Real fy =       s2 * v.x + y2 * v.z - acc.y;
+  Real fz = 1.0 - x2 * v.x - y2 * v.y - acc.z;
 
   // calc Jacobian (gradient)
 
@@ -27,11 +27,11 @@ Quaternion Quaternion::calcJacobian( Vector3f const& acc ) const // acc - accele
     );
 }
 
-float Quaternion::calcRungeKuttaDeltas( Vector3f const& gyro, float dt, Vector3f& dv ) const // returns ds
+Real Quaternion::calcRungeKuttaDeltas( Vector3f const& gyro, Real dt, Vector3f& dv ) const // returns ds
 {
   dt *= 0.5;
 
-  float ds = (-v.x * gyro.x  -  v.y * gyro.y  -  v.z * gyro.z) * dt;
+  Real ds = (-v.x * gyro.x  -  v.y * gyro.y  -  v.z * gyro.z) * dt;
   dv.x      = (   s * gyro.x  +  v.y * gyro.z  -  v.z * gyro.y) * dt;
   dv.y      = (   s * gyro.y  -  v.x * gyro.z  +  v.z * gyro.x) * dt;
   dv.z      = (   s * gyro.z  +  v.x * gyro.y  -  v.y * gyro.x) * dt;
@@ -39,10 +39,10 @@ float Quaternion::calcRungeKuttaDeltas( Vector3f const& gyro, float dt, Vector3f
   return ds;
 }
 
-void Quaternion::updateQuaternionUsingRungeKutta( Vector3f const& gyro, float dt )
+void Quaternion::updateQuaternionUsingRungeKutta( Vector3f const& gyro, Real dt )
 {
   Vector3f dv;
-  float ds = calcRungeKuttaDeltas( gyro, dt, dv );
+  Real ds = calcRungeKuttaDeltas( gyro, dt, dv );
 
   s += ds;
   v += dv;
@@ -50,10 +50,10 @@ void Quaternion::updateQuaternionUsingRungeKutta( Vector3f const& gyro, float dt
   normalize();
 }
 
-void Quaternion::updateQuaternionUsingRungeKutta2( Vector3f const& gyro, Quaternion const& estimated_gyro_error_direction, float dt )
+void Quaternion::updateQuaternionUsingRungeKutta2( Vector3f const& gyro, Quaternion const& estimated_gyro_error_direction, Real dt )
 {
   Vector3f dv;
-  float ds = calcRungeKuttaDeltas( gyro, dt, dv );
+  Real ds = calcRungeKuttaDeltas( gyro, dt, dv );
 
   s += ds - estimated_gyro_error_direction.s * dt;
   v += dv - estimated_gyro_error_direction.v * dt;
@@ -63,7 +63,7 @@ void Quaternion::updateQuaternionUsingRungeKutta2( Vector3f const& gyro, Quatern
 
 Quaternion Quaternion::accelToQuaternion( Vector3f accel )
 {
-  float acc_len = accel.length();
+  Real acc_len = accel.length();
   accel *= 1.0f / acc_len;
 
   Vector3f down_vector( 0.0f, 0.0f, 1.0f );
