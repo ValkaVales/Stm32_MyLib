@@ -2,7 +2,9 @@
 
 #ifdef USE_HCSR04
 
-#include "Common/types.h"
+#include <zygo/core/types.h>
+
+using namespace zygo;
 
 
 class HcSr04

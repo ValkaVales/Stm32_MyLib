@@ -1,7 +1,9 @@
 #pragma once
 
-#include "Common/types.h"
+#include <zygo/core/types.h>
 #include "Config/the_lib_config.hpp"
+
+using namespace zygo;
 
 
 const u32 MAX_SPI_TX_FILL_SIZE  = 0xffffu; // Because of u16 size in HAL_SPI_Transmit_DMA function and structures

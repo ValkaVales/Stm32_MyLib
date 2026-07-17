@@ -1,7 +1,6 @@
 #include "lora.h"
 #include "lora_consts.h"
 #include "Dbg/dbg.h"
-#include "Common/common.h"
 #include "Timer/cur_time.h"
 
 

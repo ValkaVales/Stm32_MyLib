@@ -1,5 +1,4 @@
-#include <Common/types.h>
-#include <Common/common.h>
+#include <zygo/core/types.h>
 #include "Dbg/dbg.h"
 #include "my_i2c.h"
 #include "Timer/cur_time.h"

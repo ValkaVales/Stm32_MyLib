@@ -1,8 +1,10 @@
 #pragma once
 
-#include "Common/types.h"
+#include <zygo/core/types.h>
 #include "Config/the_lib_config.hpp"
 #include "main.h"
+
+using namespace zygo;
 
 
 #ifdef USE_PHYS_JOYSTICK

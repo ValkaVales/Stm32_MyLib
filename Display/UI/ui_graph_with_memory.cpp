@@ -1,8 +1,8 @@
 #include "ui_graph_with_memory.h"
-#include "Common/common.h"
-#include "MyMath/Common/base.h"
+#include <zygo/math/common/scalar.h>
 #include "Dbg/dbg.h"
 #include <memory.h>
+
 
 #if defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)
 

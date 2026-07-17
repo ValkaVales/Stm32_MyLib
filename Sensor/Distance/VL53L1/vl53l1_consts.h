@@ -1,7 +1,9 @@
 #pragma once
 
-#include "Common/types.h"
+#include <zygo/core/types.h>
 #include "Sensor/Distance/Common/common_distance_consts.h"
+
+using namespace zygo;
 
 
 #define VL53L1_I2C_DEVICE_ADDRESS  0x29

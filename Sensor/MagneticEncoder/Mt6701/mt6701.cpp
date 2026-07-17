@@ -1,6 +1,5 @@
 #include "mt6701.h"
 #include "Dbg/dbg.h"
-#include "Common/common.h"
 
 
 #ifdef MT6701_SPI

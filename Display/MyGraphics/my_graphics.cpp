@@ -1,7 +1,7 @@
 #include "my_graphics.h"
 #include "../LcdAndTouch/lcd_common_commands.h"
-#include "Common/common.h"
 #include "Dbg/dbg.h"
+#include <zygo/core/endian.h>
 #include <math.h>
 #include <string.h>
 
@@ -249,7 +249,7 @@ void MyGraphics::drawPixelDirect(
   if ( !checkPixelDirect( x, y ) )
     return;
 
-  u16 color_le = _TO_LITTLE_ENDIAN( color );
+  u16 color_le = swapBytesU16( color );
 
   spi.selectLcd();
   drawPixelDirect_NoCheck( x, y, color_le );
@@ -430,20 +430,20 @@ void MyGraphics::drawLine(
   bool is_steep = abs(dy) > abs(dx);
   if ( is_steep )
   {
-    __SWAP( i16, x0, y0 );
-    __SWAP( i16, x1, y1 );
+    std::swap( x0, y0 );
+    std::swap( x1, y1 );
   }
 
   if ( x0 > x1 )
   {
-    __SWAP( i16, x0, x1 );
-    __SWAP( i16, y0, y1 );
+    std::swap( x0, x1 );
+    std::swap( y0, y1 );
   }
 
   dx = x1 - x0;
   dy = abs( y1 - y0 );
 
-  u16 color_le = _TO_LITTLE_ENDIAN( color );
+  u16 color_le = swapBytesU16( color );
 
   i16 err = dx >> 1;
   i16 step = (y0 < y1) ? 1 : -1;
@@ -570,7 +570,7 @@ void MyGraphics::fillRectDirect(
 
   // fill entire block with ordered color data
 #ifndef USE_18BIT_COLOR
-  u16 color_le = _TO_LITTLE_ENDIAN( color );
+  u16 color_le = swapBytesU16( color );
 #endif
 
   // select target region
@@ -754,8 +754,8 @@ void MyGraphics::drawCharDirect( TextAttr attr, char ch, u8 scale )
   u16 fg_le = attr.color;
   u16 bg_le = attr.bk_color;
 #else
-  u16 fg_le = _TO_LITTLE_ENDIAN( attr.color );
-  u16 bg_le = _TO_LITTLE_ENDIAN( attr.bk_color );
+  u16 fg_le = swapBytesU16( attr.color );
+  u16 bg_le = swapBytesU16( attr.bk_color );
 #endif
 
   // initialize the buffer with glyph from selected font

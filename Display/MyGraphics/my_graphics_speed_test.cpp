@@ -1,10 +1,10 @@
 #include "my_graphics.h"
-#include "Common/common.h"
 #include "Dbg/dbg.h"
 #include "Timer/cur_time.h"
 #include "../Types/consts.h"
 #include <math.h>
 #include <stdio.h> // for sprintf
+
 
 extern "C" {
 //#include "../../../F103_Display/Core/CppCode/Libs/Display/St7735/st7735.h" // for DEBUG only!

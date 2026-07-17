@@ -1,8 +1,10 @@
 #pragma once
 
 #include "main.h"
-#include "Common/types.h"
+#include <zygo/core/types.h>
 #include "Dbg/dbg.h"
+
+using namespace zygo;
 
 
 enum class PinType

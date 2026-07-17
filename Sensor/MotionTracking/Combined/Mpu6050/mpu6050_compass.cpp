@@ -2,7 +2,6 @@
 #include "mpu6050_consts.h"
 #include "Sensor/MotionTracking/Compass/Hmc5883/hmc5883_consts.h"
 #include "Dbg/dbg.h"
-#include "Common/common.h"
 
 
 #if defined(USE_MPU6050) && defined(USE_HMC5883)

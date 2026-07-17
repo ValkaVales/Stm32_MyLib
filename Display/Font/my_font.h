@@ -1,7 +1,9 @@
 #pragma once
 
-#include "Common/types.h"
+#include <zygo/core/types.h>
 #include "Config/the_lib_config.hpp"
+
+using namespace zygo;
 
 
 const u8 FONT_FIRST_GLYPH = ' '; // ASCII 0x20 space

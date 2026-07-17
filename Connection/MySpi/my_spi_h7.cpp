@@ -1,6 +1,6 @@
 #include "my_spi.h"
 #include "my_spi_common_defines.h"
-#include "MyMath/Common/base.h"
+#include <zygo/math/common/scalar.h>
 
 
 #ifdef USE_SPI

@@ -1,7 +1,7 @@
 #include "gim6010.h"
 #include <Dbg/dbg.h>
-#include <Common/common.h>
-#include <MyMath/Common/base.h>
+#include <zygo/math/common/scalar.h>
+#include <zygo/debug/useful_macros.h>
 #include <memory.h> // for memcpy
 
 

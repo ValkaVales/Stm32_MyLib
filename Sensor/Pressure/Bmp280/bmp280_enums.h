@@ -1,6 +1,8 @@
 #pragma once
 
-#include "Common/types.h"
+#include <zygo/core/types.h>
+
+using namespace zygo;
 
 
 #ifdef USE_BMP280

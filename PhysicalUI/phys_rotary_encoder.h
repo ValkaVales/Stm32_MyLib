@@ -1,7 +1,9 @@
 #pragma once
 
-#include "Common/types.h"
+#include <zygo/core/types.h>
 #include "main.h"
+
+using namespace zygo;
 
 
 class PhysRotaryEncoder

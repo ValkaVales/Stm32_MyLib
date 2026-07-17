@@ -2,7 +2,9 @@
 
 #include "main.h"
 #include "Config/the_lib_config.hpp"
-#include "Common/types.h"
+#include <zygo/core/types.h>
+
+using namespace zygo;
 
 
 class MyUart

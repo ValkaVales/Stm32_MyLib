@@ -3,7 +3,8 @@
 
 #include "enums.h"
 #include "consts.h"
-#include "MyMath/Vector/vector2i.h"
+//#include "MyMath/Vector/vector2i.h"
+#include <zygo/math/vector/vec2short.h>
 
 #include "../Font/my_font.h"
 

@@ -1,7 +1,10 @@
 #include "my_can.h"
 #include <Dbg/dbg.h>
-#include <Common/common.h>
+#include <zygo/math/common/scalar.h>
 #include <string.h>  // for memcpy (TODO)
+
+using namespace zygo;
+
 
 //#ifdef USE_MY_CAN
 
@@ -87,7 +90,7 @@ void MyCan::delayWithCANlogs( u32 duration_ms, u32 time_between_health_checks )
   while ( (HAL_GetTick() - t0) < duration_ms )
   {
     HAL_Delay( time_between_health_checks );
-    checkCanHealth( min2( 200, time_between_health_checks ) );
+    checkCanHealth( min2( 200ul, time_between_health_checks ) );
   }
 }
 

@@ -1,5 +1,4 @@
 #include "lcd.h"
-#include "Common/common.h"
 #include "Dbg/dbg.h"
 #include "Timer/cur_time.h"
 

@@ -1,7 +1,10 @@
 #pragma once
 
 #include "main.h"
-#include "Common/types.h"
+#include <zygo/core/types.h>
+
+using namespace zygo;
+
 
 extern "C" volatile u32           cur_millisecond;
 extern "C" volatile TIM_TypeDef * tim_us;

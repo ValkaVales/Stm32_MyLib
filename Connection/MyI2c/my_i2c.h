@@ -2,9 +2,10 @@
 
 #include "main.h"
 #include "Config/the_lib_config.hpp"
-#include "Common/types.h"
+#include <zygo/core/types.h>
 #include <vector>
 
+using namespace zygo;
 using namespace std;
 
 

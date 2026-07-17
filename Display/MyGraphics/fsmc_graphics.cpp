@@ -1,6 +1,5 @@
 #include "fsmc_graphics.h"
 #include "../LcdAndTouch/lcd_common_commands.h"
-#include "Common/common.h"
 #include "Dbg/dbg.h"
 #include <math.h>
 #include <string.h>

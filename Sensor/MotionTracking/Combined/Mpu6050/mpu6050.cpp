@@ -1,7 +1,6 @@
 #include "mpu6050.h"
 #include "mpu6050_consts.h"
 #include "Connection/MyI2c/my_i2c.h"
-#include "Common/common.h"
 #include "Dbg/dbg.h"
 
 

@@ -1,8 +1,11 @@
 #pragma once
 
-#include "Common/types.h"
+#include <zygo/core/types.h>
 #include "main.h"
 #include "Config/compiler_optimization_config.h"
+
+using namespace zygo;
+
 
 #ifdef DEBUG
 #define errorIfCondition(condition) \

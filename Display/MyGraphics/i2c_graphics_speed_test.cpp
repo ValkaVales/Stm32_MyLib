@@ -1,9 +1,9 @@
 #include "i2c_graphics.h"
-#include "Common/common.h"
 #include "Dbg/dbg.h"
 #include "Timer/cur_time.h"
 #include "../Types/consts.h"
 #include <math.h>
+
 
 extern "C" {
 //#include "../../../F103_Display/Core/CppCode/Libs/Display/St7735/st7735.h" // for DEBUG only!

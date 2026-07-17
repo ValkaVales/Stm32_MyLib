@@ -1,7 +1,6 @@
 #include "lora.h"
 #include "lora_consts.h"
-#include "MyMath/Common/base.h"
-#include "Common/common.h"
+#include <zygo/math/common/scalar.h>
 #include "Timer/cur_time.h"
 #include "Dbg/dbg.h"
 

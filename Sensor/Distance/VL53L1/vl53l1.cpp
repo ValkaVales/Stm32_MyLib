@@ -2,7 +2,6 @@
 #include "vl53l1_consts.h"
 #include <memory.h> // TODO: remove
 #include "Dbg/dbg.h"
-#include "Common/common.h"
 
 
 #ifdef USE_VL53L1

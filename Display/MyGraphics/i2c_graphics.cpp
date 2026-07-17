@@ -1,5 +1,4 @@
 #include "i2c_graphics.h"
-#include "Common/common.h"
 #include "Dbg/dbg.h"
 #include <math.h>
 #include <string.h>

@@ -1,7 +1,7 @@
 #include "bmp180.h"
 #include "bmp180_consts.h"
 #include "Dbg/dbg.h"
-#include "MyMath/Common/base.h"
+#include <zygo/math/common/scalar.h>
 #include <math.h>
 
 

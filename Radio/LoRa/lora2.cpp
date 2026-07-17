@@ -1,5 +1,5 @@
 #include "lora2.h"
-#include "MyMath/Common/base.h"
+#include <zygo/math/common/scalar.h>
 #include "Dbg/dbg.h"
 #include "lora2_consts.h"
 

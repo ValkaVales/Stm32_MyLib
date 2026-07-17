@@ -3,6 +3,9 @@
 #include "../LcdAndTouch/lcd.h"
 #include "../Types/structs.h"
 #include "Config/the_lib_config.hpp"
+#include <zygo/math/vector/vec2short.h>
+
+using namespace zygo;
 
 
 #ifdef USE_DISPLAY_SPI

@@ -1,8 +1,10 @@
 #pragma once
 
-#include "Common/types.h"
+#include <zygo/core/types.h>
 #include "Connection/MyI2c/my_i2c.h"
 #include "Sensor/MotionTracking/Compass/Hmc5883/hmc5883.h"
+
+using namespace zygo;
 
 
 #ifdef USE_MPU6050

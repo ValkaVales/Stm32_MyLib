@@ -1,6 +1,9 @@
 #include "ui_graph_momentary.h"
-#include "Common/common.h"
 #include "Dbg/dbg.h"
+#include <zygo/math/common/scalar.h>
+
+using namespace zygo;
+
 
 #if defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)
 
@@ -47,7 +50,7 @@ UiGraphMomentary::UiGraphMomentary(
   MyAssert( w > 1 );
   MyAssert( h > 1 );
 
-  this->red_line_y = interpolate( red_line_y, limit0, limit1, 0, h-1 );
+  this->red_line_y = remapNumber( red_line_y, limit0, limit1, i16(0), i16(h-1) );
 }
 
 UiGraphMomentary::~UiGraphMomentary()
@@ -78,7 +81,7 @@ void UiGraphMomentary::draw( i16 * arr, i16 cnt, i16 cur_arr_idx )
   for ( u16 i = 0; i < cnt; ++i )
   {
     i16 k = *p++;
-    i16 k1 = interpolate( k, limit0, limit1, 0, h-1 );
+    i16 k1 = remapNumber( k, limit0, limit1, i16(0), i16(h-1) );
 
     //constrain( k1, 0, h - 1 );
 

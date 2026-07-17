@@ -1,7 +1,6 @@
 #include "itg3205.h"
 #include "igt3205_consts.h"
 #include "Dbg/dbg.h"
-#include "Common/common.h"
 
 
 #ifdef USE_ITG3205

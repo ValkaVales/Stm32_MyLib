@@ -5,6 +5,8 @@
 
 #define SSD1306_I2C_ADDRESS   0x3C
 
+#define _WORD_AS_2_BYTES_IN_LITTLE_ENDIAN(val)    val >> 8, val & 0xFF
+
 
 #define CMD_SOFTWARE_RESET          0x01
 #define CMD_PIXEL_FORMAT            0x3A  // COLMOD, COLOR_MODE

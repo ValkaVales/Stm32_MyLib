@@ -1,6 +1,5 @@
 #include "ina226.h"
 #include "ina226_consts.h"
-#include "Common/common.h"
 #include "Timer/cur_time.h"
 #include "Dbg/dbg.h"
 

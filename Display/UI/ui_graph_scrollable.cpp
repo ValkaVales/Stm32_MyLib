@@ -1,5 +1,5 @@
 #include "ui_graph_scrollable.h"
-#include "MyMath/Common/base.h"
+#include <zygo/math/common/scalar.h>
 #include "Dbg/dbg.h"
 
 #if defined(USE_DISPLAY_SPI) || defined(USE_DISPLAY_I2C)

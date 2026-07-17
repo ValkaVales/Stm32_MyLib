@@ -1,7 +1,9 @@
 #pragma once
 
-#include "Common/types.h"
-#include "MyMath/Common/consts.h" // for PI
+#include <zygo/core/types.h>
+#include <zygo/math/common/consts.h>
+
+using namespace zygo;
 
 
 const u8 MT6701_I2C_ADDRESS = 0x06;//0b0000110;

@@ -1,6 +1,5 @@
 #include "lcd.h"
 #include "lcd_common_commands.h"
-#include "Common/common.h"
 
 
 #ifdef USE_ST7789_V2
