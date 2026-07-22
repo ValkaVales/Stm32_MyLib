@@ -17,13 +17,18 @@ static inline volatile u32 curTick()
 
 static inline volatile u32 curMicrosecond()
 {
-  u32 ms, cnt;
-
   uint32_t primask = __get_PRIMASK();
   __disable_irq();
 
-  ms  = cur_millisecond;
-  cnt = TIM3->CNT;
+  u32 ms  = cur_millisecond;
+  u32 cnt = TIM3->CNT;
+
+  // The timer has already overflowed, but the ISR has not yet had time to increment cur_millisecond
+  if ( (TIM3->SR & TIM_SR_UIF) != 0u )
+  {
+    ++ms;
+    cnt = TIM3->CNT;
+  }
 
   __set_PRIMASK( primask );
 

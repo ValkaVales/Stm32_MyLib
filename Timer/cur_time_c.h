@@ -11,3 +11,15 @@ static inline void incMillisecondOnInterrupt()
 }
 
 
+// Should be called for DeltaTimer
+void initCycleCounter()
+{
+  CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
+
+  DWT->CYCCNT = 0;
+  DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
+
+  __DSB();
+  __ISB();
+}
+
