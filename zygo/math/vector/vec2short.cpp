@@ -4,7 +4,7 @@
 
 namespace zygo {
 
-Vector2i g_zero_point;
+Vector2i g_zero_point2i;
 
 
 Vector2Short::Vector2Short()

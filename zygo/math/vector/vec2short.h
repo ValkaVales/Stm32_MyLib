@@ -57,6 +57,6 @@ public:
 
 using Vector2i = Vector2Short;
 
-extern Vector2i g_zero_point;
+extern Vector2i g_zero_point2i;
 
 } // namespace zygo

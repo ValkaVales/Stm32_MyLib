@@ -27,7 +27,7 @@ Vector2i LcdAndTouch::calcScreenSize( LcdType lcd_type, ScreenOrientation orient
 
   default:
     logErr( "Unknown LCD" );
-    return g_zero_point;
+    return g_zero_point2i;
   }
 
   switch ( orientation )
@@ -40,7 +40,7 @@ Vector2i LcdAndTouch::calcScreenSize( LcdType lcd_type, ScreenOrientation orient
     return Vector2i( w, h );
   default:
     logErr( "Unknown orientation" );
-    return g_zero_point;
+    return g_zero_point2i;
   }
 }
 
