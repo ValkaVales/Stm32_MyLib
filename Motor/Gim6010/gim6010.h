@@ -56,7 +56,7 @@ public:
 
   //
   bool waitForState( Gim6010_AxisState const & needed_state, u32 timeout_ms = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
-  bool waitForTargetAngle( float pos_tolerance_deg = 1.0f, float velocity_tolerance_deg_s = 5.0f, u32 timeout_ms = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
+  bool waitForTargetAngle( float pos_tolerance_deg = 1.5f, float velocity_tolerance_deg_s = 5.0f, u32 timeout_ms = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
 
   // --------------------------------------- Requests
   void requestBusVoltageCurrent();
