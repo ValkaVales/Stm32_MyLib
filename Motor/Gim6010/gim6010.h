@@ -106,6 +106,12 @@ public:
   u32  getAxisError();
 
   //
+  float angleAddonDeg() const { return angle_addon_deg; }
+
+  // Shifts zero by delta_joint_deg in JOINT degrees: after the call, the angle that was previously read as delta is read as 0.
+  void  shiftZeroDeg( float delta_joint_deg );
+
+  //
   void logMotorState();
   //void readAllData();
 

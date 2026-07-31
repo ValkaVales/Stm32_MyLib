@@ -137,8 +137,14 @@ bool Gim6010::driveToHardStop( HomingConfig const & cfg, float dir, float & out_
 
   stopVelocity();
   //setStateIdle();
+
+  takeOneMotorSnapshot( motor_id );
+  const float hold_deg = motorTurnsToJointAngleDeg( m.encoder.pos );
+  logg( "motor turns %0.3f   hold_deg %0.2f", m.encoder.pos, hold_deg );
+
   setModePosition();
-  setAngleDeg( 0.0f );
+  setAngleDeg( hold_deg );   // we hold the place where we left off
+
   return ok;
 }
 
@@ -162,6 +168,9 @@ bool Gim6010::homeToHardStop( HomingConfig const & cfg )
   // Calculate angle_addon so that setAngle(stop_angle_deg) == snapped
   float sign  = is_inverted ? -1.0f : 1.0f;
   angle_addon_deg = snapped * (360.0f / gear_ratio) - sign * cfg.stop_angle_deg;
+
+  has_target_angle    = false;
+  has_target_velocity = false;
 
   logg( "homing OK:  stop_pos %0.3f  snapped %0.4f  addon %0.2f", stop_pos, snapped, angle_addon_deg );
 

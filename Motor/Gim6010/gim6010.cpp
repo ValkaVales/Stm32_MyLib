@@ -65,6 +65,16 @@ bool Gim6010::setLimitsDeg( float velocity_limit_deg_s, float current_limit_A )
   return HAL_OK == res;
 }
 
+void Gim6010::shiftZeroDeg( float delta_joint_deg )
+{
+  const float sign = is_inverted ? -1.0f : 1.0f;
+  angle_addon_deg += sign * delta_joint_deg;
+
+  // The coordinate system has changed - a cached target no longer means the same thing.
+  has_target_angle    = false;
+  has_target_velocity = false;
+}
+
 bool Gim6010::waitForState( Gim6010_AxisState const & needed_state, u32 timeout_ms )
 {
   logg( "-----------------------------------------" );
