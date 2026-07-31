@@ -71,8 +71,60 @@ void Gim6010::shiftZeroDeg( float delta_joint_deg )
   angle_addon_deg += sign * delta_joint_deg;
 
   // The coordinate system has changed - a cached target no longer means the same thing.
-  has_target_angle    = false;
-  has_target_velocity = false;
+  invalidateTargetCache();
+}
+
+// Expands the driver display to the window where the joint can physically be.
+// Call ONCE after entering the closed loop and BEFORE the first setAngle*.
+// Angles are passed in DRIVE coordinates (for the knee, this is a2 = q1 + q2, not q2!).
+bool Gim6010::alignZeroToJointRange( float min_joint_deg, float max_joint_deg, float tolerance_deg, float ambiguity_period_motor_turns )
+{
+  const float range_deg = max_joint_deg - min_joint_deg;
+  logg( "Gim6010::alignZeroToJointRange( min_joint_deg %0.2f, max_joint_deg %0.2f, tolerance_deg %0.2f )", min_joint_deg, max_joint_deg, tolerance_deg );
+  MyAssert( range_deg > 0.0f );
+
+  const float period_turns     = (ambiguity_period_motor_turns > 0.0f) ? ambiguity_period_motor_turns : gear_ratio;
+  const float period_joint_deg = period_turns * 360.0f / gear_ratio;
+
+  if ( range_deg >= period_joint_deg )
+  {
+    logErr( "node_id %d: window %0.1f deg >= ambiguity period %0.1f deg -- NOT resolvable", node_id, range_deg, period_joint_deg );
+    return false;
+  }
+
+  const u8 motor_id = motorId();
+  takeOneMotorSnapshot( motor_id );
+
+  MotorState const & m = motors_snapshot[motor_id];
+  const u32 age_ms = HAL_GetTick() - m.encoder.last_t;
+
+  if ( m.encoder.last_t == 0 || age_ms > 200 )
+  {
+    logErr( "node_id %d: no fresh encoder data (age %lu ms) -- can NOT align", node_id, age_ms );
+    return false;
+  }
+
+  const float pos_turns = curPosTurns( false );
+  const float mid_turns = jointAngleDegToMotorTurns( 0.5f * (min_joint_deg + max_joint_deg) );
+
+  // One output shaft revolution == gear_ratio rotor revolutions
+  const float k = roundf( (pos_turns - mid_turns) / period_turns );
+
+  if ( k != 0.0f )
+  {
+    angle_addon_deg += k * period_joint_deg;  // we shift OUR system by whole output revolutions
+    invalidateTargetCache();  // MUST: the cached target no longer means the same thing
+    logg( "node_id %d: unwrapped by %+0.1f output rev(s),  addon -> %0.2f deg", node_id, k, angle_addon_deg );
+  }
+
+  const float now_deg = motorTurnsToJointAngleDeg( pos_turns );
+  const bool  ok      = (now_deg >= min_joint_deg - tolerance_deg)
+                     && (now_deg <= max_joint_deg + tolerance_deg);
+
+  if ( !ok )
+    logErr( "node_id %d: angle %0.2f deg is OUTSIDE [%0.2f .. %0.2f] +-%0.2f -- NOT arming", node_id, now_deg, min_joint_deg, max_joint_deg, tolerance_deg );
+
+  return ok;
 }
 
 bool Gim6010::waitForState( Gim6010_AxisState const & needed_state, u32 timeout_ms )
@@ -205,6 +257,12 @@ bool Gim6010::setStateIdle() // motor disable
   return waitForState( Gim6010_AxisState::IDLE );
 }
 
+bool Gim6010::requestStateIdle()
+{
+  invalidateTargetCache();
+  return can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::IDLE );
+}
+
 bool Gim6010::setStateClosedLoop() // motor enable
 {
   logg( "Gim6010::setStateClosedLoop()  node_id %d", node_id );
@@ -330,6 +388,12 @@ u32 Gim6010::getAxisError()
 
   takeOneMotorSnapshot( motor_id );
   return motors_snapshot[motor_id].heartbeat.axis_error;
+}
+
+void Gim6010::invalidateTargetCache()
+{
+  has_target_angle    = false;
+  has_target_velocity = false;
 }
 
 // ------------------------------------------------------------------------------

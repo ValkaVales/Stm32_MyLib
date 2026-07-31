@@ -169,8 +169,7 @@ bool Gim6010::homeToHardStop( HomingConfig const & cfg )
   float sign  = is_inverted ? -1.0f : 1.0f;
   angle_addon_deg = snapped * (360.0f / gear_ratio) - sign * cfg.stop_angle_deg;
 
-  has_target_angle    = false;
-  has_target_velocity = false;
+  invalidateTargetCache();
 
   logg( "homing OK:  stop_pos %0.3f  snapped %0.4f  addon %0.2f", stop_pos, snapped, angle_addon_deg );
 

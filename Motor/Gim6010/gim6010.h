@@ -63,7 +63,8 @@ public:
   void requestIq();
 
   // --------------------------------------- States
-  bool setStateIdle(); // motor disable
+  bool setStateIdle();       // blocking: sends IDLE and waits for the heartbeat to confirm it
+  bool requestStateIdle();   // fire-and-forget: for the fault path, where waiting is the wrong trade
   bool setStateClosedLoop(); // motor enable
 
   bool calibrateMotor();
@@ -111,6 +112,12 @@ public:
   // Shifts zero by delta_joint_deg in JOINT degrees: after the call, the angle that was previously read as delta is read as 0.
   void  shiftZeroDeg( float delta_joint_deg );
 
+  // Unwraps the boot-time reading into the window where the joint can physically be.
+  // Call ONCE after closed loop is entered and BEFORE the first setAngle*.
+  // Angles are in DRIVE coordinates -- for the knee that is a2 = q1 + q2, NOT q2.
+  // tolerance_deg widens the plausibility check: software limits sit INSIDE the mechanical ones, so at power-on the joint may legitimately be a bit outside them.
+  bool alignZeroToJointRange( float min_joint_deg, float max_joint_deg, float tolerance_deg = 10.0f, float ambiguity_period_motor_turns = 0.0f );
+
   //
   void logMotorState();
   //void readAllData();
@@ -137,6 +144,8 @@ private:
   float clampOutputTorque( float output_torque_nm ) const;
 
   float curPosTurns( bool take_snapshot ) const;
+
+  void invalidateTargetCache();
 
   //bool readAxisState_fromHeartBeat( Gim6010_AxisState & axis_state );
   //bool readPos( float & pos );
