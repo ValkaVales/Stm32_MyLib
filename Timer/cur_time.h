@@ -21,13 +21,13 @@ static inline volatile u32 curMicrosecond()
   __disable_irq();
 
   u32 ms  = cur_millisecond;
-  u32 cnt = TIM3->CNT;
+  u32 cnt = tim_us->CNT;
 
   // The timer has already overflowed, but the ISR has not yet had time to increment cur_millisecond
-  if ( (TIM3->SR & TIM_SR_UIF) != 0u )
+  if ( (tim_us->SR & TIM_SR_UIF) != 0u )
   {
     ++ms;
-    cnt = TIM3->CNT;
+    cnt = tim_us->CNT;
   }
 
   __set_PRIMASK( primask );

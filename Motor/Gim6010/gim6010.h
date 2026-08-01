@@ -29,6 +29,8 @@ private:
   //float max_angle_deg;
 
   bool is_inverted;
+  u32 encoder_max_dt;
+  u32 heartbeat_max_dt;
 
   Gim6010_ControlMode mode;
 
@@ -38,7 +40,17 @@ private:
   bool  has_target_velocity;
 
 public:
-  Gim6010( MyCan & can, u8 node_id, float max_velocity_deg_s, float max_output_torque_Nm, float gear_ratio, float angle_addon_deg, bool is_inverted = false );
+  Gim6010(
+      MyCan & can,
+      u8 node_id,
+      float max_velocity_deg_s,
+      float max_output_torque_Nm,
+      float gear_ratio,
+      float angle_addon_deg,
+      bool is_inverted = false,
+      u32 encoder_max_dt = 150,
+      u32 heartbeat_max_dt = 350
+      );
   ~Gim6010();
 
   inline u8 motorId() const { return node_id - 1; }
@@ -113,7 +125,8 @@ public:
   void  shiftZeroDeg( float delta_joint_deg );
 
   // Unwraps the boot-time reading into the window where the joint can physically be.
-  // Call ONCE after closed loop is entered and BEFORE the first setAngle*.
+  // Call ONCE after fresh encoder feedback is available and BEFORE the first motion command.
+  // It is preferable to call it while the axis is still IDLE.
   // Angles are in DRIVE coordinates -- for the knee that is a2 = q1 + q2, NOT q2.
   // tolerance_deg widens the plausibility check: software limits sit INSIDE the mechanical ones, so at power-on the joint may legitimately be a bit outside them.
   bool alignZeroToJointRange( float min_joint_deg, float max_joint_deg, float tolerance_deg = 10.0f, float ambiguity_period_motor_turns = 0.0f );

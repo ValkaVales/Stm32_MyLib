@@ -1,5 +1,6 @@
 #include "gim6010.h"
 #include "Dbg/dbg.h"
+#include <cmath>
 
 //!!#ifdef USE_GIM6010
 
@@ -21,14 +22,30 @@ bool Gim6010::driveToHardStop( HomingConfig const & cfg, float dir, float & out_
   bool need_current = (cfg.detect != HomingDetect::VELOCITY);
 
   // Soft contact: low current + high speed mode
-  setLimitsDeg( cfg.run_velocity_limit_deg_s, cfg.push_current_A );
-  setModeVelocity();
+  if ( !setLimitsDeg( cfg.run_velocity_limit_deg_s, cfg.push_current_A ) )
+  {
+    logErr( "homing: failed to configure velocity mode (setLimitsDeg)" );
+    requestStateIdle();
+    return false;
+  }
+  
+  if ( !setModeVelocity() )
+  {
+    logErr( "homing: failed to configure velocity mode (setModeVelocity)" );
+    requestStateIdle();
+    return false;
+  }
 
   MotorState const & m = motors_snapshot[motor_id];
   takeOneMotorSnapshot( motor_id );
   float start_pos = m.encoder.pos;
 
-  setVelocityDeg( dir * cfg.homing_velocity_deg_s );
+  if ( !setVelocityDeg( dir * cfg.homing_velocity_deg_s ) )
+  {
+    logErr( "homing: failed to start motion (setVelocityDeg)" );
+    requestStateIdle();
+    return false;
+  }
 
   u32  t0          = HAL_GetTick();
   u32  stall_since = 0;    // 0 => not in stop position
@@ -135,15 +152,21 @@ bool Gim6010::driveToHardStop( HomingConfig const & cfg, float dir, float & out_
     break;
   }
 
-  stopVelocity();
-  //setStateIdle();
+  bool safely_stopped = stopVelocity();
 
   takeOneMotorSnapshot( motor_id );
   const float hold_deg = motorTurnsToJointAngleDeg( m.encoder.pos );
   logg( "motor turns %0.3f   hold_deg %0.2f", m.encoder.pos, hold_deg );
 
-  setModePosition();
-  setAngleDeg( hold_deg );   // we hold the place where we left off
+  safely_stopped = setModePosition()       && safely_stopped;
+  safely_stopped = setAngleDeg( hold_deg ) && safely_stopped; // hold where we stopped
+
+  if ( !safely_stopped )
+  {
+    logErr( "homing: failed to stop/hold safely; requesting IDLE" );
+    requestStateIdle();
+    return false;
+  }
 
   return ok;
 }
@@ -156,7 +179,9 @@ bool Gim6010::homeToHardStop( HomingConfig const & cfg )
   float stop_pos = 0.0f;
   if ( !driveToHardStop( cfg, cfg.homing_dir, stop_pos ) )
   {
-    setLimitsDeg( cfg.run_velocity_limit_deg_s, cfg.run_current_A );
+    if ( !setLimitsDeg( cfg.run_velocity_limit_deg_s, cfg.run_current_A ) )
+      requestStateIdle();
+
     logErr( "homing: FAILED" );
     return false;
   }
@@ -174,13 +199,31 @@ bool Gim6010::homeToHardStop( HomingConfig const & cfg )
   logg( "homing OK:  stop_pos %0.3f  snapped %0.4f  addon %0.2f", stop_pos, snapped, angle_addon_deg );
 
   // IMPORTANT: the first move after homing is on LOW vel_limit, not full.
-  setLimitsDeg( cfg.post_home_velocity_limit_deg_s, cfg.run_current_A );
-  setModePosition();
-  setAngleDeg( cfg.stop_angle_deg ); // hold the Stopper position
+  if ( !setLimitsDeg( cfg.post_home_velocity_limit_deg_s, cfg.run_current_A ) )
+  {
+    logErr( "homing FAILED   (setLimitsDeg)" );
+    requestStateIdle();
+    return false;
+  }
 
-  waitForTargetAngle();
-  setLimitsDeg( cfg.run_velocity_limit_deg_s, cfg.run_current_A ); // normal limits
-  return true;
+  if ( !setModePosition() )
+  {
+    logErr( "homing FAILED   (setModePosition)" );
+    requestStateIdle();
+    return false;
+  }
+
+  if ( !setAngleDeg( cfg.stop_angle_deg ) )
+  {
+    logErr( "homing FAILED   (setAngleDeg)" );
+    requestStateIdle();
+    return false;
+  }
+
+  if ( !waitForTargetAngle() )
+    return false;
+
+  return setLimitsDeg( cfg.run_velocity_limit_deg_s, cfg.run_current_A ); // normal limits
 }
 
 
@@ -192,7 +235,12 @@ bool Gim6010::findJointStopDeg( HomingConfig const & cfg, float dir, float & out
   bool ok = driveToHardStop( cfg, dir, stop_pos );
 
   // We will restore the standard limits in any case (stubborn/unsuccessful)
-  setLimitsDeg( cfg.run_velocity_limit_deg_s, cfg.run_current_A );
+  if ( !setLimitsDeg( cfg.run_velocity_limit_deg_s, cfg.run_current_A ) )
+  {
+  	logErr( "setLimitsDeg failed" );
+    requestStateIdle();
+    return false;
+  }
 
   if ( !ok )
   {

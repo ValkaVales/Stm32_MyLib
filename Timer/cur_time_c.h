@@ -12,7 +12,7 @@ static inline void incMillisecondOnInterrupt()
 
 
 // Should be called for DeltaTimer
-void initCycleCounter()
+static inline void initCycleCounter()
 {
   CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
 
