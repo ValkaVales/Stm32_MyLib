@@ -165,12 +165,13 @@ void MyCan::checkCanHealth( u32 max_delay_ms, u8 motor_id_to_log )
   FDCAN_ProtocolStatusTypeDef ps;
   HAL_FDCAN_GetProtocolStatus( &hfdcan, &ps );
 
+  u32 cur_t = HAL_GetTick();
   bool is_dead = ps.BusOff
-      || (HAL_GetTick() - cs.last_rx_tick > max_delay_ms);
+      || (cur_t - cs.last_rx_tick > max_delay_ms);
 
   if ( is_dead )
   {
-    logErr( "MyCan::checkCanHealth()  CAN bus error!   ps.BusOff %lu   dt %lu", ps.BusOff, HAL_GetTick() - cs.last_rx_tick );
+    logErr( "MyCan::checkCanHealth()  CAN bus error!   ps.BusOff %lu   dt %lu  (cur_t %lu  cs.last_rx_tick %lu  max_delay_ms %lu)", ps.BusOff, cur_t - cs.last_rx_tick, cur_t, cs.last_rx_tick, max_delay_ms );
 
     HAL_FDCAN_Stop ( &hfdcan );
     HAL_FDCAN_Start( &hfdcan );

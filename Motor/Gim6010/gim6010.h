@@ -19,6 +19,7 @@ private:
   u8 node_id;
 
   float max_velocity_deg_s;
+  //float safety_velocity_margin;
   float max_output_torque_Nm;
 
   float gear_ratio;
@@ -64,7 +65,8 @@ public:
   bool findJointStopDeg( HomingConfig const & cfg, float dir, float & out_stop_angle_deg );
 
 
-  bool setLimitsDeg( float velocity_limit_deg_s, float current_limit_A );
+  bool setLimitsDeg( float traj_velocity_deg_s, float safety_velocity_deg_s, float current_limit_A );
+  bool setLimitsDegSimple( float traj_velocity_deg_s, float current_limit_A );
 
   //
   bool waitForState( Gim6010_AxisState const & needed_state, u32 timeout_ms = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
@@ -85,7 +87,7 @@ public:
 
   // --------------------------------------- Modes
   bool setModeVelocity();
-  bool setModePosition();
+  bool setModePosition( bool use_trap_traj = false );
 
   //
   bool setAngleDeg( float angle_deg, float velocity_ff_deg_s = 0.0f, float output_torque_ff_nm  = 0.0f ); // setPosition

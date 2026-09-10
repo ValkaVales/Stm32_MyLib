@@ -11,12 +11,14 @@
 #include <MotorState/motor_state.h>
 
 const u32 MAX_WAITFORSTATE_INIT_DELAY_MS = 500;
+const float SAFETY_VELOCITY_MARGIN = 1.5f;
 
 
 Gim6010::Gim6010(
     MyCan & can,
     u8 node_id,
     float max_velocity_deg_s,
+    //float safety_velocity_margin,
     float max_output_torque_Nm,
     float gear_ratio,
     float angle_addon_deg,
@@ -28,6 +30,7 @@ Gim6010::Gim6010(
   , node_id     ( node_id )
 
   , max_velocity_deg_s    ( max_velocity_deg_s )
+  //, safety_velocity_margin( safety_velocity_margin )
   , max_output_torque_Nm  ( max_output_torque_Nm )
 
   , gear_ratio      ( gear_ratio )
@@ -71,26 +74,52 @@ bool Gim6010::reset()
   return setStateIdle();
 }
 
-bool Gim6010::setLimitsDeg( float velocity_limit_deg_s, float current_limit_A )
+bool Gim6010::setLimitsDegSimple( float traj_velocity_deg_s, float current_limit_A )
 {
-  MyAssert( velocity_limit_deg_s > EPSILON );
-  MyAssert( current_limit_A > EPSILON );
+  return setLimitsDeg( traj_velocity_deg_s, traj_velocity_deg_s * SAFETY_VELOCITY_MARGIN, current_limit_A );
+}
 
-  if ( !std::isfinite( velocity_limit_deg_s ) || velocity_limit_deg_s <= EPSILON
-    || !std::isfinite( current_limit_A      ) || current_limit_A      <= EPSILON
+bool Gim6010::setLimitsDeg( float traj_velocity_deg_s, float safety_velocity_deg_s, float current_limit_A )
+{
+  MyAssert( traj_velocity_deg_s   > EPSILON );
+  MyAssert( safety_velocity_deg_s > EPSILON );
+  MyAssert( current_limit_A       > EPSILON );
+
+  if ( !std::isfinite( traj_velocity_deg_s   ) || traj_velocity_deg_s   <= EPSILON
+    || !std::isfinite( safety_velocity_deg_s ) || safety_velocity_deg_s <= EPSILON
+    || !std::isfinite( current_limit_A       ) || current_limit_A       <= EPSILON
     )
   {
-    logErr( "Gim6010::setLimitsDeg(): invalid limits vel=%0.3f current=%0.3f", velocity_limit_deg_s, current_limit_A );
+    logErr( "Gim6010::setLimitsDeg(): invalid limits vel=%0.3f safety=%0.3f current=%0.3f", traj_velocity_deg_s, safety_velocity_deg_s, current_limit_A );
     return false;
   }
 
-  applyMax( velocity_limit_deg_s, max_velocity_deg_s );
+  // The emergency threshold is set no higher than the motor's physical limit, and the operating speed is kept safely below that threshold;
+  // otherwise, controller.vel_limit would simply clip the command, and the profile would never reach its target speed.
+  applyMax( safety_velocity_deg_s, max_velocity_deg_s );
+  applyMax( traj_velocity_deg_s, safety_velocity_deg_s / SAFETY_VELOCITY_MARGIN );
 
-  const float motor_velocity_limit_turns_s = velocity_limit_deg_s * gear_ratio / 360.0f;
+  const float safety_vel_turns_s = safety_velocity_deg_s * gear_ratio / 360.0f;
+  const float traj_vel_turns_s   = traj_velocity_deg_s   * gear_ratio / 360.0f;
 
-  HAL_StatusTypeDef res = can.sendTwoFloats( node_id, (u8)Gim6010_Command::SET_LIMITS, motor_velocity_limit_turns_s, current_limit_A );
+  // Safety limit first, then operating speed: in reverse order, the profile would momentarily exceed the threshold before it has even been raised.
+  HAL_StatusTypeDef res = can.sendTwoFloats( node_id, (u8)Gim6010_Command::SET_LIMITS, safety_vel_turns_s, current_limit_A );
   HAL_Delay( 5 );
-  return HAL_OK == res;
+  if ( HAL_OK != res )
+  {
+    logErr( "Gim6010::setLimitsDeg(): SET_LIMITS failed, node=%u", (unsigned)node_id );
+    return false;
+  }
+
+  res = can.sendFloat( node_id, (u8)Gim6010_Command::SET_TRAJ_VEL_LIMIT, traj_vel_turns_s );
+  HAL_Delay( 5 );
+  if ( HAL_OK != res )
+  {
+    logErr( "Gim6010::setLimitsDeg(): SET_TRAJ_VEL_LIMIT failed, node=%u", (unsigned)node_id );
+    return false;
+  }
+
+  return true;
 }
 
 void Gim6010::shiftZeroDeg( float delta_joint_deg )
@@ -302,14 +331,20 @@ bool Gim6010::setModeVelocity()
   return true;
 }
 
-bool Gim6010::setModePosition()
+bool Gim6010::setModePosition( bool use_trap_traj )
 {
-  //logg( "Gim6010::setModePosition()  node_id %d  mode %d", node_id, mode );
+  //logg( "Gim6010::setModePosition( use_trap_traj %s )  node_id %d  mode %d", B2STR(use_trap_traj), node_id, mode );
 
   if ( isModePosition() )
     return true;
 
-  HAL_StatusTypeDef res = can.sendTwoU32( node_id, (u8)Gim6010_Command::SET_CONTROLLER_MODE, (u32)Gim6010_ControlMode::POSITION_CONTROL, (u32)Gim6010_InputMode::PASSTHROUGH ); // POS_FILTER
+  HAL_StatusTypeDef res = can.sendTwoU32(
+      node_id
+    , (u8)Gim6010_Command::SET_CONTROLLER_MODE
+    , (u32)Gim6010_ControlMode::POSITION_CONTROL
+    , use_trap_traj ? (u32)Gim6010_InputMode::TRAP_TRAJ : (u32)Gim6010_InputMode::PASSTHROUGH
+    );
+
   HAL_Delay( 5 );
   if ( HAL_OK != res )
     return false;
@@ -529,7 +564,7 @@ bool Gim6010::setAngleRad( float angle_rad, float velocity_ff_rad_s, float outpu
 
 bool Gim6010::setAngleDeg( float angle_deg, float velocity_ff_deg_s, float output_torque_ff_nm )
 {
-  //logg( "Gim6010::setAngleDeg( %0.2f )   target_angle_deg %0.2f  node_id %d", angle_deg, target_angle_deg, node_id );
+  logg( "Gim6010::setAngleDeg( %0.2f )   target_angle_deg %0.2f  angle_addon_deg %0.2f  node_id %d", angle_deg, target_angle_deg, angle_addon_deg, node_id );
 
   if ( !isModePosition() )
   {

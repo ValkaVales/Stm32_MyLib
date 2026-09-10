@@ -22,7 +22,7 @@ bool Gim6010::driveToHardStop( HomingConfig const & cfg, float dir, float & out_
   bool need_current = (cfg.detect != HomingDetect::VELOCITY);
 
   // Soft contact: low current + high speed mode
-  if ( !setLimitsDeg( cfg.run_velocity_limit_deg_s, cfg.push_current_A ) )
+  if ( !setLimitsDegSimple( cfg.run_velocity_limit_deg_s, cfg.push_current_A ) )
   {
     logErr( "homing: failed to configure velocity mode (setLimitsDeg)" );
     requestStateIdle();
@@ -179,7 +179,7 @@ bool Gim6010::homeToHardStop( HomingConfig const & cfg )
   float stop_pos = 0.0f;
   if ( !driveToHardStop( cfg, cfg.homing_dir, stop_pos ) )
   {
-    if ( !setLimitsDeg( cfg.run_velocity_limit_deg_s, cfg.run_current_A ) )
+    if ( !setLimitsDegSimple( cfg.run_velocity_limit_deg_s, cfg.run_current_A ) )
       requestStateIdle();
 
     logErr( "homing: FAILED" );
@@ -199,7 +199,7 @@ bool Gim6010::homeToHardStop( HomingConfig const & cfg )
   logg( "homing OK:  stop_pos %0.3f  snapped %0.4f  addon %0.2f", stop_pos, snapped, angle_addon_deg );
 
   // IMPORTANT: the first move after homing is on LOW vel_limit, not full.
-  if ( !setLimitsDeg( cfg.post_home_velocity_limit_deg_s, cfg.run_current_A ) )
+  if ( !setLimitsDegSimple( cfg.post_home_velocity_limit_deg_s, cfg.run_current_A ) )
   {
     logErr( "homing FAILED   (setLimitsDeg)" );
     requestStateIdle();
@@ -223,7 +223,7 @@ bool Gim6010::homeToHardStop( HomingConfig const & cfg )
   if ( !waitForTargetAngle() )
     return false;
 
-  return setLimitsDeg( cfg.run_velocity_limit_deg_s, cfg.run_current_A ); // normal limits
+  return setLimitsDegSimple( cfg.run_velocity_limit_deg_s, cfg.run_current_A ); // normal limits
 }
 
 
@@ -235,7 +235,7 @@ bool Gim6010::findJointStopDeg( HomingConfig const & cfg, float dir, float & out
   bool ok = driveToHardStop( cfg, dir, stop_pos );
 
   // We will restore the standard limits in any case (stubborn/unsuccessful)
-  if ( !setLimitsDeg( cfg.run_velocity_limit_deg_s, cfg.run_current_A ) )
+  if ( !setLimitsDegSimple( cfg.run_velocity_limit_deg_s, cfg.run_current_A ) )
   {
   	logErr( "setLimitsDeg failed" );
     requestStateIdle();
