@@ -287,7 +287,7 @@ void Gim6010::requestIq()
 // ------------------------------------------------------------------------------
 bool Gim6010::setModeVelocity()
 {
-  logg( "Gim6010::setModeVelocity()  node_id %d  mode %d", node_id, mode );
+  //logg( "Gim6010::setModeVelocity()  node_id %d  mode %d", node_id, mode );
 
   if ( isModeVelocity() )
     return true;
@@ -304,7 +304,7 @@ bool Gim6010::setModeVelocity()
 
 bool Gim6010::setModePosition()
 {
-  logg( "Gim6010::setModePosition()  node_id %d  mode %d", node_id, mode );
+  //logg( "Gim6010::setModePosition()  node_id %d  mode %d", node_id, mode );
 
   if ( isModePosition() )
     return true;
@@ -580,7 +580,7 @@ bool Gim6010::setVelocityRad( float velocity_rad_s, float output_torque_ff_nm )
 
 bool Gim6010::setVelocityDeg( float velocity_deg_s, float output_torque_ff_nm )
 {
-  logg( "Gim6010::setVelocityDeg( %0.2f )  node_id %d", velocity_deg_s, node_id );
+  //logg( "Gim6010::setVelocityDeg( %0.2f )  node_id %d", velocity_deg_s, node_id );
 
   if ( !isModeVelocity() )
   {
@@ -625,7 +625,7 @@ bool Gim6010::setOutputTorque( float output_torque_nm )
 
 bool Gim6010::stopVelocity()
 {
-  logg( "Gim6010::stopVelocity()  node_id %d", node_id );
+  //logg( "Gim6010::stopVelocity()  node_id %d", node_id );
 
   if ( !isModeVelocity() )
   {
