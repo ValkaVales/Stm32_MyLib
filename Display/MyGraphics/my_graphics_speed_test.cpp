@@ -2,6 +2,8 @@
 #include "Dbg/dbg.h"
 #include "Timer/cur_time.h"
 #include "../Types/consts.h"
+#include <zygo/random/random.h>
+#include <zygo/math/common/scalar.h>
 #include <math.h>
 #include <stdio.h> // for sprintf
 
@@ -26,7 +28,7 @@ extern "C" {
 
 static u16 randColor()
 {
-  return getRandWord( 0xffff );
+  return Random::randWord( 0xffff );
 }
 
 void MyGraphics::runAllSpeedTests()
@@ -106,8 +108,8 @@ void MyGraphics::runAllSpeedTests()
 
     for ( int i = 0; i < 100; ++i )
     {
-      i32 x = getRandWord( ww );
-      i32 y = getRandWord( ww );
+      i32 x = Random::randWord( ww );
+      i32 y = Random::randWord( ww );
       drawPixelDirect( x, y, randColor() );
     }
 
@@ -175,7 +177,9 @@ void MyGraphics::runAllSpeedTests()
 #endif
 
     showTestResults( is_buffered, dt_lines, dt_hollow_circles, dt_filled_circles, dt_hollow_rects, dt_filled_rects, dt_texts, N2, N2, N2, N, N3, N2 );
+#ifdef USE_SCREEN_BUFFERING
     FLUSH_FULL_SCREEN_BUFFER
+#endif
     HAL_Delay( 8000 );
   }
 }
@@ -191,7 +195,7 @@ void MyGraphics::testRandom_drawHistogram( u32 N, u16 ww, u16 hh, bool is_buffer
 
   for( u32 i = 0; i < N; i++ )
   {
-    u16 number = getRandWord( MAX_NUMBER );
+    u16 number = Random::randWord( MAX_NUMBER );
     arr[number] ++;
   }
 
@@ -221,8 +225,8 @@ u32 MyGraphics::testPixels( u32 N, u16 ww, u16 hh, bool is_buffered )
 
   for( u32 i = 0; i < N; i++ )
   {
-    i32 x1 = getRandWord( ww );
-    i32 y1 = getRandWord( hh );
+    i32 x1 = Random::randWord( ww );
+    i32 y1 = Random::randWord( hh );
 
     u16 color = COLOR_WHITE;//randColor();
 
@@ -255,11 +259,11 @@ u32 MyGraphics::testLines( u32 N, u16 ww, u16 hh, bool is_buffered )
 
   for( u32 i = 0; i < N; i++ )
   {
-    i32 x1 = getRandWord( ww );
-    i32 x2 = getRandWord( ww );
+    i32 x1 = Random::randWord( ww );
+    i32 x2 = Random::randWord( ww );
 
-    i32 y1 = getRandWord( hh );
-    i32 y2 = getRandWord( hh );
+    i32 y1 = Random::randWord( hh );
+    i32 y2 = Random::randWord( hh );
 
 #ifdef USE_NOT_MY_LIBRARY
     ST7735_DrawLine(
@@ -293,16 +297,16 @@ u32 MyGraphics::testHollowCircles( u32 N, u16 ww, u16 hh, bool is_buffered )
   {
 #ifdef USE_NOT_MY_LIBRARY
     ST7735_DrawCircle(
-        getRandWord( SCREEN_W ),
-        getRandWord( SCREEN_H1 ),
-        5 + getRandWord( 100 ),
+        Random::randWord( SCREEN_W ),
+        Random::randWord( SCREEN_H1 ),
+        5 + Random::randWord( 100 ),
         randColor()
         );
 #else
     hollowCircle(
-        getRandWord( ww ),
-        getRandWord( hh ),
-        5 + getRandWord( 100 ),
+        Random::randWord( ww ),
+        Random::randWord( hh ),
+        5 + Random::randWord( 100 ),
         randColor(),
         is_buffered
         );
@@ -323,9 +327,9 @@ u32 MyGraphics::testFilledCircles( u32 N, u16 ww, u16 hh, bool is_buffered )
 
   for( u32 i = 0; i < N; i++ )
   {
-    i16 r = 5 + getRandWord( 50 );
-    i16 x = r + 1 + getRandWord( ww - 2 * r - 2 );
-    i16 y = r + 1 + getRandWord( hh - 2 * r - 2 );
+    i16 r = 5 + Random::randWord( 50 );
+    i16 x = r + 1 + Random::randWord( ww - 2 * r - 2 );
+    i16 y = r + 1 + Random::randWord( hh - 2 * r - 2 );
 
 #ifdef USE_NOT_MY_LIBRARY
     ST7735_FillCircle(
@@ -357,11 +361,11 @@ u32 MyGraphics::testFilledRects( u32 N, u16 ww, u16 hh, bool is_buffered )
 
   for( u32 i = 0; i < N; i++ )
   {
-    i16 x1 = getRandWord( ww );
-    i16 x2 = getRandWord( ww );
+    i16 x1 = Random::randWord( ww );
+    i16 x2 = Random::randWord( ww );
 
-    i16 y1 = getRandWord( hh );
-    i16 y2 = getRandWord( hh );
+    i16 y1 = Random::randWord( hh );
+    i16 y2 = Random::randWord( hh );
 
     i16 xx1 = min2( x1, x2 );
     i16 yy1 = min2( y1, y2 );
@@ -399,11 +403,11 @@ u32 MyGraphics::testHollowRects( u32 N, u16 ww, u16 hh, bool is_buffered )
 
   for( u32 i = 0; i < N; i++ )
   {
-    i16 x1 = getRandWord( ww );
-    i16 x2 = getRandWord( ww );
+    i16 x1 = Random::randWord( ww );
+    i16 x2 = Random::randWord( ww );
 
-    i16 y1 = getRandWord( hh );
-    i16 y2 = getRandWord( hh );
+    i16 y1 = Random::randWord( hh );
+    i16 y2 = Random::randWord( hh );
 
     i16 xx1 = min2( x1, x2 );
     i16 yy1 = min2( y1, y2 );
@@ -458,8 +462,8 @@ u32 MyGraphics::testTexts( u32 N, u16 ww, u16 hh, bool is_buffered )
     if ( i > Ndiv2 )
       text_attr.color = COLOR_BLUE;
 
-    text_attr.origin_x = getRandWord( ww - TEXT_W );
-    text_attr.origin_y = getRandWord( hh - TEXT_H );
+    text_attr.origin_x = Random::randWord( ww - TEXT_W );
+    text_attr.origin_y = Random::randWord( hh - TEXT_H );
 
 #ifdef USE_NOT_MY_LIBRARY
     ST7735_DrawString( text_attr.origin_x, text_attr.origin_y, "0123456789",

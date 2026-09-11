@@ -50,6 +50,11 @@ public:
     return (u32)(((u64)(u32)(next() >> 32) * to) >> 32);
   }
 
+  static inline u16 randWord( u16 to )
+  {
+    return (u16)(((u64)(u32)(next() >> 32) * to) >> 32);
+  }
+
   static Real  gauss( Real mean, Real sigma );
   static Vector3 gauss( Vector3 const& mean, Real sigma );
 

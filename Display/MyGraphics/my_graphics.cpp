@@ -2,8 +2,11 @@
 #include "../LcdAndTouch/lcd_common_commands.h"
 #include "Dbg/dbg.h"
 #include <zygo/core/endian.h>
+#include <zygo/math/common/scalar.h>
 #include <math.h>
 #include <string.h>
+
+using namespace zygo;
 
 
 #ifdef USE_DISPLAY_SPI
@@ -180,7 +183,7 @@ void MyGraphics::flushBufferUsingDMA()
   u16 * pp = screen_buf + cur_dma_block_idx * spi_buf_size;
 
   u16 y1 = cur_dma_block_idx * buf_height_for_spi;
-  u16 y2 = min2( max_height_for_buffered, y1 + buf_height_for_spi );
+  u16 y2 = min2( max_height_for_buffered, (u16)(y1 + buf_height_for_spi) );
 
   u32 block_sz = (y2 - y1) * screen_size.width;
 
@@ -234,7 +237,7 @@ void MyGraphics::drawPixelToBuf(
   if ( !checkPixelBuffered( x, y ) )
     return;
 
-  u16 color_le = _TO_LITTLE_ENDIAN( color );
+  u16 color_le = swapBytesU16( color );
 
   screen_buf[ idxFromPoint( x, y ) ] = color_le;
 }
@@ -277,7 +280,7 @@ void MyGraphics::drawPixelDirect_NoCheck(
   lcd.setWindow( x, y, x + 1, y + 1 );
 
 #ifdef USE_18BIT_COLOR
-  u16 color = _TO_LITTLE_ENDIAN( color_le ); // TODO: optimize
+  u16 color = swapBytesU16( color_le ); // TODO: optimize
 
   spi.setDataMode();
   send18bitPixelDirect( color );
@@ -344,7 +347,7 @@ void MyGraphics::vertLine(
 
     y1 = y0 + h;
 
-    u16 color_le = _TO_LITTLE_ENDIAN( color );
+    u16 color_le = swapBytesU16( color );
 
     u16 * pp = screen_buf + idxFromPoint( x, y0 );
 
@@ -382,7 +385,7 @@ void MyGraphics::vertDottedBufferedLine(
 
   y1 = y0 + h;
 
-  u16 color_le = _TO_LITTLE_ENDIAN( color );
+  u16 color_le = swapBytesU16( color );
 
   u16 * pp = screen_buf + idxFromPoint( x, y0 );
 
@@ -540,7 +543,7 @@ void MyGraphics::fillRectToBuf(
 
   i16 y2 = y + h;
 
-  u16 color_le = _TO_LITTLE_ENDIAN( color );
+  u16 color_le = swapBytesU16( color );
 
   while ( y < y2 )
   {
@@ -711,8 +714,8 @@ void MyGraphics::drawBitmapDirect(
 #ifdef USE_DIGITS_SUB_BUFFERING
 void MyGraphics::cacheCharToBuf( TextAttr attr, char ch, u16 * buf, u8 w, u8 h )
 {
-  u16 fg_le = _TO_LITTLE_ENDIAN( attr.color );
-  u16 bg_le = _TO_LITTLE_ENDIAN( attr.bk_color );
+  u16 fg_le = swapBytesU16( attr.color );
+  u16 bg_le = swapBytesU16( attr.bk_color );
 
   // initialize the buffer with glyph from selected font
   u8 ch_index = glyphIndex( ch );
@@ -827,8 +830,8 @@ void MyGraphics::drawCharToBuf( TextAttr attr, char ch, u8 scale )
   if ( !clipRect( x, y, w, h, true ) )
     return;
 
-  u16 fg_le = _TO_LITTLE_ENDIAN( attr.color );
-  u16 bg_le = _TO_LITTLE_ENDIAN( attr.bk_color );
+  u16 fg_le = swapBytesU16( attr.color );
+  u16 bg_le = swapBytesU16( attr.bk_color );
 
   // initialize the buffer with glyph from selected font
   u8 ch_index = glyphIndex( ch );
@@ -1154,10 +1157,10 @@ void scroll( u16 pixels )
 
 void MyGraphics::calcMaxBufferedHeight()
 {
-  max_height_for_buffered = min2( screen_size.height, MAX_BUFFERED_HEIGHT );
+  max_height_for_buffered = min2( (u16)screen_size.height, (u16)MAX_BUFFERED_HEIGHT );
 
   u16 h_spi = MAX_SPI_TX_FILL_SIZE / (screen_size.width * BUF_ELEMENT_SIZE);
-  buf_height_for_spi = min2( screen_size.height, h_spi );
+  buf_height_for_spi = min2( (u16)screen_size.height, h_spi );
 
   buf_size     = screen_size.width * max_height_for_buffered;
   spi_buf_size = screen_size.width * buf_height_for_spi;

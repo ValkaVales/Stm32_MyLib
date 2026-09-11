@@ -564,7 +564,7 @@ bool Gim6010::setAngleRad( float angle_rad, float velocity_ff_rad_s, float outpu
 
 bool Gim6010::setAngleDeg( float angle_deg, float velocity_ff_deg_s, float output_torque_ff_nm )
 {
-  logg( "Gim6010::setAngleDeg( %0.2f )   target_angle_deg %0.2f  angle_addon_deg %0.2f  node_id %d", angle_deg, target_angle_deg, angle_addon_deg, node_id );
+  //logg( "Gim6010::setAngleDeg( %0.2f )   target_angle_deg %0.2f  angle_addon_deg %0.2f  node_id %d", angle_deg, target_angle_deg, angle_addon_deg, node_id );
 
   if ( !isModePosition() )
   {
