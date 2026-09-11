@@ -144,8 +144,8 @@ void LcdAndTouch::setWindow( u16 x0, u16 y0, u16 x1, u16 y1 )
   spi.sendCommandAnd4BytesOfData( CMD_COLUMN_ADRESS_SET, _WORD_AS_2_BYTES_IN_LITTLE_ENDIAN( x0 ), _WORD_AS_2_BYTES_IN_LITTLE_ENDIAN( x1 ) );
   spi.sendCommandAnd4BytesOfData( CMD_ROW_ADRESS_SET   , _WORD_AS_2_BYTES_IN_LITTLE_ENDIAN( y0 ), _WORD_AS_2_BYTES_IN_LITTLE_ENDIAN( y1 ) );
 
-  //spi.sendCommandAnd2WordsOfData( CMD_COLUMN_ADRESS_SET, _TO_LITTLE_ENDIAN(x0), _TO_LITTLE_ENDIAN(x1) );
-  //spi.sendCommandAnd2WordsOfData( CMD_ROW_ADRESS_SET   , _TO_LITTLE_ENDIAN(y0), _TO_LITTLE_ENDIAN(y1) );
+  //spi.sendCommandAnd2WordsOfData( CMD_COLUMN_ADRESS_SET, swapBytesU16(x0), swapBytesU16(x1) );
+  //spi.sendCommandAnd2WordsOfData( CMD_ROW_ADRESS_SET   , swapBytesU16(y0), swapBytesU16(y1) );
 
   spi.sendCommand( CMD_MEMORY_WRITE );
 }

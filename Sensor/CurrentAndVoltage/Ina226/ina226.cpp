@@ -439,7 +439,7 @@ void Ina226::writeWordToReg( u8 reg, u16 value ) // TODO: use i2c.writeWord
   buf[1] = value & 0xff;
 
   i2c.writeTwoBytes( reg, buf );
-  //i2c.writeWord( reg, _TO_LITTLE_ENDIAN( value ) );
+  //i2c.writeWord( reg, swapBytesU16( value ) );
   //i2c.writeWord( reg, value );
 }
 
@@ -459,7 +459,7 @@ u16 Ina226::readWordFromReg( u8 reg ) // TODO: use i2c.readWord
   //logg( "b1 %u  b2 %u", b1, b2 );
   //return (b1 << 8) | b2;
 
-  //return _TO_LITTLE_ENDIAN( i2c.readWord( reg ) );
+  //return swapBytesU16( i2c.readWord( reg ) );
 }
 
 #endif // USE_INA226

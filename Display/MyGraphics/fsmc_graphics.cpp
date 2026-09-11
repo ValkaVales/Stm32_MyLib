@@ -41,7 +41,7 @@ void FsmcGraphics::drawPixelToBuf(
   if ( !checkPixelBuffered( x, y ) )
     return;
 
-  u16 color_le = _TO_LITTLE_ENDIAN( color );
+  u16 color_le = swapBytesU16( color );
 
   screen_buf[ idxFromPoint( x, y ) ] = color_le;
 }
@@ -124,7 +124,7 @@ void FsmcGraphics::vertLine(
 
     y1 = y0 + h;
 
-    u16 color_le = _TO_LITTLE_ENDIAN( color );
+    u16 color_le = swapBytesU16( color );
 
     u16 * pp = screen_buf + idxFromPoint( x, y0 );
 
@@ -162,7 +162,7 @@ void FsmcGraphics::vertDottedBufferedLine(
 
   y1 = y0 + h;
 
-  u16 color_le = _TO_LITTLE_ENDIAN( color );
+  u16 color_le = swapBytesU16( color );
 
   u16 * pp = screen_buf + idxFromPoint( x, y0 );
 
@@ -223,7 +223,7 @@ void FsmcGraphics::drawLine(
   dx = x1 - x0;
   dy = abs( y1 - y0 );
 
-  u16 color_le = _TO_LITTLE_ENDIAN( color );
+  u16 color_le = swapBytesU16( color );
 
   i16 err = dx >> 1;
   i16 step = (y0 < y1) ? 1 : -1;
@@ -315,7 +315,7 @@ void FsmcGraphics::fillRectToBuf(
 
   i16 y2 = y + h;
 
-  u16 color_le = _TO_LITTLE_ENDIAN( color );
+  u16 color_le = swapBytesU16( color );
 
   while ( y < y2 )
   {
@@ -442,8 +442,8 @@ void FsmcGraphics::drawBitmapDirect(
   i16 byteWidth = (w + 7) / 8;
   u8 byte = 0;
 
-  u16 fg_le = _TO_LITTLE_ENDIAN( color );
-  u16 bg_le = _TO_LITTLE_ENDIAN( bk_color );
+  u16 fg_le = swapBytesU16( color );
+  u16 bg_le = swapBytesU16( bk_color );
 
   // select target region
   spi.selectLcd();
@@ -531,8 +531,8 @@ void FsmcGraphics::drawCharToBuf( TextAttr attr, char ch, u8 scale )
   if ( !clipRect( x, y, w, h, true ) )
     return;
 
-  u16 fg_le = _TO_LITTLE_ENDIAN( attr.color );
-  u16 bg_le = _TO_LITTLE_ENDIAN( attr.bk_color );
+  u16 fg_le = swapBytesU16( attr.color );
+  u16 bg_le = swapBytesU16( attr.bk_color );
 
   // initialize the buffer with glyph from selected font
   u8 ch_index = glyphIndex( ch );

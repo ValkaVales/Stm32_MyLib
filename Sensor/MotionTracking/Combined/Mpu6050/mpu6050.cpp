@@ -696,13 +696,13 @@ void Mpu6050::getMotion6( i16 &ax, i16 &ay, i16 &az,  i16 &gx, i16 &gy, i16 &gz,
 
 /*  i2c.readWords( MPU6050_RA_ACCEL_XOUT_H, 7, (u16*)buffer );
   u16 * tmp = (i16*)buffer;
-  ax = _TO_LITTLE_ENDIAN( tmp[0] );
-  ay = _TO_LITTLE_ENDIAN( tmp[1] );
-  az = _TO_LITTLE_ENDIAN( tmp[2] );
+  ax = swapBytesU16( tmp[0] );
+  ay = swapBytesU16( tmp[1] );
+  az = swapBytesU16( tmp[2] );
 
-  gx = _TO_LITTLE_ENDIAN( tmp[3] );
-  gy = _TO_LITTLE_ENDIAN( tmp[4] );
-  gz = _TO_LITTLE_ENDIAN( tmp[5] );
+  gx = swapBytesU16( tmp[3] );
+  gy = swapBytesU16( tmp[4] );
+  gz = swapBytesU16( tmp[5] );
 */
   i2c.readBytes( MPU6050_RA_ACCEL_XOUT_H, buffer, 14 );
   ax = (((i16)buffer[ 0]) << 8) | buffer[ 1]; // Big-endian -> Little endian

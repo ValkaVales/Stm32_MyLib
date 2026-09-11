@@ -42,8 +42,8 @@ bool LcdAndTouch::getTouchSample( u16 * x, u16 * y )
   u16 xx = *(u16*)x_raw;
   u16 yy = *(u16*)y_raw;
 
-  *x = _TO_LITTLE_ENDIAN( xx ) >> 3;
-  *y = _TO_LITTLE_ENDIAN( yy ) >> 3;
+  *x = swapBytesU16( xx ) >> 3;
+  *y = swapBytesU16( yy ) >> 3;
 
   //logg( "            x_raw %u  %u   y_raw %u  %u    x %u  y %u", x_raw[0], x_raw[1], y_raw[0], y_raw[1], *x, *y );
   return true;
