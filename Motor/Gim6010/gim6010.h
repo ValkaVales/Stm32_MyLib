@@ -54,7 +54,7 @@ public:
       );
   ~Gim6010();
 
-  inline u8 motorId() const { return node_id - 1; }
+  inline u8 motorId() const { return motorSlot( can.busIndex(), node_id ); }
 
   bool reset();
   bool homeToHardStop( HomingConfig const & cfg );
