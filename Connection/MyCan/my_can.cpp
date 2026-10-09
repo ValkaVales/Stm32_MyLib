@@ -10,8 +10,9 @@ using namespace zygo;
 
 #include "MotorState/motor_state.h"
 
-MyCan::MyCan( FDCAN_HandleTypeDef & hfdcan )
-  : hfdcan ( hfdcan )
+MyCan::MyCan( FDCAN_HandleTypeDef & hfdcan, uchar bus_index )
+  : hfdcan        ( hfdcan )
+  , bus_index     ( bus_index )
 
   , tx_ok         ( 0UL )
   , tx_bad_params ( 0UL )

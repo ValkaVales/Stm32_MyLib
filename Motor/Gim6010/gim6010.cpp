@@ -211,6 +211,7 @@ bool Gim6010::waitForState( Gim6010_AxisState const & needed_state, u32 timeout_
   logg( "Gim6010::waitForState( %d )  node_id %d", (u8)needed_state, node_id );
 
   u8 motor_id = motorId();
+  logg( "   can bus index %d  motor_id %d", can.busIndex(), motor_id );
   MotorState const & motor = motors_snapshot[motor_id];
 
   u32 t0 = HAL_GetTick();

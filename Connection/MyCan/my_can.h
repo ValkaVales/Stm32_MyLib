@@ -15,6 +15,7 @@ class MyCan
 {
 private:
   FDCAN_HandleTypeDef & hfdcan;
+  uchar bus_index;
 
   u32 tx_ok;
   u32 tx_bad_params;
@@ -22,10 +23,11 @@ private:
   u32 tx_fifo_full;
 
 public:
-  MyCan( FDCAN_HandleTypeDef & hfdcan );
+  MyCan( FDCAN_HandleTypeDef & hfdcan, uchar bus_index );
   ~MyCan();
 
   inline FDCAN_HandleTypeDef * getHandle() { return &hfdcan; }
+  inline uchar busIndex() const { return bus_index; }
 
   bool start_acceptAll(); // Accept-all filter for Standard IDs into FIFO0
   void checkCanHealth( u32 max_delay_ms = 200, u8 motor_id_to_log = 255 );
