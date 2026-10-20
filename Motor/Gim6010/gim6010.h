@@ -69,6 +69,7 @@ public:
   bool setLimitsDegSimple( float traj_velocity_deg_s, float current_limit_A );
 
   //
+  bool waitForIdle( u32 timeout_ms = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
   bool waitForState( Gim6010_AxisState const & needed_state, u32 timeout_ms = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
   bool waitForTargetAngle( float pos_tolerance_deg = 1.5f, float velocity_tolerance_deg_s = 5.0f, u32 timeout_ms = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
 
@@ -83,7 +84,7 @@ public:
 
   bool calibrateMotor();
   bool calibrateEncoder();
-  bool calibrateEncoderIndex();
+  bool calibrateEncoderIndex( bool wait_for_idle = true );
 
   // --------------------------------------- Modes
   bool setModeVelocity();

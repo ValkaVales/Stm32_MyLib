@@ -205,6 +205,11 @@ bool Gim6010::alignZeroToJointRange( float min_joint_deg, float max_joint_deg, f
   return true;
 }
 
+bool Gim6010::waitForIdle( u32 timeout_ms )
+{
+  return waitForState( Gim6010_AxisState::IDLE, timeout_ms );
+}
+
 bool Gim6010::waitForState( Gim6010_AxisState const & needed_state, u32 timeout_ms )
 {
   logg( "-----------------------------------------" );
@@ -364,7 +369,7 @@ bool Gim6010::setStateIdle() // motor disable
   if ( HAL_OK != can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::IDLE ) )
     return false;
 
-  return waitForState( Gim6010_AxisState::IDLE );
+  return waitForIdle();
 }
 
 bool Gim6010::requestStateIdle()
@@ -396,7 +401,7 @@ bool Gim6010::calibrateMotor()
   if ( !waitForState( Gim6010_AxisState::MOTOR_CALIBRATION, MAX_WAITFORSTATE_INIT_DELAY_MS ) )
   	return false;
 
-  return waitForState( Gim6010_AxisState::IDLE );
+  return waitForIdle();
 }
 
 bool Gim6010::calibrateEncoder()
@@ -411,10 +416,10 @@ bool Gim6010::calibrateEncoder()
   if ( !waitForState( Gim6010_AxisState::ENCODER_OFFSET_CALIBRATION, MAX_WAITFORSTATE_INIT_DELAY_MS ) )
     return false;
 
-  return waitForState( Gim6010_AxisState::IDLE );
+  return waitForIdle();
 }
 
-bool Gim6010::calibrateEncoderIndex()
+bool Gim6010::calibrateEncoderIndex( bool wait_for_idle )
 {
   logg( "Gim6010::calibrateEncoderIndex()  node_id %d", node_id );
   has_target_angle    = false;
@@ -426,7 +431,10 @@ bool Gim6010::calibrateEncoderIndex()
   if ( !waitForState( Gim6010_AxisState::ENCODER_INDEX_SEARCH, MAX_WAITFORSTATE_INIT_DELAY_MS ) )
     return false;
 
-  return waitForState( Gim6010_AxisState::IDLE );
+  if ( !wait_for_idle )
+    return true;
+
+  return waitForIdle();
 }
 
 
