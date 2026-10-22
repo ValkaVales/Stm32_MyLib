@@ -124,8 +124,8 @@ bool Gim6010::setLimitsDeg( float traj_velocity_deg_s, float safety_velocity_deg
 
 void Gim6010::shiftZeroDeg( float delta_joint_deg )
 {
-  const float sign = is_inverted ? -1.0f : 1.0f;
-  angle_addon_deg += sign * delta_joint_deg;
+  //const float sign = is_inverted ? -1.0f : 1.0f;
+  angle_addon_deg += delta_joint_deg; // sign *
 
   // The coordinate system has changed - a cached target no longer means the same thing.
   invalidateTargetCache();

@@ -17,21 +17,23 @@ i16 Gim6010::packFloat_to_Milli_I16( float value )
 
 float Gim6010::jointAngleDegToMotorTurns( float angle_deg ) const
 {
+  angle_deg += angle_addon_deg;
+
   if ( is_inverted )
     angle_deg = -angle_deg;
 
-  angle_deg += angle_addon_deg;
-  return angle_deg * gear_ratio / 360.0f;
+return angle_deg * gear_ratio / 360.0f;
 }
 
 float Gim6010::motorTurnsToJointAngleDeg( float motor_turns ) const
 {
   float angle_deg = motor_turns * 360.0f / gear_ratio;
-  angle_deg -= angle_addon_deg;
 
-  return is_inverted
+  float res = is_inverted
     ? -angle_deg
     :  angle_deg;
+
+  return res - angle_addon_deg;
 }
 
 float Gim6010::motorTurnsToJointRad( float motor_turns ) const
