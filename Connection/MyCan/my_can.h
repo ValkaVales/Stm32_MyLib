@@ -54,6 +54,7 @@ private:
   }
 
   void activateNotification();
+  void logAfterStart();
 };
 
 //!!#endif // USE_MY_CAN

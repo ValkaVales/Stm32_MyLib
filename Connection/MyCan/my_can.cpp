@@ -59,7 +59,8 @@ bool MyCan::start_acceptAll() // Accept-all filter for Standard IDs into FIFO0
     return false;
   }
 
-  //activateNotification(); // already called in main.cpp
+  activateNotification();
+  logAfterStart();
   return true;
 }
 
@@ -78,6 +79,32 @@ void MyCan::activateNotification()
     FDCAN_IT_ARB_PROTOCOL_ERROR |
     FDCAN_IT_DATA_PROTOCOL_ERROR,
     0
+  );
+}
+
+void MyCan::logAfterStart()
+{
+  HAL_Delay( 200 );
+
+  FDCAN_ProtocolStatusTypeDef ps1 = {};
+  FDCAN_ErrorCountersTypeDef  ec1 = {};
+
+  HAL_FDCAN_GetProtocolStatus( &hfdcan, &ps1 );
+  HAL_FDCAN_GetErrorCounters ( &hfdcan, &ec1 );
+
+  logg( "FDCAN%d: fifo %lu  state %u  err %08lX  IE %08lX  ILE %08lX  IR %08lX  TEC %lu  REC %lu  LEC %lu  ACT %lu  BO %lu",
+      bus_index + 1,
+      HAL_FDCAN_GetRxFifoFillLevel( &hfdcan, FDCAN_RX_FIFO0 ),
+      hfdcan.State,
+      hfdcan.ErrorCode,
+      hfdcan.Instance->IE,
+      hfdcan.Instance->ILE,
+      hfdcan.Instance->IR,
+      ec1.TxErrorCnt,
+      ec1.RxErrorCnt,
+      ps1.LastErrorCode,
+      ps1.Activity,
+      ps1.BusOff
   );
 }
 
