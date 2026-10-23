@@ -183,8 +183,10 @@ bool Gim6010::alignZeroToJointRange( float min_joint_deg, float max_joint_deg, f
   // One output shaft revolution == gear_ratio rotor revolutions
   const float k = roundf( (pos_turns - mid_turns) / period_turns );
 
+  // joint = sign * motor_deg - addon, so k extra output revolutions in MOTOR coordinates show up as sign * k * period in the joint reading.
+  const float sign                = is_inverted ? -1.0f : 1.0f;
   const float old_addon_deg       = angle_addon_deg;
-  const float candidate_addon_deg = old_addon_deg + k * period_joint_deg;
+  const float candidate_addon_deg = old_addon_deg + sign * k * period_joint_deg;
 
   angle_addon_deg = candidate_addon_deg;
   const float now_deg = motorTurnsToJointAngleDeg( pos_turns );
@@ -603,7 +605,7 @@ bool Gim6010::setAngleDeg( float angle_deg, float velocity_ff_deg_s, float outpu
   }
 
   // Keep stationary axes alive if their firmware has a CAN setpoint watchdog.
-  // Avoid saturating the bus: identical commands at most every 50 ms.
+  // Avoid saturating the bus: identical commands at most every 150 ms.
   if ( has_target_angle && eq( angle_deg, target_angle_deg ) && HAL_GetTick() - last_position_tx_ms < MIN_DELAY_BETWEEN_IDENTICAL_SET_ANGLES_MS )
     return true;
 

@@ -190,9 +190,10 @@ bool Gim6010::homeToHardStop( HomingConfig const & cfg )
   // snap to the nearest index (1 index = 1 motor revolution)
   float snapped = roundf( stop_pos - cfg.index_phase_motor_turns ) + cfg.index_phase_motor_turns;
 
-  // Calculate angle_addon so that setAngle(stop_angle_deg) == snapped
+  // Calculate angle_addon so that setAngle(stop_angle_deg) == snapped.
+  // joint = sign * motor_deg - addon  =>  addon = sign * snapped_deg - stop_angle_deg
   float sign  = is_inverted ? -1.0f : 1.0f;
-  angle_addon_deg = snapped * (360.0f / gear_ratio) - sign * cfg.stop_angle_deg;
+  angle_addon_deg = sign * snapped * (360.0f / gear_ratio) - cfg.stop_angle_deg;
 
   invalidateTargetCache();
 
