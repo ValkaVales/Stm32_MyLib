@@ -39,6 +39,7 @@ private:
   float target_velocity_deg_s;
   bool  has_target_angle;
   bool  has_target_velocity;
+  u32   last_position_tx_ms;
 
 public:
   Gim6010(
@@ -80,11 +81,13 @@ public:
   // --------------------------------------- States
   bool setStateIdle();       // blocking: sends IDLE and waits for the heartbeat to confirm it
   bool requestStateIdle();   // fire-and-forget: for the fault path, where waiting is the wrong trade
-  bool setStateClosedLoop(); // motor enable
+  bool setStateClosedLoop(); // motor enable (blocking)
+  bool requestStateClosedLoop(); // nonblocking: use shared robot-wide wait
 
   bool calibrateMotor();
   bool calibrateEncoder();
-  bool calibrateEncoderIndex( bool wait_for_idle = true );
+  bool calibrateEncoderIndex();
+  bool requestEncoderIndexSearch(); // not waiting for IDLE, use shared robot-wide wait
 
   // --------------------------------------- Modes
   bool setModeVelocity();
@@ -93,6 +96,7 @@ public:
   //
   bool setAngleDeg( float angle_deg, float velocity_ff_deg_s = 0.0f, float output_torque_ff_nm  = 0.0f ); // setPosition
   bool setAngleRad( float angle_rad, float velocity_ff_rad_s = 0.0f, float output_torque_ff_nm  = 0.0f ); // setPosition
+  bool refreshPositionTarget(); // periodic keepalive for static position, no update when unchanged too recently
   bool setVelocityDeg( float velocity_deg_s, float output_torque_ff_nm = 0.0f );
   bool setVelocityRad( float velocity_rad_s, float output_torque_ff_nm = 0.0f );
   bool setOutputTorque( float output_torque_nm );

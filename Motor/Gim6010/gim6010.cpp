@@ -11,6 +11,7 @@
 #include <MotorState/motor_state.h>
 
 const u32 MAX_WAITFORSTATE_INIT_DELAY_MS = 500;
+const u32 MIN_DELAY_BETWEEN_IDENTICAL_SET_ANGLES_MS = 150;
 const float SAFETY_VELOCITY_MARGIN = 1.5f;
 
 
@@ -46,8 +47,9 @@ Gim6010::Gim6010(
   , target_velocity_deg_s ( 0.0f )
   , has_target_angle      ( false )
   , has_target_velocity   ( false )
+  , last_position_tx_ms ( 0 )
 {
-  MyAssert( node_id >= 1 );
+  MyAssert( node_id < CAN_NODES_PER_BUS ); // ODrive IDs 0..5 are valid in this project.
   MyAssert( motorId() < MOTORS_COUNT );
   MyAssert( gear_ratio >= 1.0f && gear_ratio <= 50.0f );
 
@@ -361,29 +363,33 @@ bool Gim6010::setModePosition( bool use_trap_traj )
 }
 
 // ------------------------------------------------------------------------------
+bool Gim6010::requestStateIdle()
+{
+  logg( "Gim6010::requestStateIdle()  node_id %d", node_id );
+  invalidateTargetCache();
+  return HAL_OK == can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::IDLE );
+}
+
 bool Gim6010::setStateIdle() // motor disable
 {
   logg( "Gim6010::setStateIdle()  node_id %d", node_id );
-  invalidateTargetCache();
-  
-  if ( HAL_OK != can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::IDLE ) )
+  if ( !requestStateIdle() )
     return false;
 
   return waitForIdle();
 }
 
-bool Gim6010::requestStateIdle()
+bool Gim6010::requestStateClosedLoop()
 {
+  logg( "Gim6010::requestStateClosedLoop()  node_id %d", node_id );
   invalidateTargetCache();
-  return HAL_OK == can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::IDLE );
+  return HAL_OK == can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::CLOSED_LOOP_CONTROL );
 }
 
 bool Gim6010::setStateClosedLoop() // motor enable
 {
   logg( "Gim6010::setStateClosedLoop()  node_id %d", node_id );
-  invalidateTargetCache();
-
-  if ( HAL_OK != can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::CLOSED_LOOP_CONTROL ) )
+  if ( !requestStateClosedLoop() )
     return false;
 
   return waitForState( Gim6010_AxisState::CLOSED_LOOP_CONTROL );
@@ -419,20 +425,26 @@ bool Gim6010::calibrateEncoder()
   return waitForIdle();
 }
 
-bool Gim6010::calibrateEncoderIndex( bool wait_for_idle )
+bool Gim6010::requestEncoderIndexSearch()
 {
-  logg( "Gim6010::calibrateEncoderIndex()  node_id %d", node_id );
   has_target_angle    = false;
   has_target_velocity = false;
-
+	
+  invalidateTargetCache();
   if ( HAL_OK != can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::ENCODER_INDEX_SEARCH ) )
     return false;
 
-  if ( !waitForState( Gim6010_AxisState::ENCODER_INDEX_SEARCH, MAX_WAITFORSTATE_INIT_DELAY_MS ) )
+  if ( !waitForState( Gim6010_AxisState::ENCODER_INDEX_SEARCH, MAX_WAITFORSTATE_INIT_DELAY_MS ) ) // this should be very fast
     return false;
 
-  if ( !wait_for_idle )
-    return true;
+  return true;
+}
+
+bool Gim6010::calibrateEncoderIndex()
+{
+  logg( "Gim6010::calibrateEncoderIndex()  node_id %d", node_id );
+  if ( !requestEncoderIndexSearch() )
+    return false;
 
   return waitForIdle();
 }
@@ -590,7 +602,9 @@ bool Gim6010::setAngleDeg( float angle_deg, float velocity_ff_deg_s, float outpu
     return false;
   }
 
-  if ( has_target_angle && eq( angle_deg, target_angle_deg ) )
+  // Keep stationary axes alive if their firmware has a CAN setpoint watchdog.
+  // Avoid saturating the bus: identical commands at most every 50 ms.
+  if ( has_target_angle && eq( angle_deg, target_angle_deg ) && HAL_GetTick() - last_position_tx_ms < MIN_DELAY_BETWEEN_IDENTICAL_SET_ANGLES_MS )
     return true;
 
   toRange( velocity_ff_deg_s  , -max_velocity_deg_s  , max_velocity_deg_s   );
@@ -614,7 +628,13 @@ bool Gim6010::setAngleDeg( float angle_deg, float velocity_ff_deg_s, float outpu
 
   target_angle_deg = angle_deg;
   has_target_angle = true;
+  last_position_tx_ms = HAL_GetTick();
   return true;
+}
+
+bool Gim6010::refreshPositionTarget()
+{
+  return has_target_angle && setAngleDeg( target_angle_deg );
 }
 
 bool Gim6010::setVelocityRad( float velocity_rad_s, float output_torque_ff_nm )
