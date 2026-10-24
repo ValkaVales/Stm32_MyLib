@@ -1,4 +1,5 @@
 #include "phys_button.h"
+#include "zygo/debug/useful_macros.h"
 
 
 PhysButton::PhysButton( GPIO_TypeDef * port, u16 pin )
@@ -14,6 +15,7 @@ PhysButton::~PhysButton()
 bool PhysButton::read()
 {
   bool res = but.read();
+  //logg( "PhysButton::read()  %s", B2STR(res) );
   if ( res && !was_pushed )
   {
     was_pushed = true;
