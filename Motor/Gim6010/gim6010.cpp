@@ -11,7 +11,7 @@
 #include <MotorState/motor_state.h>
 
 const u32 MAX_WAITFORSTATE_INIT_DELAY_MS = 500;
-const u32 MIN_DELAY_BETWEEN_IDENTICAL_SET_ANGLES_MS = 150;
+const u32 MIN_DELAY_BETWEEN_IDENTICAL_SET_ANGLES_MS = 100;
 const float SAFETY_VELOCITY_MARGIN = 1.5f;
 
 
@@ -442,13 +442,19 @@ bool Gim6010::requestEncoderIndexSearch()
   return true;
 }
 
-bool Gim6010::calibrateEncoderIndex()
+bool Gim6010::calibrateEncoderIndex() //bool wait_for_idle
 {
   logg( "Gim6010::calibrateEncoderIndex()  node_id %d", node_id );
   if ( !requestEncoderIndexSearch() )
     return false;
 
-  return waitForIdle();
+  //if ( !waitForState( Gim6010_AxisState::ENCODER_INDEX_SEARCH, MAX_WAITFORSTATE_INIT_DELAY_MS ) ) // this should be very fast
+  //  return false;
+
+  //if ( wait_for_idle )
+    return waitForIdle();
+
+  //return true;
 }
 
 

@@ -86,7 +86,7 @@ public:
 
   bool calibrateMotor();
   bool calibrateEncoder();
-  bool calibrateEncoderIndex();
+  bool calibrateEncoderIndex(); //bool wait_for_idle = true
   bool requestEncoderIndexSearch(); // not waiting for IDLE, use shared robot-wide wait
 
   // --------------------------------------- Modes
