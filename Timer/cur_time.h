@@ -60,10 +60,11 @@ static inline void delayMicro( volatile u32 us )
   }
 }
 
-static inline void delayHundredsNano( volatile u32 h_nanos )
+/*
+static inline void delayHundredsNano( volatile u32 h_nanos ) // does NOT work properly (because of cache/optimization)
 {
   h_nanos *= (SystemCoreClock / 10000000) / 5;
   while ( h_nanos-- )
     ;
 }
-
+*/

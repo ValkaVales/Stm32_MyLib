@@ -96,7 +96,9 @@ void MySpi::sendDataArray(
     break;
 
   case 2:
-    fastTransmitWord_noBusyWait( *data );
+    fastTransmitWord_noBusyWait( *data ); // TODO: fix ERROR!! only 1 byte is used
+    //fastTransmitByte_noBusyWait(data[0]);
+    //fastTransmitByte_noBusyWait(data[1]);
     break;
 
   default:

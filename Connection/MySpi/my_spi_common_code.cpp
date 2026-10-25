@@ -11,6 +11,7 @@ MySpi::MySpi(
 
   : spi_hal   ( spi_hal )
   , spi_ports ( spi_ports )
+  , eot_guard_cycles ( 0ul )
 {
   logg( "MySpi::MySpi" );
 #ifdef DEBUG
@@ -22,12 +23,29 @@ MySpi::MySpi(
 #else
   MyAssert( is_8bit_mode );
 #endif
+
+  initEotGuard();
 }
 
 MySpi::~MySpi()
 {
 }
 
+
+void MySpi::initEotGuard()
+{
+  const u32 ker_hz = HAL_RCCEx_GetPeriphCLKFreq( RCC_PERIPHCLK_SPI123 ); // SPI 1, 2, 3
+  const u32 mbr    = (spi_hal->Instance->CFG1 & SPI_CFG1_MBR) >> SPI_CFG1_MBR_Pos;
+  const u32 sck_hz = ker_hz >> (mbr + 1);                                // divider 2^(MBR+1)
+  eot_guard_cycles = 2u * ((SystemCoreClock + sck_hz - 1u) / sck_hz);    // 2 periods of SCK
+}
+
+void MySpi::waitEotGuard() const
+{
+  const u32 t0 = DWT->CYCCNT;
+  while ( DWT->CYCCNT - t0 < eot_guard_cycles )
+  {}
+}
 
 void MySpi::transmitDMA( u8 const * buf, u16 size_in_bytes )
 {

@@ -23,6 +23,7 @@ class MySpi
 private:
   SPI_HandleTypeDef * spi_hal;
   SpiPorts & spi_ports;
+  u32 eot_guard_cycles;
 
 public:
   MySpi(
@@ -146,6 +147,9 @@ public:
 
 
 private:
+  void initEotGuard();
+  void waitEotGuard() const;
+
   void fastTransmitByte_withBusyWait( u8  data );
   void fastTransmitWord_withBusyWait( u16 data );
 
