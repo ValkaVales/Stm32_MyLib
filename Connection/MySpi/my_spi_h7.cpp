@@ -1,6 +1,7 @@
 #include "my_spi.h"
 #include "my_spi_common_defines.h"
 #include <zygo/math/common/scalar.h>
+#include "Timer/cur_time.h"
 
 
 #ifdef USE_SPI
@@ -93,6 +94,7 @@ void MySpi::finishSpiTransfer()
 {
   WAIT_BSY
 
+  delayMicro( 1 );
   closeTransferH7();
 
   spi_hal->State = HAL_SPI_STATE_READY;

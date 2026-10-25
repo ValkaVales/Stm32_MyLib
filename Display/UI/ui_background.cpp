@@ -29,6 +29,8 @@ void UiBackground::redraw()
 #ifdef USE_DISPLAY_SPI
 #ifdef USE_SCREEN_BUFFERING
   gr.fillBufferedScreen( color );
+#else
+  gr.fillDirectScreen( color );
 #endif
 #elif defined(USE_DISPLAY_I2C)
   gr.fillScreen( color );

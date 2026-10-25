@@ -33,6 +33,9 @@ void MySpi::transmitDMA( u8 const * buf, u16 size_in_bytes )
 {
   //logg( "MySpi::transmitDMA( size_in_bytes %d )", size_in_bytes );
 
+  //uint32_t a = (uint32_t)buf & ~31u;
+  //SCB_CleanDCache_by_Addr((uint32_t*)a, size_in_bytes + ((uint32_t)buf - a));
+
   HAL_StatusTypeDef res = HAL_SPI_Transmit_DMA( spi_hal, buf, size_in_bytes );
   if ( res != HAL_OK )
     logg( "transmitDMA()  ERROR res %d", res );
