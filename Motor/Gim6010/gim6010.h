@@ -110,6 +110,9 @@ public:
   float curVelocityDegPerSec( bool take_snapshot ) const;
   float curVelocityRadPerSec( bool take_snapshot ) const;
 
+  float targetAngleDeg() const { return target_angle_deg; }
+  bool  hasTargetAngle() const { return has_target_angle; }
+
   //
   float motorTurnsToJointRad( float motor_turns ) const;
 
