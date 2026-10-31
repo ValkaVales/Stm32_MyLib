@@ -43,10 +43,11 @@ enum class Gim6010_ControlMode : u8
 
 enum class Gim6010_InputMode : u8
 {
-  PASSTHROUGH  = 1,
-  VEL_RAMP     = 2,
-  POS_FILTER   = 3,
-  TRAP_TRAJ    = 5,
+  NONE          = 0,
+  PASSTHROUGH   = 1,
+  VEL_RAMP      = 2,
+  POS_FILTER    = 3,
+  TRAP_TRAJ     = 5,
 };
 
 

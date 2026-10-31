@@ -34,6 +34,7 @@ private:
   u32 heartbeat_max_dt;
 
   Gim6010_ControlMode mode;
+  Gim6010_InputMode input_mode;
 
   float target_angle_deg;
   float target_velocity_deg_s;

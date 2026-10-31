@@ -42,6 +42,7 @@ Gim6010::Gim6010(
   , heartbeat_max_dt  ( heartbeat_max_dt )
 
   , mode              ( Gim6010_ControlMode::UNKNOWN )
+  , input_mode        ( Gim6010_InputMode::NONE )
 
   , target_angle_deg      ( 0.0f )
   , target_velocity_deg_s ( 0.0f )
@@ -326,33 +327,41 @@ void Gim6010::requestIq()
 // ------------------------------------------------------------------------------
 bool Gim6010::setModeVelocity()
 {
-  //logg( "Gim6010::setModeVelocity()  node_id %d  mode %d", node_id, mode );
+  //logg( "Gim6010::setModeVelocity()  node_id %d  mode %d  input_mode %d", node_id, mode, (u8)input_mode );
 
-  if ( isModeVelocity() )
+  Gim6010_InputMode new_input_mode = Gim6010_InputMode::PASSTHROUGH;
+
+  if ( isModeVelocity() && input_mode == new_input_mode )
     return true;
 
-  HAL_StatusTypeDef res = can.sendTwoU32( node_id, (u8)Gim6010_Command::SET_CONTROLLER_MODE, (u32)Gim6010_ControlMode::VELOCITY_CONTROL, (u32)Gim6010_InputMode::PASSTHROUGH );
+  HAL_StatusTypeDef res = can.sendTwoU32( node_id, (u8)Gim6010_Command::SET_CONTROLLER_MODE, (u32)Gim6010_ControlMode::VELOCITY_CONTROL, (u32)new_input_mode );
   HAL_Delay( 5 );
   if ( HAL_OK != res )
     return false;
 
   mode = Gim6010_ControlMode::VELOCITY_CONTROL;
+  input_mode = new_input_mode;
+
   invalidateTargetCache();
   return true;
 }
 
 bool Gim6010::setModePosition( bool use_trap_traj )
 {
-  //logg( "Gim6010::setModePosition( use_trap_traj %s )  node_id %d  mode %d", B2STR(use_trap_traj), node_id, mode );
+  //logg( "Gim6010::setModePosition( use_trap_traj %s )  node_id %d  mode %d  input_mode %d", B2STR(use_trap_traj), node_id, mode, (u8)input_mode );
 
-  if ( isModePosition() )
+  Gim6010_InputMode new_input_mode = use_trap_traj
+      ? Gim6010_InputMode::TRAP_TRAJ
+      : Gim6010_InputMode::PASSTHROUGH;
+
+  if ( isModePosition() && input_mode == new_input_mode )
     return true;
 
   HAL_StatusTypeDef res = can.sendTwoU32(
       node_id
     , (u8)Gim6010_Command::SET_CONTROLLER_MODE
     , (u32)Gim6010_ControlMode::POSITION_CONTROL
-    , use_trap_traj ? (u32)Gim6010_InputMode::TRAP_TRAJ : (u32)Gim6010_InputMode::PASSTHROUGH
+    , (u32)new_input_mode
     );
 
   HAL_Delay( 5 );
@@ -360,6 +369,8 @@ bool Gim6010::setModePosition( bool use_trap_traj )
     return false;
 
   mode = Gim6010_ControlMode::POSITION_CONTROL;
+  input_mode = new_input_mode;
+
   invalidateTargetCache();
   return true;
 }
