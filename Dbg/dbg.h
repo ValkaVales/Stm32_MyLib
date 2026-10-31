@@ -42,18 +42,6 @@ using namespace zygo;
 #define MyAssertRet2(condition, value_to_return)
 #endif
 
-class Dbg
-{
-private:
-  UART_HandleTypeDef * huart;
-
-public:
-  Dbg( UART_HandleTypeDef * huart );
-  ~Dbg();
-
-  void trace( const char * s );
-};
-
 
 void initDbg( UART_HandleTypeDef * huart );
 
@@ -62,7 +50,5 @@ void logErr     ( const char * s, ... );
 //void logRelease ( const char * s, ... );
 void logBuf     ( const char * buf, u16 len );
 
-// Fault handlers / fatal stops: halts the log DMA, flushes the queue blocking, then prints s.
-// Also callable from C - declare it there as  void logPanic( const char * s );
-extern "C" void logPanic( const char * s );
-
+// logC() / logErrC() / logPanic() - the C-callable side
+#include "dbg_c.h"
