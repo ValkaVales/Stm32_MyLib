@@ -4,9 +4,10 @@
 #include <string.h>
 #include "Config/the_lib_config.hpp"
 
-const u16 MAX_LOG_STR_LEN = 1024;
-
 #ifdef USE_UART_LOGS
+#ifndef USE_UART_DMA
+
+const u16 MAX_LOG_STR_LEN = 1024;
 
 Dbg * dbg = NULL;
 
@@ -97,12 +98,22 @@ void Dbg::trace( const char * s )
   HAL_UART_Transmit( huart, (const u8 *)s, strlen(s), timeout );
 }
 
+
+extern "C" void logPanic( const char * s )
+{
+  if ( s == NULL )
+    return;
+
+  HAL_UART_Transmit( log_huart, (const uint8_t *)s, (uint16_t)strlen(s), 1000 );
+  HAL_UART_Transmit( log_huart, (const uint8_t *)"\r\n", 2, 1000 );
+}
+
+#endif // USE_UART_DMA
+
 #else // USE_UART_LOGS
 
 void initDbg( UART_HandleTypeDef * huart )
-{
-  //HAL_UART_Transmit( huart, (const uint8_t *)"AAA\r\n", 5, 1000 );
-}
+{}
 
 void logg( char const * s0, ... )
 {}
@@ -114,6 +125,9 @@ void logBuf( const char * buf, u16 len )
 {}
 
 void Dbg::trace( const char * s )
+{}
+
+extern "C" void logPanic( const char * s )
 {}
 
 #endif // USE_UART_LOGS
