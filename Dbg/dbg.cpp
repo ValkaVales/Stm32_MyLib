@@ -188,6 +188,11 @@ void initDbg( UART_HandleTypeDef * huart )
   logg( "logs: DMA, ring %lu bytes at 0x%08lX", (unsigned long)LOG_RING_SIZE, (unsigned long)(u32)log_ring );
 }
 
+u32 dbgDmaBaudRate()
+{
+  return log_use_dma && log_huart != NULL ? log_huart->Init.BaudRate : 0;
+}
+
 // the same as printf, but with line-break
 void logg( char const * s0, ... )
 {
@@ -324,6 +329,8 @@ extern "C" void HAL_UART_ErrorCallback( UART_HandleTypeDef * huart )
 }
 
 #else // USE_UART_LOGS
+
+u32 dbgDmaBaudRate() { return 0; }
 
 void initDbg( UART_HandleTypeDef * huart )
 {

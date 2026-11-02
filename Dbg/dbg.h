@@ -44,6 +44,8 @@ using namespace zygo;
 
 
 void initDbg( UART_HandleTypeDef * huart );
+// Active DMA logger baud rate, or zero when disabled/blocking. Read-only.
+u32 dbgDmaBaudRate();
 
 void logg       ( const char * s, ... );
 void logErr     ( const char * s, ... );
