@@ -463,13 +463,13 @@ void MyGraphics::drawLine(
   spi.selectLcd();
   INIT_SPI_NOT_USED_FIELDS;
 
-  register i16 curx = x0;
-  register i16 cury = y0;
+  i16 curx = x0;
+  i16 cury = y0;
 
   while ( curx <= x1 )
   {
-    register i16 x;
-    register i16 y;
+    i16 x;
+    i16 y;
 
     if ( is_steep )
     {

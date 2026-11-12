@@ -300,7 +300,7 @@ void MySpi::sendDataArray(
 
   default:
     // TODO: check in 16-bit mode
-    register u8 * p = data;
+    u8 * p = data;
     //register u16 i = data_sz;
     //while ( i-- )
     while ( spi_hal->TxXferCount )
