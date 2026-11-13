@@ -49,6 +49,11 @@ Gim6010::Gim6010(
   , has_target_angle      ( false )
   , has_target_velocity   ( false )
   , last_position_tx_ms ( 0 )
+
+  , target_velocity_ff_deg_s ( 0.0f )
+  , target_torque_ff_nm      ( 0.0f )
+  , target_vel_ff_int        ( 0 )
+  , target_torque_ff_int     ( 0 )
 {
   MyAssert( node_id < CAN_NODES_PER_BUS ); // ODrive IDs 0..5 are valid in this project.
   MyAssert( motorId() < MOTORS_COUNT );
@@ -621,11 +626,6 @@ bool Gim6010::setAngleDeg( float angle_deg, float velocity_ff_deg_s, float outpu
     return false;
   }
 
-  // Keep stationary axes alive if their firmware has a CAN setpoint watchdog.
-  // Avoid saturating the bus: identical commands at most every 150 ms.
-  if ( has_target_angle && eq( angle_deg, target_angle_deg ) && HAL_GetTick() - last_position_tx_ms < MIN_DELAY_BETWEEN_IDENTICAL_SET_ANGLES_MS )
-    return true;
-
   toRange( velocity_ff_deg_s  , -max_velocity_deg_s  , max_velocity_deg_s   );
   toRange( output_torque_ff_nm, -max_output_torque_Nm, max_output_torque_Nm );
 
@@ -633,11 +633,21 @@ bool Gim6010::setAngleDeg( float angle_deg, float velocity_ff_deg_s, float outpu
   const float velocity_ff_motor_turns_s = jointVelocityDegToMotorTurnsPerSec( velocity_ff_deg_s );
   const float torque_ff_motor_nm        = outputTorqueToMotorTorque         ( output_torque_ff_nm );
 
-  u8 b[8];
-  MyCan::packLE_f32( &b[0], target_motor_turns );
-
   i16 vel_ff_int    = packFloat_to_Milli_I16( velocity_ff_motor_turns_s );
   i16 torque_ff_int = packFloat_to_Milli_I16( torque_ff_motor_nm );
+
+  // Keep stationary axes alive if their firmware has a CAN setpoint watchdog.
+  // Avoid saturating the bus: identical commands at most every MIN_DELAY_BETWEEN_IDENTICAL_SET_ANGLES_MS.
+  // "Identical" includes the feed-forwards exactly as they would be packed: a new torque on the same angle (a load fading in during a HOLD) goes out at once.
+  if ( has_target_angle
+    && eq( angle_deg, target_angle_deg )
+    && vel_ff_int    == target_vel_ff_int
+    && torque_ff_int == target_torque_ff_int
+    && HAL_GetTick() - last_position_tx_ms < MIN_DELAY_BETWEEN_IDENTICAL_SET_ANGLES_MS )
+    return true;
+
+  u8 b[8];
+  MyCan::packLE_f32( &b[0], target_motor_turns );
 
   MyCan::packLE_i16( &b[4],    vel_ff_int );
   MyCan::packLE_i16( &b[6], torque_ff_int );
@@ -648,12 +658,18 @@ bool Gim6010::setAngleDeg( float angle_deg, float velocity_ff_deg_s, float outpu
   target_angle_deg = angle_deg;
   has_target_angle = true;
   last_position_tx_ms = HAL_GetTick();
+
+  target_velocity_ff_deg_s = velocity_ff_deg_s;
+  target_torque_ff_nm      = output_torque_ff_nm;
+  target_vel_ff_int        = vel_ff_int;
+  target_torque_ff_int     = torque_ff_int;
   return true;
 }
 
+// Resends the last target WITH its feed-forwards. It used to resend the bare angle, which silently dropped any torque feed-forward to zero.
 bool Gim6010::refreshPositionTarget()
 {
-  return has_target_angle && setAngleDeg( target_angle_deg );
+  return has_target_angle && setAngleDeg( target_angle_deg, target_velocity_ff_deg_s, target_torque_ff_nm );
 }
 
 bool Gim6010::setVelocityRad( float velocity_rad_s, float output_torque_ff_nm )

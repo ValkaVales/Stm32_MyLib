@@ -42,6 +42,13 @@ private:
   bool  has_target_velocity;
   u32   last_position_tx_ms;
 
+  // Feed-forwards that went out with the last position target: refreshPositionTarget() resends them,
+  // and the packed values decide whether a new command is "identical" (see setAngleDeg()).
+  float target_velocity_ff_deg_s;
+  float target_torque_ff_nm;
+  i16   target_vel_ff_int;
+  i16   target_torque_ff_int;
+
 public:
   Gim6010(
       MyCan & can,
@@ -111,8 +118,9 @@ public:
   float curVelocityDegPerSec( bool take_snapshot ) const;
   float curVelocityRadPerSec( bool take_snapshot ) const;
 
-  float targetAngleDeg() const { return target_angle_deg; }
-  bool  hasTargetAngle() const { return has_target_angle; }
+  float targetAngleDeg  () const { return target_angle_deg; }
+  float targetTorqueFfNm() const { return target_torque_ff_nm; } // output torque feed-forward of the last position target
+  bool  hasTargetAngle  () const { return has_target_angle; }
 
   //
   float motorTurnsToJointRad( float motor_turns ) const;
