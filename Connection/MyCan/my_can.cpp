@@ -18,6 +18,11 @@ MyCan::MyCan( FDCAN_HandleTypeDef & hfdcan, uchar bus_index )
   , tx_bad_params ( 0UL )
   , tx_fail       ( 0UL )
   , tx_fifo_full  ( 0UL )
+
+  , tx_dropped_total    ( 0UL )
+  , bus_off_recoveries  ( 0UL )
+  , last_bus_off_recovery_ms ( 0UL )
+  , last_bus_off_log_ms ( 0UL )
 {
 }
 
@@ -60,7 +65,40 @@ bool MyCan::start_acceptAll() // Accept-all filter for Standard IDs into FIFO0
   }
 
   activateNotification();
+
+  // The "nothing received for too long" check of checkCanHealth() counts from here, not from tick 0.
+  setLastRxTick( bus_index, HAL_GetTick() );
+
   logAfterStart();
+  return true;
+}
+
+bool MyCan::recoverFromBusOff()
+{
+  // Started (HAL_FDCAN_Start() leaves the handle in BUSY) and yet in INIT: only a bus-off does that.
+  if ( hfdcan.State != HAL_FDCAN_STATE_BUSY )
+    return false;
+
+  if ( ( hfdcan.Instance->CCCR & FDCAN_CCCR_INIT ) == 0U )
+    return false;
+
+  // The cleared bit takes a moment to read back as 0 (it is synchronised into the CAN clock domain), and the node needs ~1.5 ms
+  // to rejoin anyway: a caller that polls in a tight loop gets one attempt per 10 ms, not thousands.
+  const u32 now = HAL_GetTick();
+  if ( bus_off_recoveries != 0 && now - last_bus_off_recovery_ms < 10 )
+    return false;
+
+  CLEAR_BIT( hfdcan.Instance->CCCR, FDCAN_CCCR_INIT );
+  ++bus_off_recoveries;
+  last_bus_off_recovery_ms = now;
+
+  // A bus that keeps falling off must not flood the log (and the error panel).
+  if ( last_bus_off_log_ms == 0 || now - last_bus_off_log_ms >= 2000 )
+  {
+    last_bus_off_log_ms = now ? now : 1;
+    logErr( "FDCAN%d: BUS-OFF - recovery started (%lu so far)", bus_index + 1, bus_off_recoveries );
+  }
+
   return true;
 }
 
@@ -124,10 +162,12 @@ void MyCan::delayWithCANlogs( u32 duration_ms, u32 time_between_health_checks )
 
 void MyCan::checkCanHealth( u32 max_delay_ms, u8 motor_id_to_log )
 {
-  takeCanStatisticsSnapshot();
-  CanStatistics& cs = can_statistics_snapshot;
+  // This bus only: the counters are kept per bus (see motor_state.h).
+  takeCanStatisticsSnapshot( bus_index );
+  CanStatistics& cs = can_statistics_snapshot[bus_index];
 
-  logg( "checkCanHealth  irq %lu  frame %lu   tx_ok %lu  hb %lu  enc %lu  vc %lu  iq %lu  (ignored %lu  bad len %lu  mot bad id %lu)"
+  logg( "checkCanHealth FDCAN%d  irq %lu  frame %lu   tx_ok %lu  hb %lu  enc %lu  vc %lu  iq %lu  (ignored %lu  bad len %lu  mot bad id %lu)"
+      , bus_index + 1
       , cs.rx_irq_count
       , cs.rx_frame_count
 
@@ -205,7 +245,7 @@ void MyCan::checkCanHealth( u32 max_delay_ms, u8 motor_id_to_log )
     HAL_FDCAN_Start( &hfdcan );
     activateNotification();
 
-    setLastRxTick( HAL_GetTick() );
+    setLastRxTick( bus_index, HAL_GetTick() );
   }
 }
 
@@ -244,6 +284,7 @@ HAL_StatusTypeDef MyCan::sendStd( u8 node_id, u8 command, u8 const * data, u8 le
   if ( HAL_FDCAN_GetTxFifoFreeLevel( &hfdcan ) == 0 )
   {
     ++tx_fifo_full;
+    ++tx_dropped_total;
     return HAL_BUSY;
   }
 
@@ -289,6 +330,7 @@ HAL_StatusTypeDef MyCan::sendStd( u8 node_id, u8 command, u8 const * data, u8 le
   else
   {
     ++tx_fail;
+    ++tx_dropped_total;
     logErr( "MyCan::sendStd() FAILED  st %lx", st );
   }
 

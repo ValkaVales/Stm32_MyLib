@@ -49,6 +49,14 @@ u32 dbgDmaBaudRate();
 
 void logg       ( const char * s, ... );
 void logErr     ( const char * s, ... );
+
+// Error hook: every logErr() / logErrC() message (formatted, without the "ERROR: " prefix and without the line break) is also
+// handed to this function - e.g. to show the errors on a screen. One hook; nullptr removes it.
+// It is called from whatever context logged the error, INTERRUPTS INCLUDED: it must only copy the text somewhere
+// (no drawing, no waiting, no logErr() of its own). The pointer is valid only during the call.
+#define DBG_HAS_ERROR_HOOK
+typedef void (*LogErrorHook)( char const * msg );
+void setLogErrorHook( LogErrorHook hook );
 //void logRelease ( const char * s, ... );
 void logBuf     ( const char * buf, u16 len );
 

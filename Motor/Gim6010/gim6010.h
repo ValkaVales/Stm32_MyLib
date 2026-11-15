@@ -42,6 +42,12 @@ private:
   bool  has_target_velocity;
   u32   last_position_tx_ms;
 
+  // A position target the CAN layer could not queue (see streamAngleDeg()): the cache above already holds it,
+  // and the next position command sends it whatever the "identical command" rate limit says.
+  bool  position_tx_pending;
+  u32   position_tx_fail_since_ms;
+  u32   last_tx_delay_log_ms;
+
   // Feed-forwards that went out with the last position target: refreshPositionTarget() resends them,
   // and the packed values decide whether a new command is "identical" (see setAngleDeg()).
   float target_velocity_ff_deg_s;
@@ -88,7 +94,10 @@ public:
 
   // --------------------------------------- States
   bool setStateIdle();       // blocking: sends IDLE and waits for the heartbeat to confirm it
-  bool requestStateIdle();   // fire-and-forget: for the fault path, where waiting is the wrong trade
+  bool requestStateIdle( bool quiet = false ); // fire-and-forget: for the fault path, where waiting is the wrong trade; quiet = no log line (periodic retries)
+
+  // A fresh heartbeat that says IDLE - read from the snapshot the CALLER has taken (takeAllMotorsSnapshot()), no new one here.
+  bool isIdleInSnapshot( u32 now ) const;
   bool setStateClosedLoop(); // motor enable (blocking)
   bool requestStateClosedLoop(); // nonblocking: use shared robot-wide wait
 
@@ -105,6 +114,13 @@ public:
   bool setAngleDeg( float angle_deg, float velocity_ff_deg_s = 0.0f, float output_torque_ff_nm  = 0.0f ); // setPosition
   bool setAngleRad( float angle_rad, float velocity_ff_rad_s = 0.0f, float output_torque_ff_nm  = 0.0f ); // setPosition
   bool refreshPositionTarget(); // periodic keepalive for static position, no update when unchanged too recently
+
+  // The same command for a PERIODIC stream (the control loop and its keepalive), where the next call comes within milliseconds.
+  // A frame the CAN layer could not queue (TX FIFO full for a moment) is not an error yet: the target is remembered and goes out with
+  // the next call - the same target again or a newer one. Returns false only when nothing could be sent for longer than tx_tolerance_ms,
+  // or for a real error (wrong mode, non-finite command). setAngleDeg() keeps the strict behaviour: one failed frame = false.
+  bool streamAngleDeg( float angle_deg, float velocity_ff_deg_s, float output_torque_ff_nm, u32 tx_tolerance_ms );
+  bool streamAngleRad( float angle_rad, float velocity_ff_rad_s, float output_torque_ff_nm, u32 tx_tolerance_ms );
   bool setVelocityDeg( float velocity_deg_s, float output_torque_ff_nm = 0.0f );
   bool setVelocityRad( float velocity_rad_s, float output_torque_ff_nm = 0.0f );
   bool setOutputTorque( float output_torque_nm );
@@ -178,6 +194,9 @@ private:
   float curPosTurns( bool take_snapshot ) const;
 
   void invalidateTargetCache();
+
+  // setAngleDeg() and streamAngleDeg(): tx_tolerance_ms == 0 is the strict one-shot command.
+  bool sendPositionTarget( float angle_deg, float velocity_ff_deg_s, float output_torque_ff_nm, u32 tx_tolerance_ms );
 
   //bool readAxisState_fromHeartBeat( Gim6010_AxisState & axis_state );
   //bool readPos( float & pos );

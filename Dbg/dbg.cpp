@@ -7,6 +7,14 @@
 
 const u16 MAX_LOG_STR_LEN = 1024;
 
+// See dbg.h. Written once at start-up and read from any context: a pointer-sized store is atomic on Cortex-M.
+static volatile LogErrorHook log_error_hook = NULL;
+
+void setLogErrorHook( LogErrorHook hook )
+{
+  log_error_hook = hook;
+}
+
 #ifdef USE_UART_LOGS
 
 // ============================================================================================
@@ -135,7 +143,7 @@ static void pushLine( const char * s, u32 n )
   __set_PRIMASK( primask );
 }
 
-static void logFormatted( const char * prefix, const char * fmt, va_list args )
+static void logFormatted( const char * prefix, const char * fmt, va_list args, bool is_error = false )
 {
   char s[MAX_LOG_STR_LEN];
   int n = 0;
@@ -153,6 +161,15 @@ static void logFormatted( const char * prefix, const char * fmt, va_list args )
     k = 0;
   if ( k > room - 1 )
     k = room - 1;
+
+  // The message itself, zero-terminated - before the line break goes over the terminator.
+  if ( is_error )
+  {
+    s[n + k] = '\0'; // vsnprintf() has done it already, unless it failed
+    const LogErrorHook hook = log_error_hook;
+    if ( hook != NULL )
+      hook( s + n );
+  }
 
   n += k;
   s[n++] = '\r';
@@ -206,7 +223,7 @@ void logErr( char const * s0, ... )
 {
   va_list args;
   va_start( args, s0 );
-  logFormatted( "ERROR: ", s0, args );
+  logFormatted( "ERROR: ", s0, args, true );
   va_end( args );
 }
 
@@ -223,7 +240,7 @@ extern "C" void logErrC( char const * s0, ... )
 {
   va_list args;
   va_start( args, s0 );
-  logFormatted( "ERROR: ", s0, args );
+  logFormatted( "ERROR: ", s0, args, true );
   va_end( args );
 }
 
@@ -340,8 +357,25 @@ void initDbg( UART_HandleTypeDef * huart )
 void logg( char const * s0, ... )
 {}
 
+// No UART, but the error hook (the screen) still gets the message.
+static void errorToHook( const char * fmt, va_list args )
+{
+  const LogErrorHook hook = log_error_hook;
+  if ( hook == NULL )
+    return;
+
+  char s[160];
+  vsnprintf( s, sizeof(s), fmt, args );
+  hook( s );
+}
+
 void logErr( char const * s0, ... )
-{}
+{
+  va_list args;
+  va_start( args, s0 );
+  errorToHook( s0, args );
+  va_end( args );
+}
 
 void logBuf( const char * buf, u16 len )
 {}
@@ -350,7 +384,12 @@ extern "C" void logC( char const * s0, ... )
 {}
 
 extern "C" void logErrC( char const * s0, ... )
-{}
+{
+  va_list args;
+  va_start( args, s0 );
+  errorToHook( s0, args );
+  va_end( args );
+}
 
 extern "C" void logPanic( const char * s )
 {}

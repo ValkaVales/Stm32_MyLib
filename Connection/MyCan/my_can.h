@@ -22,6 +22,12 @@ private:
   u32 tx_fail;
   u32 tx_fifo_full;
 
+  // Never reset (the four above restart at every checkCanHealth()): for periodic reports that must not lose events.
+  u32 tx_dropped_total;      // frames refused: TX FIFO full or the HAL call failed
+  u32 bus_off_recoveries;
+  u32 last_bus_off_recovery_ms;
+  u32 last_bus_off_log_ms;
+
 public:
   MyCan( FDCAN_HandleTypeDef & hfdcan, uchar bus_index );
   ~MyCan();
@@ -31,6 +37,15 @@ public:
 
   bool start_acceptAll(); // Accept-all filter for Standard IDs into FIFO0
   void checkCanHealth( u32 max_delay_ms = 200, u8 motor_id_to_log = 255 );
+
+  // After bus-off the controller sets CCCR.INIT by itself and stays off the bus until software clears that bit - nothing did,
+  // so one bus-off was final: no command (and no IDLE request after the fault that follows) reached that bus again.
+  // Call it periodically; it costs one register read. Returns true when a recovery has just been started
+  // (the controller rejoins after 129 x 11 recessive bits, about 1.5 ms at 1 Mbit/s).
+  bool recoverFromBusOff();
+
+  u32 txDroppedTotal()    const { return tx_dropped_total; }
+  u32 busOffRecoveries()  const { return bus_off_recoveries; }
 
   void delayWithCANlogs( u32 duration_ms, u32 time_between_health_checks = 1000 );
 

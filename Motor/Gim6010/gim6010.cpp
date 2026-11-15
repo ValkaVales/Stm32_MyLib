@@ -50,6 +50,10 @@ Gim6010::Gim6010(
   , has_target_velocity   ( false )
   , last_position_tx_ms ( 0 )
 
+  , position_tx_pending       ( false )
+  , position_tx_fail_since_ms ( 0 )
+  , last_tx_delay_log_ms      ( 0 )
+
   , target_velocity_ff_deg_s ( 0.0f )
   , target_torque_ff_nm      ( 0.0f )
   , target_vel_ff_int        ( 0 )
@@ -236,10 +240,21 @@ bool Gim6010::waitForState( Gim6010_AxisState const & needed_state, u32 timeout_
     u32 t = HAL_GetTick();
 
     takeOneMotorSnapshot( motor_id );
+
+    // Only a heartbeat received AFTER this wait began counts. An older one still shows the state (and the error) from before the command:
+    // right after CLEAR_ERRORS it would report the fault that has just been cleared, and a drive that has gone silent
+    // would "confirm" its last state forever.
+    const bool hb_is_new = motor.heartbeat.last_t != 0
+                        && (u32)( motor.heartbeat.last_t - t0 ) < 0x80000000u;
+    if ( !hb_is_new )
+    {
+      logg( "  node_id %d   no new heartbeat yet", node_id );
+      continue;
+    }
+
     Gim6010_AxisState state = (Gim6010_AxisState)motor.heartbeat.axis_state;
 
-    if ( motor.heartbeat.last_t     != 0
-      && motor.heartbeat.axis_error != 0 )
+    if ( motor.heartbeat.axis_error != 0 )
     {
       logErr( "node_id %d: axis fault 0x%08lX while waiting for state %d", node_id, motor.heartbeat.axis_error, (u8)needed_state );
       return false;
@@ -381,9 +396,11 @@ bool Gim6010::setModePosition( bool use_trap_traj )
 }
 
 // ------------------------------------------------------------------------------
-bool Gim6010::requestStateIdle()
+bool Gim6010::requestStateIdle( bool quiet )
 {
-  logg( "Gim6010::requestStateIdle()  node_id %d", node_id );
+  if ( !quiet )
+    logg( "Gim6010::requestStateIdle()  node_id %d", node_id );
+
   invalidateTargetCache();
   return HAL_OK == can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::IDLE );
 }
@@ -557,10 +574,20 @@ u32 Gim6010::getAxisError()
   return motors_snapshot[motor_id].heartbeat.axis_error;
 }
 
+bool Gim6010::isIdleInSnapshot( u32 now ) const
+{
+  MotorState const & m = motors_snapshot[motorId()];
+
+  return m.heartbeat.last_t != 0
+      && now - m.heartbeat.last_t <= heartbeat_max_dt
+      && m.heartbeat.axis_state == (u8)Gim6010_AxisState::IDLE;
+}
+
 void Gim6010::invalidateTargetCache()
 {
   has_target_angle    = false;
   has_target_velocity = false;
+  position_tx_pending = false;
 }
 
 // ------------------------------------------------------------------------------
@@ -609,6 +636,21 @@ bool Gim6010::setAngleRad( float angle_rad, float velocity_ff_rad_s, float outpu
 
 bool Gim6010::setAngleDeg( float angle_deg, float velocity_ff_deg_s, float output_torque_ff_nm )
 {
+  return sendPositionTarget( angle_deg, velocity_ff_deg_s, output_torque_ff_nm, 0 );
+}
+
+bool Gim6010::streamAngleRad( float angle_rad, float velocity_ff_rad_s, float output_torque_ff_nm, u32 tx_tolerance_ms )
+{
+  return sendPositionTarget( RAD2DEG(angle_rad), RAD2DEG(velocity_ff_rad_s), output_torque_ff_nm, tx_tolerance_ms );
+}
+
+bool Gim6010::streamAngleDeg( float angle_deg, float velocity_ff_deg_s, float output_torque_ff_nm, u32 tx_tolerance_ms )
+{
+  return sendPositionTarget( angle_deg, velocity_ff_deg_s, output_torque_ff_nm, tx_tolerance_ms );
+}
+
+bool Gim6010::sendPositionTarget( float angle_deg, float velocity_ff_deg_s, float output_torque_ff_nm, u32 tx_tolerance_ms )
+{
   //logg( "Gim6010::setAngleDeg( %0.2f )   target_angle_deg %0.2f  angle_addon_deg %0.2f  node_id %d", angle_deg, target_angle_deg, angle_addon_deg, node_id );
 
   if ( !isModePosition() )
@@ -639,11 +681,15 @@ bool Gim6010::setAngleDeg( float angle_deg, float velocity_ff_deg_s, float outpu
   // Keep stationary axes alive if their firmware has a CAN setpoint watchdog.
   // Avoid saturating the bus: identical commands at most every MIN_DELAY_BETWEEN_IDENTICAL_SET_ANGLES_MS.
   // "Identical" includes the feed-forwards exactly as they would be packed: a new torque on the same angle (a load fading in during a HOLD) goes out at once.
+  // A target that is still waiting for a free TX slot is never "identical": the drive has not received it.
+  const u32 now = HAL_GetTick();
+
   if ( has_target_angle
+    && !position_tx_pending
     && eq( angle_deg, target_angle_deg )
     && vel_ff_int    == target_vel_ff_int
     && torque_ff_int == target_torque_ff_int
-    && HAL_GetTick() - last_position_tx_ms < MIN_DELAY_BETWEEN_IDENTICAL_SET_ANGLES_MS )
+    && now - last_position_tx_ms < MIN_DELAY_BETWEEN_IDENTICAL_SET_ANGLES_MS )
     return true;
 
   u8 b[8];
@@ -653,11 +699,49 @@ bool Gim6010::setAngleDeg( float angle_deg, float velocity_ff_deg_s, float outpu
   MyCan::packLE_i16( &b[6], torque_ff_int );
 
   if ( HAL_OK != can.sendStd( node_id, (u8)Gim6010_Command::SET_INPUT_POS, b, 8 ) )
+  {
+    // One-shot command: the caller deals with it. The cache is left alone - it still describes what the drive really has.
+    if ( tx_tolerance_ms == 0 )
+      return false;
+
+    // Stream: remember what the drive SHOULD have; the next call sends it (see streamAngleDeg()).
+    if ( !position_tx_pending )
+    {
+      position_tx_pending       = true;
+      position_tx_fail_since_ms = now;
+    }
+
+    target_angle_deg = angle_deg;
+    has_target_angle = true;
+
+    target_velocity_ff_deg_s = velocity_ff_deg_s;
+    target_torque_ff_nm      = output_torque_ff_nm;
+    target_vel_ff_int        = vel_ff_int;
+    target_torque_ff_int     = torque_ff_int;
+
+    const u32 gap_ms = now - position_tx_fail_since_ms;
+    if ( gap_ms <= tx_tolerance_ms )
+      return true;
+
+    logErr( "Gim6010 node_id %d: no position target could be sent for %lu ms", node_id, (unsigned long)gap_ms );
     return false;
+  }
+
+  if ( position_tx_pending )
+  {
+    position_tx_pending = false;
+
+    // At most one line a second per drive: a bus that keeps choking must not flood the log.
+    if ( now - last_tx_delay_log_ms >= 1000 )
+    {
+      last_tx_delay_log_ms = now;
+      logg( "Gim6010 node_id %d: position target went out %lu ms late (CAN TX was busy)", node_id, (unsigned long)( now - position_tx_fail_since_ms ) );
+    }
+  }
 
   target_angle_deg = angle_deg;
   has_target_angle = true;
-  last_position_tx_ms = HAL_GetTick();
+  last_position_tx_ms = now;
 
   target_velocity_ff_deg_s = velocity_ff_deg_s;
   target_torque_ff_nm      = output_torque_ff_nm;
