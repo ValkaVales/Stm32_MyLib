@@ -59,8 +59,8 @@ Gim6010::Gim6010(
   , target_vel_ff_int        ( 0 )
   , target_torque_ff_int     ( 0 )
 {
-  MyAssert( node_id < CAN_NODES_PER_BUS ); // ODrive IDs 0..5 are valid in this project.
-  MyAssert( motorId() < MOTORS_COUNT );
+  MyAssert( node_id < CAN_NODES_PER_BUS || node_id == NO_NODE_ID ); // ODrive IDs 0..5 are valid in this project.
+  MyAssert( motorId() < MOTORS_COUNT    || node_id == NO_NODE_ID );
   MyAssert( gear_ratio >= 1.0f && gear_ratio <= 50.0f );
 
   MyAssert( max_velocity_deg_s    > EPSILON );

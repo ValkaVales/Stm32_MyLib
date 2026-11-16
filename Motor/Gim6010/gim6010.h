@@ -18,6 +18,12 @@ private:
   MyCan & can;
   u8 node_id;
 
+public:
+  // The node id of a drive that does not exist (a leg switched off in the wiring): never addressed, has no slot in motors[].
+  static const u8 NO_NODE_ID = 255;
+
+private:
+
   float max_velocity_deg_s;
   //float safety_velocity_margin;
   float max_output_torque_Nm;
