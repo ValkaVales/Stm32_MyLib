@@ -121,6 +121,9 @@ public:
   // or for a real error (wrong mode, non-finite command). setAngleDeg() keeps the strict behaviour: one failed frame = false.
   bool streamAngleDeg( float angle_deg, float velocity_ff_deg_s, float output_torque_ff_nm, u32 tx_tolerance_ms );
   bool streamAngleRad( float angle_rad, float velocity_ff_rad_s, float output_torque_ff_nm, u32 tx_tolerance_ms );
+
+  // The last stream target has not left yet: the CAN layer refused the frame, the next call will try again.
+  bool hasUndeliveredTarget() const { return position_tx_pending; }
   bool setVelocityDeg( float velocity_deg_s, float output_torque_ff_nm = 0.0f );
   bool setVelocityRad( float velocity_rad_s, float output_torque_ff_nm = 0.0f );
   bool setOutputTorque( float output_torque_nm );
