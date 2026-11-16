@@ -93,9 +93,11 @@ bool Gim6010::setLimitsDegSimple( float traj_velocity_deg_s, float current_limit
 
 bool Gim6010::setLimitsDeg( float traj_velocity_deg_s, float safety_velocity_deg_s, float current_limit_A )
 {
-  MyAssert( traj_velocity_deg_s   > EPSILON );
-  MyAssert( safety_velocity_deg_s > EPSILON );
-  MyAssert( current_limit_A       > EPSILON );
+  // MyAssertRet2, not MyAssert: MyAssert ends in a bare "return;", which does not compile in a function that returns a value -
+  // so with DEBUG defined this file did not build, and the asserts of the whole project had never run.
+  MyAssertRet2( traj_velocity_deg_s   > EPSILON, false );
+  MyAssertRet2( safety_velocity_deg_s > EPSILON, false );
+  MyAssertRet2( current_limit_A       > EPSILON, false );
 
   if ( !std::isfinite( traj_velocity_deg_s   ) || traj_velocity_deg_s   <= EPSILON
     || !std::isfinite( safety_velocity_deg_s ) || safety_velocity_deg_s <= EPSILON
@@ -150,7 +152,7 @@ bool Gim6010::alignZeroToJointRange( float min_joint_deg, float max_joint_deg, f
 {
   const float range_deg = max_joint_deg - min_joint_deg;
   logg( "Gim6010::alignZeroToJointRange( min_joint_deg %0.2f, max_joint_deg %0.2f, tolerance_deg %0.2f )", min_joint_deg, max_joint_deg, tolerance_deg );
-  MyAssert( range_deg > 0.0f );
+  MyAssertRet2( range_deg > 0.0f, false );
 
   const float period_turns     = (ambiguity_period_motor_turns > 0.0f) ? ambiguity_period_motor_turns : gear_ratio;
   const float period_joint_deg = period_turns * 360.0f / gear_ratio;
