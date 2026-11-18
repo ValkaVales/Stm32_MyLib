@@ -1,7 +1,7 @@
 #include "gim6010.h"
 #include <Dbg/dbg.h>
 #include <zygo/math/common/scalar.h>
-#include <zygo/debug/useful_macros.h>
+#include <zygo/dbg/useful_macros.h>
 #include <memory.h> // for memcpy
 #include <cmath>
 
@@ -442,7 +442,7 @@ bool Gim6010::calibrateMotor()
     return false;
 
   if ( !waitForState( Gim6010_AxisState::MOTOR_CALIBRATION, MAX_WAITFORSTATE_INIT_DELAY_MS ) )
-  	return false;
+    return false;
 
   return waitForIdle();
 }
@@ -466,7 +466,7 @@ bool Gim6010::requestEncoderIndexSearch()
 {
   has_target_angle    = false;
   has_target_velocity = false;
-	
+  
   invalidateTargetCache();
   if ( HAL_OK != can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::ENCODER_INDEX_SEARCH ) )
     return false;

@@ -1,5 +1,5 @@
 #include "pin.h"
-#include <zygo/debug/useful_macros.h>
+#include <zygo/dbg/useful_macros.h>
 
 
 Pin::Pin( PinType type, GPIO_TypeDef * port, u16 pin, bool default_on )

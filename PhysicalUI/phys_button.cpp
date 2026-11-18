@@ -1,5 +1,5 @@
 #include "phys_button.h"
-#include "zygo/debug/useful_macros.h"
+#include "zygo/dbg/useful_macros.h"
 
 
 PhysButton::PhysButton( GPIO_TypeDef * port, u16 pin )
