@@ -197,7 +197,7 @@ void MyCan::checkCanHealth( u32 max_delay_ms, u8 motor_id_to_log )
 
   if ( tx_fail || tx_fifo_full || tx_bad_params )
   {
-    logErr( "MyCan::checkCanHealth()  tx_ok %lu  tx_bad_params %lu  tx_fail %lu  tx_fifo_full %lu", tx_ok, tx_bad_params, tx_fail, tx_fifo_full );
+    logErr( "FDCAN%d TX: fail %lu, full %lu, bad %lu (full = fifo full, bad = bad params, tx_ok %lu)", bus_index + 1, tx_fail, tx_fifo_full, tx_bad_params, tx_ok );
     tx_bad_params = 0UL;
     tx_fail       = 0UL;
     tx_fifo_full  = 0UL;
@@ -207,7 +207,7 @@ void MyCan::checkCanHealth( u32 max_delay_ms, u8 motor_id_to_log )
   for ( uint8_t i = 0; i < HAL_ERROR_CODES_TO_SAVE_COUNT; ++i )
   {
     if ( cs.hal_error_code[i] )
-      logErr( "MyCan::checkCanHealth()  hal_error_code %lx  (count %lu)", cs.hal_error_code[i], cs.hal_error_code_count[i] );
+      logErr( "FDCAN%d: HAL error 0x%lx (count %lu)", bus_index + 1, cs.hal_error_code[i], cs.hal_error_code_count[i] );
   }
 
   if ( cs.it_fifo_full
@@ -219,12 +219,14 @@ void MyCan::checkCanHealth( u32 max_delay_ms, u8 motor_id_to_log )
     || cs.it_data_protocol
     )
   {
-    logErr( "MyCan::checkCanHealth()  it_fifo_full %lu  it_msg_lost %lu  it_error_warning %lu  it_error_passive %lu  it_bus_off %lu  it_arb_protocol %lu  it_data_protocol %lu"
-        , cs.it_fifo_full
-        , cs.it_msg_lost
-        , cs.it_error_warning
-        , cs.it_error_passive
+    // The worst first: on the screen only the beginning fits.
+    logErr( "FDCAN%d IRQ: off %lu passive %lu warn %lu lost %lu - bus_off / error_passive / error_warning / msg_lost; fifo_full %lu arb_protocol %lu data_protocol %lu"
+        , bus_index + 1
         , cs.it_bus_off
+        , cs.it_error_passive
+        , cs.it_error_warning
+        , cs.it_msg_lost
+        , cs.it_fifo_full
         , cs.it_arb_protocol
         , cs.it_data_protocol
         );
@@ -239,7 +241,7 @@ void MyCan::checkCanHealth( u32 max_delay_ms, u8 motor_id_to_log )
 
   if ( is_dead )
   {
-    logErr( "MyCan::checkCanHealth()  CAN bus error!   ps.BusOff %lu   dt %lu  (cur_t %lu  cs.last_rx_tick %lu  max_delay_ms %lu)", ps.BusOff, cur_t - cs.last_rx_tick, cur_t, cs.last_rx_tick, max_delay_ms );
+    logErr( "FDCAN%d: no RX for %lu ms, BusOff %lu - restarting the bus (limit %lu ms, cur_t %lu, last_rx_tick %lu)", bus_index + 1, cur_t - cs.last_rx_tick, ps.BusOff, max_delay_ms, cur_t, cs.last_rx_tick );
 
     HAL_FDCAN_Stop ( &hfdcan );
     HAL_FDCAN_Start( &hfdcan );
@@ -331,7 +333,7 @@ HAL_StatusTypeDef MyCan::sendStd( u8 node_id, u8 command, u8 const * data, u8 le
   {
     ++tx_fail;
     ++tx_dropped_total;
-    logErr( "MyCan::sendStd() FAILED  st %lx", st );
+    logErr( "FDCAN%d: sendStd() FAILED, st %lx", bus_index + 1, st );
   }
 
   return st;

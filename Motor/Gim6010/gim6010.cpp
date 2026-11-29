@@ -121,7 +121,7 @@ bool Gim6010::setLimitsDeg( float traj_velocity_deg_s, float safety_velocity_deg
     || !std::isfinite( current_limit_A       ) || current_limit_A       <= EPSILON
     )
   {
-    logErr( "Gim6010::setLimitsDeg(): invalid limits vel=%0.3f safety=%0.3f current=%0.3f", traj_velocity_deg_s, safety_velocity_deg_s, current_limit_A );
+    logErr( "%s: invalid limits - vel=%0.3f safety=%0.3f current=%0.3f (setLimitsDeg)", tag(), traj_velocity_deg_s, safety_velocity_deg_s, current_limit_A );
     return false;
   }
 
@@ -138,7 +138,7 @@ bool Gim6010::setLimitsDeg( float traj_velocity_deg_s, float safety_velocity_deg
   HAL_Delay( 5 );
   if ( HAL_OK != res )
   {
-    logErr( "%s: setLimitsDeg(): SET_LIMITS failed", tag() );
+    logErr( "%s: SET_LIMITS failed (setLimitsDeg)", tag() );
     return false;
   }
 
@@ -146,7 +146,7 @@ bool Gim6010::setLimitsDeg( float traj_velocity_deg_s, float safety_velocity_deg
   HAL_Delay( 5 );
   if ( HAL_OK != res )
   {
-    logErr( "%s: setLimitsDeg(): SET_TRAJ_VEL_LIMIT failed", tag() );
+    logErr( "%s: SET_TRAJ_VEL_LIMIT failed (setLimitsDeg)", tag() );
     return false;
   }
 
@@ -176,7 +176,7 @@ bool Gim6010::alignZeroToJointRange( float min_joint_deg, float max_joint_deg, f
 
   if ( range_deg >= period_joint_deg )
   {
-    logErr( "%s: window %0.1f deg >= ambiguity period %0.1f deg -- NOT resolvable", tag(), range_deg, period_joint_deg );
+    logErr( "%s: zero NOT resolvable - window %0.1f deg >= ambiguity period %0.1f deg", tag(), range_deg, period_joint_deg );
     return false;
   }
 
@@ -202,7 +202,7 @@ bool Gim6010::alignZeroToJointRange( float min_joint_deg, float max_joint_deg, f
     || (now_ms - m.heartbeat.last_t) > heartbeat_max_dt
     )
   {
-    logErr( "%s: heartbeat missing/stale or axis fault 0x%08lX -- can NOT align", tag(), m.heartbeat.axis_error );
+    logErr( "%s: heartbeat stale or axis fault 0x%08lX -- can NOT align", tag(), m.heartbeat.axis_error );
     return false;
   }
 
@@ -225,7 +225,7 @@ bool Gim6010::alignZeroToJointRange( float min_joint_deg, float max_joint_deg, f
   if ( !ok )
   {
     angle_addon_deg = old_addon_deg;
-    logErr( "%s: angle %0.2f deg is OUTSIDE [%0.2f .. %0.2f] +-%0.2f -- NOT arming", tag(), now_deg, min_joint_deg, max_joint_deg, tolerance_deg );
+    logErr( "%s: angle %0.2f deg OUTSIDE its range -- NOT arming (range [%0.2f .. %0.2f] +-%0.2f)", tag(), now_deg, min_joint_deg, max_joint_deg, tolerance_deg );
     return false;
   }
 
@@ -275,7 +275,7 @@ bool Gim6010::waitForState( Gim6010_AxisState const & needed_state, u32 timeout_
 
     if ( motor.heartbeat.axis_error != 0 )
     {
-      logErr( "%s: axis fault 0x%08lX while waiting for state %d", tag(), motor.heartbeat.axis_error, (u8)needed_state );
+      logErr( "%s: axis fault 0x%08lX (waiting for state %d)", tag(), motor.heartbeat.axis_error, (u8)needed_state );
       return false;
     }
 
@@ -742,7 +742,7 @@ bool Gim6010::sendPositionTarget( float angle_deg, float velocity_ff_deg_s, floa
     if ( gap_ms <= tx_tolerance_ms )
       return true;
 
-    logErr( "%s: no position target could be sent for %lu ms", tag(), (unsigned long)gap_ms );
+    logErr( "%s: no position target sent for %lu ms", tag(), (unsigned long)gap_ms );
     return false;
   }
 
