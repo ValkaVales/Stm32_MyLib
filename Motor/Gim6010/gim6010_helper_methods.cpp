@@ -81,7 +81,7 @@ void Gim6010::logMotorState()
   float pos = motor.encoder.pos;
   float vel = motor.encoder.vel;
 
-  logg( "motor_id %d (node_id %d)   err %lu  state %d   pos %0.4f   vel %0.4f", motor_id, node_id, err, state, pos, vel );
+  logg( "%s (slot %d)   err %lu  state %d   pos %0.4f   vel %0.4f", tag(), motor_id, err, state, pos, vel );
 }
 
 //!!#endif // USE_GIM6010

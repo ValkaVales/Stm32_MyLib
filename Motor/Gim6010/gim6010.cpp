@@ -4,6 +4,7 @@
 #include <zygo/dbg/useful_macros.h>
 #include <memory.h> // for memcpy
 #include <cmath>
+#include <stdio.h>
 
 
 //!!#ifdef USE_GIM6010
@@ -65,6 +66,22 @@ Gim6010::Gim6010(
 
   MyAssert( max_velocity_deg_s    > EPSILON );
   MyAssert( max_output_torque_Nm  > EPSILON );
+
+  setName( nullptr, nullptr );
+}
+
+void Gim6010::setName( char const* owner_name, char const* joint_name )
+{
+  char where[16];
+  if ( node_id == NO_NODE_ID )
+    snprintf( where, sizeof(where), "no drive" );
+  else
+    snprintf( where, sizeof(where), "CAN%u #%u", (unsigned)can.busIndex(), (unsigned)node_id );
+
+  if ( owner_name && owner_name[0] )
+    snprintf( tag_str, sizeof(tag_str), "%s %s (%s)", owner_name, joint_name ? joint_name : "", where );
+  else
+    snprintf( tag_str, sizeof(tag_str), "%s", where );
 }
 
 Gim6010::~Gim6010()
@@ -73,7 +90,7 @@ Gim6010::~Gim6010()
 
 bool Gim6010::reset()
 {
-  logg( "Gim6010::reset()  node_id %d", node_id );
+  logg( "Gim6010::reset()  %s", tag() );
 
   mode = Gim6010_ControlMode::UNKNOWN;
   invalidateTargetCache();
@@ -121,7 +138,7 @@ bool Gim6010::setLimitsDeg( float traj_velocity_deg_s, float safety_velocity_deg
   HAL_Delay( 5 );
   if ( HAL_OK != res )
   {
-    logErr( "Gim6010::setLimitsDeg(): SET_LIMITS failed, node=%u", (unsigned)node_id );
+    logErr( "%s: setLimitsDeg(): SET_LIMITS failed", tag() );
     return false;
   }
 
@@ -129,7 +146,7 @@ bool Gim6010::setLimitsDeg( float traj_velocity_deg_s, float safety_velocity_deg
   HAL_Delay( 5 );
   if ( HAL_OK != res )
   {
-    logErr( "Gim6010::setLimitsDeg(): SET_TRAJ_VEL_LIMIT failed, node=%u", (unsigned)node_id );
+    logErr( "%s: setLimitsDeg(): SET_TRAJ_VEL_LIMIT failed", tag() );
     return false;
   }
 
@@ -159,7 +176,7 @@ bool Gim6010::alignZeroToJointRange( float min_joint_deg, float max_joint_deg, f
 
   if ( range_deg >= period_joint_deg )
   {
-    logErr( "node_id %d: window %0.1f deg >= ambiguity period %0.1f deg -- NOT resolvable", node_id, range_deg, period_joint_deg );
+    logErr( "%s: window %0.1f deg >= ambiguity period %0.1f deg -- NOT resolvable", tag(), range_deg, period_joint_deg );
     return false;
   }
 
@@ -176,7 +193,7 @@ bool Gim6010::alignZeroToJointRange( float min_joint_deg, float max_joint_deg, f
     || !std::isfinite( m.encoder.vel )
     )
   {
-    logErr( "node_id %d: no fresh encoder data (age %lu ms) -- can NOT align", node_id, age_ms );
+    logErr( "%s: no fresh encoder data (age %lu ms) -- can NOT align", tag(), age_ms );
     return false;
   }
 
@@ -185,7 +202,7 @@ bool Gim6010::alignZeroToJointRange( float min_joint_deg, float max_joint_deg, f
     || (now_ms - m.heartbeat.last_t) > heartbeat_max_dt
     )
   {
-    logErr( "node_id %d: heartbeat missing/stale or axis fault 0x%08lX -- can NOT align", node_id, m.heartbeat.axis_error );
+    logErr( "%s: heartbeat missing/stale or axis fault 0x%08lX -- can NOT align", tag(), m.heartbeat.axis_error );
     return false;
   }
 
@@ -208,14 +225,14 @@ bool Gim6010::alignZeroToJointRange( float min_joint_deg, float max_joint_deg, f
   if ( !ok )
   {
     angle_addon_deg = old_addon_deg;
-    logErr( "node_id %d: angle %0.2f deg is OUTSIDE [%0.2f .. %0.2f] +-%0.2f -- NOT arming", node_id, now_deg, min_joint_deg, max_joint_deg, tolerance_deg );
+    logErr( "%s: angle %0.2f deg is OUTSIDE [%0.2f .. %0.2f] +-%0.2f -- NOT arming", tag(), now_deg, min_joint_deg, max_joint_deg, tolerance_deg );
     return false;
   }
 
   if ( !isZero( k ) )
   {
     invalidateTargetCache();
-    logg( "node_id %d: unwrapped by %+0.1f output rev(s),  addon -> %0.2f deg", node_id, k, angle_addon_deg );
+    logg( "%s: unwrapped by %+0.1f output rev(s),  addon -> %0.2f deg", tag(), k, angle_addon_deg );
   }
 
   return true;
@@ -229,7 +246,7 @@ bool Gim6010::waitForIdle( u32 timeout_ms )
 bool Gim6010::waitForState( Gim6010_AxisState const & needed_state, u32 timeout_ms )
 {
   logg( "-----------------------------------------" );
-  logg( "Gim6010::waitForState( %d )  node_id %d", (u8)needed_state, node_id );
+  logg( "Gim6010::waitForState( %d )  %s", (u8)needed_state, tag() );
 
   u8 motor_id = motorId();
   logg( "   can bus index %d  motor_id %d", can.busIndex(), motor_id );
@@ -250,7 +267,7 @@ bool Gim6010::waitForState( Gim6010_AxisState const & needed_state, u32 timeout_
                         && (u32)( motor.heartbeat.last_t - t0 ) < 0x80000000u;
     if ( !hb_is_new )
     {
-      logg( "  node_id %d   no new heartbeat yet", node_id );
+      logg( "  %s   no new heartbeat yet", tag() );
       continue;
     }
 
@@ -258,11 +275,11 @@ bool Gim6010::waitForState( Gim6010_AxisState const & needed_state, u32 timeout_
 
     if ( motor.heartbeat.axis_error != 0 )
     {
-      logErr( "node_id %d: axis fault 0x%08lX while waiting for state %d", node_id, motor.heartbeat.axis_error, (u8)needed_state );
+      logErr( "%s: axis fault 0x%08lX while waiting for state %d", tag(), motor.heartbeat.axis_error, (u8)needed_state );
       return false;
     }
 
-    logg( "  node_id %d   state %d", node_id, (u8)state );
+    logg( "  %s   state %d", tag(), (u8)state );
 
     if ( state == needed_state )
     {
@@ -330,8 +347,8 @@ bool Gim6010::waitForTargetAngle( float pos_tolerance_deg, float velocity_tolera
     }
   }
 
-  logg( "Gim6010::waitForTargetAngle( pos_tolerance_deg %0.3f, velocity_tolerance_deg_s %0.3f )  TIMEOUT  node_id %d  has_target_angle %s  target_angle_deg %0.3f  position_deg %0.3f  velocity_deg_s %0.3f",
-      pos_tolerance_deg, velocity_tolerance_deg_s, node_id, B2STR(has_target_angle), target_angle_deg, position_deg, velocity_deg_s );
+  logg( "Gim6010::waitForTargetAngle( pos_tolerance_deg %0.3f, velocity_tolerance_deg_s %0.3f )  TIMEOUT  %s  has_target_angle %s  target_angle_deg %0.3f  position_deg %0.3f  velocity_deg_s %0.3f",
+      pos_tolerance_deg, velocity_tolerance_deg_s, tag(), B2STR(has_target_angle), target_angle_deg, position_deg, velocity_deg_s );
   return false;
 }
 
@@ -401,7 +418,7 @@ bool Gim6010::setModePosition( bool use_trap_traj )
 bool Gim6010::requestStateIdle( bool quiet )
 {
   if ( !quiet )
-    logg( "Gim6010::requestStateIdle()  node_id %d", node_id );
+    logg( "Gim6010::requestStateIdle()  %s", tag() );
 
   invalidateTargetCache();
   return HAL_OK == can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::IDLE );
@@ -409,7 +426,7 @@ bool Gim6010::requestStateIdle( bool quiet )
 
 bool Gim6010::setStateIdle() // motor disable
 {
-  logg( "Gim6010::setStateIdle()  node_id %d", node_id );
+  logg( "Gim6010::setStateIdle()  %s", tag() );
   if ( !requestStateIdle() )
     return false;
 
@@ -418,14 +435,14 @@ bool Gim6010::setStateIdle() // motor disable
 
 bool Gim6010::requestStateClosedLoop()
 {
-  logg( "Gim6010::requestStateClosedLoop()  node_id %d", node_id );
+  logg( "Gim6010::requestStateClosedLoop()  %s", tag() );
   invalidateTargetCache();
   return HAL_OK == can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::CLOSED_LOOP_CONTROL );
 }
 
 bool Gim6010::setStateClosedLoop() // motor enable
 {
-  logg( "Gim6010::setStateClosedLoop()  node_id %d", node_id );
+  logg( "Gim6010::setStateClosedLoop()  %s", tag() );
   if ( !requestStateClosedLoop() )
     return false;
 
@@ -434,7 +451,7 @@ bool Gim6010::setStateClosedLoop() // motor enable
 
 bool Gim6010::calibrateMotor()
 {
-  logg( "Gim6010::calibrateMotor()  node_id %d", node_id );
+  logg( "Gim6010::calibrateMotor()  %s", tag() );
   has_target_angle    = false;
   has_target_velocity = false;
 
@@ -449,7 +466,7 @@ bool Gim6010::calibrateMotor()
 
 bool Gim6010::calibrateEncoder()
 {
-  logg( "Gim6010::calibrateEncoder()  node_id %d", node_id );
+  logg( "Gim6010::calibrateEncoder()  %s", tag() );
   has_target_angle    = false;
   has_target_velocity = false;
 
@@ -479,7 +496,7 @@ bool Gim6010::requestEncoderIndexSearch()
 
 bool Gim6010::calibrateEncoderIndex() //bool wait_for_idle
 {
-  logg( "Gim6010::calibrateEncoderIndex()  node_id %d", node_id );
+  logg( "Gim6010::calibrateEncoderIndex()  %s", tag() );
   if ( !requestEncoderIndexSearch() )
     return false;
 
@@ -520,7 +537,7 @@ bool Gim6010::checkIsAlive( u32 timeout_ms )
 
   if ( m.heartbeat.last_t == 0 )
   {
-    logErr( "node_id %d OFFLINE (m.heartbeat.last_t == 0)", node_id );
+    logErr( "%s OFFLINE (no heartbeat at all)", tag() );
     return false;
   }
 
@@ -530,13 +547,13 @@ bool Gim6010::checkIsAlive( u32 timeout_ms )
 
   if ( !online )
   {
-    logErr( "node_id %d OFFLINE (age %lu ms)", node_id, age );
+    logErr( "%s OFFLINE (heartbeat %lu ms old)", tag(), age );
     return false;
   }
 
   if ( fault )
   {
-    logErr( "node_id %d FAULT, err 0x%08lX", node_id, m.heartbeat.axis_error );
+    logErr( "%s FAULT, err 0x%08lX", tag(), m.heartbeat.axis_error );
     // TODO:
     //stop();   // или setStateIdle() + clear_errors + повторный arming
     return false;
@@ -725,7 +742,7 @@ bool Gim6010::sendPositionTarget( float angle_deg, float velocity_ff_deg_s, floa
     if ( gap_ms <= tx_tolerance_ms )
       return true;
 
-    logErr( "Gim6010 node_id %d: no position target could be sent for %lu ms", node_id, (unsigned long)gap_ms );
+    logErr( "%s: no position target could be sent for %lu ms", tag(), (unsigned long)gap_ms );
     return false;
   }
 
@@ -737,7 +754,7 @@ bool Gim6010::sendPositionTarget( float angle_deg, float velocity_ff_deg_s, floa
     if ( now - last_tx_delay_log_ms >= 1000 )
     {
       last_tx_delay_log_ms = now;
-      logg( "Gim6010 node_id %d: position target went out %lu ms late (CAN TX was busy)", node_id, (unsigned long)( now - position_tx_fail_since_ms ) );
+      logg( "%s: position target went out %lu ms late (CAN TX was busy)", tag(), (unsigned long)( now - position_tx_fail_since_ms ) );
     }
   }
 

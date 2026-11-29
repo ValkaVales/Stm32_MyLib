@@ -18,6 +18,10 @@ private:
   MyCan & can;
   u8 node_id;
 
+  // How the logs call this drive: "CAN0 #3" until setName() gives it a leg and a joint - "Front Left knee (CAN0 #3)".
+  // The node ids repeat on the two buses, so a bare "node_id 3" did not say which of two drives it was.
+  char tag_str[40];
+
 public:
   // The node id of a drive that does not exist (a leg switched off in the wiring): never addressed, has no slot in motors[].
   static const u8 NO_NODE_ID = 255;
@@ -76,6 +80,12 @@ public:
   ~Gim6010();
 
   inline u8 motorId() const { return motorSlot( can.busIndex(), node_id ); }
+  inline u8 nodeId  () const { return node_id; }
+  inline u8 busIndex() const { return can.busIndex(); }
+
+  // A name for the logs (see tag_str), e.g. setName( "Front Left", "knee" ).
+  void setName( char const* owner_name, char const* joint_name );
+  char const* tag() const { return tag_str; }
 
   bool reset();
   bool homeToHardStop( HomingConfig const & cfg );

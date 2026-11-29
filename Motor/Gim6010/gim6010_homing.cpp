@@ -9,7 +9,7 @@
 
 bool Gim6010::driveToHardStop( HomingConfig const & cfg, float dir, float & out_stop_pos_turns )
 {
-  logg( "Gim6010::driveToHardStop()  node_id %d  dir %+0.0f  mode %d", node_id, dir, mode );
+  logg( "Gim6010::driveToHardStop()  %s  dir %+0.0f  mode %d", tag(), dir, mode );
 
   if ( !isInClosedLoop() )
   {
@@ -174,7 +174,7 @@ bool Gim6010::driveToHardStop( HomingConfig const & cfg, float dir, float & out_
 
 bool Gim6010::homeToHardStop( HomingConfig const & cfg )
 {
-  logg( "Gim6010::homeToHardStop()  node_id %d  mode %d", node_id, mode );
+  logg( "Gim6010::homeToHardStop()  %s  mode %d", tag(), mode );
 
   float stop_pos = 0.0f;
   if ( !driveToHardStop( cfg, cfg.homing_dir, stop_pos ) )
@@ -230,7 +230,7 @@ bool Gim6010::homeToHardStop( HomingConfig const & cfg )
 
 bool Gim6010::findJointStopDeg( HomingConfig const & cfg, float dir, float & out_stop_angle_deg )
 {
-  logg( "Gim6010::findJointStopDeg()  node_id %d  dir %+0.0f", node_id, dir );
+  logg( "Gim6010::findJointStopDeg()  %s  dir %+0.0f", tag(), dir );
 
   float stop_pos = 0.0f;
   bool ok = driveToHardStop( cfg, dir, stop_pos );
@@ -245,14 +245,14 @@ bool Gim6010::findJointStopDeg( HomingConfig const & cfg, float dir, float & out
 
   if ( !ok )
   {
-    logErr( "findJointStopDeg: FAILED  node_id %d  dir %+0.0f", node_id, dir );
+    logErr( "findJointStopDeg: FAILED  %s  dir %+0.0f", tag(), dir );
     return false;
   }
 
   // DO NOT touch angle_addon_deg: measure the angle in the CURRENT reference frame
   out_stop_angle_deg = motorTurnsToJointAngleDeg( stop_pos );
 
-  logg( "findJointStopDeg OK:  node_id %d  dir %+0.0f  stop_angle %0.2f deg", node_id, dir, out_stop_angle_deg );
+  logg( "findJointStopDeg OK:  %s  dir %+0.0f  stop_angle %0.2f deg", tag(), dir, out_stop_angle_deg );
   return true;
 }
 
