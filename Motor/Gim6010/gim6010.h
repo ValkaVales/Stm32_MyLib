@@ -175,6 +175,16 @@ public:
   //
   float angleAddonDeg() const { return angle_addon_deg; }
 
+  // For the log (UART only): what the drive reads right now - its position in motor turns as it reports it, its own angle at the output
+  // with the sign applied but BEFORE the addon, the addon (robot_wiring.cpp, as unwrapped at the start-up) and the joint angle the robot
+  // uses (= own - addon). `when` starts the line.
+  void logAngle( char const* when ) const;
+  bool hasEncoderData() const; // anything received at all since the power-up
+
+  // The angles right now, deg: own = the drive's angle at the output with its sign, before the addon; joint = own - addon.
+  // false = nothing received from it yet (or it is not wired: no node).
+  bool readAnglesDeg( float& own_deg, float& joint_deg ) const;
+
   // Shifts zero by delta_joint_deg in JOINT degrees: after the call, the angle that was previously read as delta is read as 0.
   void  shiftZeroDeg( float delta_joint_deg );
 

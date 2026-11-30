@@ -165,6 +165,52 @@ void Gim6010::shiftZeroDeg( float delta_joint_deg )
 // Expands the driver display to the window where the joint can physically be.
 // Call ONCE after entering the closed loop and BEFORE the first setAngle*.
 // Angles are passed in DRIVE coordinates (for the knee, this is a2 = q1 + q2, not q2!).
+void Gim6010::logAngle( char const* when ) const
+{
+  if ( node_id == NO_NODE_ID )
+    return;
+
+  const u8 motor_id = motorId();
+  takeOneMotorSnapshot( motor_id );
+  MotorState const& m = motors_snapshot[motor_id];
+
+  if ( m.encoder.last_t == 0 )
+  {
+    logg( "%s%-30s no encoder data yet", when, tag() );
+    return;
+  }
+
+  const float own_deg = ( is_inverted ? -1.0f : 1.0f ) * m.encoder.pos * 360.0f / gear_ratio;
+  logg( "%s%-30s %+9.4f turns  own %+8.2f  addon %+8.2f  ->  joint %+8.2f deg   (encoder %lu ms old)", when, tag(),
+        m.encoder.pos, own_deg, angle_addon_deg, own_deg - angle_addon_deg, (unsigned long)( HAL_GetTick() - m.encoder.last_t ) );
+}
+
+bool Gim6010::readAnglesDeg( float& own_deg, float& joint_deg ) const
+{
+  if ( node_id == NO_NODE_ID )
+    return false;
+
+  const u8 motor_id = motorId();
+  takeOneMotorSnapshot( motor_id );
+  MotorState const& m = motors_snapshot[motor_id];
+  if ( m.encoder.last_t == 0 || !std::isfinite( m.encoder.pos ) )
+    return false;
+
+  own_deg   = ( is_inverted ? -1.0f : 1.0f ) * m.encoder.pos * 360.0f / gear_ratio;
+  joint_deg = own_deg - angle_addon_deg;
+  return true;
+}
+
+bool Gim6010::hasEncoderData() const
+{
+  if ( node_id == NO_NODE_ID )
+    return true;
+
+  const u8 motor_id = motorId();
+  takeOneMotorSnapshot( motor_id );
+  return motors_snapshot[motor_id].encoder.last_t != 0;
+}
+
 bool Gim6010::alignZeroToJointRange( float min_joint_deg, float max_joint_deg, float tolerance_deg, float ambiguity_period_motor_turns )
 {
   const float range_deg = max_joint_deg - min_joint_deg;
@@ -211,6 +257,13 @@ bool Gim6010::alignZeroToJointRange( float min_joint_deg, float max_joint_deg, f
 
   // One output shaft revolution == gear_ratio rotor revolutions
   const float k = roundf( (pos_turns - mid_turns) / period_turns );
+
+  // What the check works with, all of it (UART only): the drive's own reading, the addon, the joint angle, and the unwrap it is about to try.
+  {
+    const float own_deg = ( is_inverted ? -1.0f : 1.0f ) * pos_turns * 360.0f / gear_ratio;
+    logg( "  %s: %+0.4f turns  own %+0.2f deg  addon %+0.2f  ->  joint %+0.2f deg;  window [%0.2f .. %0.2f] +-%0.2f;  unwrap by %+0.0f output rev(s)",
+          tag(), pos_turns, own_deg, angle_addon_deg, own_deg - angle_addon_deg, min_joint_deg, max_joint_deg, tolerance_deg, k );
+  }
 
   // joint = sign * motor_deg - addon, so k extra output revolutions in MOTOR coordinates show up as sign * k * period in the joint reading.
   const float sign                = is_inverted ? -1.0f : 1.0f;
