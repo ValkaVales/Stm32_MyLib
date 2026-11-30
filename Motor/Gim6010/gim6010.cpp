@@ -416,6 +416,180 @@ void Gim6010::requestIq()
   can.sendStd( node_id, (u8)Gim6010_Command::GET_IQ, nullptr, 0, true );
 }
 
+// The command ids are the same in both ODrive protocol generations, their meaning is not: 0x04 is Get_Encoder_Error on 0.5.x but RxSdo
+// (an endpoint request) on genuine 0.6.x - so a drive on a real 0.6 protocol (odrive_05 = false) gets only 0x03. The GIM6010 firmware here
+// numbers itself 0.6.x but is built on 0.5 (odrivetool shows 0.5's axis/motor/encoder error tree): RobotDog asks it the 0.5 way.
+// All of them go out as RTR: a request to send, the drive changes nothing.
+static const u8 DIAG_GET_ERROR         = 0x03;
+static const u8 DIAG_GET_ENCODER_ERROR = 0x04;
+static const u8 DIAG_GET_ENCODER_COUNT = 0x0A;
+
+void Gim6010::requestDiagnostics( bool odrive_05 )
+{
+  if ( node_id == NO_NODE_ID )
+    return;
+
+  can.sendStd( node_id, (u8)Gim6010_Command::GET_BUS_VOLTAGE_CURRENT, nullptr, 0, true );
+  can.sendStd( node_id, DIAG_GET_ERROR, nullptr, 0, true );
+  if ( odrive_05 )
+  {
+    can.sendStd( node_id, DIAG_GET_ENCODER_ERROR, nullptr, 0, true );
+    can.sendStd( node_id, DIAG_GET_ENCODER_COUNT, nullptr, 0, true );
+  }
+}
+
+bool Gim6010::readRawEstimates( float& pos_turns, float& vel_turns_s, u32& age_ms ) const
+{
+  if ( node_id == NO_NODE_ID )
+    return false;
+
+  const u8 motor_id = motorId();
+  takeOneMotorSnapshot( motor_id );
+  MotorState const& m = motors_snapshot[motor_id];
+  if ( m.encoder.last_t == 0 )
+    return false;
+
+  pos_turns   = m.encoder.pos;
+  vel_turns_s = m.encoder.vel;
+  age_ms      = HAL_GetTick() - m.encoder.last_t;
+  return true;
+}
+
+// Bit names: ODrive 0.6 ODriveError (GIM) and ODrive 0.5 Encoder::Error (ODESC). The hex value is always printed too.
+struct DiagBitName { u32 bit; char const* name; };
+
+static const DiagBitName ODRIVE06_ERRORS[] =
+{
+  { 0x00000001, "INITIALIZING" },            { 0x00000002, "SYSTEM_LEVEL" },          { 0x00000004, "TIMING_ERROR" },
+  { 0x00000008, "MISSING_ESTIMATE" },        { 0x00000010, "BAD_CONFIG" },            { 0x00000020, "DRV_FAULT" },
+  { 0x00000040, "MISSING_INPUT" },           { 0x00000100, "DC_BUS_OVER_VOLTAGE" },   { 0x00000200, "DC_BUS_UNDER_VOLTAGE" },
+  { 0x00000400, "DC_BUS_OVER_CURRENT" },     { 0x00000800, "DC_BUS_OVER_REGEN_CURRENT" },
+  { 0x00001000, "CURRENT_LIMIT_VIOLATION" }, { 0x00002000, "MOTOR_OVER_TEMP" },       { 0x00004000, "INVERTER_OVER_TEMP" },
+  { 0x00008000, "VELOCITY_LIMIT_VIOLATION" },{ 0x00010000, "POSITION_LIMIT_VIOLATION" },
+  { 0x01000000, "WATCHDOG_TIMER_EXPIRED" },  { 0x02000000, "ESTOP_REQUESTED" },       { 0x04000000, "SPINOUT_DETECTED" },
+  { 0x08000000, "BRAKE_RESISTOR_DISARMED" }, { 0x10000000, "THERMISTOR_DISCONNECTED" },{ 0x40000000, "CALIBRATION_ERROR" },
+};
+
+static const DiagBitName ODRIVE05_ENCODER_ERRORS[] =
+{
+  { 0x001, "UNSTABLE_GAIN" },      { 0x002, "CPR_POLEPAIRS_MISMATCH" }, { 0x004, "NO_RESPONSE" },
+  { 0x008, "UNSUPPORTED_ENCODER_MODE" }, { 0x010, "ILLEGAL_HALL_STATE" }, { 0x020, "INDEX_NOT_FOUND_YET" },
+  { 0x040, "ABS_SPI_TIMEOUT" },    { 0x080, "ABS_SPI_COM_FAIL" },       { 0x100, "ABS_SPI_NOT_READY" },
+  { 0x200, "HALL_NOT_CALIBRATED_YET" },
+};
+
+template<size_t N>
+static int appendBitNames( char* out, int size, u32 value, DiagBitName const (&names)[N] )
+{
+  int n = 0;
+  for ( size_t i = 0; i < N && n < size; ++i )
+    if ( value & names[i].bit )
+      n += snprintf( out + n, size - n, "%s%s", n ? "," : " (", names[i].name );
+  if ( n > 0 && n < size )
+    n += snprintf( out + n, size - n, ")" );
+  return n;
+}
+
+static u32 diagU32( u8 const* data, int offset )
+{
+  u32 v;
+  memcpy( &v, data + offset, 4 );
+  return v;
+}
+
+void Gim6010::logDiagnostics( bool odrive_05, char const* note ) const
+{
+  if ( node_id == NO_NODE_ID )
+    return;
+
+  const u8 motor_id = motorId();
+  takeOneMotorSnapshot( motor_id );
+  MotorState const& m   = motors_snapshot[motor_id];
+  const u32         now = HAL_GetTick();
+
+  char line[400];
+  int  n = snprintf( line, sizeof(line), "  %-30s", tag() );
+
+  // The encoder frame exactly as it came: the value and its bits, so "exactly 0.0" and "a tiny number" can be told apart.
+  if ( m.encoder.last_t == 0 )
+    n += snprintf( line + n, sizeof(line) - n, " enc: NOTHING received" );
+  else
+    n += snprintf( line + n, sizeof(line) - n, " enc pos %+.6g [%08lX] vel %+.6g [%08lX] %lu ms ago",
+                   (double)m.encoder.pos, (unsigned long)diagU32( (u8 const*)&m.encoder.pos, 0 ),
+                   (double)m.encoder.vel, (unsigned long)diagU32( (u8 const*)&m.encoder.vel, 0 ),
+                   (unsigned long)( now - m.encoder.last_t ) );
+
+  if ( m.heartbeat.last_t == 0 )
+    n += snprintf( line + n, sizeof(line) - n, " | hb: NOTHING" );
+  else
+  {
+    n += snprintf( line + n, sizeof(line) - n, " | hb state %u err %08lX bytes5-7 %02X %02X %02X",
+                   (unsigned)m.heartbeat.axis_state, (unsigned long)m.heartbeat.axis_error,
+                   m.heartbeat.extra[0], m.heartbeat.extra[1], m.heartbeat.extra[2] );
+    if ( !odrive_05 && n < (int)sizeof(line) )
+      n += appendBitNames( line + n, sizeof(line) - n, m.heartbeat.axis_error, ODRIVE06_ERRORS );
+    else if ( odrive_05 && ( m.heartbeat.extra[0] | m.heartbeat.extra[1] | ( m.heartbeat.extra[2] & 0x7F ) ) && n < (int)sizeof(line) )
+      n += snprintf( line + n, sizeof(line) - n, " (flags:%s%s%s)", m.heartbeat.extra[0] ? " MOTOR" : "",
+                     m.heartbeat.extra[1] ? " ENCODER" : "", ( m.heartbeat.extra[2] & 0x7F ) ? " CONTROLLER" : "" );
+  }
+
+  if ( n < (int)sizeof(line) )
+    n += ( m.bus.last_t != 0 && now - m.bus.last_t < 2000 )
+       ? snprintf( line + n, sizeof(line) - n, " | vbus %.2f V %.2f A", (double)m.bus.voltage, (double)m.bus.current )
+       : snprintf( line + n, sizeof(line) - n, " | vbus --" );
+
+  DriveReplyState const& err = m.reply[DRIVE_REPLY_GET_ERROR];
+  if ( n < (int)sizeof(line) )
+  {
+    if ( err.last_t == 0 )
+      n += snprintf( line + n, sizeof(line) - n, odrive_05 ? " | motor err --" : " | errors --" );
+    else if ( odrive_05 )
+      n += snprintf( line + n, sizeof(line) - n, " | motor err %08lX%08lX",
+                     (unsigned long)diagU32( err.data, 4 ), (unsigned long)diagU32( err.data, 0 ) );
+    else
+    {
+      const u32 active = diagU32( err.data, 0 );
+      n += snprintf( line + n, sizeof(line) - n, " | active %08lX disarm %08lX", (unsigned long)active, (unsigned long)diagU32( err.data, 4 ) );
+      if ( n < (int)sizeof(line) )
+        n += appendBitNames( line + n, sizeof(line) - n, active, ODRIVE06_ERRORS );
+    }
+  }
+
+  if ( odrive_05 && n < (int)sizeof(line) )
+  {
+    DriveReplyState const& enc_err = m.reply[DRIVE_REPLY_GET_ENCODER_ERROR];
+    DriveReplyState const& count   = m.reply[DRIVE_REPLY_GET_ENCODER_COUNT];
+
+    if ( enc_err.last_t == 0 )
+      n += snprintf( line + n, sizeof(line) - n, " | enc err --" );
+    else
+    {
+      const u32 e = diagU32( enc_err.data, 0 );
+      n += snprintf( line + n, sizeof(line) - n, " | enc err %08lX", (unsigned long)e );
+      if ( n < (int)sizeof(line) )
+        n += appendBitNames( line + n, sizeof(line) - n, e, ODRIVE05_ENCODER_ERRORS );
+    }
+
+    if ( n < (int)sizeof(line) )
+    {
+      if ( count.last_t == 0 )
+        n += snprintf( line + n, sizeof(line) - n, " | count --" );
+      else
+      {
+        int32_t shadow, in_cpr;
+        memcpy( &shadow, count.data,     4 );
+        memcpy( &in_cpr, count.data + 4, 4 );
+        n += snprintf( line + n, sizeof(line) - n, " | count %ld (in cpr %ld)", (long)shadow, (long)in_cpr );
+      }
+    }
+  }
+
+  if ( note && note[0] && n < (int)sizeof(line) )
+    snprintf( line + n, sizeof(line) - n, " | %s", note );
+
+  logg( "%s", line );
+}
+
 // ------------------------------------------------------------------------------
 bool Gim6010::setModeVelocity()
 {

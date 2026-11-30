@@ -108,6 +108,11 @@ public:
   void requestBusVoltageCurrent();
   void requestIq();
 
+  // Read-only requests for the fault loop's DRIVE DATA table (RTR frames, nothing is changed in the drive): bus voltage and current, and
+  // the drive's own error registers - 0.6.x (GIM): Get_Error;  0.5.x (ODESC, odrive_05): motor error, encoder error, raw encoder counts.
+  // The answers land in motors[] (Src/main.c) and logDiagnostics() prints them.
+  void requestDiagnostics( bool odrive_05 );
+
   // --------------------------------------- States
   bool setStateIdle();       // blocking: sends IDLE and waits for the heartbeat to confirm it
   bool requestStateIdle( bool quiet = false ); // fire-and-forget: for the fault path, where waiting is the wrong trade; quiet = no log line (periodic retries)
@@ -184,6 +189,13 @@ public:
   // The angles right now, deg: own = the drive's angle at the output with its sign, before the addon; joint = own - addon.
   // false = nothing received from it yet (or it is not wired: no node).
   bool readAnglesDeg( float& own_deg, float& joint_deg ) const;
+
+  // What the last Get_Encoder_Estimates frame carried, as it is: motor turns, turns/s, and its age. false = nothing received yet.
+  bool readRawEstimates( float& pos_turns, float& vel_turns_s, u32& age_ms ) const;
+
+  // UART: one line - the raw encoder frame (pos, vel, also as hex bits), the heartbeat (state, error, bytes 5..7), the bus voltage and
+  // the drive's error registers decoded (answers to requestDiagnostics(); "--" = no answer). `note` is appended at the end.
+  void logDiagnostics( bool odrive_05, char const* note ) const;
 
   // Shifts zero by delta_joint_deg in JOINT degrees: after the call, the angle that was previously read as delta is read as 0.
   void  shiftZeroDeg( float delta_joint_deg );
