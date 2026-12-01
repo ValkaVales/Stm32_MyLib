@@ -528,9 +528,8 @@ void Gim6010::logDiagnostics( bool odrive_05, char const* note ) const
                    m.heartbeat.extra[0], m.heartbeat.extra[1], m.heartbeat.extra[2] );
     if ( !odrive_05 && n < (int)sizeof(line) )
       n += appendBitNames( line + n, sizeof(line) - n, m.heartbeat.axis_error, ODRIVE06_ERRORS );
-    else if ( odrive_05 && ( m.heartbeat.extra[0] | m.heartbeat.extra[1] | ( m.heartbeat.extra[2] & 0x7F ) ) && n < (int)sizeof(line) )
-      n += snprintf( line + n, sizeof(line) - n, " (flags:%s%s%s)", m.heartbeat.extra[0] ? " MOTOR" : "",
-                     m.heartbeat.extra[1] ? " ENCODER" : "", ( m.heartbeat.extra[2] & 0x7F ) ? " CONTROLLER" : "" );
+    // Bytes 5..7 stay raw: on the ODESC (0.5.6) they are the motor / encoder / controller error flags (0x80 in byte 7 = trajectory done),
+    // the GIM firmware puts something else there (byte 6 follows the motor temperature, byte 7 counts up).
   }
 
   if ( n < (int)sizeof(line) )
