@@ -1,5 +1,8 @@
 #pragma once
 
+// Parts of this driver (register access, the undocumented DMP / memory functions) are derived from
+// the MPU6050 class of the I2Cdev library, Copyright (c) 2012 Jeff Rowberg, MIT - see THIRD_PARTY_NOTICES.md
+
 #include <zygo/core/types.h>
 #include "Connection/MyI2c/my_i2c.h"
 #include "Sensor/MotionTracking/Compass/Hmc5883/hmc5883.h"

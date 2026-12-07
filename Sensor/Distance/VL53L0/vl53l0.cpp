@@ -3,6 +3,7 @@
 #include "Timer/cur_time.h"
 
 // Based on https://github.com/stm32duino/VL53L0X/blob/main/src/vl53l0x_class.cpp
+// Copyright (c) 2016 STMicroelectronics, BSD-3-Clause - see THIRD_PARTY_NOTICES.md
 
 #ifdef USE_VL53L0
 
