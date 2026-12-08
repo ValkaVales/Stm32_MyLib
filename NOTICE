@@ -1,0 +1,5 @@
+Stm32_MyLib
+Copyright 2023-2026 Oleksii Kharkov
+
+Some files are derived from third-party code (STMicroelectronics, BSD-3-Clause;
+Jeff Rowberg, MIT): see THIRD_PARTY_NOTICES.md.

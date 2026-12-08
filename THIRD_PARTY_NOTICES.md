@@ -1,6 +1,6 @@
 # Third-party notices
 
-Most of this library is my own code under the MIT license (see [LICENSE](LICENSE)). The parts below are derived from other people's code and keep their original notices.
+Most of this library is my own code under the Apache License, Version 2.0 (see [LICENSE](LICENSE)). The parts below are derived from other people's code and keep their original notices.
 
 ## VL53L0X driver — STMicroelectronics, BSD-3-Clause
 

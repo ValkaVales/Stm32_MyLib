@@ -45,4 +45,4 @@ A personal library that changes together with my projects: there is no stable AP
 
 ## License
 
-MIT — see [LICENSE](LICENSE). A few files are derived from third-party code under its own permissive license: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Apache License, Version 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE). Copyright 2023-2026 Oleksii Kharkov. A few files are derived from third-party code under its own permissive license: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
