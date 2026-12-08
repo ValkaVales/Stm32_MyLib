@@ -7,6 +7,7 @@
 
 #define USE_MY_CAN
 #include <Connection/MyCan/my_can.h>
+#include <Motor/ODrive/motor_state.h>
 #include "gim6010_enums.h"
 
 const u32 DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT = 10000;
@@ -29,15 +30,10 @@ public:
 private:
 
   float max_velocity_deg_s;
-  //float safety_velocity_margin;
   float max_output_torque_Nm;
 
   float gear_ratio;
   float angle_addon_deg;
-
-  //bool  has_angle_limits;
-  //float min_angle_deg;
-  //float max_angle_deg;
 
   bool is_inverted;
   u32 encoder_max_dt;
@@ -124,7 +120,7 @@ public:
 
   bool calibrateMotor();
   bool calibrateEncoder();
-  bool calibrateEncoderIndex(); //bool wait_for_idle = true
+  bool calibrateEncoderIndex();
   bool requestEncoderIndexSearch(); // not waiting for IDLE, use shared robot-wide wait
 
   // --------------------------------------- Modes
@@ -209,7 +205,6 @@ public:
 
   //
   void logMotorState();
-  //void readAllData();
 
 private:
   bool isInClosedLoop();
@@ -220,7 +215,6 @@ private:
   // Restoring limits/mode is the responsibility of the caller.
   bool driveToHardStop( HomingConfig const & cfg, float dir, float & out_stop_pos_turns );
 
-  //float angleDegToMotorTurns( float angle_deg ) const;
   float jointAngleDegToMotorTurns( float angle_deg ) const;
   float motorTurnsToJointAngleDeg( float motor_turns ) const;
 
@@ -238,14 +232,6 @@ private:
 
   // setAngleDeg() and streamAngleDeg(): tx_tolerance_ms == 0 is the strict one-shot command.
   bool sendPositionTarget( float angle_deg, float velocity_ff_deg_s, float output_torque_ff_nm, u32 tx_tolerance_ms );
-
-  //bool readAxisState_fromHeartBeat( Gim6010_AxisState & axis_state );
-  //bool readPos( float & pos );
-
-  //bool readOneFrame_checkAxisState( Gim6010_AxisState & axis_state );
-  //bool readOneFramePos( float & pos, float & vel );
-
-  //void readOneFrame_andLog();
 
   static i16 packFloat_to_Milli_I16( float value );
 };

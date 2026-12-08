@@ -143,74 +143,6 @@ void Mpu6050::setZGyroOffset( i16 offset )
 }
 
 
-/*
-// ================================================================================================== INT_ENABLE register (DMP functions)
-
-bool Mpu6050::getIntPLLReadyEnabled()
-{
-  return i2c.readBitFromByte( MPU6050_RA_INT_ENABLE, MPU6050_INTERRUPT_PLL_RDY_INT_BIT );
-}
-
-void Mpu6050::setIntPLLReadyEnabled( bool enabled )
-{
-  i2c.writeBitToByte( MPU6050_RA_INT_ENABLE, MPU6050_INTERRUPT_PLL_RDY_INT_BIT, enabled );
-}
-
-bool Mpu6050::getIntDMPEnabled()
-{
-  return i2c.readBitFromByte( MPU6050_RA_INT_ENABLE, MPU6050_INTERRUPT_DMP_INT_BIT );
-}
-
-void Mpu6050::setIntDMPEnabled( bool enabled )
-{
-  i2c.writeBitToByte( MPU6050_RA_INT_ENABLE, MPU6050_INTERRUPT_DMP_INT_BIT, enabled );
-}
-
-// DMP_INT_STATUS
-
-bool Mpu6050::getDMPInt5Status()
-{
-  return i2c.readBitFromByte( MPU6050_RA_DMP_INT_STATUS, MPU6050_DMPINT_5_BIT );
-}
-
-bool Mpu6050::getDMPInt4Status()
-{
-  return i2c.readBitFromByte( MPU6050_RA_DMP_INT_STATUS, MPU6050_DMPINT_4_BIT );
-}
-
-bool Mpu6050::getDMPInt3Status()
-{
-  return i2c.readBitFromByte( MPU6050_RA_DMP_INT_STATUS, MPU6050_DMPINT_3_BIT );
-}
-
-bool Mpu6050::getDMPInt2Status()
-{
-  return i2c.readBitFromByte( MPU6050_RA_DMP_INT_STATUS, MPU6050_DMPINT_2_BIT );
-}
-
-bool Mpu6050::getDMPInt1Status()
-{
-  return i2c.readBitFromByte( MPU6050_RA_DMP_INT_STATUS, MPU6050_DMPINT_1_BIT );
-}
-
-bool Mpu6050::getDMPInt0Status()
-{
-  return i2c.readBitFromByte( MPU6050_RA_DMP_INT_STATUS, MPU6050_DMPINT_0_BIT );
-}
-
-// ================================================================================================== INT_STATUS register (DMP functions)
-
-bool Mpu6050::getIntPLLReadyStatus()
-{
-  return i2c.readBitFromByte( MPU6050_RA_INT_STATUS, MPU6050_INTERRUPT_PLL_RDY_INT_BIT );
-}
-
-bool Mpu6050::getIntDMPStatus()
-{
-  return i2c.readBitFromByte( MPU6050_RA_INT_STATUS, MPU6050_INTERRUPT_DMP_INT_BIT );
-}
-*/
-
 // ================================================================================================== USER_CTRL register (DMP functions)
 
 bool Mpu6050::getDMPEnabled()
@@ -228,33 +160,5 @@ void Mpu6050::resetDMP()
   i2c.writeBitToByte( MPU6050_RA_USER_CTRL, MPU6050_USERCTRL_DMP_RESET_BIT, true );
 }
 
-/*
-
-// ================================================================================================== DMP_CFG_1 register
-
-u8 Mpu6050::getDMPConfig1()
-{
-  i2c.readByte(MPU6050_RA_DMP_CFG_1, buffer, 0 );
-  return buffer[0];
-}
-
-void Mpu6050::setDMPConfig1( u8 config )
-{
-  i2c.writeByte( MPU6050_RA_DMP_CFG_1, config );
-}
-
-// ================================================================================================== DMP_CFG_2 register
-
-u8 Mpu6050::getDMPConfig2()
-{
-  i2c.readByte(MPU6050_RA_DMP_CFG_2, buffer, 0 );
-  return buffer[0];
-}
-
-void Mpu6050::setDMPConfig2( u8 config )
-{
-  i2c.writeByte( MPU6050_RA_DMP_CFG_2, config );
-}
-*/
 
 #endif // USE_MPU6050

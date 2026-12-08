@@ -406,76 +406,6 @@ void Mpu6050::setFullScaleGyroRange( u8 range )
   logg( "setFullScaleGyroRange( range %u )   byte %u", range, byte );
 }
 
-/*
-// ================================================================================================== ACCEL_CONFIG register
-
-// Get self-test enabled setting for accelerometer X axis.
-// @return Self-test enabled value
-// @see MPU6050_RA_ACCEL_CONFIG
-bool Mpu6050::getAccelXSelfTest()
-{
-  i2c.readBitFromByte( MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_XA_ST_BIT, buffer, 0 );
-  return buffer[0];
-}
-// Get self-test enabled setting for accelerometer X axis.
-// @param enabled Self-test enabled value
-// @see MPU6050_RA_ACCEL_CONFIG
-
-void Mpu6050::setAccelXSelfTest( bool enabled )
-{
-  i2c.writeBitToByte( MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_XA_ST_BIT, enabled );
-}
-// Get self-test enabled value for accelerometer Y axis.
-// @return Self-test enabled value
-// @see MPU6050_RA_ACCEL_CONFIG
-
-bool Mpu6050::getAccelYSelfTest()
-{
-  i2c.readBitFromByte( MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_YA_ST_BIT, buffer, 0 );
-  return buffer[0];
-}
-// Get self-test enabled value for accelerometer Y axis.
-// @param enabled Self-test enabled value
-// @see MPU6050_RA_ACCEL_CONFIG
-
-void Mpu6050::setAccelYSelfTest( bool enabled )
-{
-  i2c.writeBitToByte( MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_YA_ST_BIT, enabled );
-}
-// Get self-test enabled value for accelerometer Z axis.
-// @return Self-test enabled value
-// @see MPU6050_RA_ACCEL_CONFIG
-
-bool Mpu6050::getAccelZSelfTest()
-{
-  i2c.readBitFromByte( MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_ZA_ST_BIT, buffer, 0 );
-  return buffer[0];
-}
-// Set self-test enabled value for accelerometer Z axis.
-// @param enabled Self-test enabled value
-// @see MPU6050_RA_ACCEL_CONFIG
-
-void Mpu6050::setAccelZSelfTest( bool enabled )
-{
-  i2c.writeBitToByte( MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_ZA_ST_BIT, enabled );
-}
-// Get full-scale accelerometer range.
-// The FS_SEL parameter allows setting the full-scale range of the accelerometer
-// sensors, as described in the table below.
-//
-// <pre>
-// 0 = +/- 2g
-// 1 = +/- 4g
-// 2 = +/- 8g
-// 3 = +/- 16g
-// </pre>
-//
-// @return Current full-scale accelerometer range setting
-// @see MPU6050_ACCEL_FS_2
-// @see MPU6050_RA_ACCEL_CONFIG
-// @see MPU6050_ACONFIG_AFS_SEL_BIT
-// @see MPU6050_ACONFIG_AFS_SEL_LENGTH
-*/
 u8 Mpu6050::getFullScaleAccelRange()
 {
   return i2c.readBitsFromByte( MPU6050_RA_ACCEL_CONFIG, MPU6050_ACONFIG_AFS_SEL_BIT, MPU6050_ACONFIG_AFS_SEL_LENGTH );
@@ -592,36 +522,6 @@ void Mpu6050::setMasterClockSpeed( u8 speed )
 }
 
 
-/*
-// ================================================================================================== INT_PIN_CFG register
-
-// Get reference clock output enabled status.
-// When this bit is equal to 1, a reference clock output is provided at the CLKOUT pin.
-// When this bit is equal to 0, the clock output is disabled.
-// For further information regarding CLKOUT, please refer to the MPU-60X0 Product Specification document.
-// @return Current reference clock output enabled status
-// @see MPU6050_RA_INT_PIN_CFG
-// @see MPU6050_INTCFG_CLKOUT_EN_BIT
-bool Mpu6050::getClockOutputEnabled()
-{
-  i2c.readBitFromByte( MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_CLKOUT_EN_BIT, buffer, 0 );
-  return buffer[0];
-}
-
-// Set reference clock output enabled status.
-// When this bit is equal to 1, a reference clock output is provided at the CLKOUT pin.
-// When this bit is equal to 0, the clock output is disabled.
-// For further information regarding CLKOUT, please refer to the MPU-60X0 Product Specification document.
-// @param enabled New reference clock output enabled status
-// @see MPU6050_RA_INT_PIN_CFG
-// @see MPU6050_INTCFG_CLKOUT_EN_BIT
-void Mpu6050::setClockOutputEnabled( bool enabled )
-{
-  i2c.writeBitToByte( MPU6050_RA_INT_PIN_CFG, MPU6050_INTCFG_CLKOUT_EN_BIT, enabled );
-}
-*/
-
-
 // ================================================================================================== ACCEL_*OUT_* registers
 
 // Get raw 9-axis motion sensor readings (accel/gyro/compass).
@@ -694,16 +594,6 @@ void Mpu6050::getMotion6( i16 &ax, i16 &ay, i16 &az,  i16 &gx, i16 &gy, i16 &gz,
   if ( !is_valid )
     return;
 
-/*  i2c.readWords( MPU6050_RA_ACCEL_XOUT_H, 7, (u16*)buffer );
-  u16 * tmp = (i16*)buffer;
-  ax = swapBytesU16( tmp[0] );
-  ay = swapBytesU16( tmp[1] );
-  az = swapBytesU16( tmp[2] );
-
-  gx = swapBytesU16( tmp[3] );
-  gy = swapBytesU16( tmp[4] );
-  gz = swapBytesU16( tmp[5] );
-*/
   i2c.readBytes( MPU6050_RA_ACCEL_XOUT_H, buffer, 14 );
   ax = (((i16)buffer[ 0]) << 8) | buffer[ 1]; // Big-endian -> Little endian
   ay = (((i16)buffer[ 2]) << 8) | buffer[ 3];
@@ -903,7 +793,6 @@ i16 Mpu6050::getRotationSpeedZ()
 }
 
 
-
 // ================================================================================================== SIGNAL_PATH_RESET register
 
 void Mpu6050::resetAllSignalPath()
@@ -941,17 +830,6 @@ void Mpu6050::resetTemperaturePath()
   i2c.writeBitToByte( MPU6050_RA_SIGNAL_PATH_RESET, MPU6050_PATHRESET_TEMP_RESET_BIT, true );
 }
 
-/*
-// ================================================================================================== USER_CTRL register
-
-// Switch from I2C to SPI mode (MPU-6000 only)
-// If this is set, the primary SPI interface will be enabled in place of the
-// disabled primary I2C interface.
-void Mpu6050::switchSPIEnabled( bool enabled )
-{
-  i2c.writeBitToByte( MPU6050_RA_USER_CTRL, MPU6050_USERCTRL_I2C_IF_DIS_BIT, enabled );
-}
-*/
 
 // Reset all sensor registers and signal paths.
 // When set to 1, this bit resets the signal paths for all sensors (gyroscopes, accelerometers, and temperature sensor).
@@ -1012,36 +890,6 @@ void Mpu6050::setSleepEnabled( bool enabled )
   i2c.writeBitToByte( MPU6050_RA_PWR_MGMT_1, MPU6050_PWR1_SLEEP_BIT, enabled );
 }
 
-/*
-// Get temperature sensor enabled status.
-// Control the usage of the internal temperature sensor.
-//
-// Note: this register stores the *disabled* value, but for consistency with the rest of the code,
-// the function is named and used with standard true/false values to indicate whether the sensor is enabled or disabled, respectively.
-//
-// @return Current temperature sensor enabled status
-// @see MPU6050_RA_PWR_MGMT_1
-// @see MPU6050_PWR1_TEMP_DIS_BIT
-bool Mpu6050::getTempSensorEnabled()
-{
-  i2c.readBitFromByte( MPU6050_RA_PWR_MGMT_1, MPU6050_PWR1_TEMP_DIS_BIT, buffer, 0 );
-  return buffer[0] == 0; // 1 is actually disabled here
-}
-
-// Set temperature sensor enabled status.
-// Note: this register stores the *disabled* value, but for consistency with the rest of the code,
-// the function is named and used with standard true/false values to indicate whether the sensor is enabled or disabled, respectively.
-//
-// @param enabled New temperature sensor enabled status
-// @see getTempSensorEnabled()
-// @see MPU6050_RA_PWR_MGMT_1
-// @see MPU6050_PWR1_TEMP_DIS_BIT
-void Mpu6050::setTempSensorEnabled( bool enabled )
-{
-  // 1 is actually disabled here
-  i2c.writeBitToByte( MPU6050_RA_PWR_MGMT_1, MPU6050_PWR1_TEMP_DIS_BIT, !enabled );
-}
-*/
 
 // Get clock source setting.
 // @return Current clock source setting
@@ -1088,8 +936,6 @@ void Mpu6050::setClockSource( u8 source )
 }
 
 
-
-
 // ================================================================================================== WHO_AM_I register
 
 // Get Device ID.
@@ -1102,20 +948,6 @@ u8 Mpu6050::getDeviceID()
 {
   return i2c.readBitsFromByte( MPU6050_RA_WHO_AM_I, MPU6050_WHO_AM_I_BIT, MPU6050_WHO_AM_I_LENGTH );
 }
-
-/*
-// Set Device ID.
-// Write a new ID into the WHO_AM_I register (no idea why this should ever be necessary though).
-// @param id New device ID to set.
-// @see getDeviceID()
-// @see MPU6050_RA_WHO_AM_I
-// @see MPU6050_WHO_AM_I_BIT
-// @see MPU6050_WHO_AM_I_LENGTH
-void Mpu6050::setDeviceID( u8 id )
-{
-  i2c.writeBitsToByte( MPU6050_RA_WHO_AM_I, MPU6050_WHO_AM_I_BIT, MPU6050_WHO_AM_I_LENGTH, id );
-}
-*/
 
 
 #endif // USE_MPU6050

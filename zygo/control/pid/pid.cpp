@@ -50,25 +50,25 @@ void PidController::setAdaptiveD( Real ad, Real ad_err_epsilon )
 }
 
 void PidController::setOutputLimit( Real max_abs_output )
-  {
+{
   ZgAssert( max_abs_output >= REAL_ZERO );
 
   output_limit = max_abs_output;
-  }
+}
 
 void PidController::setIntegralTermLimit( Real max_abs_i_term )
 {
   ZgAssert( max_abs_i_term >= REAL_ZERO );
-  
+
   integral_term_limit = max_abs_i_term;
 }
 
 void PidController::setDerivativeSmoothingTime( Real tau_seconds )
-  {
+{
   ZgAssert( tau_seconds >= REAL_ZERO );
 
   derivative_smoothing_time = tau_seconds;
-  }
+}
 
 void PidController::reset()
 {
@@ -85,7 +85,7 @@ void PidController::reset()
 
 Real PidController::rawOutput( Real cur_error, Real derivative, Real second_derivative, Real adaptive ) const
 {
-  return 
+  return
     - param_p  * cur_error
     - param_d  * derivative
     - param_d2 * second_derivative

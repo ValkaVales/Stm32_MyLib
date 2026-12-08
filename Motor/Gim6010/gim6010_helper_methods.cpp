@@ -6,7 +6,7 @@
 
 //!!#ifdef USE_GIM6010
 
-#include <MotorState/motor_state.h>
+#include <Motor/ODrive/motor_state.h>
 
 
 i16 Gim6010::packFloat_to_Milli_I16( float value )

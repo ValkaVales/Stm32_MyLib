@@ -4,7 +4,7 @@
 
 //!!#ifdef USE_GIM6010
 
-#include <MotorState/motor_state.h>
+#include <Motor/ODrive/motor_state.h>
 
 
 bool Gim6010::driveToHardStop( HomingConfig const & cfg, float dir, float & out_stop_pos_turns )
@@ -81,8 +81,6 @@ bool Gim6010::driveToHardStop( HomingConfig const & cfg, float dir, float & out_
 
     float pos = m.encoder.pos;
     float vel = m.encoder.vel;
-
-    //logg( "  pos %0.3f  vel %0.3f", pos, vel );
 
     const float traveled_deg = fabsf(pos - start_pos) * 360.0f / gear_ratio;
     if ( traveled_deg > cfg.max_travel_deg ) // stopper not found

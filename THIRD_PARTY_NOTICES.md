@@ -34,7 +34,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ## MPU6050 driver — I2Cdev library by Jeff Rowberg, MIT
 
-Parts of `Sensor/MotionTracking/Combined/Mpu6050/` (register access and the undocumented DMP / memory functions) are derived from the MPU6050 class of the [I2Cdev device library](https://github.com/jrowberg/i2cdevlib).
+Parts of `Sensor/MotionTracking/Combined/Mpu6050/` (register access and the undocumented DMP registers) are derived from the MPU6050 class of the [I2Cdev device library](https://github.com/jrowberg/i2cdevlib).
 
 ```
 Copyright (c) 2012 Jeff Rowberg

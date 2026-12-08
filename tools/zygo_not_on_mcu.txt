@@ -1,0 +1,18 @@
+# Files of ZygoCore that are deliberately NOT in MyLib/zygo, although their folder is.
+# zygo_diff.py does not report them. One path per line, relative to zygo/; * and ? work.
+
+# Debug printing for the PC (vectors_to_string uses std::stringstream - the same flash cost as iostream).
+dbg/print_array.*
+dbg/print_matrix.*
+dbg/vectors_to_string.*
+
+# The third big-integer implementation: not used on the MCU.
+math/bigint/big_int3.*
+
+# The physics engine: only phys_consts.h and the joint limits are needed on the robot.
+physics/i_physics_drawer.h
+physics/phys_math.*
+physics/physics.h
+physics/solver_settings.h
+physics/solver_statistics.*
+physics/joint/hinge_joint*

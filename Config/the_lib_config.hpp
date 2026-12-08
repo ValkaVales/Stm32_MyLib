@@ -49,7 +49,7 @@
 //#define USE_VL53L1
 
 // ---------------------------------------------- Radio
-//!!#define USE_LORA
+//#define USE_LORA2
 
 // ---------------------------------------------- SPI parameters
 //#define USE_SPI_16BIT // instead of 8bit (it NOT fully implemented & tested)
@@ -99,7 +99,7 @@
 #define USE_I2C
 #endif
 
-#if defined(USE_DISPLAY_SPI) || defined(USE_LORA) || defined(FORSE_SPI)
+#if defined(USE_DISPLAY_SPI) || defined(USE_LORA2) || defined(FORSE_SPI)
 #define USE_SPI
 #endif
 

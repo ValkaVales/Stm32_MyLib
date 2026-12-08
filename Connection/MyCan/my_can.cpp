@@ -8,7 +8,7 @@ using namespace zygo;
 
 //#ifdef USE_MY_CAN
 
-#include "MotorState/motor_state.h"
+#include "Motor/ODrive/motor_state.h"
 
 MyCan::MyCan( FDCAN_HandleTypeDef & hfdcan, uchar bus_index )
   : hfdcan        ( hfdcan )
@@ -104,8 +104,6 @@ bool MyCan::recoverFromBusOff()
 
 void MyCan::activateNotification()
 {
-  //HAL_FDCAN_ActivateNotification( &hfdcan, FDCAN_IT_RX_FIFO0_NEW_MESSAGE, 0 );
-
   HAL_FDCAN_ActivateNotification(
     &hfdcan,
     FDCAN_IT_RX_FIFO0_NEW_MESSAGE |
@@ -184,7 +182,6 @@ void MyCan::checkCanHealth( u32 max_delay_ms, u8 motor_id_to_log )
 
   if ( motor_id_to_log < MOTORS_COUNT )
   {
-    //takeOneMotorSnapshot( motor_id_to_log );
     MotorState const & motor = motors_snapshot[motor_id_to_log];
     logg( "  motor_id %d  state %u  err %lu  pos %0.3f  vel %0.3f"
         , motor_id_to_log
@@ -251,30 +248,6 @@ void MyCan::checkCanHealth( u32 max_delay_ms, u8 motor_id_to_log )
   }
 }
 
-#if 0
-HAL_StatusTypeDef MyCan::sendStd( u8 node_id, u8 command, const u8* data, u8 len, bool is_remote_frame )
-{
-  u16 id = calcID(node_id, command);
-
-  u8 b[8] = {0};
-
-  if ( data && len )
-    memcpy( b, data, (len > 8) ? 8 : len );
-
-  FDCAN_TxHeaderTypeDef txh = {0};
-
-  txh.Identifier          = id;
-  txh.IdType              = FDCAN_STANDARD_ID;
-  txh.TxFrameType         = is_remote_frame ? FDCAN_REMOTE_FRAME : FDCAN_DATA_FRAME;
-  txh.FDFormat            = FDCAN_CLASSIC_CAN;
-  txh.BitRateSwitch       = FDCAN_BRS_OFF;
-  txh.ErrorStateIndicator = FDCAN_ESI_ACTIVE;
-  txh.TxEventFifoControl  = FDCAN_NO_TX_EVENTS;
-  txh.DataLength          = FDCAN_DLC_BYTES_8;
-
-  return HAL_FDCAN_AddMessageToTxFifoQ( &hfdcan, &txh, b );
-}
-#else
 HAL_StatusTypeDef MyCan::sendStd( u8 node_id, u8 command, u8 const * data, u8 len, bool is_remote_frame )
 {
   if ( node_id > 0x3F || command > 0x1F || len > 8 )
@@ -319,11 +292,6 @@ HAL_StatusTypeDef MyCan::sendStd( u8 node_id, u8 command, u8 const * data, u8 le
   };
 
   txh.DataLength = DLC_BY_LENGTH[len];
-  //txh.DataLength = (u32)(FDCAN_DLC_BYTES_0 + len);
-
-  //txh.DataLength = (len == 8) ? FDCAN_DLC_BYTES_8 :
-  //                 (len == 4) ? FDCAN_DLC_BYTES_4 :
-  //                              FDCAN_DLC_BYTES_0;
 
   HAL_StatusTypeDef st = HAL_FDCAN_AddMessageToTxFifoQ( &hfdcan, &txh, payload );
 
@@ -338,7 +306,6 @@ HAL_StatusTypeDef MyCan::sendStd( u8 node_id, u8 command, u8 const * data, u8 le
 
   return st;
 }
-#endif
 
 HAL_StatusTypeDef MyCan::sendTwoU32( u8 node_id, u8 command, u32 d1, u32 d2 )
 {

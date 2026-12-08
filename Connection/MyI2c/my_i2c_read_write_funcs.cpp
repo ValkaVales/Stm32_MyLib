@@ -16,10 +16,6 @@
 #define MY_DISABLE_IRQ    //__disable_irq()
 #define MY_ENABLE_IRQ     //__enable_irq()
 
-#if 0
-#define MY_LOCK
-#define MY_UNLOCK
-#else
 
 #define MY_LOCK \
   do {                                  \
@@ -36,7 +32,6 @@
     i2c_hal->Lock = HAL_UNLOCKED;       \
   } while ( false )
 
-#endif
 
 
 #define MY_CLEAR_FLAG(FLAG) (MY_I2C->SR1 = ~((FLAG) & I2C_FLAG_MASK))
@@ -99,7 +94,6 @@ bool MyI2c::myMemRead( u8 mem_address, u8 * data, u16 len, u32 timeout )
   // Disable Acknowledge
   //CLEAR_BIT( MY_I2C->CR1, I2C_CR1_ACK ); // !!!!
 
-#if 1
   if ( i2c_hal->XferSize == 0U )
   {
     // Clear ADDR flag
@@ -137,7 +131,6 @@ bool MyI2c::myMemRead( u8 mem_address, u8 * data, u16 len, u32 timeout )
     // Clear ADDR flag
     __HAL_I2C_CLEAR_ADDRFLAG( i2c_hal );
   }
-#endif
 
   while ( i2c_hal->XferSize > 0U )
   {

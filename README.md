@@ -12,11 +12,11 @@ It is the shared code of my STM32 projects. The main one today is the firmware o
 | `Connection/` | CAN / FDCAN (`MyCan`), I2C, SPI, UART, FSMC, S.BUS receiver |
 | `Dbg/` | logging over UART (blocking or DMA), asserts, an error hook (for example, to show errors on a screen) |
 | `Display/` | LCD drivers: ST7735, ST7789, ILI9341, ILI9488, SSD1306 (I2C), NT35310, NT35510, ILI9341 over a 16-bit parallel bus; XPT2046 touch; `MyGraphics` with direct or buffered (DMA) drawing; bitmap fonts; UI widgets (text, buttons, graphs) |
-| `Motor/` | `Gim6010`: GIM6010 and other ODrive-based drives over CAN — commands, feedback, homing to a hard stop, diagnostics |
+| `Motor/` | `Gim6010`: GIM6010 and other ODrive-based drives over CAN — commands, homing to a hard stop, diagnostics; `ODrive/`: what every drive last reported, decoded from the received CAN frames |
 | `PhysicalUI/` | buttons, LED buttons, joystick, rotary encoder |
 | `Pin/` | GPIO pin wrapper |
-| `Radio/` | SX127x LoRa modules (`LoRa2`; `LoRa` is the older version) |
-| `Sensor/` | current and voltage: INA226 · distance: HC-SR04, VL53L0X, VL53L1X · magnetic encoder: MT6701 · motion: ADXL345, MPU6050, HMC5883L, ITG-3205 · pressure: BMP180, BMP280 · temperature: DS18B20 |
+| `Radio/` | SX127x LoRa modules (`LoRa2`) |
+| `Sensor/` | current and voltage: INA226 · distance: HC-SR04, VL53L0X, VL53L1X · magnetic encoder: MT6701 · motion: ADXL345, MPU6050, HMC5883L, ITG-3205 · pressure: BMP180, BMP280 |
 | `Timer/` | time since start, `DeltaTimer` on the DWT cycle counter |
 | `zygo/` | core types and helpers, containers, PID, AES and SHA-256, math (vectors, matrices, quaternions, big integers), joint limits, random numbers |
 
@@ -36,8 +36,13 @@ The library has no build of its own: its sources are compiled as part of the app
    - add `${workspace_loc:/MyLib}` to the C and C++ include paths;
    - build as C++17 (`gnu++17`).
 4. Put a `proj_config.h` on the include path and turn on what you need with the `USE_*` switches from `Config/the_lib_config.hpp` — for example `USE_ST7789`, `USE_FONT_7x10`, `USE_GIM6010`, `USE_UART_LOGS`. Everything that is not switched on stays out of the build.
+5. With ODrive-based drives on CAN, forward the HAL FDCAN callbacks of `main.c` to `odriveCanRxFifo0()`, `odriveCanErrorStatus()` and `odriveCanError()` from `Motor/ODrive/odrive_can_rx.h`.
 
 The drivers use the STM32 HAL and the `main.h` that STM32CubeMX generates (pin names, peripheral handles). [RoboDog_Stm32](https://github.com/ValkaVales/RoboDog_Stm32) is a complete working example of this setup.
+
+## Tools
+
+`tools/zygo_diff.py` (or `tools\zygo_diff.bat`) shows where `zygo/` differs from [ZygoCore](https://github.com/ValkaVales/ZygoCore): run it after changing either copy. Files deliberately left out of the embedded copy are listed in `tools/zygo_not_on_mcu.txt`.
 
 ## Status
 

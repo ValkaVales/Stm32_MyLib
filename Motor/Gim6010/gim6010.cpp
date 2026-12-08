@@ -9,7 +9,7 @@
 
 //!!#ifdef USE_GIM6010
 
-#include <MotorState/motor_state.h>
+#include <Motor/ODrive/motor_state.h>
 
 const u32 MAX_WAITFORSTATE_INIT_DELAY_MS = 500;
 const u32 MIN_DELAY_BETWEEN_IDENTICAL_SET_ANGLES_MS = 100;
@@ -155,8 +155,7 @@ bool Gim6010::setLimitsDeg( float traj_velocity_deg_s, float safety_velocity_deg
 
 void Gim6010::shiftZeroDeg( float delta_joint_deg )
 {
-  //const float sign = is_inverted ? -1.0f : 1.0f;
-  angle_addon_deg += delta_joint_deg; // sign *
+  angle_addon_deg += delta_joint_deg;
 
   // The coordinate system has changed - a cached target no longer means the same thing.
   invalidateTargetCache();
@@ -348,8 +347,6 @@ bool Gim6010::waitForState( Gim6010_AxisState const & needed_state, u32 timeout_
 
 bool Gim6010::waitForTargetAngle( float pos_tolerance_deg, float velocity_tolerance_deg_s, u32 timeout_ms )
 {
-  //logg( "Gim6010::waitForTargetAngle( pos_tolerance_deg %0.3f, velocity_tolerance_deg_s %0.3f )  node_id %d  has_target_angle %s  target_angle_deg %0.3f", pos_tolerance_deg, velocity_tolerance_deg_s, node_id, B2STR(has_target_angle), target_angle_deg );
-
   if ( !has_target_angle )
     return false;
 
@@ -394,8 +391,6 @@ bool Gim6010::waitForTargetAngle( float pos_tolerance_deg, float velocity_tolera
     if ( fabsf( position_deg - target_angle_deg ) <= pos_tolerance_deg
       && fabsf( velocity_deg_s ) <= velocity_tolerance_deg_s )
     {
-      //u32 dt = t - t0;
-      //logg( "needed pos achieved! returning true   total time: %ds %dms", dt/1000, dt%1000 );
       return true;
     }
   }
@@ -592,8 +587,6 @@ void Gim6010::logDiagnostics( bool odrive_05, char const* note ) const
 // ------------------------------------------------------------------------------
 bool Gim6010::setModeVelocity()
 {
-  //logg( "Gim6010::setModeVelocity()  node_id %d  mode %d  input_mode %d", node_id, mode, (u8)input_mode );
-
   Gim6010_InputMode new_input_mode = Gim6010_InputMode::PASSTHROUGH;
 
   if ( isModeVelocity() && input_mode == new_input_mode )
@@ -613,8 +606,6 @@ bool Gim6010::setModeVelocity()
 
 bool Gim6010::setModePosition( bool use_trap_traj )
 {
-  //logg( "Gim6010::setModePosition( use_trap_traj %s )  node_id %d  mode %d  input_mode %d", B2STR(use_trap_traj), node_id, mode, (u8)input_mode );
-
   Gim6010_InputMode new_input_mode = use_trap_traj
       ? Gim6010_InputMode::TRAP_TRAJ
       : Gim6010_InputMode::PASSTHROUGH;
@@ -720,19 +711,13 @@ bool Gim6010::requestEncoderIndexSearch()
   return true;
 }
 
-bool Gim6010::calibrateEncoderIndex() //bool wait_for_idle
+bool Gim6010::calibrateEncoderIndex()
 {
   logg( "Gim6010::calibrateEncoderIndex()  %s", tag() );
   if ( !requestEncoderIndexSearch() )
     return false;
 
-  //if ( !waitForState( Gim6010_AxisState::ENCODER_INDEX_SEARCH, MAX_WAITFORSTATE_INIT_DELAY_MS ) ) // this should be very fast
-  //  return false;
-
-  //if ( wait_for_idle )
-    return waitForIdle();
-
-  //return true;
+  return waitForIdle();
 }
 
 
@@ -780,8 +765,7 @@ bool Gim6010::checkIsAlive( u32 timeout_ms )
   if ( fault )
   {
     logErr( "%s FAULT, err 0x%08lX", tag(), m.heartbeat.axis_error );
-    // TODO:
-    //stop();   // или setStateIdle() + clear_errors + повторный arming
+    // TODO: stop the drive here (or setStateIdle() + clear errors + arm again)
     return false;
   }
 
@@ -896,8 +880,6 @@ bool Gim6010::streamAngleDeg( float angle_deg, float velocity_ff_deg_s, float ou
 
 bool Gim6010::sendPositionTarget( float angle_deg, float velocity_ff_deg_s, float output_torque_ff_nm, u32 tx_tolerance_ms )
 {
-  //logg( "Gim6010::setAngleDeg( %0.2f )   target_angle_deg %0.2f  angle_addon_deg %0.2f  node_id %d", angle_deg, target_angle_deg, angle_addon_deg, node_id );
-
   if ( !isModePosition() )
   {
     logErr( "Not in POSITION_CONTROL!  mode %d", mode );
@@ -1008,8 +990,6 @@ bool Gim6010::setVelocityRad( float velocity_rad_s, float output_torque_ff_nm )
 
 bool Gim6010::setVelocityDeg( float velocity_deg_s, float output_torque_ff_nm )
 {
-  //logg( "Gim6010::setVelocityDeg( %0.2f )  node_id %d", velocity_deg_s, node_id );
-
   if ( !isModeVelocity() )
   {
     logErr( "Not in VELOCITY_CONTROL!  mode %d", mode );
@@ -1053,8 +1033,6 @@ bool Gim6010::setOutputTorque( float output_torque_nm )
 
 bool Gim6010::stopVelocity()
 {
-  //logg( "Gim6010::stopVelocity()  node_id %d", node_id );
-
   if ( !isModeVelocity() )
   {
     logErr( "Not in VELOCITY_CONTROL!  mode %d", mode );
