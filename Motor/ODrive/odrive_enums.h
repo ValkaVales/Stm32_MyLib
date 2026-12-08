@@ -1,7 +1,7 @@
 #pragma once
 
 
-enum class Gim6010_AxisState : u8
+enum class ODriveAxisState : u8
 {
   IDLE                       = 1,
   STARTUP_SEQUENCE           = 2,
@@ -12,7 +12,7 @@ enum class Gim6010_AxisState : u8
   CLOSED_LOOP_CONTROL        = 8,
 };
 
-enum class Gim6010_Command : u8
+enum class ODriveCommand : u8
 {
   HEARTBEAT               = 0x01,
   GET_ENCODER_ESTIMATES   = 0x09,
@@ -34,14 +34,14 @@ enum class Gim6010_Command : u8
 };
 
 
-enum class Gim6010_ControlMode : u8
+enum class ODriveControlMode : u8
 {
   UNKNOWN          = 0,
   VELOCITY_CONTROL = 2,
   POSITION_CONTROL = 3,
 };
 
-enum class Gim6010_InputMode : u8
+enum class ODriveInputMode : u8
 {
   NONE          = 0,
   PASSTHROUGH   = 1,

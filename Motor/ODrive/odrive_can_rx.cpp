@@ -100,7 +100,7 @@ void odriveCanRxFifo0( FDCAN_HandleTypeDef* hfdcan, uint8_t bus, uint32_t rx_fif
       memcpy( &motor->iq.measured, &data[4], 4 );
       break;
 
-    // Answers to the read-only diagnostic requests (Gim6010::requestDiagnostics()): kept raw, decoded on the C++ side.
+    // Answers to the read-only diagnostic requests (ODriveAxis::requestDiagnostics()): kept raw, decoded on the C++ side.
     case CMD_GET_ERROR:
     case CMD_GET_ENCODER_ERROR:
     case CMD_GET_ENCODER_COUNT:

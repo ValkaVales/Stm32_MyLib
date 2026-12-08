@@ -31,6 +31,9 @@ void takeAllMotorsSnapshot()
 
 void takeOneMotorSnapshot( uint8_t motor_id )
 {
+  if ( motor_id >= MOTORS_COUNT )
+    return;
+
   uint32_t primask = __get_PRIMASK();
   __disable_irq();
 

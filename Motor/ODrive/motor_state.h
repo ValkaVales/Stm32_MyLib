@@ -51,7 +51,7 @@ typedef struct
   float measured;
 } IqState;
 
-// The last answer to a read-only diagnostic request (an RTR frame, see Gim6010::requestDiagnostics()), raw - the C++ side decodes it.
+// The last answer to a read-only diagnostic request (an RTR frame, see ODriveAxis::requestDiagnostics()), raw - the C++ side decodes it.
 #define DRIVE_REPLY_GET_ERROR          0   // cmd 0x03: ODrive 0.5 protocol (ODESC and these GIMs) Get_Motor_Error;  genuine 0.6: Get_Error
 #define DRIVE_REPLY_GET_ENCODER_ERROR  1   // cmd 0x04: 0.5 protocol Get_Encoder_Error (genuine 0.6: RxSdo)
 #define DRIVE_REPLY_GET_ENCODER_COUNT  2   // cmd 0x0A: 0.5.x Get_Encoder_Count = shadow count, count in cpr (the encoder's raw counts)

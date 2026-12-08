@@ -1,21 +1,21 @@
-#include "gim6010.h"
+#include "odrive_axis.h"
 #include <Dbg/dbg.h>
 #include <zygo/math/common/scalar.h>
 #include <memory.h> // for memcpy
 
 
-//!!#ifdef USE_GIM6010
+//!!#ifdef USE_ODRIVE
 
 #include <Motor/ODrive/motor_state.h>
 
 
-i16 Gim6010::packFloat_to_Milli_I16( float value )
+i16 ODriveAxis::packFloat_to_Milli_I16( float value )
 {
   toRange( value, -32.768f, 32.767f );
   return static_cast<i16>( roundf(value * 1000.0f) );
 }
 
-float Gim6010::jointAngleDegToMotorTurns( float angle_deg ) const
+float ODriveAxis::jointAngleDegToMotorTurns( float angle_deg ) const
 {
   angle_deg += angle_addon_deg;
 
@@ -25,7 +25,7 @@ float Gim6010::jointAngleDegToMotorTurns( float angle_deg ) const
 return angle_deg * gear_ratio / 360.0f;
 }
 
-float Gim6010::motorTurnsToJointAngleDeg( float motor_turns ) const
+float ODriveAxis::motorTurnsToJointAngleDeg( float motor_turns ) const
 {
   float angle_deg = motor_turns * 360.0f / gear_ratio;
 
@@ -36,12 +36,12 @@ float Gim6010::motorTurnsToJointAngleDeg( float motor_turns ) const
   return res - angle_addon_deg;
 }
 
-float Gim6010::motorTurnsToJointRad( float motor_turns ) const
+float ODriveAxis::motorTurnsToJointRad( float motor_turns ) const
 {
   return DEG2RAD( motorTurnsToJointAngleDeg( motor_turns ) );
 }
 
-float Gim6010::jointVelocityDegToMotorTurnsPerSec( float velocity_deg_s ) const
+float ODriveAxis::jointVelocityDegToMotorTurnsPerSec( float velocity_deg_s ) const
 {
   if ( is_inverted )
     velocity_deg_s = -velocity_deg_s;
@@ -49,7 +49,7 @@ float Gim6010::jointVelocityDegToMotorTurnsPerSec( float velocity_deg_s ) const
   return velocity_deg_s * gear_ratio / 360.0f;
 }
 
-float Gim6010::motorTurnsPerSecToJointVelocityDeg( float motor_turns_s ) const
+float ODriveAxis::motorTurnsPerSecToJointVelocityDeg( float motor_turns_s ) const
 {
   float velocity_deg_s = motor_turns_s * 360.0f / gear_ratio;
 
@@ -58,7 +58,7 @@ float Gim6010::motorTurnsPerSecToJointVelocityDeg( float motor_turns_s ) const
     :  velocity_deg_s;
 }
 
-float Gim6010::outputTorqueToMotorTorque( float output_torque_nm ) const
+float ODriveAxis::outputTorqueToMotorTorque( float output_torque_nm ) const
 {
   const float GEAR_EFFICIENCY = 0.85f;
 
@@ -69,19 +69,25 @@ float Gim6010::outputTorqueToMotorTorque( float output_torque_nm ) const
 }
 
 
-void Gim6010::logMotorState()
+void ODriveAxis::logMotorState()
 {
+  if ( node_id == NO_NODE_ID )
+  {
+    logg( "%s: no drive (not wired)", tag() );
+    return;
+  }
+
   u8 motor_id = motorId();
 
   takeOneMotorSnapshot( motor_id );
   MotorState const & motor = motors_snapshot[motor_id];
 
   u32 err = motor.heartbeat.axis_error;
-  Gim6010_AxisState state = (Gim6010_AxisState)motor.heartbeat.axis_state;
+  ODriveAxisState state = (ODriveAxisState)motor.heartbeat.axis_state;
   float pos = motor.encoder.pos;
   float vel = motor.encoder.vel;
 
   logg( "%s (slot %d)   err %lu  state %d   pos %0.4f   vel %0.4f", tag(), motor_id, err, state, pos, vel );
 }
 
-//!!#endif // USE_GIM6010
+//!!#endif // USE_ODRIVE

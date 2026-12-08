@@ -1,4 +1,4 @@
-#include "gim6010.h"
+#include "odrive_axis.h"
 #include <Dbg/dbg.h>
 #include <zygo/math/common/scalar.h>
 #include <zygo/dbg/useful_macros.h>
@@ -7,7 +7,7 @@
 #include <stdio.h>
 
 
-//!!#ifdef USE_GIM6010
+//!!#ifdef USE_ODRIVE
 
 #include <Motor/ODrive/motor_state.h>
 
@@ -16,7 +16,7 @@ const u32 MIN_DELAY_BETWEEN_IDENTICAL_SET_ANGLES_MS = 100;
 const float SAFETY_VELOCITY_MARGIN = 1.5f;
 
 
-Gim6010::Gim6010(
+ODriveAxis::ODriveAxis(
     MyCan & can,
     u8 node_id,
     float max_velocity_deg_s,
@@ -42,8 +42,8 @@ Gim6010::Gim6010(
   , encoder_max_dt    ( encoder_max_dt )
   , heartbeat_max_dt  ( heartbeat_max_dt )
 
-  , mode              ( Gim6010_ControlMode::UNKNOWN )
-  , input_mode        ( Gim6010_InputMode::NONE )
+  , mode              ( ODriveControlMode::UNKNOWN )
+  , input_mode        ( ODriveInputMode::NONE )
 
   , target_angle_deg      ( 0.0f )
   , target_velocity_deg_s ( 0.0f )
@@ -70,7 +70,7 @@ Gim6010::Gim6010(
   setName( nullptr, nullptr );
 }
 
-void Gim6010::setName( char const* owner_name, char const* joint_name )
+void ODriveAxis::setName( char const* owner_name, char const* joint_name )
 {
   char where[16];
   if ( node_id == NO_NODE_ID )
@@ -84,18 +84,18 @@ void Gim6010::setName( char const* owner_name, char const* joint_name )
     snprintf( tag_str, sizeof(tag_str), "%s", where );
 }
 
-Gim6010::~Gim6010()
+ODriveAxis::~ODriveAxis()
 {
 }
 
-bool Gim6010::reset()
+bool ODriveAxis::reset()
 {
-  logg( "Gim6010::reset()  %s", tag() );
+  logg( "ODriveAxis::reset()  %s", tag() );
 
-  mode = Gim6010_ControlMode::UNKNOWN;
+  mode = ODriveControlMode::UNKNOWN;
   invalidateTargetCache();
 
-  if ( HAL_OK != can.sendStd( node_id, (u8)Gim6010_Command::CLEAR_ERRORS, NULL, 0 ) )
+  if ( HAL_OK != can.sendStd( node_id, (u8)ODriveCommand::CLEAR_ERRORS, NULL, 0 ) )
     return false;
 
   HAL_Delay( 10 );
@@ -103,12 +103,12 @@ bool Gim6010::reset()
   return setStateIdle();
 }
 
-bool Gim6010::setLimitsDegSimple( float traj_velocity_deg_s, float current_limit_A )
+bool ODriveAxis::setLimitsDegSimple( float traj_velocity_deg_s, float current_limit_A )
 {
   return setLimitsDeg( traj_velocity_deg_s, traj_velocity_deg_s * SAFETY_VELOCITY_MARGIN, current_limit_A );
 }
 
-bool Gim6010::setLimitsDeg( float traj_velocity_deg_s, float safety_velocity_deg_s, float current_limit_A )
+bool ODriveAxis::setLimitsDeg( float traj_velocity_deg_s, float safety_velocity_deg_s, float current_limit_A )
 {
   // MyAssertRet2, not MyAssert: MyAssert ends in a bare "return;", which does not compile in a function that returns a value -
   // so with DEBUG defined this file did not build, and the asserts of the whole project had never run.
@@ -134,7 +134,7 @@ bool Gim6010::setLimitsDeg( float traj_velocity_deg_s, float safety_velocity_deg
   const float traj_vel_turns_s   = traj_velocity_deg_s   * gear_ratio / 360.0f;
 
   // Safety limit first, then operating speed: in reverse order, the profile would momentarily exceed the threshold before it has even been raised.
-  HAL_StatusTypeDef res = can.sendTwoFloats( node_id, (u8)Gim6010_Command::SET_LIMITS, safety_vel_turns_s, current_limit_A );
+  HAL_StatusTypeDef res = can.sendTwoFloats( node_id, (u8)ODriveCommand::SET_LIMITS, safety_vel_turns_s, current_limit_A );
   HAL_Delay( 5 );
   if ( HAL_OK != res )
   {
@@ -142,7 +142,7 @@ bool Gim6010::setLimitsDeg( float traj_velocity_deg_s, float safety_velocity_deg
     return false;
   }
 
-  res = can.sendFloat( node_id, (u8)Gim6010_Command::SET_TRAJ_VEL_LIMIT, traj_vel_turns_s );
+  res = can.sendFloat( node_id, (u8)ODriveCommand::SET_TRAJ_VEL_LIMIT, traj_vel_turns_s );
   HAL_Delay( 5 );
   if ( HAL_OK != res )
   {
@@ -153,7 +153,7 @@ bool Gim6010::setLimitsDeg( float traj_velocity_deg_s, float safety_velocity_deg
   return true;
 }
 
-void Gim6010::shiftZeroDeg( float delta_joint_deg )
+void ODriveAxis::shiftZeroDeg( float delta_joint_deg )
 {
   angle_addon_deg += delta_joint_deg;
 
@@ -164,7 +164,7 @@ void Gim6010::shiftZeroDeg( float delta_joint_deg )
 // Expands the driver display to the window where the joint can physically be.
 // Call ONCE after entering the closed loop and BEFORE the first setAngle*.
 // Angles are passed in DRIVE coordinates (for the knee, this is a2 = q1 + q2, not q2!).
-void Gim6010::logAngle( char const* when ) const
+void ODriveAxis::logAngle( char const* when ) const
 {
   if ( node_id == NO_NODE_ID )
     return;
@@ -184,7 +184,7 @@ void Gim6010::logAngle( char const* when ) const
         m.encoder.pos, own_deg, angle_addon_deg, own_deg - angle_addon_deg, (unsigned long)( HAL_GetTick() - m.encoder.last_t ) );
 }
 
-bool Gim6010::readAnglesDeg( float& own_deg, float& joint_deg ) const
+bool ODriveAxis::readAnglesDeg( float& own_deg, float& joint_deg ) const
 {
   if ( node_id == NO_NODE_ID )
     return false;
@@ -200,7 +200,7 @@ bool Gim6010::readAnglesDeg( float& own_deg, float& joint_deg ) const
   return true;
 }
 
-bool Gim6010::hasEncoderData() const
+bool ODriveAxis::hasEncoderData() const
 {
   if ( node_id == NO_NODE_ID )
     return true;
@@ -210,10 +210,14 @@ bool Gim6010::hasEncoderData() const
   return motors_snapshot[motor_id].encoder.last_t != 0;
 }
 
-bool Gim6010::alignZeroToJointRange( float min_joint_deg, float max_joint_deg, float tolerance_deg, float ambiguity_period_motor_turns )
+bool ODriveAxis::alignZeroToJointRange( float min_joint_deg, float max_joint_deg, float tolerance_deg, float ambiguity_period_motor_turns )
 {
   const float range_deg = max_joint_deg - min_joint_deg;
-  logg( "Gim6010::alignZeroToJointRange( min_joint_deg %0.2f, max_joint_deg %0.2f, tolerance_deg %0.2f )", min_joint_deg, max_joint_deg, tolerance_deg );
+  logg( "ODriveAxis::alignZeroToJointRange( min_joint_deg %0.2f, max_joint_deg %0.2f, tolerance_deg %0.2f )", min_joint_deg, max_joint_deg, tolerance_deg );
+
+  if ( node_id == NO_NODE_ID )
+    return true;
+
   MyAssertRet2( range_deg > 0.0f, false );
 
   const float period_turns     = (ambiguity_period_motor_turns > 0.0f) ? ambiguity_period_motor_turns : gear_ratio;
@@ -290,15 +294,21 @@ bool Gim6010::alignZeroToJointRange( float min_joint_deg, float max_joint_deg, f
   return true;
 }
 
-bool Gim6010::waitForIdle( u32 timeout_ms )
+bool ODriveAxis::waitForIdle( u32 timeout_ms )
 {
-  return waitForState( Gim6010_AxisState::IDLE, timeout_ms );
+  return waitForState( ODriveAxisState::IDLE, timeout_ms );
 }
 
-bool Gim6010::waitForState( Gim6010_AxisState const & needed_state, u32 timeout_ms )
+bool ODriveAxis::waitForState( ODriveAxisState const & needed_state, u32 timeout_ms )
 {
   logg( "-----------------------------------------" );
-  logg( "Gim6010::waitForState( %d )  %s", (u8)needed_state, tag() );
+  logg( "ODriveAxis::waitForState( %d )  %s", (u8)needed_state, tag() );
+
+  if ( node_id == NO_NODE_ID )
+  {
+    logErr( "%s: no drive to wait for", tag() );
+    return false;
+  }
 
   u8 motor_id = motorId();
   logg( "   can bus index %d  motor_id %d", can.busIndex(), motor_id );
@@ -323,7 +333,7 @@ bool Gim6010::waitForState( Gim6010_AxisState const & needed_state, u32 timeout_
       continue;
     }
 
-    Gim6010_AxisState state = (Gim6010_AxisState)motor.heartbeat.axis_state;
+    ODriveAxisState state = (ODriveAxisState)motor.heartbeat.axis_state;
 
     if ( motor.heartbeat.axis_error != 0 )
     {
@@ -345,9 +355,9 @@ bool Gim6010::waitForState( Gim6010_AxisState const & needed_state, u32 timeout_
   return false;
 }
 
-bool Gim6010::waitForTargetAngle( float pos_tolerance_deg, float velocity_tolerance_deg_s, u32 timeout_ms )
+bool ODriveAxis::waitForTargetAngle( float pos_tolerance_deg, float velocity_tolerance_deg_s, u32 timeout_ms )
 {
-  if ( !has_target_angle )
+  if ( !has_target_angle || node_id == NO_NODE_ID )
     return false;
 
   u8 motor_id = motorId();
@@ -371,7 +381,7 @@ bool Gim6010::waitForTargetAngle( float pos_tolerance_deg, float velocity_tolera
       continue;
 
     if ( motor.heartbeat.axis_error != 0 ||
-         motor.heartbeat.axis_state != (u8)Gim6010_AxisState::CLOSED_LOOP_CONTROL )
+         motor.heartbeat.axis_state != (u8)ODriveAxisState::CLOSED_LOOP_CONTROL )
     {
       return false;
     }
@@ -395,20 +405,20 @@ bool Gim6010::waitForTargetAngle( float pos_tolerance_deg, float velocity_tolera
     }
   }
 
-  logg( "Gim6010::waitForTargetAngle( pos_tolerance_deg %0.3f, velocity_tolerance_deg_s %0.3f )  TIMEOUT  %s  has_target_angle %s  target_angle_deg %0.3f  position_deg %0.3f  velocity_deg_s %0.3f",
+  logg( "ODriveAxis::waitForTargetAngle( pos_tolerance_deg %0.3f, velocity_tolerance_deg_s %0.3f )  TIMEOUT  %s  has_target_angle %s  target_angle_deg %0.3f  position_deg %0.3f  velocity_deg_s %0.3f",
       pos_tolerance_deg, velocity_tolerance_deg_s, tag(), B2STR(has_target_angle), target_angle_deg, position_deg, velocity_deg_s );
   return false;
 }
 
 // ------------------------------------------------------------------------------
-void Gim6010::requestBusVoltageCurrent()
+void ODriveAxis::requestBusVoltageCurrent()
 {
-  can.sendStd( node_id, (u8)Gim6010_Command::GET_BUS_VOLTAGE_CURRENT, nullptr, 0, true );
+  can.sendStd( node_id, (u8)ODriveCommand::GET_BUS_VOLTAGE_CURRENT, nullptr, 0, true );
 }
 
-void Gim6010::requestIq()
+void ODriveAxis::requestIq()
 {
-  can.sendStd( node_id, (u8)Gim6010_Command::GET_IQ, nullptr, 0, true );
+  can.sendStd( node_id, (u8)ODriveCommand::GET_IQ, nullptr, 0, true );
 }
 
 // The command ids are the same in both ODrive protocol generations, their meaning is not: 0x04 is Get_Encoder_Error on 0.5.x but RxSdo
@@ -419,12 +429,12 @@ static const u8 DIAG_GET_ERROR         = 0x03;
 static const u8 DIAG_GET_ENCODER_ERROR = 0x04;
 static const u8 DIAG_GET_ENCODER_COUNT = 0x0A;
 
-void Gim6010::requestDiagnostics( bool odrive_05 )
+void ODriveAxis::requestDiagnostics( bool odrive_05 )
 {
   if ( node_id == NO_NODE_ID )
     return;
 
-  can.sendStd( node_id, (u8)Gim6010_Command::GET_BUS_VOLTAGE_CURRENT, nullptr, 0, true );
+  can.sendStd( node_id, (u8)ODriveCommand::GET_BUS_VOLTAGE_CURRENT, nullptr, 0, true );
   can.sendStd( node_id, DIAG_GET_ERROR, nullptr, 0, true );
   if ( odrive_05 )
   {
@@ -433,7 +443,7 @@ void Gim6010::requestDiagnostics( bool odrive_05 )
   }
 }
 
-bool Gim6010::readRawEstimates( float& pos_turns, float& vel_turns_s, u32& age_ms ) const
+bool ODriveAxis::readRawEstimates( float& pos_turns, float& vel_turns_s, u32& age_ms ) const
 {
   if ( node_id == NO_NODE_ID )
     return false;
@@ -492,7 +502,7 @@ static u32 diagU32( u8 const* data, int offset )
   return v;
 }
 
-void Gim6010::logDiagnostics( bool odrive_05, char const* note ) const
+void ODriveAxis::logDiagnostics( bool odrive_05, char const* note ) const
 {
   if ( node_id == NO_NODE_ID )
     return;
@@ -585,38 +595,38 @@ void Gim6010::logDiagnostics( bool odrive_05, char const* note ) const
 }
 
 // ------------------------------------------------------------------------------
-bool Gim6010::setModeVelocity()
+bool ODriveAxis::setModeVelocity()
 {
-  Gim6010_InputMode new_input_mode = Gim6010_InputMode::PASSTHROUGH;
+  ODriveInputMode new_input_mode = ODriveInputMode::PASSTHROUGH;
 
   if ( isModeVelocity() && input_mode == new_input_mode )
     return true;
 
-  HAL_StatusTypeDef res = can.sendTwoU32( node_id, (u8)Gim6010_Command::SET_CONTROLLER_MODE, (u32)Gim6010_ControlMode::VELOCITY_CONTROL, (u32)new_input_mode );
+  HAL_StatusTypeDef res = can.sendTwoU32( node_id, (u8)ODriveCommand::SET_CONTROLLER_MODE, (u32)ODriveControlMode::VELOCITY_CONTROL, (u32)new_input_mode );
   HAL_Delay( 5 );
   if ( HAL_OK != res )
     return false;
 
-  mode = Gim6010_ControlMode::VELOCITY_CONTROL;
+  mode = ODriveControlMode::VELOCITY_CONTROL;
   input_mode = new_input_mode;
 
   invalidateTargetCache();
   return true;
 }
 
-bool Gim6010::setModePosition( bool use_trap_traj )
+bool ODriveAxis::setModePosition( bool use_trap_traj )
 {
-  Gim6010_InputMode new_input_mode = use_trap_traj
-      ? Gim6010_InputMode::TRAP_TRAJ
-      : Gim6010_InputMode::PASSTHROUGH;
+  ODriveInputMode new_input_mode = use_trap_traj
+      ? ODriveInputMode::TRAP_TRAJ
+      : ODriveInputMode::PASSTHROUGH;
 
   if ( isModePosition() && input_mode == new_input_mode )
     return true;
 
   HAL_StatusTypeDef res = can.sendTwoU32(
       node_id
-    , (u8)Gim6010_Command::SET_CONTROLLER_MODE
-    , (u32)Gim6010_ControlMode::POSITION_CONTROL
+    , (u8)ODriveCommand::SET_CONTROLLER_MODE
+    , (u32)ODriveControlMode::POSITION_CONTROL
     , (u32)new_input_mode
     );
 
@@ -624,7 +634,7 @@ bool Gim6010::setModePosition( bool use_trap_traj )
   if ( HAL_OK != res )
     return false;
 
-  mode = Gim6010_ControlMode::POSITION_CONTROL;
+  mode = ODriveControlMode::POSITION_CONTROL;
   input_mode = new_input_mode;
 
   invalidateTargetCache();
@@ -632,88 +642,88 @@ bool Gim6010::setModePosition( bool use_trap_traj )
 }
 
 // ------------------------------------------------------------------------------
-bool Gim6010::requestStateIdle( bool quiet )
+bool ODriveAxis::requestStateIdle( bool quiet )
 {
   if ( !quiet )
-    logg( "Gim6010::requestStateIdle()  %s", tag() );
+    logg( "ODriveAxis::requestStateIdle()  %s", tag() );
 
   invalidateTargetCache();
-  return HAL_OK == can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::IDLE );
+  return HAL_OK == can.sendU32( node_id, (u16)ODriveCommand::SET_AXIS_STATE, (u32)ODriveAxisState::IDLE );
 }
 
-bool Gim6010::setStateIdle() // motor disable
+bool ODriveAxis::setStateIdle() // motor disable
 {
-  logg( "Gim6010::setStateIdle()  %s", tag() );
+  logg( "ODriveAxis::setStateIdle()  %s", tag() );
   if ( !requestStateIdle() )
     return false;
 
   return waitForIdle();
 }
 
-bool Gim6010::requestStateClosedLoop()
+bool ODriveAxis::requestStateClosedLoop()
 {
-  logg( "Gim6010::requestStateClosedLoop()  %s", tag() );
+  logg( "ODriveAxis::requestStateClosedLoop()  %s", tag() );
   invalidateTargetCache();
-  return HAL_OK == can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::CLOSED_LOOP_CONTROL );
+  return HAL_OK == can.sendU32( node_id, (u16)ODriveCommand::SET_AXIS_STATE, (u32)ODriveAxisState::CLOSED_LOOP_CONTROL );
 }
 
-bool Gim6010::setStateClosedLoop() // motor enable
+bool ODriveAxis::setStateClosedLoop() // motor enable
 {
-  logg( "Gim6010::setStateClosedLoop()  %s", tag() );
+  logg( "ODriveAxis::setStateClosedLoop()  %s", tag() );
   if ( !requestStateClosedLoop() )
     return false;
 
-  return waitForState( Gim6010_AxisState::CLOSED_LOOP_CONTROL );
+  return waitForState( ODriveAxisState::CLOSED_LOOP_CONTROL );
 }
 
-bool Gim6010::calibrateMotor()
+bool ODriveAxis::calibrateMotor()
 {
-  logg( "Gim6010::calibrateMotor()  %s", tag() );
+  logg( "ODriveAxis::calibrateMotor()  %s", tag() );
   has_target_angle    = false;
   has_target_velocity = false;
 
-  if ( HAL_OK != can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::MOTOR_CALIBRATION ) )
+  if ( HAL_OK != can.sendU32( node_id, (u16)ODriveCommand::SET_AXIS_STATE, (u32)ODriveAxisState::MOTOR_CALIBRATION ) )
     return false;
 
-  if ( !waitForState( Gim6010_AxisState::MOTOR_CALIBRATION, MAX_WAITFORSTATE_INIT_DELAY_MS ) )
+  if ( !waitForState( ODriveAxisState::MOTOR_CALIBRATION, MAX_WAITFORSTATE_INIT_DELAY_MS ) )
     return false;
 
   return waitForIdle();
 }
 
-bool Gim6010::calibrateEncoder()
+bool ODriveAxis::calibrateEncoder()
 {
-  logg( "Gim6010::calibrateEncoder()  %s", tag() );
+  logg( "ODriveAxis::calibrateEncoder()  %s", tag() );
   has_target_angle    = false;
   has_target_velocity = false;
 
-  if ( HAL_OK != can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::ENCODER_OFFSET_CALIBRATION ) )
+  if ( HAL_OK != can.sendU32( node_id, (u16)ODriveCommand::SET_AXIS_STATE, (u32)ODriveAxisState::ENCODER_OFFSET_CALIBRATION ) )
     return false;
 
-  if ( !waitForState( Gim6010_AxisState::ENCODER_OFFSET_CALIBRATION, MAX_WAITFORSTATE_INIT_DELAY_MS ) )
+  if ( !waitForState( ODriveAxisState::ENCODER_OFFSET_CALIBRATION, MAX_WAITFORSTATE_INIT_DELAY_MS ) )
     return false;
 
   return waitForIdle();
 }
 
-bool Gim6010::requestEncoderIndexSearch()
+bool ODriveAxis::requestEncoderIndexSearch()
 {
   has_target_angle    = false;
   has_target_velocity = false;
   
   invalidateTargetCache();
-  if ( HAL_OK != can.sendU32( node_id, (u16)Gim6010_Command::SET_AXIS_STATE, (u32)Gim6010_AxisState::ENCODER_INDEX_SEARCH ) )
+  if ( HAL_OK != can.sendU32( node_id, (u16)ODriveCommand::SET_AXIS_STATE, (u32)ODriveAxisState::ENCODER_INDEX_SEARCH ) )
     return false;
 
-  if ( !waitForState( Gim6010_AxisState::ENCODER_INDEX_SEARCH, MAX_WAITFORSTATE_INIT_DELAY_MS ) ) // this should be very fast
+  if ( !waitForState( ODriveAxisState::ENCODER_INDEX_SEARCH, MAX_WAITFORSTATE_INIT_DELAY_MS ) ) // this should be very fast
     return false;
 
   return true;
 }
 
-bool Gim6010::calibrateEncoderIndex()
+bool ODriveAxis::calibrateEncoderIndex()
 {
-  logg( "Gim6010::calibrateEncoderIndex()  %s", tag() );
+  logg( "ODriveAxis::calibrateEncoderIndex()  %s", tag() );
   if ( !requestEncoderIndexSearch() )
     return false;
 
@@ -722,8 +732,11 @@ bool Gim6010::calibrateEncoderIndex()
 
 
 // ------------------------------------------------------------------------------
-bool Gim6010::isInClosedLoop()
+bool ODriveAxis::isInClosedLoop()
 {
+  if ( node_id == NO_NODE_ID )
+    return false;
+
   u8 motor_id = motorId();
 
   takeOneMotorSnapshot( motor_id );
@@ -737,11 +750,14 @@ bool Gim6010::isInClosedLoop()
   if ( age > heartbeat_max_dt )
     return false;
 
-  return m.heartbeat.axis_state == (u8)Gim6010_AxisState::CLOSED_LOOP_CONTROL;
+  return m.heartbeat.axis_state == (u8)ODriveAxisState::CLOSED_LOOP_CONTROL;
 }
 
-bool Gim6010::checkIsAlive( u32 timeout_ms )
+bool ODriveAxis::checkIsAlive( u32 timeout_ms )
 {
+  if ( node_id == NO_NODE_ID )
+    return false;
+
   u8 motor_id = motorId();
   takeOneMotorSnapshot( motor_id );
   MotorState const & m = motors_snapshot[motor_id];
@@ -772,8 +788,11 @@ bool Gim6010::checkIsAlive( u32 timeout_ms )
   return true;
 }
 
-bool Gim6010::checkIsOnline( u32 timeout_ms )
+bool ODriveAxis::checkIsOnline( u32 timeout_ms )
 {
+  if ( node_id == NO_NODE_ID )
+    return false;
+
   u8 motor_id = motorId();
 
   takeOneMotorSnapshot( motor_id );
@@ -787,32 +806,41 @@ bool Gim6010::checkIsOnline( u32 timeout_ms )
   return age < timeout_ms;
 }
 
-bool Gim6010::checkHasFault()
+bool ODriveAxis::checkHasFault()
 {
+  if ( node_id == NO_NODE_ID )
+    return false;
+
   u8 motor_id = motorId();
 
   takeOneMotorSnapshot( motor_id );
   return motors_snapshot[motor_id].heartbeat.axis_error != 0;
 }
 
-u32 Gim6010::getAxisError()
+u32 ODriveAxis::getAxisError()
 {
+  if ( node_id == NO_NODE_ID )
+    return 0;
+
   u8 motor_id = motorId();
 
   takeOneMotorSnapshot( motor_id );
   return motors_snapshot[motor_id].heartbeat.axis_error;
 }
 
-bool Gim6010::isIdleInSnapshot( u32 now ) const
+bool ODriveAxis::isIdleInSnapshot( u32 now ) const
 {
+  if ( node_id == NO_NODE_ID )
+    return true;
+
   MotorState const & m = motors_snapshot[motorId()];
 
   return m.heartbeat.last_t != 0
       && now - m.heartbeat.last_t <= heartbeat_max_dt
-      && m.heartbeat.axis_state == (u8)Gim6010_AxisState::IDLE;
+      && m.heartbeat.axis_state == (u8)ODriveAxisState::IDLE;
 }
 
-void Gim6010::invalidateTargetCache()
+void ODriveAxis::invalidateTargetCache()
 {
   has_target_angle    = false;
   has_target_velocity = false;
@@ -820,8 +848,11 @@ void Gim6010::invalidateTargetCache()
 }
 
 // ------------------------------------------------------------------------------
-float Gim6010::curPosTurns( bool take_snapshot ) const
+float ODriveAxis::curPosTurns( bool take_snapshot ) const
 {
+  if ( node_id == NO_NODE_ID )
+    return 0.0f;
+
   u8 motor_id = motorId();
   if ( take_snapshot )
     takeOneMotorSnapshot( motor_id );
@@ -829,8 +860,11 @@ float Gim6010::curPosTurns( bool take_snapshot ) const
   return motors_snapshot[motor_id].encoder.pos;
 }
 
-float Gim6010::curPosDeg( bool take_snapshot ) const
+float ODriveAxis::curPosDeg( bool take_snapshot ) const
 {
+  if ( node_id == NO_NODE_ID )
+    return 0.0f;
+
   const u8 motor_id = motorId();
   if ( take_snapshot )
     takeOneMotorSnapshot( motor_id );
@@ -838,13 +872,16 @@ float Gim6010::curPosDeg( bool take_snapshot ) const
   return motorTurnsToJointAngleDeg( motors_snapshot[motor_id].encoder.pos );
 }
 
-float Gim6010::curPosRad( bool take_snapshot ) const
+float ODriveAxis::curPosRad( bool take_snapshot ) const
 {
   return DEG2RAD( curPosDeg( take_snapshot ) );
 }
 
-float Gim6010::curVelocityDegPerSec( bool take_snapshot ) const
+float ODriveAxis::curVelocityDegPerSec( bool take_snapshot ) const
 {
+  if ( node_id == NO_NODE_ID )
+    return 0.0f;
+
   const u8 motor_id = motorId();
   if ( take_snapshot )
     takeOneMotorSnapshot( motor_id );
@@ -852,33 +889,33 @@ float Gim6010::curVelocityDegPerSec( bool take_snapshot ) const
   return motorTurnsPerSecToJointVelocityDeg( motors_snapshot[motor_id].encoder.vel );
 }
 
-float Gim6010::curVelocityRadPerSec( bool take_snapshot ) const
+float ODriveAxis::curVelocityRadPerSec( bool take_snapshot ) const
 {
   return DEG2RAD( curVelocityDegPerSec( take_snapshot ) );
 }
 
 // ------------------------------------------------------------------------------
-bool Gim6010::setAngleRad( float angle_rad, float velocity_ff_rad_s, float output_torque_ff_nm )
+bool ODriveAxis::setAngleRad( float angle_rad, float velocity_ff_rad_s, float output_torque_ff_nm )
 {
   return setAngleDeg( RAD2DEG(angle_rad), RAD2DEG(velocity_ff_rad_s), output_torque_ff_nm );
 }
 
-bool Gim6010::setAngleDeg( float angle_deg, float velocity_ff_deg_s, float output_torque_ff_nm )
+bool ODriveAxis::setAngleDeg( float angle_deg, float velocity_ff_deg_s, float output_torque_ff_nm )
 {
   return sendPositionTarget( angle_deg, velocity_ff_deg_s, output_torque_ff_nm, 0 );
 }
 
-bool Gim6010::streamAngleRad( float angle_rad, float velocity_ff_rad_s, float output_torque_ff_nm, u32 tx_tolerance_ms )
+bool ODriveAxis::streamAngleRad( float angle_rad, float velocity_ff_rad_s, float output_torque_ff_nm, u32 tx_tolerance_ms )
 {
   return sendPositionTarget( RAD2DEG(angle_rad), RAD2DEG(velocity_ff_rad_s), output_torque_ff_nm, tx_tolerance_ms );
 }
 
-bool Gim6010::streamAngleDeg( float angle_deg, float velocity_ff_deg_s, float output_torque_ff_nm, u32 tx_tolerance_ms )
+bool ODriveAxis::streamAngleDeg( float angle_deg, float velocity_ff_deg_s, float output_torque_ff_nm, u32 tx_tolerance_ms )
 {
   return sendPositionTarget( angle_deg, velocity_ff_deg_s, output_torque_ff_nm, tx_tolerance_ms );
 }
 
-bool Gim6010::sendPositionTarget( float angle_deg, float velocity_ff_deg_s, float output_torque_ff_nm, u32 tx_tolerance_ms )
+bool ODriveAxis::sendPositionTarget( float angle_deg, float velocity_ff_deg_s, float output_torque_ff_nm, u32 tx_tolerance_ms )
 {
   if ( !isModePosition() )
   {
@@ -891,7 +928,7 @@ bool Gim6010::sendPositionTarget( float angle_deg, float velocity_ff_deg_s, floa
     || !std::isfinite( output_torque_ff_nm )
     )
   {
-    logErr( "Gim6010::setAngleDeg(): non-finite command" );
+    logErr( "ODriveAxis::setAngleDeg(): non-finite command" );
     return false;
   }
 
@@ -925,7 +962,7 @@ bool Gim6010::sendPositionTarget( float angle_deg, float velocity_ff_deg_s, floa
   MyCan::packLE_i16( &b[4],    vel_ff_int );
   MyCan::packLE_i16( &b[6], torque_ff_int );
 
-  if ( HAL_OK != can.sendStd( node_id, (u8)Gim6010_Command::SET_INPUT_POS, b, 8 ) )
+  if ( HAL_OK != can.sendStd( node_id, (u8)ODriveCommand::SET_INPUT_POS, b, 8 ) )
   {
     // One-shot command: the caller deals with it. The cache is left alone - it still describes what the drive really has.
     if ( tx_tolerance_ms == 0 )
@@ -978,17 +1015,17 @@ bool Gim6010::sendPositionTarget( float angle_deg, float velocity_ff_deg_s, floa
 }
 
 // Resends the last target WITH its feed-forwards. It used to resend the bare angle, which silently dropped any torque feed-forward to zero.
-bool Gim6010::refreshPositionTarget()
+bool ODriveAxis::refreshPositionTarget()
 {
   return has_target_angle && setAngleDeg( target_angle_deg, target_velocity_ff_deg_s, target_torque_ff_nm );
 }
 
-bool Gim6010::setVelocityRad( float velocity_rad_s, float output_torque_ff_nm )
+bool ODriveAxis::setVelocityRad( float velocity_rad_s, float output_torque_ff_nm )
 {
   return setVelocityDeg( RAD2DEG(velocity_rad_s), output_torque_ff_nm );
 }
 
-bool Gim6010::setVelocityDeg( float velocity_deg_s, float output_torque_ff_nm )
+bool ODriveAxis::setVelocityDeg( float velocity_deg_s, float output_torque_ff_nm )
 {
   if ( !isModeVelocity() )
   {
@@ -999,7 +1036,7 @@ bool Gim6010::setVelocityDeg( float velocity_deg_s, float output_torque_ff_nm )
   if ( !std::isfinite( velocity_deg_s )
     || !std::isfinite( output_torque_ff_nm ) )
   {
-    logErr( "Gim6010::setVelocityDeg(): non-finite command" );
+    logErr( "ODriveAxis::setVelocityDeg(): non-finite command" );
     return false;
   }
 
@@ -1012,7 +1049,7 @@ bool Gim6010::setVelocityDeg( float velocity_deg_s, float output_torque_ff_nm )
   const float motor_velocity_turns_s  = jointVelocityDegToMotorTurnsPerSec( velocity_deg_s );
   const float motor_torque_ff_nm      = outputTorqueToMotorTorque         ( output_torque_ff_nm );
 
-  if ( HAL_OK != can.sendTwoFloats( node_id, (u8)Gim6010_Command::SET_INPUT_VEL, motor_velocity_turns_s, motor_torque_ff_nm ) )
+  if ( HAL_OK != can.sendTwoFloats( node_id, (u8)ODriveCommand::SET_INPUT_VEL, motor_velocity_turns_s, motor_torque_ff_nm ) )
     return false;
 
   target_velocity_deg_s = velocity_deg_s;
@@ -1020,7 +1057,7 @@ bool Gim6010::setVelocityDeg( float velocity_deg_s, float output_torque_ff_nm )
   return true;
 }
 
-bool Gim6010::setOutputTorque( float output_torque_nm )
+bool ODriveAxis::setOutputTorque( float output_torque_nm )
 {
   if ( !std::isfinite( output_torque_nm ) )
     return false;
@@ -1028,10 +1065,10 @@ bool Gim6010::setOutputTorque( float output_torque_nm )
   toRange( output_torque_nm, -max_output_torque_Nm, max_output_torque_Nm );
   const float motor_torque_nm = outputTorqueToMotorTorque( output_torque_nm );
 
-  return HAL_OK == can.sendFloat( node_id, (u8)Gim6010_Command::SET_INPUT_TORQUE, motor_torque_nm );
+  return HAL_OK == can.sendFloat( node_id, (u8)ODriveCommand::SET_INPUT_TORQUE, motor_torque_nm );
 }
 
-bool Gim6010::stopVelocity()
+bool ODriveAxis::stopVelocity()
 {
   if ( !isModeVelocity() )
   {
@@ -1043,4 +1080,4 @@ bool Gim6010::stopVelocity()
 }
 
 
-//!!#endif // USE_GIM6010
+//!!#endif // USE_ODRIVE

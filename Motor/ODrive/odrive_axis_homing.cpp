@@ -1,15 +1,15 @@
-#include "gim6010.h"
+#include "odrive_axis.h"
 #include "Dbg/dbg.h"
 #include <cmath>
 
-//!!#ifdef USE_GIM6010
+//!!#ifdef USE_ODRIVE
 
 #include <Motor/ODrive/motor_state.h>
 
 
-bool Gim6010::driveToHardStop( HomingConfig const & cfg, float dir, float & out_stop_pos_turns )
+bool ODriveAxis::driveToHardStop( HomingConfig const & cfg, float dir, float & out_stop_pos_turns )
 {
-  logg( "Gim6010::driveToHardStop()  %s  dir %+0.0f  mode %d", tag(), dir, mode );
+  logg( "ODriveAxis::driveToHardStop()  %s  dir %+0.0f  mode %d", tag(), dir, mode );
 
   if ( !isInClosedLoop() )
   {
@@ -72,7 +72,7 @@ bool Gim6010::driveToHardStop( HomingConfig const & cfg, float dir, float & out_
       continue;
 
     // fault during homing?
-    if ( m.heartbeat.axis_state != (u8)Gim6010_AxisState::CLOSED_LOOP_CONTROL
+    if ( m.heartbeat.axis_state != (u8)ODriveAxisState::CLOSED_LOOP_CONTROL
       || m.heartbeat.axis_error != 0 )
     {
       logErr( "homing: axis dropped.  state %d  err 0x%08lX", m.heartbeat.axis_state, m.heartbeat.axis_error );
@@ -170,9 +170,9 @@ bool Gim6010::driveToHardStop( HomingConfig const & cfg, float dir, float & out_
 }
 
 
-bool Gim6010::homeToHardStop( HomingConfig const & cfg )
+bool ODriveAxis::homeToHardStop( HomingConfig const & cfg )
 {
-  logg( "Gim6010::homeToHardStop()  %s  mode %d", tag(), mode );
+  logg( "ODriveAxis::homeToHardStop()  %s  mode %d", tag(), mode );
 
   float stop_pos = 0.0f;
   if ( !driveToHardStop( cfg, cfg.homing_dir, stop_pos ) )
@@ -226,9 +226,9 @@ bool Gim6010::homeToHardStop( HomingConfig const & cfg )
 }
 
 
-bool Gim6010::findJointStopDeg( HomingConfig const & cfg, float dir, float & out_stop_angle_deg )
+bool ODriveAxis::findJointStopDeg( HomingConfig const & cfg, float dir, float & out_stop_angle_deg )
 {
-  logg( "Gim6010::findJointStopDeg()  %s  dir %+0.0f", tag(), dir );
+  logg( "ODriveAxis::findJointStopDeg()  %s  dir %+0.0f", tag(), dir );
 
   float stop_pos = 0.0f;
   bool ok = driveToHardStop( cfg, dir, stop_pos );
@@ -254,4 +254,4 @@ bool Gim6010::findJointStopDeg( HomingConfig const & cfg, float dir, float & out
   return true;
 }
 
-//!!#endif // USE_GIM6010
+//!!#endif // USE_ODRIVE

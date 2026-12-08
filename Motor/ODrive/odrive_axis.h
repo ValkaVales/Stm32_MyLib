@@ -3,17 +3,17 @@
 #include "main.h"
 #include "Config/the_lib_config.hpp"
 
-//!!#ifdef USE_GIM6010
+//!!#ifdef USE_ODRIVE
 
 #define USE_MY_CAN
 #include <Connection/MyCan/my_can.h>
 #include <Motor/ODrive/motor_state.h>
-#include "gim6010_enums.h"
+#include "odrive_enums.h"
 
-const u32 DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT = 10000;
+const u32 DEFAULT_ODRIVE_WAIT_FOR_STATE_TIMEOUT = 10000;
 
 
-class Gim6010
+class ODriveAxis
 {
 private:
   MyCan & can;
@@ -25,6 +25,9 @@ private:
 
 public:
   // The node id of a drive that does not exist (a leg switched off in the wiring): never addressed, has no slot in motors[].
+  // Commands to it are refused (MyCan::sendStd() rejects the node id). Queries read it as a drive never heard from:
+  // false / 0 - except isIdleInSnapshot() and hasEncoderData() (true: nothing to disarm, nothing to wait for)
+  // and alignZeroToJointRange() (true: nothing to align).
   static const u8 NO_NODE_ID = 255;
 
 private:
@@ -39,8 +42,8 @@ private:
   u32 encoder_max_dt;
   u32 heartbeat_max_dt;
 
-  Gim6010_ControlMode mode;
-  Gim6010_InputMode input_mode;
+  ODriveControlMode mode;
+  ODriveInputMode input_mode;
 
   float target_angle_deg;
   float target_velocity_deg_s;
@@ -62,7 +65,7 @@ private:
   i16   target_torque_ff_int;
 
 public:
-  Gim6010(
+  ODriveAxis(
       MyCan & can,
       u8 node_id,
       float max_velocity_deg_s,
@@ -73,7 +76,7 @@ public:
       u32 encoder_max_dt = 150,
       u32 heartbeat_max_dt = 350
       );
-  ~Gim6010();
+  ~ODriveAxis();
 
   inline u8 motorId() const { return motorSlot( can.busIndex(), node_id ); }
   inline u8 nodeId  () const { return node_id; }
@@ -96,9 +99,9 @@ public:
   bool setLimitsDegSimple( float traj_velocity_deg_s, float current_limit_A );
 
   //
-  bool waitForIdle( u32 timeout_ms = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
-  bool waitForState( Gim6010_AxisState const & needed_state, u32 timeout_ms = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
-  bool waitForTargetAngle( float pos_tolerance_deg = 1.5f, float velocity_tolerance_deg_s = 5.0f, u32 timeout_ms = DEFAULT_GIM6010_WAIT_FOR_STATE_TIMEOUT );
+  bool waitForIdle( u32 timeout_ms = DEFAULT_ODRIVE_WAIT_FOR_STATE_TIMEOUT );
+  bool waitForState( ODriveAxisState const & needed_state, u32 timeout_ms = DEFAULT_ODRIVE_WAIT_FOR_STATE_TIMEOUT );
+  bool waitForTargetAngle( float pos_tolerance_deg = 1.5f, float velocity_tolerance_deg_s = 5.0f, u32 timeout_ms = DEFAULT_ODRIVE_WAIT_FOR_STATE_TIMEOUT );
 
   // --------------------------------------- Requests
   void requestBusVoltageCurrent();
@@ -165,8 +168,8 @@ public:
   //!!float velocityDegFromState( MotorState const& state ) const;
 
   //
-  bool isModePosition() const { return mode == Gim6010_ControlMode::POSITION_CONTROL; }
-  bool isModeVelocity() const { return mode == Gim6010_ControlMode::VELOCITY_CONTROL; }
+  bool isModePosition() const { return mode == ODriveControlMode::POSITION_CONTROL; }
+  bool isModeVelocity() const { return mode == ODriveControlMode::VELOCITY_CONTROL; }
 
   bool checkIsAlive ( u32 timeout_ms = 300 );
   bool checkIsOnline( u32 timeout_ms = 300 );
@@ -236,4 +239,4 @@ private:
   static i16 packFloat_to_Milli_I16( float value );
 };
 
-//!!#endif // USE_GIM6010
+//!!#endif // USE_ODRIVE

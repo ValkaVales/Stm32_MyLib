@@ -12,7 +12,7 @@ It is the shared code of my STM32 projects. The main one today is the firmware o
 | `Connection/` | CAN / FDCAN (`MyCan`), I2C, SPI, UART, FSMC, S.BUS receiver |
 | `Dbg/` | logging over UART (blocking or DMA), asserts, an error hook (for example, to show errors on a screen) |
 | `Display/` | LCD drivers: ST7735, ST7789, ILI9341, ILI9488, SSD1306 (I2C), NT35310, NT35510, ILI9341 over a 16-bit parallel bus; XPT2046 touch; `MyGraphics` with direct or buffered (DMA) drawing; bitmap fonts; UI widgets (text, buttons, graphs) |
-| `Motor/` | `Gim6010`: GIM6010 and other ODrive-based drives over CAN — commands, homing to a hard stop, diagnostics; `ODrive/`: what every drive last reported, decoded from the received CAN frames |
+| `Motor/ODrive/` | ODrive-based drives on CAN (GIM6010, ODESC and others): `ODriveAxis` — one axis, its commands, states, homing to a hard stop and diagnostics; `motor_state.h` — what every drive last reported, decoded from the received CAN frames |
 | `PhysicalUI/` | buttons, LED buttons, joystick, rotary encoder |
 | `Pin/` | GPIO pin wrapper |
 | `Radio/` | SX127x LoRa modules (`LoRa2`) |
@@ -35,7 +35,7 @@ The library has no build of its own: its sources are compiled as part of the app
    - add a linked folder `MyLib` that points to `PARENT-1-PROJECT_LOC/MyLib`, and make it a source location;
    - add `${workspace_loc:/MyLib}` to the C and C++ include paths;
    - build as C++17 (`gnu++17`).
-4. Put a `proj_config.h` on the include path and turn on what you need with the `USE_*` switches from `Config/the_lib_config.hpp` — for example `USE_ST7789`, `USE_FONT_7x10`, `USE_GIM6010`, `USE_UART_LOGS`. Everything that is not switched on stays out of the build.
+4. Put a `proj_config.h` on the include path and turn on what you need with the `USE_*` switches from `Config/the_lib_config.hpp` — for example `USE_ST7789`, `USE_FONT_7x10`, `USE_ODRIVE`, `USE_UART_LOGS`. Everything that is not switched on stays out of the build.
 5. With ODrive-based drives on CAN, forward the HAL FDCAN callbacks of `main.c` to `odriveCanRxFifo0()`, `odriveCanErrorStatus()` and `odriveCanError()` from `Motor/ODrive/odrive_can_rx.h`.
 
 The drivers use the STM32 HAL and the `main.h` that STM32CubeMX generates (pin names, peripheral handles). [RoboDog_Stm32](https://github.com/ValkaVales/RoboDog_Stm32) is a complete working example of this setup.
